@@ -143,7 +143,15 @@ export function App() {
     });
   });
   const handleRetryCatalogue = useEffectEvent(async () => {
-    await catalogue.refetch();
+    const result = await catalogue.refetch();
+    if (result.isError) {
+      return {
+        ok: false as const,
+        code: "execution_failed" as const,
+        message: message(result.error),
+      };
+    }
+    return { ok: true as const };
   });
 
   useEffect(() => {
@@ -503,8 +511,17 @@ function CityExplorer({
     try {
       await offlineStore.install(dataset, abortController.signal, setProgress, dataBase);
       setPackRevision((value) => value + 1);
+      return { ok: true as const };
     } catch (error) {
-      if (!abortController.signal.aborted) setPackError(message(error));
+      const errorMessage = abortController.signal.aborted
+        ? "City download was canceled."
+        : message(error);
+      if (!abortController.signal.aborted) setPackError(errorMessage);
+      return {
+        ok: false as const,
+        code: "execution_failed" as const,
+        message: errorMessage,
+      };
     } finally {
       if (downloading.current === abortController) {
         downloading.current = null;
@@ -517,8 +534,15 @@ function CityExplorer({
     try {
       await offlineStore.saveDetail(dataset, tree);
       setSaved({ key, text: "Details saved for offline use." });
+      return { ok: true as const };
     } catch (error) {
-      setSaved({ key, text: message(error) });
+      const errorMessage = message(error);
+      setSaved({ key, text: errorMessage });
+      return {
+        ok: false as const,
+        code: "execution_failed" as const,
+        message: errorMessage,
+      };
     }
   }
   function applyPosition(position: Position): boolean {
@@ -640,7 +664,15 @@ function CityExplorer({
     session.retry();
   });
   const handleResultsRetry = useEffectEvent(async () => {
-    await findings.refetch();
+    const result = await findings.refetch();
+    if (result.isError) {
+      return {
+        ok: false as const,
+        code: "execution_failed" as const,
+        message: message(result.error),
+      };
+    }
+    return { ok: true as const };
   });
   const handleResultsSetPage = useEffectEvent((nextOffset: number) => {
     const total = findings.data?.total;
@@ -725,7 +757,14 @@ function CityExplorer({
         message: "No tree is currently selected.",
       };
     }
-    await detail.refetch();
+    const result = await detail.refetch();
+    if (result.isError) {
+      return {
+        ok: false as const,
+        code: "execution_failed" as const,
+        message: message(result.error),
+      };
+    }
     return { ok: true as const };
   });
   const handleDetailSaveOffline = useEffectEvent(() => {
