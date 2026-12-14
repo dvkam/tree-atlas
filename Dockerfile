@@ -1,7 +1,7 @@
 # Multi-stage portable build (linux/amd64 and linux/arm64)
 FROM node:26-slim AS frontend
 WORKDIR /app
-RUN corepack enable
+RUN npm install -g pnpm@11
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json vite.config.ts index.html ./
 COPY scripts/check-data-budget.mjs ./scripts/check-data-budget.mjs
 COPY src ./src
