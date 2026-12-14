@@ -567,12 +567,22 @@ function CityExplorer({
   }
   function locate(explicitPosition?: Position) {
     if (explicitPosition !== undefined) {
-      applyPosition(explicitPosition);
-      return;
+      if (!applyPosition(explicitPosition)) {
+        return {
+          ok: false as const,
+          code: "not_found" as const,
+          message: "Your location is outside the pilot inventory extents.",
+        };
+      }
+      return { ok: true as const };
     }
     if (!("geolocation" in navigator)) {
       setLocationMessage("Location access is unavailable.");
-      return;
+      return {
+        ok: false as const,
+        code: "action_unavailable" as const,
+        message: "Location access is unavailable.",
+      };
     }
     setLocationMessage("Finding your location…");
     navigator.geolocation.getCurrentPosition(
@@ -582,6 +592,7 @@ function CityExplorer({
       () => setLocationMessage("Location was unavailable."),
       { timeout: 10000, maximumAge: 60000 },
     );
+    return { ok: true as const };
   }
   const packStatus: OfflinePackStatus | undefined = pack.data;
   const planBytes = offlineStore.plan(dataset).bytes;
@@ -646,9 +657,7 @@ function CityExplorer({
     downloading.current.abort();
     return { ok: true as const };
   });
-  const handleNearMe = useEffectEvent((position?: Position) => {
-    locate(position);
-  });
+  const handleNearMe = useEffectEvent((position?: Position) => locate(position));
   const handleCanopySet = useEffectEvent((enabled: boolean) => {
     if (mode === "offline") {
       return {
