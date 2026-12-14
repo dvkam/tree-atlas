@@ -15,9 +15,11 @@
 #include <mutex>
 #include <poll.h>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <unordered_map>
 #include <unistd.h>
+#include <zlib.h>
 
 using Clock = std::chrono::steady_clock;
 using Millis = std::chrono::milliseconds;
@@ -293,6 +295,62 @@ void completed(void*, MHD_Connection* connection, void** context, MHD_RequestTer
   *context = nullptr;
   transport_deadline(connection, Clock::now() + Millis(1500));
 }
+bool accepts_gzip(MHD_Connection* connection) {
+  const char* raw = MHD_lookup_connection_value(connection, MHD_HEADER_KIND, "Accept-Encoding");
+  if (!raw) return false;
+  std::string_view header(raw);
+  size_t pos = 0;
+  while (pos < header.size()) {
+    size_t comma = header.find(',', pos);
+    std::string_view item = header.substr(pos, comma == std::string_view::npos ? header.size() - pos : comma - pos);
+    pos = comma == std::string_view::npos ? header.size() : comma + 1;
+    size_t semi = item.find(';');
+    std::string_view token = item.substr(0, semi);
+    while (!token.empty() && (token.front() == ' ' || token.front() == '\t')) token.remove_prefix(1);
+    while (!token.empty() && (token.back() == ' ' || token.back() == '\t')) token.remove_suffix(1);
+    if (token.size() != 4 || strncasecmp(token.data(), "gzip", 4) != 0) continue;
+    if (semi == std::string_view::npos) return true;
+    std::string_view params = item.substr(semi + 1);
+    bool rejected = false;
+    size_t p = 0;
+    while (p < params.size()) {
+      size_t next = params.find(';', p);
+      std::string_view param = params.substr(p, next == std::string_view::npos ? params.size() - p : next - p);
+      p = next == std::string_view::npos ? params.size() : next + 1;
+      size_t eq = param.find('=');
+      if (eq == std::string_view::npos) continue;
+      std::string_view k = param.substr(0, eq);
+      std::string_view v = param.substr(eq + 1);
+      while (!k.empty() && (k.front() == ' ' || k.front() == '\t')) k.remove_prefix(1);
+      while (!k.empty() && (k.back() == ' ' || k.back() == '\t')) k.remove_suffix(1);
+      while (!v.empty() && (v.front() == ' ' || v.front() == '\t')) v.remove_prefix(1);
+      while (!v.empty() && (v.back() == ' ' || v.back() == '\t')) v.remove_suffix(1);
+      if (k.size() == 1 && (k[0] == 'q' || k[0] == 'Q')) {
+        bool nonzero = false;
+        for (char c : v) if (c >= '1' && c <= '9') { nonzero = true; break; }
+        if (!nonzero) rejected = true;
+      }
+    }
+    if (!rejected) return true;
+  }
+  return false;
+}
+bool gzip_compress(const char* data, size_t size, std::string& out) {
+  if (size > 64u * 1024u * 1024u) return false;
+  z_stream zs{};
+  if (deflateInit2(&zs, 6, Z_DEFLATED, 15 + 16, 8, Z_DEFAULT_STRATEGY) != Z_OK) return false;
+  out.resize(deflateBound(&zs, size) + 32);
+  zs.next_in = reinterpret_cast<Bytef*>(const_cast<char*>(data));
+  zs.avail_in = static_cast<uInt>(size);
+  zs.next_out = reinterpret_cast<Bytef*>(out.data());
+  zs.avail_out = static_cast<uInt>(out.size());
+  int rc = deflate(&zs, Z_FINISH);
+  size_t written = zs.total_out;
+  deflateEnd(&zs);
+  if (rc != Z_STREAM_END) return false;
+  out.resize(written);
+  return true;
+}
 }
 
 bool service_path(ServiceRequest* request, const char* path) { return request->path == path; }
@@ -343,10 +401,21 @@ bool service_valid_id(ServiceRequest* request) {
 }
 void service_reply(ServiceRequest* request, int status, const char* body) {
   if (request->replied) return;
-  MHD_Response* response = MHD_create_response_from_buffer(std::strlen(body),
-      const_cast<char*>(body), MHD_RESPMEM_MUST_COPY);
+  size_t length = std::strlen(body);
+  std::string compressed;
+  bool gzipped = false;
+  if (length >= 256 && accepts_gzip(request->connection) &&
+      gzip_compress(body, length, compressed) && compressed.size() + 24 < length) {
+    gzipped = true;
+  }
+  const char* payload = gzipped ? compressed.data() : body;
+  size_t payload_length = gzipped ? compressed.size() : length;
+  MHD_Response* response = MHD_create_response_from_buffer(payload_length,
+      const_cast<char*>(payload), MHD_RESPMEM_MUST_COPY);
   if (!response) return;
   MHD_add_response_header(response, "Content-Type", "application/json; charset=utf-8");
+  if (length >= 256) MHD_add_response_header(response, "Vary", "Accept-Encoding");
+  if (gzipped) MHD_add_response_header(response, "Content-Encoding", "gzip");
   MHD_add_response_header(response, "Cache-Control", "no-store");
   if (status >= 400) MHD_add_response_header(response, "Connection", "close");
   if (status == 405)

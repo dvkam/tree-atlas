@@ -3,6 +3,7 @@ import { defineConfig } from "vite";
 import type { Plugin } from "vite";
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
+import { createGzip } from "node:zlib";
 import { offlineShell } from "./scripts/offline-shell-plugin.ts";
 import { resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,17 +42,41 @@ function staticSources(): Plugin {
     }
     void stat(target)
       .then((info) => {
-        response.setHeader("Content-Length", info.size);
+        const isJson = relative.endsWith(".json");
+        const acceptEncoding = request.headers["accept-encoding"] ?? "";
+        const useGzip =
+          isJson &&
+          info.size >= 256 &&
+          /(?:^|,)\s*gzip(?:\s*;\s*q\s*=\s*(?!0+(?:\.0+)?(?:\s|,|$))[0-9.]+)?(?:\s*,|$)/iu.test(
+            acceptEncoding,
+          );
         response.setHeader(
           "Content-Type",
-          relative.endsWith(".json") ? "application/json" : "application/octet-stream",
+          isJson ? "application/json" : "application/octet-stream",
         );
         response.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-        createReadStream(target)
-          .on("error", () => {
+        if (useGzip) {
+          response.setHeader("Content-Encoding", "gzip");
+          response.setHeader("Vary", "Accept-Encoding");
+          const stream = createReadStream(target);
+          const gzip = createGzip({ level: 6 });
+          const abort = () => {
+            stream.destroy();
+            gzip.destroy();
             response.destroy();
-          })
-          .pipe(response);
+          };
+          stream.on("error", abort);
+          gzip.on("error", abort);
+          stream.pipe(gzip).pipe(response);
+        } else {
+          if (isJson && info.size >= 256) response.setHeader("Vary", "Accept-Encoding");
+          response.setHeader("Content-Length", info.size);
+          createReadStream(target)
+            .on("error", () => {
+              response.destroy();
+            })
+            .pipe(response);
+        }
       })
       .catch(() => {
         response.statusCode = 404;
