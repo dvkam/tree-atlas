@@ -928,8 +928,22 @@ export function createAtlasController(): AtlasController {
       return result;
     };
 
+    const settle = (outcome: AtlasHandlerOutcome): Promise<AtlasActionResult> => {
+      const failed = outcome !== undefined && !outcome.ok;
+      if (failed) {
+        return Promise.resolve(finalize(outcome));
+      }
+      // Yield a macrotask tick so React commits queued state/route transitions
+      // and refreshes snapshot/handlers before sequential awaited machine calls run.
+      return new Promise<AtlasActionResult>((resolve) => {
+        setTimeout(() => {
+          resolve(finalize(outcome));
+        }, 0);
+      });
+    };
+
     if (rawOutcome instanceof Promise) {
-      return rawOutcome.then(finalize, (error: unknown) => {
+      return rawOutcome.then(settle, (error: unknown) => {
         const result: AtlasActionResult = {
           ok: false,
           action,
@@ -941,7 +955,7 @@ export function createAtlasController(): AtlasController {
         return result;
       });
     }
-    return Promise.resolve(finalize(rawOutcome));
+    return settle(rawOutcome);
   }
 
   function subscribe(listener: (event: AtlasEvent) => void): () => void {

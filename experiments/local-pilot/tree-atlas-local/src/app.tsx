@@ -214,7 +214,7 @@ function Explorer({
           ? "missing_fingerprint"
           : "ready";
 
-  const handleOpenFrozenRelease = useEffectEvent(() => {
+  const handleOpenFrozenRelease = useEffectEvent(async () => {
     if (dataset === undefined || !releaseMismatch) {
       return {
         ok: false as const,
@@ -222,7 +222,7 @@ function Explorer({
         message: "No mismatched release is active.",
       };
     }
-    navigate({ ...view, release: dataset.release, tree: null });
+    await navigate({ ...view, release: dataset.release, tree: null });
     return { ok: true as const };
   });
 
@@ -342,7 +342,7 @@ function CityExplorer({
   dataset: Dataset;
   fingerprint: string;
   view: ViewState;
-  navigate: (view: ViewState) => void;
+  navigate: (view: ViewState) => Promise<void>;
   shell: { ready: boolean; status: string };
 }) {
   const controller = useAtlasController();
@@ -460,7 +460,7 @@ function CityExplorer({
     return null;
   }, []);
   function changeCity(next: Dataset) {
-    navigate({
+    return navigate({
       city: next.id,
       release: next.release,
       q: "",
@@ -546,7 +546,9 @@ function CityExplorer({
   const planBytes = offlineStore.plan(dataset).bytes;
 
   const handleCitySelect = useEffectEvent(
-    (action: Extract<import("./interaction-api.ts").AtlasAction, { type: "city.select" }>) => {
+    async (
+      action: Extract<import("./interaction-api.ts").AtlasAction, { type: "city.select" }>,
+    ) => {
       const target = manifest.datasets.find((item) => item.id === action.city);
       if (target === undefined) {
         return {
@@ -555,7 +557,7 @@ function CityExplorer({
           message: `City "${action.city}" is not in the loaded catalogue.`,
         };
       }
-      changeCity(target);
+      await changeCity(target);
       return { ok: true as const };
     },
   );
