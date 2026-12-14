@@ -436,12 +436,12 @@ async fn main() -> Result<()> {
     }
 
     if imported_any {
-        client
-            .batch_execute(
-                "VACUUM ANALYZE atlas.releases; VACUUM ANALYZE atlas.records; VACUUM ANALYZE atlas.dictionary;",
-            )
-            .await
-            .context("VACUUM ANALYZE failed")?;
+        for table in ["atlas.releases", "atlas.records", "atlas.dictionary"] {
+            client
+                .execute(&format!("VACUUM ANALYZE {table}"), &[])
+                .await
+                .with_context(|| format!("VACUUM ANALYZE {table} failed"))?;
+        }
     }
 
     println!("Done in {:.2}s", total_started.elapsed().as_secs_f64());
