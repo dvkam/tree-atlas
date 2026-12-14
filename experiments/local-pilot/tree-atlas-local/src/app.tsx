@@ -130,8 +130,10 @@ export function App() {
     },
   });
   const shell = useShell();
-  const handleResetHome = useEffectEvent(() => {
-    navigate({
+  const [resetToken, setResetToken] = useState(0);
+  const handleResetHome = useEffectEvent(async () => {
+    setResetToken((value) => value + 1);
+    await navigate({
       city: "vienna",
       q: "",
       area: null,
@@ -186,7 +188,9 @@ export function App() {
           retryAction="catalogue.retry"
         />
       )}
-      {catalogue.data !== undefined && <Explorer {...catalogue.data} shell={shell} />}
+      {catalogue.data !== undefined && (
+        <Explorer key={resetToken} {...catalogue.data} shell={shell} />
+      )}
     </>
   );
 }
