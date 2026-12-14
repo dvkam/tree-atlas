@@ -39,13 +39,8 @@ export function viewParams(view: ViewState): Record<string, string> {
   return params;
 }
 
-export function useView(): [ViewState, (next: ViewState) => void] {
+export function useView(): [ViewState, (next: ViewState) => Promise<void>] {
   const raw = useSearch({ strict: false });
   const navigate = useNavigate();
-  return [
-    parseView(raw),
-    (next) => {
-      void navigate({ to: "/", search: viewParams(next) });
-    },
-  ];
+  return [parseView(raw), (next) => navigate({ to: "/", search: viewParams(next) })];
 }

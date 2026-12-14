@@ -1,9 +1,9 @@
 import { activation } from "./trigger-motion.ts";
-import type { Activation } from "./trigger-motion.ts";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import L from "leaflet";
 import type { Bounds, Dataset } from "./domain.ts";
 import type { MapItem, Summary } from "./index-format.ts";
+import { useAtlasController } from "./interaction-api.ts";
 
 import "leaflet/dist/leaflet.css";
 
@@ -17,10 +17,7 @@ type Props = {
   selectedTree: Summary | null;
   canopy: boolean;
   area: Bounds | null;
-  onSelect: (tree: Summary, source: Activation) => void;
-  onCluster: (item: Extract<MapItem, { kind: "cluster" }>, trigger: HTMLElement) => void;
   onViewport: (bounds: Bounds, zoom: number) => void;
-  onArea: (bounds: Bounds) => void;
 };
 
 export function TreeMap({
@@ -33,11 +30,9 @@ export function TreeMap({
   selectedTree,
   canopy,
   area,
-  onSelect,
-  onCluster,
-  onArea,
   onViewport,
 }: Props) {
+  const controller = useAtlasController();
   const host = useRef<HTMLDivElement>(null);
   const zoomHost = useRef<HTMLDivElement>(null);
   const creditsHost = useRef<HTMLDivElement>(null);
@@ -45,8 +40,6 @@ export function TreeMap({
   const visibleLayers = useRef(new Map<string, L.Layer>());
   const [canopyError, setCanopyError] = useState(false);
   const [basemapError, setBasemapError] = useState(false);
-  const select = useEffectEvent(onSelect);
-  const selectCluster = useEffectEvent(onCluster);
   const reportViewport = useEffectEvent(onViewport);
   const areaKey = area?.join(",") ?? "";
 
@@ -65,9 +58,27 @@ export function TreeMap({
     const credits = map.attributionControl.getContainer();
     if (zoomButtons) zoomHost.current.append(zoomButtons);
     if (credits) creditsHost.current.append(credits);
+
+    const zoomInButton = zoomButtons?.querySelector(".leaflet-control-zoom-in");
+    const zoomOutButton = zoomButtons?.querySelector(".leaflet-control-zoom-out");
+    const handleZoomInClick = (event: Event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      void controller.dispatch({ type: "map.zoomIn" }, { source: "human" });
+    };
+    const handleZoomOutClick = (event: Event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      void controller.dispatch({ type: "map.zoomOut" }, { source: "human" });
+    };
+    zoomInButton?.addEventListener("click", handleZoomInClick, true);
+    zoomOutButton?.addEventListener("click", handleZoomOutClick, true);
+
     const layers = visibleLayers.current;
     map.on("moveend", () => {
-      reportViewport(viewportBounds(map), map.getZoom());
+      const bounds = viewportBounds(map);
+      const zoom = map.getZoom();
+      reportViewport(bounds, zoom);
     });
     const basemap = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution:
@@ -80,6 +91,8 @@ export function TreeMap({
     const observer = new ResizeObserver(() => map.invalidateSize());
     observer.observe(host.current);
     return () => {
+      zoomInButton?.removeEventListener("click", handleZoomInClick, true);
+      zoomOutButton?.removeEventListener("click", handleZoomOutClick, true);
       observer.disconnect();
       // Remove paths before their canvas renderer, so their final redraw is cancelled by map.remove().
       map.eachLayer((layer) => {
@@ -89,7 +102,80 @@ export function TreeMap({
       mapRef.current = null;
       layers.clear();
     };
-  }, []);
+  }, [controller]);
+
+  useEffect(() => {
+    return controller.registerHandlers({
+      "map.zoomIn": () => {
+        const map = mapRef.current;
+        if (map === null) {
+          return { ok: false, code: "action_unavailable", message: "Map is not ready." };
+        }
+        map.zoomIn(1, { animate: false });
+        return { ok: true };
+      },
+      "map.zoomOut": () => {
+        const map = mapRef.current;
+        if (map === null) {
+          return { ok: false, code: "action_unavailable", message: "Map is not ready." };
+        }
+        map.zoomOut(1, { animate: false });
+        return { ok: true };
+      },
+      "map.setViewport": (action) => {
+        const map = mapRef.current;
+        if (map === null) {
+          return { ok: false, code: "action_unavailable", message: "Map is not ready." };
+        }
+        const [w, s, e, n] = action.bounds;
+        map.fitBounds(
+          [
+            [s, w],
+            [n, e],
+          ],
+          { animate: false, padding: [0, 0] },
+        );
+        if (action.zoom !== undefined) {
+          map.setZoom(action.zoom, { animate: false });
+        }
+        return { ok: true };
+      },
+      "map.setCenterZoom": (action) => {
+        const map = mapRef.current;
+        if (map === null) {
+          return { ok: false, code: "action_unavailable", message: "Map is not ready." };
+        }
+        map.setView([action.center[1], action.center[0]], action.zoom, { animate: false });
+        return { ok: true };
+      },
+      "map.searchThisArea": () => {
+        const map = mapRef.current;
+        if (map === null) {
+          return { ok: false, code: "action_unavailable", message: "Map is not ready." };
+        }
+        const bounds = viewportBounds(map);
+        return controller
+          .dispatch({ type: "map.setArea", area: bounds })
+          .then((result) =>
+            result.ok
+              ? { ok: true }
+              : { ok: false, code: "execution_failed", message: result.message },
+          );
+      },
+    });
+  }, [controller]);
+
+  useEffect(() => {
+    controller.updateState((prev) => ({
+      ...prev,
+      map: {
+        ...prev.map,
+        markers,
+        basemapError,
+        canopyError: canopy && canopyError,
+      },
+    }));
+  }, [controller, markers, basemapError, canopy, canopyError]);
 
   useEffect(() => {
     const parts =
@@ -158,7 +244,10 @@ export function TreeMap({
           ?.setAttribute("aria-label", `${item.count.toLocaleString("en")} records; open cluster`);
         marker.on("click", () => {
           const trigger = marker.getElement();
-          if (trigger) selectCluster(item, trigger);
+          void controller.dispatch(
+            { type: "cluster.open", clusterId: item.id },
+            { source: "human", trigger: trigger ?? undefined },
+          );
         });
         layers.set(key, marker);
         continue;
@@ -175,9 +264,12 @@ export function TreeMap({
       const label = document.createElement("span");
       label.textContent = tree.commonName ?? tree.scientificName ?? `Record ${tree.sourceId}`;
       marker.bindTooltip(label, { className: "tree-tooltip" });
-      marker.on("click", (event: L.LeafletMouseEvent) =>
-        select(tree, activation(map.getContainer(), event.originalEvent)),
-      );
+      marker.on("click", (event: L.LeafletMouseEvent) => {
+        void controller.dispatch(
+          { type: "tree.select", treeKey: `${tree.dataset}:${tree.sourceId}` },
+          { source: "human", activation: activation(map.getContainer(), event.originalEvent) },
+        );
+      });
       marker.addTo(map);
       layers.set(key, marker);
     }
@@ -187,7 +279,7 @@ export function TreeMap({
         layers.delete(key);
       }
     }
-  }, [markers, dataset.release]);
+  }, [controller, markers, dataset.release]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -226,13 +318,6 @@ export function TreeMap({
     };
   }, [canopy]);
 
-  function searchArea() {
-    const bounds = mapRef.current?.getBounds();
-    if (bounds === undefined) return;
-    const map = mapRef.current;
-    if (map !== null) onArea(viewportBounds(map));
-  }
-
   return (
     <section
       className="map-panel"
@@ -244,7 +329,12 @@ export function TreeMap({
     >
       <div className="map-toolbar">
         <div ref={zoomHost} />
-        <button className="area-button" onClick={searchArea}>
+        <button
+          className="area-button"
+          onClick={() => {
+            void controller.dispatch({ type: "map.searchThisArea" }, { source: "human" });
+          }}
+        >
           Search this area <span aria-hidden="true">↗</span>
         </button>
       </div>

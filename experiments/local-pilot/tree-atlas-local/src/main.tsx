@@ -10,23 +10,43 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { App } from "./app.tsx";
+import { AtlasControllerContext, createAtlasController } from "./interaction-api.ts";
+import type { AtlasController } from "./interaction-api.ts";
 import { parseView, viewParams } from "./navigation.ts";
 import "./style.css";
 
-class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+const atlasController = createAtlasController();
+atlasController.registerHandlers({
+  "app.reload": () => {
+    window.location.reload();
+  },
+});
+window.treeAtlas = atlasController;
+
+class ErrorBoundary extends Component<
+  { controller: AtlasController; children: ReactNode },
+  { failed: boolean }
+> {
   override state = { failed: false };
   static getDerivedStateFromError(): { failed: boolean } {
     return { failed: true };
   }
   override componentDidCatch(_error: Error, _info: ErrorInfo): void {
     /* No telemetry or location logging. */
+    this.props.controller.updateState({ phase: "fatal" });
   }
   override render(): ReactNode {
     return this.state.failed ? (
       <main className="fatal">
         <h1>Something went wrong</h1>
         <p>Your link is still in the address bar. Reload to try again.</p>
-        <button onClick={() => window.location.reload()}>Reload Tree Atlas</button>
+        <button
+          onClick={() => {
+            void this.props.controller.dispatch({ type: "app.reload" }, { source: "human" });
+          }}
+        >
+          Reload Tree Atlas
+        </button>
       </main>
     ) : (
       this.props.children
@@ -64,10 +84,12 @@ const root = document.getElementById("root");
 if (root === null) throw new Error("Application mount point is missing.");
 createRoot(root).render(
   <StrictMode>
-    <ErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
-    </ErrorBoundary>
+    <AtlasControllerContext.Provider value={atlasController}>
+      <ErrorBoundary controller={atlasController}>
+        <QueryClientProvider client={queryClient}>
+          <RouterProvider router={router} />
+        </QueryClientProvider>
+      </ErrorBoundary>
+    </AtlasControllerContext.Provider>
   </StrictMode>,
 );

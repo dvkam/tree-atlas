@@ -2,15 +2,17 @@ import { InventorySearch } from "./inventory-search.tsx";
 import { activation, pressFromPointer, revealFromTrigger } from "./trigger-motion.ts";
 import type { Activation } from "./trigger-motion.ts";
 import { LocationPicker } from "./location-picker.tsx";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { loadManifest, normalizeText } from "./catalog.ts";
 import { measurementLabel, treeKey } from "./domain.ts";
 import { inventoryAt } from "./local-inventory.ts";
-import type { Bounds, Dataset, Manifest, Tree } from "./domain.ts";
+import type { Bounds, Dataset, Manifest, Position, Tree } from "./domain.ts";
 import type { InventoryClient } from "./inventory-client.ts";
 import type { InventoryQuery, Summary } from "./index-format.ts";
+import { createInitialSnapshot, useAtlasController } from "./interaction-api.ts";
+import type { AtlasMode, DatasetSnapshot } from "./interaction-api.ts";
 import { createRemoteInventorySession } from "./remote-inventory.ts";
 import { createOfflineInventorySession } from "./offline-client.ts";
 import { offlineStore } from "./offline-store.ts";
@@ -21,12 +23,14 @@ import type { ViewState } from "./navigation.ts";
 const TreeMap = lazy(async () => ({ default: (await import("./map.tsx")).TreeMap }));
 const dataBase = new URL("data/", document.baseURI).href;
 const number = new Intl.NumberFormat("en");
+const PAGE_SIZE = 30;
 const configSchema = z.object({
   contractVersion: z.literal("1.0.0"),
   fingerprints: z.record(z.string(), z.string().regex(/^[a-f0-9]{64}$/u)),
 });
 type LocalConfig = z.infer<typeof configSchema>;
-type Mode = "api" | "offline";
+type RetryActionType = "catalogue.retry" | "session.retry" | "results.retry" | "detail.retry";
+
 function summaryKey(tree: Summary): string {
   return `${tree.dataset}:${tree.sourceId}`;
 }
@@ -36,12 +40,40 @@ function datasetKey(dataset: Dataset): string {
 function message(error: unknown): string {
   return error instanceof Error ? error.message : "The operation could not complete.";
 }
-function Notice({ title, text, retry }: { title: string; text: string; retry?: () => void }) {
+function toDatasetSnapshot(dataset: Dataset): DatasetSnapshot {
+  return {
+    id: dataset.id,
+    city: dataset.city,
+    country: dataset.country,
+    release: dataset.release,
+    count: dataset.count,
+    bounds: dataset.bounds,
+    viewBounds: dataset.viewBounds ?? null,
+  };
+}
+function Notice({
+  title,
+  text,
+  retryAction,
+}: {
+  title: string;
+  text: string;
+  retryAction?: RetryActionType | undefined;
+}) {
+  const controller = useAtlasController();
   return (
     <div className="notice" aria-live="polite">
       <h2>{title}</h2>
       <p>{text}</p>
-      {retry !== undefined && <button onClick={retry}>Try again</button>}
+      {retryAction !== undefined && (
+        <button
+          onClick={() => {
+            void controller.dispatch({ type: retryAction }, { source: "human" });
+          }}
+        >
+          Try again
+        </button>
+      )}
     </div>
   );
 }
@@ -84,6 +116,8 @@ function useShell() {
   return { ready, status };
 }
 export function App() {
+  const controller = useAtlasController();
+  const [, navigate] = useView();
   const catalogue = useQuery({
     queryKey: ["local-catalogue", dataBase],
     queryFn: async ({ signal }) => {
@@ -96,10 +130,58 @@ export function App() {
     },
   });
   const shell = useShell();
+  const [resetToken, setResetToken] = useState(0);
+  const handleResetHome = useEffectEvent(async () => {
+    setResetToken((value) => value + 1);
+    await navigate({
+      city: "vienna",
+      q: "",
+      area: null,
+      tree: null,
+      release: null,
+      canopy: false,
+    });
+  });
+  const handleRetryCatalogue = useEffectEvent(async () => {
+    const result = await catalogue.refetch();
+    if (result.isError) {
+      return {
+        ok: false as const,
+        code: "execution_failed" as const,
+        message: message(result.error),
+      };
+    }
+    return { ok: true as const };
+  });
+
+  useEffect(() => {
+    return controller.registerHandlers({
+      "app.resetHome": () => handleResetHome(),
+      "catalogue.retry": () => handleRetryCatalogue(),
+    });
+  }, [controller]);
+
+  useEffect(() => {
+    controller.updateState((prev) => ({
+      ...prev,
+      shell,
+      datasets:
+        catalogue.data !== undefined ? catalogue.data.manifest.datasets.map(toDatasetSnapshot) : [],
+      phase: catalogue.isPending ? "loading" : catalogue.isError ? "error" : prev.phase,
+    }));
+  }, [controller, shell, catalogue.data, catalogue.isPending, catalogue.isError]);
+
   return (
     <>
       <header className="masthead">
-        <a className="brand" href="/">
+        <a
+          className="brand"
+          href="/"
+          onClick={(event) => {
+            event.preventDefault();
+            void controller.dispatch({ type: "app.resetHome" }, { source: "human" });
+          }}
+        >
           Tree Atlas
         </a>
         <span className="pilot-badge">LOCAL CARBON PILOT</span>
@@ -111,12 +193,12 @@ export function App() {
         <Notice
           title="The catalogue could not load"
           text={catalogue.error.message}
-          retry={() => {
-            void catalogue.refetch();
-          }}
+          retryAction="catalogue.retry"
         />
       )}
-      {catalogue.data !== undefined && <Explorer {...catalogue.data} shell={shell} />}
+      {catalogue.data !== undefined && (
+        <Explorer key={resetToken} {...catalogue.data} shell={shell} />
+      )}
     </>
   );
 }
@@ -129,8 +211,61 @@ function Explorer({
   config: LocalConfig;
   shell: { ready: boolean; status: string };
 }) {
+  const controller = useAtlasController();
   const [view, navigate] = useView();
   const dataset = manifest.datasets.find((item) => item.id === view.city);
+  const fingerprint = dataset !== undefined ? config.fingerprints[dataset.id] : undefined;
+  const releaseMismatch =
+    dataset !== undefined && view.release !== null && view.release !== dataset.release;
+  const phase =
+    dataset === undefined
+      ? "unavailable_city"
+      : releaseMismatch
+        ? "unavailable_release"
+        : fingerprint === undefined
+          ? "missing_fingerprint"
+          : "ready";
+
+  const handleOpenFrozenRelease = useEffectEvent(async () => {
+    if (dataset === undefined || !releaseMismatch) {
+      return {
+        ok: false as const,
+        code: "action_unavailable" as const,
+        message: "No mismatched release is active.",
+      };
+    }
+    await navigate({ ...view, release: dataset.release, tree: null });
+    return { ok: true as const };
+  });
+
+  useEffect(() => {
+    controller.updateState((prev) => {
+      if (phase !== "ready") {
+        const empty = createInitialSnapshot();
+        return {
+          ...empty,
+          datasets: prev.datasets,
+          shell: prev.shell,
+          availableActions: prev.availableActions,
+          phase,
+          view,
+        };
+      }
+      return {
+        ...prev,
+        phase,
+        view,
+      };
+    });
+  }, [controller, phase, view]);
+
+  useEffect(() => {
+    if (!releaseMismatch || dataset === undefined) return undefined;
+    return controller.registerHandlers({
+      "release.openFrozen": () => handleOpenFrozenRelease(),
+    });
+  }, [controller, releaseMismatch, dataset]);
+
   if (dataset === undefined)
     return (
       <Notice
@@ -138,19 +273,22 @@ function Explorer({
         text="Choose one of the four local pilot cities."
       />
     );
-  if (view.release !== null && view.release !== dataset.release)
+  if (releaseMismatch)
     return (
       <div>
         <Notice
           title="This saved release is unavailable"
           text="This local pilot serves only its frozen release. No newer records were substituted."
         />
-        <button onClick={() => navigate({ ...view, release: dataset.release, tree: null })}>
+        <button
+          onClick={() => {
+            void controller.dispatch({ type: "release.openFrozen" }, { source: "human" });
+          }}
+        >
           Open the frozen pilot release
         </button>
       </div>
     );
-  const fingerprint = config.fingerprints[dataset.id];
   if (fingerprint === undefined)
     return (
       <Notice
@@ -171,7 +309,7 @@ function Explorer({
   );
 }
 type SessionState = { key: string; client: InventoryClient | null; error: string | null };
-function useInventory(dataset: Dataset, mode: Mode, fingerprint: string) {
+function useInventory(dataset: Dataset, mode: AtlasMode, fingerprint: string) {
   const [attempt, setAttempt] = useState(0);
   const key = `${datasetKey(dataset)}:${mode}:${attempt}`;
   const [state, setState] = useState<SessionState | null>(null);
@@ -229,10 +367,11 @@ function CityExplorer({
   dataset: Dataset;
   fingerprint: string;
   view: ViewState;
-  navigate: (view: ViewState) => void;
+  navigate: (view: ViewState) => Promise<void>;
   shell: { ready: boolean; status: string };
 }) {
-  const [mode, setMode] = useState<Mode>(() => {
+  const controller = useAtlasController();
+  const [mode, setMode] = useState<AtlasMode>(() => {
     try {
       return localStorage.getItem("tree-atlas-local-mode") === "offline" ? "offline" : "api";
     } catch {
@@ -246,7 +385,14 @@ function CityExplorer({
   const [camera, setCamera] = useState<{ bounds: Bounds; zoom: number } | null>(null);
   const viewport = camera?.bounds ?? dataset.viewBounds ?? dataset.bounds;
   const zoom = camera?.zoom ?? 11;
-  const request: InventoryQuery = { q: view.q, area: view.area, viewport, zoom, offset, limit: 30 };
+  const request: InventoryQuery = {
+    q: view.q,
+    area: view.area,
+    viewport,
+    zoom,
+    offset,
+    limit: PAGE_SIZE,
+  };
   const findings = useQuery({
     queryKey: ["local-query", session.key, view.q, view.area, viewport, zoom, offset],
     queryFn: async () => {
@@ -272,7 +418,7 @@ function CityExplorer({
   });
   const [cluster, setCluster] = useState<ClusterSelection | null>(null);
   const clusterHeading = useRef<HTMLHeadingElement>(null);
-  const clusterTrigger = useRef<HTMLElement>(null);
+  const clusterTrigger = useRef<HTMLElement | null>(null);
   const clusterOrigin = useRef<Activation | null>(null);
   const clusterId = cluster?.id;
   useEffect(() => {
@@ -299,7 +445,7 @@ function CityExplorer({
       )
         throw new Error("Cluster members are unavailable.");
       return session.client.clusterMembers(
-        { ...cluster.request, offset: cluster.offset, limit: 30 },
+        { ...cluster.request, offset: cluster.offset, limit: PAGE_SIZE },
         cluster.id,
       );
     },
@@ -324,21 +470,22 @@ function CityExplorer({
   const [saved, setSaved] = useState<{ key: string; text: string } | null>(null);
   const [locationMessage, setLocationMessage] = useState("");
   function update(changes: Partial<ViewState>) {
-    navigate({ ...view, release: dataset.release, ...changes });
+    void navigate({ ...view, release: dataset.release, ...changes });
   }
   const opener = useRef<{ id: string; source: Activation } | null>(null);
+  const detailReturnTo = useRef<HTMLElement | null>(null);
   const takeOpener = useCallback((id: string): Activation | null => {
     const selected = opener.current;
     opener.current = null;
-    return selected?.id === id ? selected.source : null;
+    if (selected?.id === id) {
+      detailReturnTo.current = selected.source.element;
+      return selected.source;
+    }
+    detailReturnTo.current = null;
+    return null;
   }, []);
-  function openRecord(tree: Summary, source: Activation) {
-    const id = summaryKey(tree);
-    opener.current = { id, source };
-    update({ tree: id });
-  }
   function changeCity(next: Dataset) {
-    navigate({
+    return navigate({
       city: next.id,
       release: next.release,
       q: "",
@@ -347,7 +494,7 @@ function CityExplorer({
       canopy: false,
     });
   }
-  function changeMode(next: Mode) {
+  function changeMode(next: AtlasMode) {
     try {
       localStorage.setItem("tree-atlas-local-mode", next);
     } catch {
@@ -357,17 +504,26 @@ function CityExplorer({
     setCluster(null);
   }
   async function install() {
-    const controller = new AbortController();
-    downloading.current = controller;
+    const abortController = new AbortController();
+    downloading.current = abortController;
     setPackError(null);
     setProgress({ stage: "downloading", bytes: 0, total: offlineStore.plan(dataset).bytes });
     try {
-      await offlineStore.install(dataset, controller.signal, setProgress, dataBase);
+      await offlineStore.install(dataset, abortController.signal, setProgress, dataBase);
       setPackRevision((value) => value + 1);
+      return { ok: true as const };
     } catch (error) {
-      if (!controller.signal.aborted) setPackError(message(error));
+      const errorMessage = abortController.signal.aborted
+        ? "City download was canceled."
+        : message(error);
+      if (!abortController.signal.aborted) setPackError(errorMessage);
+      return {
+        ok: false as const,
+        code: "execution_failed" as const,
+        message: errorMessage,
+      };
     } finally {
-      if (downloading.current === controller) {
+      if (downloading.current === abortController) {
         downloading.current = null;
         setProgress(null);
       }
@@ -378,46 +534,492 @@ function CityExplorer({
     try {
       await offlineStore.saveDetail(dataset, tree);
       setSaved({ key, text: "Details saved for offline use." });
+      return { ok: true as const };
     } catch (error) {
-      setSaved({ key, text: message(error) });
+      const errorMessage = message(error);
+      setSaved({ key, text: errorMessage });
+      return {
+        ok: false as const,
+        code: "execution_failed" as const,
+        message: errorMessage,
+      };
     }
   }
-  function locate() {
+  function applyPosition(position: Position): boolean {
+    const place = inventoryAt(manifest.datasets, position);
+    if (place === undefined) {
+      setLocationMessage("Your location is outside the pilot inventory extents.");
+      return false;
+    }
+    const [lon, lat] = position;
+    const span = 0.0045;
+    const width = span / Math.cos((lat * Math.PI) / 180);
+    void navigate({
+      city: place.id,
+      release: place.release,
+      q: "",
+      area: [lon - width, lat - span, lon + width, lat + span],
+      tree: null,
+      canopy: false,
+    });
+    setLocationMessage("Showing published records around your location.");
+    return true;
+  }
+  function locate(explicitPosition?: Position) {
+    if (explicitPosition !== undefined) {
+      if (!applyPosition(explicitPosition)) {
+        return {
+          ok: false as const,
+          code: "not_found" as const,
+          message: "Your location is outside the pilot inventory extents.",
+        };
+      }
+      return { ok: true as const };
+    }
     if (!("geolocation" in navigator)) {
       setLocationMessage("Location access is unavailable.");
-      return;
+      return {
+        ok: false as const,
+        code: "action_unavailable" as const,
+        message: "Location access is unavailable.",
+      };
     }
     setLocationMessage("Finding your location…");
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
-        const position: [number, number] = [coords.longitude, coords.latitude];
-        const place = inventoryAt(manifest.datasets, position);
-        if (place === undefined) {
-          setLocationMessage("Your location is outside the pilot inventory extents.");
-          return;
-        }
-        const span = 0.0045;
-        const width = span / Math.cos((coords.latitude * Math.PI) / 180);
-        navigate({
-          city: place.id,
-          release: place.release,
-          q: "",
-          area: [
-            coords.longitude - width,
-            coords.latitude - span,
-            coords.longitude + width,
-            coords.latitude + span,
-          ],
-          tree: null,
-          canopy: false,
-        });
-        setLocationMessage("Showing published records around your location.");
+        applyPosition([coords.longitude, coords.latitude]);
       },
       () => setLocationMessage("Location was unavailable."),
       { timeout: 10000, maximumAge: 60000 },
     );
+    return { ok: true as const };
   }
   const packStatus: OfflinePackStatus | undefined = pack.data;
+  const planBytes = offlineStore.plan(dataset).bytes;
+
+  const handleCitySelect = useEffectEvent(
+    async (
+      action: Extract<import("./interaction-api.ts").AtlasAction, { type: "city.select" }>,
+    ) => {
+      const target = manifest.datasets.find((item) => item.id === action.city);
+      if (target === undefined) {
+        return {
+          ok: false as const,
+          code: "not_found" as const,
+          message: `City "${action.city}" is not in the loaded catalogue.`,
+        };
+      }
+      await changeCity(target);
+      return { ok: true as const };
+    },
+  );
+  const handleModeSet = useEffectEvent(
+    (action: Extract<import("./interaction-api.ts").AtlasAction, { type: "mode.set" }>) => {
+      if (action.mode === mode) {
+        return {
+          ok: false as const,
+          code: "action_disabled" as const,
+          message: `Already using ${action.mode} mode.`,
+        };
+      }
+      if (action.mode === "offline" && packStatus?.state !== "ready") {
+        return {
+          ok: false as const,
+          code: "action_disabled" as const,
+          message: "Downloaded city pack is not ready.",
+        };
+      }
+      changeMode(action.mode);
+      return { ok: true as const };
+    },
+  );
+  const handleDownloadCity = useEffectEvent(() => {
+    if (!shell.ready || progress !== null) {
+      return {
+        ok: false as const,
+        code: "action_disabled" as const,
+        message:
+          progress !== null
+            ? "A city download is already in progress."
+            : "Offline app shell is not ready.",
+      };
+    }
+    return install();
+  });
+  const handleCancelDownload = useEffectEvent(() => {
+    if (downloading.current === null) {
+      return {
+        ok: false as const,
+        code: "action_disabled" as const,
+        message: "No offline download is currently in progress.",
+      };
+    }
+    downloading.current.abort();
+    return { ok: true as const };
+  });
+  const handleNearMe = useEffectEvent((position?: Position) => locate(position));
+  const handleCanopySet = useEffectEvent((enabled: boolean) => {
+    if (mode === "offline") {
+      return {
+        ok: false as const,
+        code: "action_disabled" as const,
+        message: "Canopy layer is only available in online API mode.",
+      };
+    }
+    update({ canopy: enabled });
+    return { ok: true as const };
+  });
+  const handleSessionRetry = useEffectEvent(() => {
+    session.retry();
+  });
+  const handleResultsRetry = useEffectEvent(async () => {
+    const result = await findings.refetch();
+    if (result.isError) {
+      return {
+        ok: false as const,
+        code: "execution_failed" as const,
+        message: message(result.error),
+      };
+    }
+    return { ok: true as const };
+  });
+  const handleResultsSetPage = useEffectEvent((nextOffset: number) => {
+    const total = findings.data?.total;
+    if (total !== undefined && nextOffset >= total && total > 0) {
+      return {
+        ok: false as const,
+        code: "action_disabled" as const,
+        message: `Offset ${nextOffset} is past the end of ${total} results.`,
+      };
+    }
+    setPaging({ key: scopeKey, offset: nextOffset });
+    return { ok: true as const };
+  });
+  const handleResultsNextPage = useEffectEvent(() => {
+    const data = findings.data;
+    if (data === undefined || data.offset + data.items.length >= data.total) {
+      return {
+        ok: false as const,
+        code: "action_disabled" as const,
+        message: "Already on the last page of results.",
+      };
+    }
+    setPaging({ key: scopeKey, offset: data.offset + PAGE_SIZE });
+    return { ok: true as const };
+  });
+  const handleResultsPreviousPage = useEffectEvent(() => {
+    if (offset === 0) {
+      return {
+        ok: false as const,
+        code: "action_disabled" as const,
+        message: "Already on the first page of results.",
+      };
+    }
+    setPaging({ key: scopeKey, offset: Math.max(0, offset - PAGE_SIZE) });
+    return { ok: true as const };
+  });
+  const handleFiltersClear = useEffectEvent(() => {
+    if (view.q === "" && view.area === null) {
+      return {
+        ok: false as const,
+        code: "action_disabled" as const,
+        message: "No active filters to clear.",
+      };
+    }
+    update({ q: "", area: null, tree: null });
+    return { ok: true as const };
+  });
+  const handleTreeSelect = useEffectEvent(
+    async (selectedKey: string, meta: import("./interaction-api.ts").DispatchMeta) => {
+      const colonIndex = selectedKey.indexOf(":");
+      const targetPrefix = colonIndex >= 0 ? selectedKey.slice(0, colonIndex) : dataset.id;
+      const normalizedKey = colonIndex >= 0 ? selectedKey : `${dataset.id}:${selectedKey}`;
+      if (targetPrefix !== dataset.id) {
+        const targetCity = manifest.datasets.find((item) => item.id === targetPrefix);
+        if (targetCity === undefined) {
+          return {
+            ok: false as const,
+            code: "not_found" as const,
+            message: `Tree "${selectedKey}" belongs to unknown city "${targetPrefix}".`,
+          };
+        }
+        await navigate({
+          city: targetCity.id,
+          release: targetCity.release,
+          q: "",
+          area: null,
+          tree: normalizedKey,
+          canopy: false,
+        });
+        return { ok: true as const };
+      }
+      if (meta.activation !== undefined) {
+        opener.current = { id: normalizedKey, source: meta.activation };
+      }
+      update({ tree: normalizedKey });
+      return { ok: true as const };
+    },
+  );
+  const handleDetailClose = useEffectEvent((meta: import("./interaction-api.ts").DispatchMeta) => {
+    if (view.tree === null) {
+      return {
+        ok: false as const,
+        code: "action_disabled" as const,
+        message: "No tree detail panel is open.",
+      };
+    }
+    if (meta.source === "human" && detail.data != null) {
+      const selection = treeKey(detail.data);
+      const trigger = detailReturnTo.current?.isConnected
+        ? detailReturnTo.current
+        : document.getElementById(`record-${selection}`);
+      (trigger ?? document.getElementById("tree-search"))?.focus();
+    }
+    update({ tree: null });
+    return { ok: true as const };
+  });
+  const handleDetailRetry = useEffectEvent(async () => {
+    if (selectedId === null) {
+      return {
+        ok: false as const,
+        code: "action_disabled" as const,
+        message: "No tree is currently selected.",
+      };
+    }
+    const result = await detail.refetch();
+    if (result.isError) {
+      return {
+        ok: false as const,
+        code: "execution_failed" as const,
+        message: message(result.error),
+      };
+    }
+    return { ok: true as const };
+  });
+  const handleDetailSaveOffline = useEffectEvent(() => {
+    if (detail.data == null) {
+      return {
+        ok: false as const,
+        code: "action_disabled" as const,
+        message: "No loaded tree details to save offline.",
+      };
+    }
+    return saveDetails(detail.data);
+  });
+  const handleClusterOpen = useEffectEvent(
+    (clusterIdArg: string | number, meta: import("./interaction-api.ts").DispatchMeta) => {
+      const markers = findings.data?.markers ?? [];
+      const match = markers.find(
+        (item) => item.kind === "cluster" && String(item.id) === String(clusterIdArg),
+      );
+      if (match === undefined || match.kind !== "cluster") {
+        return {
+          ok: false as const,
+          code: "not_found" as const,
+          message: `Cluster "${String(clusterIdArg)}" is not in the current map view.`,
+        };
+      }
+      clusterTrigger.current = meta.trigger ?? null;
+      clusterOrigin.current = meta.trigger ? activation(meta.trigger) : null;
+      setCluster({ id: match.id, request, offset: 0 });
+      return { ok: true as const };
+    },
+  );
+  const handleClusterClose = useEffectEvent((meta: import("./interaction-api.ts").DispatchMeta) => {
+    if (cluster === null) {
+      return {
+        ok: false as const,
+        code: "action_disabled" as const,
+        message: "No cluster records panel is open.",
+      };
+    }
+    setCluster(null);
+    if (meta.source === "human") {
+      clusterTrigger.current?.focus();
+    }
+    return { ok: true as const };
+  });
+  const handleClusterSetPage = useEffectEvent((nextOffset: number) => {
+    if (cluster === null) {
+      return {
+        ok: false as const,
+        code: "action_disabled" as const,
+        message: "No cluster records panel is open.",
+      };
+    }
+    const total = members.data?.total;
+    if (total !== undefined && nextOffset >= total && total > 0) {
+      return {
+        ok: false as const,
+        code: "action_disabled" as const,
+        message: `Offset ${nextOffset} is past the end of ${total} cluster records.`,
+      };
+    }
+    setCluster({ ...cluster, offset: nextOffset });
+    return { ok: true as const };
+  });
+  const handleClusterNextPage = useEffectEvent(() => {
+    const data = members.data;
+    if (
+      cluster === null ||
+      data === undefined ||
+      cluster.offset + data.items.length >= data.total
+    ) {
+      return {
+        ok: false as const,
+        code: "action_disabled" as const,
+        message: "Already on the last page of cluster records.",
+      };
+    }
+    setCluster({ ...cluster, offset: cluster.offset + PAGE_SIZE });
+    return { ok: true as const };
+  });
+  const handleClusterPreviousPage = useEffectEvent(() => {
+    if (cluster === null || cluster.offset === 0) {
+      return {
+        ok: false as const,
+        code: "action_disabled" as const,
+        message: "Already on the first page of cluster records.",
+      };
+    }
+    setCluster({
+      ...cluster,
+      offset: Math.max(0, cluster.offset - PAGE_SIZE),
+    });
+    return { ok: true as const };
+  });
+  const handleMapSetArea = useEffectEvent((nextArea: Bounds | null) => {
+    update({ area: nextArea, tree: null });
+  });
+
+  useEffect(() => {
+    return controller.registerHandlers({
+      "city.select": (action) => handleCitySelect(action),
+      "mode.set": (action) => handleModeSet(action),
+      "offline.downloadCity": () => handleDownloadCity(),
+      "offline.cancelDownload": () => handleCancelDownload(),
+      "location.nearMe": (action) => handleNearMe(action.position),
+      "canopy.set": (action) => handleCanopySet(action.enabled),
+      "session.retry": () => handleSessionRetry(),
+      "results.retry": () => handleResultsRetry(),
+      "results.setPage": (action) => handleResultsSetPage(action.offset),
+      "results.nextPage": () => handleResultsNextPage(),
+      "results.previousPage": () => handleResultsPreviousPage(),
+      "filters.clear": () => handleFiltersClear(),
+      "tree.select": (action, meta) => handleTreeSelect(action.treeKey, meta),
+      "detail.close": (_action, meta) => handleDetailClose(meta),
+      "detail.retry": () => handleDetailRetry(),
+      "detail.saveOffline": () => handleDetailSaveOffline(),
+      "cluster.open": (action, meta) => handleClusterOpen(action.clusterId, meta),
+      "cluster.close": (_action, meta) => handleClusterClose(meta),
+      "cluster.setPage": (action) => handleClusterSetPage(action.offset),
+      "cluster.nextPage": () => handleClusterNextPage(),
+      "cluster.previousPage": () => handleClusterPreviousPage(),
+      "map.setArea": (action) => handleMapSetArea(action.area),
+    });
+  }, [controller]);
+
+  useEffect(() => {
+    const resultsStatus = findings.isError
+      ? "error"
+      : findings.data !== undefined
+        ? "ready"
+        : findings.isFetching || findings.isPending
+          ? "loading"
+          : "idle";
+    const detailStatus =
+      selectedId === null
+        ? "idle"
+        : detail.isError
+          ? "error"
+          : detail.isSuccess
+            ? detail.data === null
+              ? "not_found"
+              : "ready"
+            : "loading";
+    const clusterSnapshot =
+      cluster === null
+        ? null
+        : {
+            id: cluster.id,
+            offset: cluster.offset,
+            status: members.isError
+              ? ("error" as const)
+              : members.data !== undefined
+                ? ("ready" as const)
+                : ("loading" as const),
+            total: members.data?.total ?? null,
+            items: members.data?.items ?? [],
+            error: members.isError ? members.error.message : null,
+          };
+    controller.updateState((prev) => ({
+      ...prev,
+      mode,
+      offline: {
+        packStatus: packStatus ?? null,
+        progress,
+        error: packError,
+        planBytes,
+      },
+      location: { message: locationMessage },
+      session: { ready: session.client !== null, error: session.error },
+      results: {
+        status: resultsStatus,
+        offset: findings.data?.offset ?? offset,
+        limit: PAGE_SIZE,
+        total: findings.data?.total ?? null,
+        locatedTotal: findings.data?.locatedTotal ?? null,
+        viewportLocatedTotal: findings.data?.viewportLocatedTotal ?? null,
+        items: findings.data?.items ?? [],
+        markersCount: findings.data?.markers.length ?? 0,
+        mapAggregated: findings.data?.mapAggregated ?? false,
+        error: findings.isError ? findings.error.message : null,
+      },
+      detail: {
+        selectedId,
+        status: detailStatus,
+        tree: detail.data ?? null,
+        savedMessage:
+          detail.data != null && saved?.key === treeKey(detail.data) ? saved.text : null,
+        error: detail.isError ? detail.error.message : null,
+      },
+      cluster: clusterSnapshot,
+      map: {
+        ...prev.map,
+        viewport,
+        zoom,
+      },
+    }));
+  }, [
+    controller,
+    mode,
+    packStatus,
+    progress,
+    packError,
+    planBytes,
+    locationMessage,
+    session.client,
+    session.error,
+    findings.isError,
+    findings.error,
+    findings.data,
+    findings.isFetching,
+    findings.isPending,
+    offset,
+    selectedId,
+    detail.isError,
+    detail.error,
+    detail.isSuccess,
+    detail.data,
+    saved,
+    cluster,
+    members.isError,
+    members.error,
+    members.data,
+    viewport,
+    zoom,
+  ]);
+
   return (
     <main className="atlas" onPointerDownCapture={pressFromPointer}>
       <aside className="sidebar" aria-label="Search and tree records">
@@ -433,16 +1035,23 @@ function CityExplorer({
             for offline use.
           </p>
         </div>
-        <LocationPicker datasets={manifest.datasets} selected={dataset.id} onChange={changeCity} />
+        <LocationPicker datasets={manifest.datasets} selected={dataset.id} />
         <section className="coverage-note" aria-label="Inventory connection">
           <h2>{mode === "api" ? "Local API" : "Downloaded city"}</h2>
           <p>No automatic switch between online data and saved data.</p>
-          <button disabled={mode === "api"} onClick={() => changeMode("api")}>
+          <button
+            disabled={mode === "api"}
+            onClick={() => {
+              void controller.dispatch({ type: "mode.set", mode: "api" }, { source: "human" });
+            }}
+          >
             Use local API
           </button>{" "}
           <button
             disabled={mode === "offline" || packStatus?.state !== "ready"}
-            onClick={() => changeMode("offline")}
+            onClick={() => {
+              void controller.dispatch({ type: "mode.set", mode: "offline" }, { source: "human" });
+            }}
           >
             Use downloaded city
           </button>
@@ -461,13 +1070,12 @@ function CityExplorer({
             </p>
           )}
           <p className="small">
-            Complete city download: {number.format(offlineStore.plan(dataset).bytes)} bytes. Details
-            are saved separately.
+            Complete city download: {number.format(planBytes)} bytes. Details are saved separately.
           </p>
           <button
             disabled={!shell.ready || progress !== null}
             onClick={() => {
-              void install();
+              void controller.dispatch({ type: "offline.downloadCity" }, { source: "human" });
             }}
           >
             Download city for offline use
@@ -478,7 +1086,13 @@ function CityExplorer({
                 {progress.stage}: {number.format(progress.bytes)} / {number.format(progress.total)}{" "}
                 bytes
               </output>
-              <button onClick={() => downloading.current?.abort()}>Cancel download</button>
+              <button
+                onClick={() => {
+                  void controller.dispatch({ type: "offline.cancelDownload" }, { source: "human" });
+                }}
+              >
+                Cancel download
+              </button>
             </>
           )}
           {packError !== null && <p role="alert">{packError}</p>}
@@ -490,9 +1104,16 @@ function CityExplorer({
             client={session.client}
             datasets={manifest.datasets}
             onSearch={(q) => update({ q, tree: null })}
-            onCity={changeCity}
+            onCity={(city) => {
+              void changeCity(city);
+            }}
           />
-          <button className="location-button" onClick={locate}>
+          <button
+            className="location-button"
+            onClick={() => {
+              void controller.dispatch({ type: "location.nearMe" }, { source: "human" });
+            }}
+          >
             ⌖ Near me
           </button>
           {locationMessage !== "" && <output>{locationMessage}</output>}
@@ -512,7 +1133,12 @@ function CityExplorer({
               type="checkbox"
               checked={view.canopy}
               disabled={mode === "offline"}
-              onChange={(event) => update({ canopy: event.target.checked })}
+              onChange={(event) => {
+                void controller.dispatch(
+                  { type: "canopy.set", enabled: event.target.checked },
+                  { source: "human" },
+                );
+              }}
             />
             <span>
               Show canopy <small>Copernicus · reference year 2021 · online only</small>
@@ -520,15 +1146,13 @@ function CityExplorer({
           </label>
         </div>
         {session.error !== null && (
-          <Notice title="Records could not load" text={session.error} retry={session.retry} />
+          <Notice title="Records could not load" text={session.error} retryAction="session.retry" />
         )}
         {findings.isError && (
           <Notice
             title="The search could not complete"
             text={findings.error.message}
-            retry={() => {
-              void findings.refetch();
-            }}
+            retryAction="results.retry"
           />
         )}
         {selectedId !== null && detail.isPending && session.client !== null && (
@@ -538,9 +1162,7 @@ function CityExplorer({
           <Notice
             title="Details could not load"
             text={detail.error.message}
-            retry={() => {
-              void detail.refetch();
-            }}
+            retryAction="detail.retry"
           />
         )}
         {selectedId !== null && detail.isSuccess && detail.data === null && (
@@ -556,11 +1178,10 @@ function CityExplorer({
               tree={detail.data}
               dataset={dataset}
               takeOpener={takeOpener}
-              close={() => update({ tree: null })}
             />
             <button
               onClick={() => {
-                if (detail.data != null) void saveDetails(detail.data);
+                void controller.dispatch({ type: "detail.saveOffline" }, { source: "human" });
               }}
             >
               Save details for offline use
@@ -572,8 +1193,7 @@ function CityExplorer({
           <section aria-label="Cluster records" className="tree-detail">
             <button
               onClick={() => {
-                setCluster(null);
-                clusterTrigger.current?.focus();
+                void controller.dispatch({ type: "cluster.close" }, { source: "human" });
               }}
             >
               Close cluster records
@@ -588,13 +1208,12 @@ function CityExplorer({
             )}{" "}
             {members.data !== undefined && (
               <TreeList
+                kind="cluster"
                 label="Cluster members"
                 trees={members.data.items}
                 total={members.data.total}
                 offset={cluster.offset}
                 selected={view.tree}
-                onSelect={openRecord}
-                onPage={(next) => setCluster({ ...cluster, offset: next })}
               />
             )}
           </section>
@@ -608,7 +1227,9 @@ function CityExplorer({
           {(view.q !== "" || view.area !== null) && (
             <button
               className="text-button"
-              onClick={() => update({ q: "", area: null, tree: null })}
+              onClick={() => {
+                void controller.dispatch({ type: "filters.clear" }, { source: "human" });
+              }}
             >
               Clear filters
             </button>
@@ -625,12 +1246,11 @@ function CityExplorer({
               {number.format(findings.data.viewportLocatedTotal ?? 0)} in the current map view.
             </p>
             <TreeList
+              kind="results"
               trees={findings.data.items}
               total={findings.data.total}
               offset={findings.data.offset}
               selected={view.tree}
-              onPage={(next) => setPaging({ key: scopeKey, offset: next })}
-              onSelect={openRecord}
             />
           </>
         )}
@@ -661,13 +1281,6 @@ function CityExplorer({
           selectedTree={view.tree !== null ? (detail.data ?? null) : null}
           canopy={mode === "api" && view.canopy}
           area={view.area}
-          onSelect={openRecord}
-          onArea={(area) => update({ area, tree: null })}
-          onCluster={(item, trigger) => {
-            clusterTrigger.current = trigger;
-            clusterOrigin.current = trigger ? activation(trigger) : null;
-            setCluster({ id: item.id, request, offset: 0 });
-          }}
           onViewport={(bounds, nextZoom) => setCamera({ bounds, zoom: nextZoom })}
         />
       </Suspense>
@@ -676,22 +1289,21 @@ function CityExplorer({
 }
 
 function TreeList({
+  kind,
   trees,
   label = "Tree records",
   total,
   offset,
   selected,
-  onSelect,
-  onPage,
 }: {
+  kind: "results" | "cluster";
   trees: readonly Summary[];
   label?: string;
   total: number;
   offset: number;
   selected: string | null;
-  onSelect: (tree: Summary, source: Activation) => void;
-  onPage: (offset: number) => void;
 }) {
+  const controller = useAtlasController();
   if (total === 0)
     return (
       <p className="empty">
@@ -699,6 +1311,8 @@ function TreeList({
         are no trees here.
       </p>
     );
+  const previousAction = kind === "results" ? "results.previousPage" : "cluster.previousPage";
+  const nextAction = kind === "results" ? "results.nextPage" : "cluster.nextPage";
   return (
     <>
       <ul className="tree-list" aria-label={label}>
@@ -707,9 +1321,15 @@ function TreeList({
             <button
               id={`${label === "Tree records" ? "record" : "cluster-record"}-${summaryKey(tree)}`}
               aria-pressed={selected === summaryKey(tree)}
-              onClick={(event) =>
-                onSelect(tree, activation(event.currentTarget, event.nativeEvent))
-              }
+              onClick={(event) => {
+                void controller.dispatch(
+                  { type: "tree.select", treeKey: summaryKey(tree) },
+                  {
+                    source: "human",
+                    activation: activation(event.currentTarget, event.nativeEvent),
+                  },
+                );
+              }}
             >
               <span className="list-leaf" aria-hidden="true">
                 ⌁
@@ -730,14 +1350,24 @@ function TreeList({
         ))}
       </ul>
       <nav className="pagination" aria-label="Results pages">
-        <button disabled={offset === 0} onClick={() => onPage(Math.max(0, offset - 30))}>
+        <button
+          disabled={offset === 0}
+          onClick={() => {
+            void controller.dispatch({ type: previousAction }, { source: "human" });
+          }}
+        >
           Previous
         </button>
         <span>
           {number.format(offset + 1)}–{number.format(Math.min(offset + trees.length, total))} of{" "}
           {number.format(total)}
         </span>
-        <button disabled={offset + trees.length >= total} onClick={() => onPage(offset + 30)}>
+        <button
+          disabled={offset + trees.length >= total}
+          onClick={() => {
+            void controller.dispatch({ type: nextAction }, { source: "human" });
+          }}
+        >
           Next
         </button>
       </nav>
@@ -749,38 +1379,33 @@ function TreeDetails({
   takeOpener,
   tree,
   dataset,
-  close,
 }: {
   takeOpener: (id: string) => Activation | null;
   tree: Tree;
   dataset: Dataset;
-  close: () => void;
 }) {
+  const controller = useAtlasController();
   const selection = treeKey(tree);
   const section = useRef<HTMLElement>(null);
-  const returnTo = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const heading = document.getElementById(`detail-${selection}`);
     heading?.focus({ preventScroll: true });
     heading?.scrollIntoView({ block: "nearest", behavior: "instant" });
     const source = takeOpener(selection);
     if (section.current && source) {
-      returnTo.current = source.element;
       revealFromTrigger(section.current, source);
     }
   }, [takeOpener, selection]);
-  function closeDetails() {
-    const trigger = returnTo.current?.isConnected
-      ? returnTo.current
-      : document.getElementById(`record-${selection}`);
-    (trigger ?? document.getElementById("tree-search"))?.focus();
-    close();
-  }
   return (
     <section ref={section} className="tree-detail" aria-label="Selected tree details">
       <div className="detail-heading">
         <span className="eyebrow">INVENTORY RECORD</span>
-        <button onClick={closeDetails} aria-label="Close tree details">
+        <button
+          onClick={() => {
+            void controller.dispatch({ type: "detail.close" }, { source: "human" });
+          }}
+          aria-label="Close tree details"
+        >
           ×
         </button>
       </div>

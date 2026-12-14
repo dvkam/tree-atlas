@@ -1,11 +1,12 @@
 import type { Dataset, DatasetId } from "./domain.ts";
+import { useAtlasController } from "./interaction-api.ts";
 
 type Props = {
   datasets: readonly Dataset[];
   selected: DatasetId;
-  onChange: (dataset: Dataset) => void;
 };
-export function LocationPicker({ datasets, selected, onChange }: Props) {
+export function LocationPicker({ datasets, selected }: Props) {
+  const controller = useAtlasController();
   const countries = [...new Set(datasets.map((dataset) => dataset.country))].sort();
   return (
     <nav aria-label="Inventory locations">
@@ -15,7 +16,12 @@ export function LocationPicker({ datasets, selected, onChange }: Props) {
             <button
               key={dataset.id}
               aria-pressed={dataset.id === selected}
-              onClick={() => onChange(dataset)}
+              onClick={() => {
+                void controller.dispatch(
+                  { type: "city.select", city: dataset.id },
+                  { source: "human" },
+                );
+              }}
             >
               {dataset.city}
               <span>{dataset.country}</span>
@@ -29,7 +35,12 @@ export function LocationPicker({ datasets, selected, onChange }: Props) {
             value={selected}
             onChange={(event) => {
               const dataset = datasets.find((item) => item.id === event.target.value);
-              if (dataset !== undefined) onChange(dataset);
+              if (dataset !== undefined) {
+                void controller.dispatch(
+                  { type: "city.select", city: dataset.id },
+                  { source: "human" },
+                );
+              }
             }}
           >
             {countries.map((country) => (
