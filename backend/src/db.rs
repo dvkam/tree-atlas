@@ -64,9 +64,11 @@ impl From<anyhow::Error> for ApiError {
 }
 
 impl AtlasDb {
-    pub fn connect(database_url: &str, max_size: usize, summary_cache_cap: u64) -> Result<Self> {
-        let pg_config: tokio_postgres::Config =
-            database_url.parse().context("invalid DATABASE_URL")?;
+    pub fn connect_config(
+        pg_config: tokio_postgres::Config,
+        max_size: usize,
+        summary_cache_cap: u64,
+    ) -> Result<Self> {
         let mgr_config = ManagerConfig {
             recycling_method: RecyclingMethod::Fast,
         };
@@ -83,6 +85,12 @@ impl AtlasDb {
             summaries: Cache::builder().max_capacity(summary_cache_cap).build(),
             stats: Arc::new(DbStats::default()),
         })
+    }
+
+    pub fn connect(database_url: &str, max_size: usize, summary_cache_cap: u64) -> Result<Self> {
+        let pg_config: tokio_postgres::Config =
+            database_url.parse().context("invalid DATABASE_URL")?;
+        Self::connect_config(pg_config, max_size, summary_cache_cap)
     }
 
     pub async fn health(&self) -> Result<(String, i64)> {

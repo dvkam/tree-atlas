@@ -15,9 +15,22 @@ async fn main() -> Result<()> {
         )
         .init();
 
-    let database_url = std::env::var("DATABASE_URL").unwrap_or_else(|_| {
-        "postgres://tree_atlas:tree_atlas_dev@127.0.0.1:5432/tree_atlas".into()
-    });
+    let pg_config = if let Ok(url) = std::env::var("DATABASE_URL") {
+        url.parse::<tokio_postgres::Config>()
+            .context("invalid DATABASE_URL")?
+    } else {
+        let mut cfg = tokio_postgres::Config::new();
+        cfg.host(std::env::var("PGHOST").unwrap_or_else(|_| "127.0.0.1".into()));
+        let port: u16 = std::env::var("PGPORT")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(5432);
+        cfg.port(port);
+        cfg.user(std::env::var("PGUSER").unwrap_or_else(|_| "tree_atlas".into()));
+        cfg.password(std::env::var("PGPASSWORD").unwrap_or_else(|_| "tree_atlas_dev".into()));
+        cfg.dbname(std::env::var("PGDATABASE").unwrap_or_else(|_| "tree_atlas".into()));
+        cfg
+    };
     let bind_addr: SocketAddr = std::env::var("BIND_ADDR")
         .unwrap_or_else(|_| "127.0.0.1:8080".into())
         .parse()
@@ -38,7 +51,7 @@ async fn main() -> Result<()> {
         .filter(|s| !s.is_empty())
         .map(PathBuf::from);
 
-    let db = AtlasDb::connect(&database_url, pool_max, cache_cap)?;
+    let db = AtlasDb::connect_config(pg_config, pool_max, cache_cap)?;
     let (pg_version, active_count) = db.health().await.context("initial postgres health check")?;
     tracing::info!(
         postgres = %pg_version,
