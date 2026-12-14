@@ -115,7 +115,7 @@ test("machine client drives every core UI journey through window.treeAtlas witho
     Reflect.set(window, "recordedHumanActions", recorded);
   });
 
-  await page.getByRole("button", { name: "Canopy" }).click();
+  await page.getByRole("checkbox", { name: /Show canopy/i }).click();
   const humanActions = await page.evaluate((): unknown =>
     Reflect.get(window, "recordedHumanActions"),
   );
