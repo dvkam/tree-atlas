@@ -13,7 +13,7 @@ commands=[
  [CARBON,'clang','--','-std=c++17','-O2','-pthread','-Wall','-Wextra',f'-I{LIBPQ}/include',f'-I{ICU}/include','-c',ROOT/'src/service_runtime.cpp','-o',ROOT/'build/runtime.o'],
  [CARBON,'clang','--','-std=c++17','-O2',f'-I{ICU}/include','-c',ROOT/'unicode/normalizer.cpp','-o',ROOT/'build/normalizer.o'],
  [CARBON,'compile','--no-debug-info',f'--output={ROOT}/build/service.o',ROOT/'src/service.carbon','--',f'-I{ROOT}/src'],
- [CARBON,'link',f'--output={ROOT}/build/service',ROOT/'build/service.o','--',ROOT/'build/runtime.o',ROOT/'build/normalizer.o',f'-L{LIBPQ}/lib',f'-Wl,-rpath,{LIBPQ}/lib',f'-L{ICU}/lib',f'-Wl,-rpath,{ICU}/lib','-lmicrohttpd','-lpq','-ljson-c','-licuuc','-licudata','-lcrypto','-pthread'],
+ [CARBON,'link',f'--output={ROOT}/build/service',ROOT/'build/service.o','--',ROOT/'build/runtime.o',ROOT/'build/normalizer.o',f'-L{LIBPQ}/lib',f'-Wl,-rpath,{LIBPQ}/lib',f'-L{ICU}/lib',f'-Wl,-rpath,{ICU}/lib','-lmicrohttpd','-lpq','-ljson-c','-licuuc','-licudata','-lcrypto','-lz','-pthread'],
 ]
 results=[]
 for command in commands:

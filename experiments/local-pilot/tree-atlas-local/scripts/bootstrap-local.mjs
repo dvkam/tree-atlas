@@ -12,9 +12,14 @@ const datasets = lock.datasets.map((pin) => {
   const dataset = old.datasets.find(
     (value) => value.id === pin.id && value.release === pin.release,
   );
-  if (!dataset || dataset.sha256 !== pin.sha256 || dataset.count !== pin.count)
+  if (
+    !dataset ||
+    dataset.sha256 !== pin.sha256 ||
+    dataset.count !== pin.count ||
+    dataset.file !== pin.file
+  )
     throw Error("Frozen catalogue changed");
-  return pin;
+  return dataset;
 });
 await mkdir(resolve(root, "public/data"), { recursive: true });
 await mkdir(resolve(root, "evidence"), { recursive: true });

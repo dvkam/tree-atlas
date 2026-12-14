@@ -41,7 +41,7 @@ const resultSchema = envelopeSchema.extend({
   viewportLocatedTotal: countSchema,
   representedLocatedCount: countSchema,
   items: z.array(summarySchema).max(100),
-  markers: z.array(markerSchema).max(1000),
+  markers: z.array(markerSchema).max(1000).optional(),
   mapAggregated: z.boolean(),
   spatialReady: z.literal(true),
 });
@@ -183,6 +183,15 @@ export async function createRemoteInventorySession(
   const lanes = new Map<Lane, Operation>();
   const latestKeys = new Map<Lane, string>();
   const listeners = new Set<(error: string | null) => void>();
+  let cachedSummary: {
+    scope: string;
+    total: number;
+    locatedTotal: number;
+    viewportLocatedTotal: number;
+    representedLocatedCount: number;
+    mapAggregated: boolean;
+    markers: InventoryResult["markers"];
+  } | null = null;
   let disposed = false;
   const endpoint = (path: string) => new URL(path, base);
   async function cancelToken(operation: Operation) {
@@ -213,6 +222,7 @@ export async function createRemoteInventorySession(
     lanes.clear();
     latestKeys.clear();
     listeners.clear();
+    cachedSummary = null;
   }
   signal?.addEventListener("abort", dispose, { once: true });
   async function run(
@@ -323,7 +333,21 @@ export async function createRemoteInventorySession(
     async query(input) {
       const started = performance.now();
       const query = validatedQuery(input);
-      const raw = await run("query", "v1/query", { ...query }, query);
+      const scope = JSON.stringify([
+        dataset.id,
+        dataset.release,
+        normalizeText(query.q),
+        query.area,
+        query.viewport,
+        query.zoom,
+      ]);
+      const reuse = cachedSummary !== null && cachedSummary.scope === scope ? cachedSummary : null;
+      const raw = await run(
+        "query",
+        "v1/query",
+        reuse === null ? { ...query } : { ...query, includeMarkers: false },
+        query,
+      );
       const result = resultSchema.parse(raw);
       current("query", result.requestKey);
       checkItems(result.items, dataset);
@@ -335,38 +359,63 @@ export async function createRemoteInventorySession(
         result.items.length !== pageLength(result.total, query)
       )
         throw new Error("The local API returned inconsistent exact counts or an incomplete page.");
-      let represented = 0;
-      const markers = new Set<string>();
-      for (const marker of result.markers) {
-        if (marker.kind === "tree") {
-          checkItems([marker.tree], dataset);
-          if (marker.tree.position === null || !contains(query.viewport, marker.tree.position))
-            throw new Error("The local API returned a tree outside the map viewport.");
-          const key = `tree:${marker.tree.sourceId}`;
-          if (markers.has(key)) throw new Error("Duplicate map identity.");
-          markers.add(key);
-          represented++;
-        } else {
-          const [lon, lat] = marker.position;
-          if (
-            lon < query.viewport[0] - 1e-9 ||
-            lon > query.viewport[2] + 1e-9 ||
-            lat < query.viewport[1] - 1e-9 ||
-            lat > query.viewport[3] + 1e-9
-          )
-            throw new Error("The local API returned a cluster outside the map viewport.");
-          const key = `cluster:${marker.id}`;
-          if (markers.has(key)) throw new Error("Duplicate cluster handle.");
-          markers.add(key);
-          represented += marker.count;
+      let resolvedMarkers: InventoryResult["markers"];
+      if (reuse !== null && result.markers === undefined) {
+        if (
+          result.total !== reuse.total ||
+          result.locatedTotal !== reuse.locatedTotal ||
+          result.viewportLocatedTotal !== reuse.viewportLocatedTotal ||
+          result.representedLocatedCount !== reuse.representedLocatedCount ||
+          result.mapAggregated !== reuse.mapAggregated
+        )
+          throw new Error("The local API returned inconsistent summary counts across pages.");
+        resolvedMarkers = reuse.markers;
+      } else {
+        if (result.markers === undefined)
+          throw new Error("The local API omitted required map markers.");
+        let represented = 0;
+        const markers = new Set<string>();
+        for (const marker of result.markers) {
+          if (marker.kind === "tree") {
+            checkItems([marker.tree], dataset);
+            if (marker.tree.position === null || !contains(query.viewport, marker.tree.position))
+              throw new Error("The local API returned a tree outside the map viewport.");
+            const key = `tree:${marker.tree.sourceId}`;
+            if (markers.has(key)) throw new Error("Duplicate map identity.");
+            markers.add(key);
+            represented++;
+          } else {
+            const [lon, lat] = marker.position;
+            if (
+              lon < query.viewport[0] - 1e-9 ||
+              lon > query.viewport[2] + 1e-9 ||
+              lat < query.viewport[1] - 1e-9 ||
+              lat > query.viewport[3] + 1e-9
+            )
+              throw new Error("The local API returned a cluster outside the map viewport.");
+            const key = `cluster:${marker.id}`;
+            if (markers.has(key)) throw new Error("Duplicate cluster handle.");
+            markers.add(key);
+            represented += marker.count;
+          }
         }
+        if (represented !== result.representedLocatedCount)
+          throw new Error("The map counts do not reconcile.");
+        resolvedMarkers = result.markers;
+        cachedSummary = {
+          scope,
+          total: result.total,
+          locatedTotal: result.locatedTotal,
+          viewportLocatedTotal: result.viewportLocatedTotal,
+          representedLocatedCount: result.representedLocatedCount,
+          mapAggregated: result.mapAggregated,
+          markers: resolvedMarkers,
+        };
       }
-      if (represented !== result.representedLocatedCount)
-        throw new Error("The map counts do not reconcile.");
       const value: InventoryResult = {
         total: result.total,
         items: result.items,
-        markers: result.markers,
+        markers: resolvedMarkers,
         mapAggregated: result.mapAggregated,
         spatialReady: true,
         elapsedMs: performance.now() - started,

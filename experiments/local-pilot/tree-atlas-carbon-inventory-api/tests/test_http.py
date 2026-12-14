@@ -5,6 +5,7 @@ The optional lock/cancel fault requires WSL root peer administration.
 """
 import concurrent.futures
 import contextlib
+import gzip
 import http.client
 import json
 import os
@@ -495,6 +496,60 @@ class HttpInventoryProof(unittest.TestCase):
             self.assertIn(b' 200 ', header.split(b'\r\n', 1)[0])
             self.assertEqual(json.loads(payload)['tree']['sourceId'], source_id)
             self.assertEqual(self.stats()['cancel_acknowledged'], before)
+
+
+    def test_gzip_negotiation_and_fallback(self):
+        request = self.query(requestKey='gzip-check')
+        body = json.dumps(request).encode()
+        conn = http.client.HTTPConnection('127.0.0.1', self.port, timeout=10)
+        try:
+            conn.request('POST', '/v1/query', body, {
+                'Content-Type': 'application/json',
+                'X-Request-ID': self.issue(),
+                'Accept-Encoding': 'gzip, deflate',
+            })
+            gzip_resp = conn.getresponse()
+            gzip_raw = gzip_resp.read()
+            self.assertEqual(gzip_resp.status, 200)
+            self.assertEqual(gzip_resp.getheader('Content-Encoding'), 'gzip')
+            self.assertEqual(gzip_resp.getheader('Vary'), 'Accept-Encoding')
+            gzip_payload = json.loads(gzip.decompress(gzip_raw))
+
+            conn.request('POST', '/v1/query', body, {
+                'Content-Type': 'application/json',
+                'X-Request-ID': self.issue(),
+                'Accept-Encoding': 'gzip;q=0, identity',
+            })
+            plain_resp = conn.getresponse()
+            plain_raw = plain_resp.read()
+            self.assertEqual(plain_resp.status, 200)
+            self.assertIsNone(plain_resp.getheader('Content-Encoding'))
+            self.assertEqual(plain_resp.getheader('Vary'), 'Accept-Encoding')
+            plain_payload = json.loads(plain_raw)
+            self.assertEqual(gzip_payload, plain_payload)
+            self.assertLess(len(gzip_raw), len(plain_raw))
+
+            conn.request('GET', '/health', headers={'Accept-Encoding': 'gzip'})
+            small_resp = conn.getresponse()
+            small_raw = small_resp.read()
+            self.assertEqual(small_resp.status, 200)
+            self.assertIsNone(small_resp.getheader('Content-Encoding'))
+            self.assertEqual(json.loads(small_raw), {'ok': True})
+        finally:
+            conn.close()
+
+    def test_query_include_markers_omission_and_validation(self):
+        full_status, full_body = self.call('/v1/query', self.query(offset=25, requestKey='with-markers'))
+        slim_status, slim_body = self.call('/v1/query', self.query(offset=25, requestKey='no-markers', includeMarkers=False))
+        self.assertEqual(full_status, 200, full_body)
+        self.assertEqual(slim_status, 200, slim_body)
+        self.assertIn('markers', full_body)
+        self.assertNotIn('markers', slim_body)
+        for key in ['dataset', 'release', 'total', 'locatedTotal', 'viewportLocatedTotal', 'representedLocatedCount', 'mapAggregated', 'items']:
+            self.assertEqual(slim_body[key], full_body[key])
+        self.assertEqual(slim_body['requestKey'], 'no-markers')
+        bad_status, _ = self.call('/v1/query', self.query(includeMarkers='false'))
+        self.assertEqual(bad_status, 400)
 
 
 if __name__ == '__main__':

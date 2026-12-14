@@ -210,6 +210,12 @@ ServiceResult* inventory_execute(ServiceRequest* request,const char* primary,con
     auto run=[&](const char* sql){return inventory::sql(request,registration.state,sql,parameters,bound_term,deadline);};
     Json result=own(nullptr);
     if(op=="query"){
+      bool include_markers=true;
+      json_object* markers_flag=nullptr;
+      if(json_object_object_get_ex(doc,"includeMarkers",&markers_flag)){
+        require(markers_flag&&json_object_is_type(markers_flag,json_type_boolean));
+        include_markers=json_object_get_boolean(markers_flag);
+      }
       result=summary(request,registration.state,cluster_scope,deadline,[&]{PhaseTimer timer(query_summary_calls,query_summary_us);return run(primary);});
       auto* total=field(result.get(),"total");
       if(!total||!json_object_is_type(total,json_type_int)||json_object_get_int64(total)<0)throw Failure(503,"database");
@@ -222,11 +228,15 @@ ServiceResult* inventory_execute(ServiceRequest* request,const char* primary,con
         auto* items=field(page.get(),"items");if(!items||!json_object_is_type(items,json_type_array))throw Failure(503,"database");
         json_object_object_add(result.get(),"items",json_object_get(items));
       }
-      auto* markers=field(result.get(),"markers");
-      if(markers)for(size_t i=0;i<json_object_array_length(markers);i++){
-        auto* marker=json_object_array_get_idx(markers,i);
-        if(field(marker,"kind")&&text(marker,"kind")=="cluster"){
-          put(marker,"id",cluster_scope+":"+text(marker,"cell"));json_object_object_del(marker,"cell");
+      if(!include_markers){
+        json_object_object_del(result.get(),"markers");
+      } else {
+        auto* markers=field(result.get(),"markers");
+        if(markers)for(size_t i=0;i<json_object_array_length(markers);i++){
+          auto* marker=json_object_array_get_idx(markers,i);
+          if(field(marker,"kind")&&text(marker,"kind")=="cluster"){
+            put(marker,"id",cluster_scope+":"+text(marker,"cell"));json_object_object_del(marker,"cell");
+          }
         }
       }
     }else result=run(primary);
