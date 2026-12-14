@@ -227,6 +227,13 @@ describe("AtlasController contract and runtime behavior", () => {
     const unknown = await controller.dispatch({ type: "nonexistent.action" });
     expect(unknown).toMatchObject({ ok: false, code: "invalid_action" });
 
+    const unsupportedZoom = await controller.dispatch({
+      type: "map.setCenterZoom",
+      center: [16.3738, 48.2082],
+      zoom: 20,
+    });
+    expect(unsupportedZoom).toMatchObject({ ok: false, code: "invalid_action" });
+
     const unavailable = await controller.actions.selectCity("porto");
     expect(unavailable).toMatchObject({ ok: false, code: "action_unavailable" });
   });

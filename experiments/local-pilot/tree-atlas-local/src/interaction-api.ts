@@ -91,12 +91,12 @@ export const ATLAS_ACTION_SCHEMAS = {
   "map.setViewport": z.object({
     type: z.literal("map.setViewport"),
     bounds: boundsSchema,
-    zoom: z.number().min(0).max(24).optional(),
+    zoom: z.number().min(0).max(19).optional(),
   }),
   "map.setCenterZoom": z.object({
     type: z.literal("map.setCenterZoom"),
     center: positionSchema,
-    zoom: z.number().min(0).max(24),
+    zoom: z.number().min(0).max(19),
   }),
   "map.searchThisArea": z.object({ type: z.literal("map.searchThisArea") }),
   "map.setArea": z.object({ type: z.literal("map.setArea"), area: boundsSchema.nullable() }),
