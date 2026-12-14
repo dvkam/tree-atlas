@@ -721,14 +721,34 @@ function CityExplorer({
     return { ok: true as const };
   });
   const handleTreeSelect = useEffectEvent(
-    (selectedKey: string, meta: import("./interaction-api.ts").DispatchMeta) => {
-      const normalizedKey = selectedKey.includes(":")
-        ? selectedKey
-        : `${dataset.id}:${selectedKey}`;
+    async (selectedKey: string, meta: import("./interaction-api.ts").DispatchMeta) => {
+      const colonIndex = selectedKey.indexOf(":");
+      const targetPrefix = colonIndex >= 0 ? selectedKey.slice(0, colonIndex) : dataset.id;
+      const normalizedKey = colonIndex >= 0 ? selectedKey : `${dataset.id}:${selectedKey}`;
+      if (targetPrefix !== dataset.id) {
+        const targetCity = manifest.datasets.find((item) => item.id === targetPrefix);
+        if (targetCity === undefined) {
+          return {
+            ok: false as const,
+            code: "not_found" as const,
+            message: `Tree "${selectedKey}" belongs to unknown city "${targetPrefix}".`,
+          };
+        }
+        await navigate({
+          city: targetCity.id,
+          release: targetCity.release,
+          q: "",
+          area: null,
+          tree: normalizedKey,
+          canopy: false,
+        });
+        return { ok: true as const };
+      }
       if (meta.activation !== undefined) {
         opener.current = { id: normalizedKey, source: meta.activation };
       }
       update({ tree: normalizedKey });
+      return { ok: true as const };
     },
   );
   const handleDetailClose = useEffectEvent((meta: import("./interaction-api.ts").DispatchMeta) => {
