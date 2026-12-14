@@ -11,7 +11,7 @@ import { inventoryAt } from "./local-inventory.ts";
 import type { Bounds, Dataset, Manifest, Position, Tree } from "./domain.ts";
 import type { InventoryClient } from "./inventory-client.ts";
 import type { InventoryQuery, Summary } from "./index-format.ts";
-import { useAtlasController } from "./interaction-api.ts";
+import { createInitialSnapshot, useAtlasController } from "./interaction-api.ts";
 import type { AtlasMode, DatasetSnapshot } from "./interaction-api.ts";
 import { createRemoteInventorySession } from "./remote-inventory.ts";
 import { createOfflineInventorySession } from "./offline-client.ts";
@@ -227,11 +227,24 @@ function Explorer({
   });
 
   useEffect(() => {
-    controller.updateState((prev) => ({
-      ...prev,
-      phase,
-      view,
-    }));
+    controller.updateState((prev) => {
+      if (phase !== "ready") {
+        const empty = createInitialSnapshot();
+        return {
+          ...empty,
+          datasets: prev.datasets,
+          shell: prev.shell,
+          availableActions: prev.availableActions,
+          phase,
+          view,
+        };
+      }
+      return {
+        ...prev,
+        phase,
+        view,
+      };
+    });
   }, [controller, phase, view]);
 
   useEffect(() => {
