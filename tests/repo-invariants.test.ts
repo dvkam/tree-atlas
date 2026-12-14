@@ -3,7 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { locations } from "../src/datasets.ts";
-import { manifestSchema } from "../src/domain.ts";
+import { manifestSchema, measurementSchema, observedAtSchema } from "../src/domain.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 
@@ -170,5 +170,23 @@ describe("repository architecture and data invariants", () => {
       }
     }
     expect(broken).toEqual([]);
+  });
+
+  it("rejects implausible observedAt dates and inverted measurement ranges at the schema boundary", () => {
+    expect(observedAtSchema.safeParse("1970-01-01").success).toBe(true);
+    expect(observedAtSchema.safeParse("2023-10-19").success).toBe(true);
+    expect(observedAtSchema.safeParse("2023-10").success).toBe(true);
+    expect(observedAtSchema.safeParse("2023").success).toBe(true);
+    expect(observedAtSchema.safeParse("0202-05-01").success).toBe(false);
+    expect(observedAtSchema.safeParse("0000-01-01").success).toBe(false);
+    expect(observedAtSchema.safeParse("2023-02-30").success).toBe(false);
+    expect(observedAtSchema.safeParse("2024-05-01 trailing").success).toBe(false);
+
+    expect(measurementSchema.safeParse({ kind: "range", min: 5, max: 10, unit: "m" }).success).toBe(
+      true,
+    );
+    expect(measurementSchema.safeParse({ kind: "range", min: 10, max: 5, unit: "m" }).success).toBe(
+      false,
+    );
   });
 });
