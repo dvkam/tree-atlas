@@ -173,6 +173,16 @@ BEGIN
   UPDATE atlas.releases SET status = 'staged' WHERE dataset = d AND release = r;
 END $$;
 
+CREATE OR REPLACE FUNCTION atlas.validate_release(d text, r text) RETURNS void
+LANGUAGE plpgsql AS $$
+BEGIN
+  UPDATE atlas.releases SET status = 'validated'
+    WHERE dataset = d AND release = r AND status IN ('staged', 'validated');
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Release %.% is not staged or validated', d, r;
+  END IF;
+END $$;
+
 CREATE OR REPLACE FUNCTION atlas.activate_release(d text, r text) RETURNS void
 LANGUAGE plpgsql AS $$
 BEGIN

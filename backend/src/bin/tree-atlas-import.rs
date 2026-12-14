@@ -154,23 +154,54 @@ async fn main() -> Result<()> {
         .await
         .context("failed updating atlas.catalogue_meta")?;
 
-    let selected: Vec<&Value> = manifest
+    let mut targets: Vec<(Value, bool)> = manifest
         .datasets
         .iter()
         .filter(|d| {
             let id = d.get("id").and_then(Value::as_str).unwrap_or("");
             args.all || args.datasets.iter().any(|wanted| wanted == id)
         })
+        .map(|d| (d.clone(), true))
         .collect();
 
-    if selected.is_empty() {
+    if targets.is_empty() {
         bail!("No matching datasets found in manifest.json");
+    }
+
+    // Also include archived snapshots under `<data_dir>/releases/*/dataset.json` as validated (non-active) releases.
+    let active_keys: std::collections::HashSet<(String, String)> = targets
+        .iter()
+        .filter_map(|(d, _)| {
+            Some((
+                d.get("id")?.as_str()?.to_owned(),
+                d.get("release")?.as_str()?.to_owned(),
+            ))
+        })
+        .collect();
+    if let Ok(entries) = fs::read_dir(args.data_dir.join("releases")) {
+        for entry in entries.flatten() {
+            let meta_path = entry.path().join("dataset.json");
+            if !meta_path.is_file() {
+                continue;
+            }
+            if let Ok(bytes) = fs::read(&meta_path)
+                && let Ok(meta) = serde_json::from_slice::<Value>(&bytes)
+                && let (Some(id), Some(rel)) = (
+                    meta.get("id").and_then(Value::as_str),
+                    meta.get("release").and_then(Value::as_str),
+                )
+                && (args.all || args.datasets.iter().any(|wanted| wanted == id))
+                && !active_keys.contains(&(id.to_owned(), rel.to_owned()))
+            {
+                targets.push((meta, false));
+            }
+        }
     }
 
     let total_started = Instant::now();
     let mut imported_any = false;
 
-    for dataset_meta in selected {
+    for (dataset_meta, activate) in targets {
         let id = dataset_meta["id"].as_str().context("missing dataset.id")?;
         let release = dataset_meta["release"]
             .as_str()
@@ -199,15 +230,23 @@ async fn main() -> Result<()> {
         if let Some(row) = existing {
             let status: String = row.get(0);
             let is_active: bool = row.get(1);
-            if status == "validated" && is_active {
-                println!("SKIP {id}/{release} (already validated & active)");
+            if status == "validated" && (!activate || is_active) {
+                println!("SKIP {id}/{release} (already validated)");
                 continue;
             }
             if status == "staged" || status == "validated" {
+                let fn_name = if activate {
+                    "atlas.activate_release"
+                } else {
+                    "atlas.validate_release"
+                };
                 client
-                    .execute("SELECT atlas.activate_release($1, $2)", &[&id, &release])
+                    .execute(&format!("SELECT {fn_name}($1, $2)"), &[&id, &release])
                     .await?;
-                println!("ACTIVATED {id}/{release}");
+                println!(
+                    "{} {id}/{release}",
+                    if activate { "ACTIVATED" } else { "VALIDATED" }
+                );
                 continue;
             }
             bail!("Release {id}/{release} is in unexpected state '{status}'");
@@ -436,8 +475,13 @@ async fn main() -> Result<()> {
         .await?;
         tx.execute("SELECT atlas.finish_loading($1, $2)", &[&id, &release])
             .await?;
-        tx.execute("SELECT atlas.activate_release($1, $2)", &[&id, &release])
-            .await?;
+        if activate {
+            tx.execute("SELECT atlas.activate_release($1, $2)", &[&id, &release])
+                .await?;
+        } else {
+            tx.execute("SELECT atlas.validate_release($1, $2)", &[&id, &release])
+                .await?;
+        }
         tx.commit().await?;
 
         imported_any = true;
