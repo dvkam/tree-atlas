@@ -470,7 +470,7 @@ function CityExplorer({
   const [saved, setSaved] = useState<{ key: string; text: string } | null>(null);
   const [locationMessage, setLocationMessage] = useState("");
   function update(changes: Partial<ViewState>) {
-    navigate({ ...view, release: dataset.release, ...changes });
+    void navigate({ ...view, release: dataset.release, ...changes });
   }
   const opener = useRef<{ id: string; source: Activation } | null>(null);
   const detailReturnTo = useRef<HTMLElement | null>(null);
@@ -554,7 +554,7 @@ function CityExplorer({
     const [lon, lat] = position;
     const span = 0.0045;
     const width = span / Math.cos((lat * Math.PI) / 180);
-    navigate({
+    void navigate({
       city: place.id,
       release: place.release,
       q: "",
@@ -1104,7 +1104,9 @@ function CityExplorer({
             client={session.client}
             datasets={manifest.datasets}
             onSearch={(q) => update({ q, tree: null })}
-            onCity={changeCity}
+            onCity={(city) => {
+              void changeCity(city);
+            }}
           />
           <button
             className="location-button"
