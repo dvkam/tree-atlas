@@ -81,7 +81,10 @@ export function App() {
 
 function Explorer({ manifest, apiBase }: { manifest: Manifest; apiBase: string | null }) {
   const [view, navigate] = useView();
-  const current = manifest.datasets.find((item) => item.id === view.city);
+  const hasExplicitCity = new URLSearchParams(window.location.search).has("city");
+  const current =
+    manifest.datasets.find((item) => item.id === view.city) ??
+    (hasExplicitCity ? undefined : manifest.datasets[0]);
   const archived = view.release !== null && view.release !== current?.release;
   const archive = useQuery({
     queryKey: ["dataset-release", apiBase, view.city, view.release],
