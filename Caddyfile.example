@@ -1,0 +1,6 @@
+# Example Caddy configuration for custom-domain HTTPS deployment.
+# Replace tree-atlas.example.com with your domain and point DNS A/AAAA records to your server.
+tree-atlas.example.com {
+    encode zstd br gzip
+    reverse_proxy 127.0.0.1:8080
+}

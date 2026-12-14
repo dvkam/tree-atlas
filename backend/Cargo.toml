@@ -1,0 +1,54 @@
+[package]
+name = "tree-atlas-backend"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+
+[lib]
+name = "tree_atlas_backend"
+path = "src/lib.rs"
+
+[[bin]]
+name = "tree-atlas-server"
+path = "src/bin/tree-atlas-server.rs"
+
+[[bin]]
+name = "tree-atlas-import"
+path = "src/bin/tree-atlas-import.rs"
+
+[dependencies]
+anyhow = "1"
+axum = "0.8"
+bytes = "1"
+clap = { version = "4", features = ["derive", "env"] }
+deadpool-postgres = "0.14"
+flate2 = "1"
+futures-util = "0.3"
+hex = "0.4"
+icu_properties = "2"
+moka = { version = "0.12", features = ["future"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal"] }
+tokio-postgres = { version = "0.7", features = ["with-serde_json-1"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = [
+  "compression-br",
+  "compression-gzip",
+  "compression-zstd",
+  "cors",
+  "fs",
+  "timeout",
+  "trace",
+] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+unicode-normalization = "0.1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = 3
+strip = true
