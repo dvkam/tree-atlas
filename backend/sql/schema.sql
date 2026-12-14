@@ -11,6 +11,12 @@ CREATE TABLE IF NOT EXISTS atlas.schema_version (
 );
 INSERT INTO atlas.schema_version (version) VALUES (2) ON CONFLICT DO NOTHING;
 
+CREATE TABLE IF NOT EXISTS atlas.catalogue_meta (
+  id integer PRIMARY KEY CHECK (id = 1),
+  published_at text NOT NULL,
+  provenance text NOT NULL CHECK (provenance ~ '^provenance/[a-f0-9]{64}\.json$')
+);
+
 CREATE TABLE IF NOT EXISTS atlas.releases (
   dataset text NOT NULL CHECK (dataset ~ '^[a-z0-9-]+$'),
   release text NOT NULL CHECK (release ~ '^[a-z0-9-]+$'),

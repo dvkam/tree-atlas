@@ -50,6 +50,8 @@ struct Args {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct ManifestFile {
+    published_at: String,
+    provenance: String,
     datasets: Vec<Value>,
 }
 
@@ -140,6 +142,17 @@ async fn main() -> Result<()> {
         .with_context(|| format!("failed reading {}/manifest.json", args.data_dir.display()))?;
     let manifest: ManifestFile =
         serde_json::from_slice(&manifest_bytes).context("invalid manifest.json")?;
+
+    client
+        .execute(
+            "INSERT INTO atlas.catalogue_meta (id, published_at, provenance)
+             VALUES (1, $1, $2)
+             ON CONFLICT (id) DO UPDATE
+               SET published_at = EXCLUDED.published_at, provenance = EXCLUDED.provenance",
+            &[&manifest.published_at, &manifest.provenance],
+        )
+        .await
+        .context("failed updating atlas.catalogue_meta")?;
 
     let selected: Vec<&Value> = manifest
         .datasets

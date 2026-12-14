@@ -99,6 +99,13 @@ impl AtlasDb {
 
     pub async fn active_manifest(&self) -> Result<Value> {
         let client = self.pool.get().await.context("pool get")?;
+        let meta_row = client
+            .query_opt(
+                "SELECT published_at, provenance FROM atlas.catalogue_meta WHERE id = 1",
+                &[],
+            )
+            .await
+            .context("catalogue_meta query")?;
         let rows = client
             .query(
                 "SELECT dataset_meta FROM atlas.active_releases ORDER BY dataset",
@@ -107,8 +114,17 @@ impl AtlasDb {
             .await
             .context("active_manifest query")?;
         let datasets: Vec<Value> = rows.into_iter().map(|r| r.get(0)).collect();
+        let (published_at, provenance) = match meta_row {
+            Some(row) => (row.get::<_, String>(0), row.get::<_, String>(1)),
+            None => (
+                "1970-01-01T00:00:00.000Z".to_owned(),
+                format!("provenance/{}.json", "0".repeat(64)),
+            ),
+        };
         Ok(json!({
             "version": 1,
+            "publishedAt": published_at,
+            "provenance": provenance,
             "datasets": datasets,
         }))
     }
