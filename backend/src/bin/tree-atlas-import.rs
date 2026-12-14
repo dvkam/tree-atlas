@@ -60,7 +60,8 @@ struct ManifestFile {
 struct DescriptorFile {
     dataset: String,
     release: String,
-    details: Vec<ShardRef>,
+    details: Option<Vec<ShardRef>>,
+    trees: Option<Vec<Value>>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -300,23 +301,34 @@ async fn main() -> Result<()> {
         let mut located: i64 = 0;
         let mut buffer = String::with_capacity(512 * 1024);
 
-        for shard_ref in &descriptor.details {
-            let gz_bytes = read_checked(&args.data_dir, &shard_ref.file, &shard_ref.sha256)?;
-            let mut decoder = GzDecoder::new(&gz_bytes[..]);
-            let mut json_bytes = Vec::new();
-            decoder
-                .read_to_end(&mut json_bytes)
-                .with_context(|| format!("gzip decode failed for {}", shard_ref.file))?;
-            let shard: ShardFile = serde_json::from_slice(&json_bytes)
-                .with_context(|| format!("invalid JSON in {}", shard_ref.file))?;
-            if shard.dataset != id
-                || shard.release != release
-                || shard.trees.len() != shard_ref.count
-            {
-                bail!("Shard count/identity mismatch in {}", shard_ref.file);
+        let tree_batches: Vec<Vec<Value>> = if let Some(shards) = descriptor.details {
+            let mut batches = Vec::with_capacity(shards.len());
+            for shard_ref in &shards {
+                let gz_bytes = read_checked(&args.data_dir, &shard_ref.file, &shard_ref.sha256)?;
+                let mut decoder = GzDecoder::new(&gz_bytes[..]);
+                let mut json_bytes = Vec::new();
+                decoder
+                    .read_to_end(&mut json_bytes)
+                    .with_context(|| format!("gzip decode failed for {}", shard_ref.file))?;
+                let shard: ShardFile = serde_json::from_slice(&json_bytes)
+                    .with_context(|| format!("invalid JSON in {}", shard_ref.file))?;
+                if shard.dataset != id
+                    || shard.release != release
+                    || shard.trees.len() != shard_ref.count
+                {
+                    bail!("Shard count/identity mismatch in {}", shard_ref.file);
+                }
+                batches.push(shard.trees);
             }
+            batches
+        } else if let Some(trees) = descriptor.trees {
+            vec![trees]
+        } else {
+            bail!("Descriptor {descriptor_file} has neither 'details' nor 'trees'");
+        };
 
-            for tree in &shard.trees {
+        for batch in &tree_batches {
+            for tree in batch {
                 let source_id = tree["sourceId"].as_str().context("missing sourceId")?;
                 let position = &tree["position"];
                 let (lon, lat) = if position.is_null() {
