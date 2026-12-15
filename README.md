@@ -8,7 +8,7 @@ This is a new project by David Kaminski. It builds on the search and map work in
 
 ## Start
 
-Use Node.js 24 LTS and pnpm 11.25.0:
+Use Node.js 26 LTS (`.nvmrc`) and pnpm 12.29.0 (`packageManager`):
 
 ```sh
 git clone https://github.com/dvkam/tree-atlas.git
