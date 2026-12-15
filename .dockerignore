@@ -1,0 +1,8 @@
+# The image needs the backend sources only: no published data (900 MB), no node_modules, no
+# build output.
+*
+!backend/Cargo.toml
+!backend/Cargo.lock
+!backend/rust-toolchain.toml
+!backend/src/
+!backend/sql/

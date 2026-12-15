@@ -1,28 +1,28 @@
-# Multi-stage portable build (linux/amd64 and linux/arm64)
-FROM node:26-slim AS frontend
-WORKDIR /app
-RUN npm install -g pnpm@11
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json vite.config.ts index.html ./
-COPY scripts/check-data-budget.mjs ./scripts/check-data-budget.mjs
-COPY src ./src
-RUN pnpm install --frozen-lockfile && pnpm exec tsc --noEmit && pnpm exec vite build
+# Image with the two backend binaries: tree-atlas-server (default) and tree-atlas-import.
+#
+# - The static site is not in this image; it is still built by CI and served from GitHub Pages.
+# - Release data is not baked in. The one-shot import service mounts public/data read-only
+#   (docker-compose.yml); the server only needs PostgreSQL.
+# - Builder and runtime are both Debian 13 (trixie), so the glibc the binaries link against is
+#   the one they run on. Both base images are multi-architecture (amd64 and arm64).
+# - Digests pinned 2026-12-15. Update tag and digest together.
 
-FROM rust:1.100-slim AS backend
-WORKDIR /app/backend
-COPY backend/Cargo.toml backend/Cargo.lock* ./
-COPY backend/src ./src
+FROM rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS build
+# Use the image's toolchain as is; rust-toolchain.toml would otherwise fetch extra components.
+ENV RUSTUP_TOOLCHAIN=1.100.1 CARGO_TERM_COLOR=never
+WORKDIR /src/backend
+COPY backend/Cargo.toml backend/Cargo.lock backend/rust-toolchain.toml ./
 COPY backend/sql ./sql
-RUN cargo build --release --bin tree-atlas-server --bin tree-atlas-import
+COPY backend/src ./src
+RUN cargo build --locked --release \
+ && install -m 0755 target/release/tree-atlas-server target/release/tree-atlas-import /usr/local/bin/
 
-FROM debian:bookworm-slim AS runtime
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
-RUN useradd --system --uid 10001 --create-home app
-WORKDIR /app
-COPY --from=backend /app/backend/target/release/tree-atlas-server /usr/local/bin/tree-atlas-server
-COPY --from=backend /app/backend/target/release/tree-atlas-import /usr/local/bin/tree-atlas-import
-COPY --from=backend /app/backend/sql /app/sql
-COPY --from=frontend /app/dist /app/dist
-USER app
-ENV BIND_ADDR=0.0.0.0:8080 STATIC_DIR=/app/dist
+FROM debian:trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+COPY --from=build /usr/local/bin/tree-atlas-server /usr/local/bin/tree-atlas-import /usr/local/bin/
+# An unprivileged user without a home directory or shell.
+USER 10001:10001
+ENV BIND_ADDR=0.0.0.0:8080 LOG_FORMAT=json
 EXPOSE 8080
-ENTRYPOINT ["/usr/local/bin/tree-atlas-server"]
+HEALTHCHECK --interval=15s --timeout=5s --start-period=5s \
+  CMD ["tree-atlas-server", "--healthcheck", "--bind-addr", "127.0.0.1:8080"]
+ENTRYPOINT ["tree-atlas-server"]

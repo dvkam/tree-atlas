@@ -1,6 +1,9 @@
-# Example Caddy configuration for custom-domain HTTPS deployment.
-# Replace tree-atlas.example.com with your domain and point DNS A/AAAA records to your server.
-tree-atlas.example.com {
-    encode zstd br gzip
-    reverse_proxy 127.0.0.1:8080
+# Example Caddy front for the API on its own host name, with automatic HTTPS. The site itself
+# stays on GitHub Pages. Replace the host name and point its DNS records at this server.
+# Run the API with COMPRESSION=false (docker-compose.yml does) so responses are compressed once.
+api.tree-atlas.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8080 {
+		health_uri /api/health/live
+	}
 }
