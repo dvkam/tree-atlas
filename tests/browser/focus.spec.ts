@@ -57,6 +57,21 @@ test("focus stays on the control used or moves to the results that replaced it",
   expect(await inViewport(page, ".tree-list button")).toBe(true);
 });
 
+// Central Porto, which has records; "zzqqxx" matches none of them.
+const portoArea = "-8.62,41.145,-8.6,41.155";
+for (const action of ["Clear search", "Clear area"] as const)
+  test(`${action} on an empty result moves focus to the results that replace it`, async ({
+    page,
+  }) => {
+    await page.goto(`/?city=porto&q=zzqqxx&area=${portoArea}`);
+    await expect(page.getByRole("heading", { name: "No records match “zzqqxx”" })).toBeVisible();
+    await page.getByRole("button", { name: action }).click();
+    await expect(page).not.toHaveURL(action === "Clear search" ? /q=zzqqxx/u : /area=/u);
+    const heading = page.locator("#results-heading");
+    await expect(heading).toHaveText(/^[\d,]+ records?$/u);
+    await expect(heading).toBeFocused();
+  });
+
 test.describe("touch screen", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   test("a submitted search moves focus to the results so the keyboard closes", async ({ page }) => {

@@ -668,7 +668,15 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
             title="The map area in this link could not be read"
             tone="recovery"
             text={`“${invalid.area}” is not a map area. Results cover the whole inventory.`}
-            actions={[{ label: "Clear area", handleAction: () => update({ area: null }) }]}
+            actions={[
+              {
+                label: "Clear area",
+                handleAction: () => {
+                  update({ area: null });
+                  focusResults();
+                },
+              },
+            ]}
           />
         )}
         {invalid.tree !== undefined && (
@@ -838,7 +846,13 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
                   tone="info"
                   text="The selected area lies beyond the published records."
                   actions={[
-                    { label: "Clear area", handleAction: () => update({ area: null, tree: null }) },
+                    {
+                      label: "Clear area",
+                      handleAction: () => {
+                        update({ area: null, tree: null });
+                        focusResults();
+                      },
+                    },
                   ]}
                 />
               ) : findings.data?.total === 0 ? (
@@ -866,7 +880,10 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
                       : [
                           {
                             label: "Clear search",
-                            handleAction: () => update({ q: "", tree: null }),
+                            handleAction: () => {
+                              update({ q: "", tree: null });
+                              focusResults();
+                            },
                           },
                         ]),
                     ...(view.area === null
@@ -874,7 +891,10 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
                       : [
                           {
                             label: "Clear area",
-                            handleAction: () => update({ area: null, tree: null }),
+                            handleAction: () => {
+                              update({ area: null, tree: null });
+                              focusResults();
+                            },
                           },
                         ]),
                   ]}
