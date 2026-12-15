@@ -66,7 +66,9 @@ test("a cold map opens tree details while complete search is still downloading",
     if (selectedId === undefined) throw new Error("Selecting a map tree must update the URL.");
     expect(detailRequests).toBe(0);
     await expect(page.getByText(/Preparing complete search/u)).toBeVisible();
-    await expect(page.getByText("No matching source records.", { exact: false })).toHaveCount(0);
+    await expect(
+      page.getByText("A missing record does not mean there is no tree.", { exact: false }),
+    ).toHaveCount(0);
     await expect(page.getByRole("list", { name: "Tree records" })).toHaveCount(0);
     releaseIndex?.();
     await expect(page.getByRole("list", { name: "Tree records" })).toBeVisible();

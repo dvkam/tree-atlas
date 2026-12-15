@@ -194,7 +194,7 @@ export function InventorySearch({
             aria-controls={expanded ? "search-suggestions" : undefined}
             aria-activedescendant={activeId}
             aria-describedby="search-help"
-            placeholder="Species, street, tag or city…"
+            placeholder="Species, place, tag or city…"
             onBlur={(event) => {
               if (!root.current?.contains(event.relatedTarget)) setOpen(false);
             }}

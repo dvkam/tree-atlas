@@ -92,7 +92,11 @@ export function createDispatcher(
         throw new Error("Inventory session already initialized.");
       initializing = true;
       session = await open(request);
-      reply({ id: request.id, kind: "ready" });
+      reply(
+        session.profile === undefined
+          ? { id: request.id, kind: "ready" }
+          : { id: request.id, kind: "ready", profile: session.profile },
+      );
       if (session.spatialReady === undefined) spatial = true;
       void Promise.resolve(session.spatialReady).then(
         () => {

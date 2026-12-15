@@ -510,10 +510,6 @@ h1 em {
 .tree-detail > .small {
   margin-top: 9px;
 }
-.empty {
-  color: var(--color-text-secondary);
-  padding: 20px 0;
-}
 .source-footer {
   margin-top: 24px;
   padding-top: 16px;

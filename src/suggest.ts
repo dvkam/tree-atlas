@@ -6,6 +6,8 @@ export type Suggestion = { text: string; field: SuggestionField };
 const TAG = 1;
 const SPECIES = 2;
 const LOCATION = 4;
+/** The bit each kind of field sets in `SuggestionStats.fields`. */
+export const fieldBits = { tag: TAG, species: SPECIES, location: LOCATION } as const;
 export const maxSuggestions = 8;
 
 /**

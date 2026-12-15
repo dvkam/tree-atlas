@@ -16,6 +16,8 @@ import { createInventorySession } from "./inventory-client.ts";
 import type { InventoryClient } from "./inventory-client.ts";
 import type { InventoryQuery, MapGroup, Summary } from "./index-format.ts";
 import { releaseDataset, treeDataset, useView, viewParams } from "./navigation.ts";
+import { normalizeText } from "./normalize-text.ts";
+import { searchHelp } from "./search-profile.ts";
 import type { InvalidLink, Navigate, ViewState } from "./navigation.ts";
 
 const dataBase = new URL("data/", document.baseURI).href;
@@ -575,8 +577,12 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
         : findings.data?.spatialReady === false && session.spatialError === null
           ? "All records are searchable. The map is not filtered by your search yet."
           : null;
-  const searchHelp =
-    "Search recorded species, street labels or tree tags. Full address and landmark search is not included.";
+  const helpText = searchHelp(
+    session.client?.profile,
+    dataset.city,
+    dataset.count,
+    new Set(manifest.datasets.map((item) => normalizeText(item.city))),
+  );
   // One polite live region for search state. Map movement keeps the text, so it is not re-read.
   const searchStatus =
     session.error !== null
@@ -664,7 +670,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
               if (window.matchMedia("(pointer: coarse)").matches) focusResults();
             }}
             onCity={changeCity}
-            help={searchNote ?? searchHelp}
+            help={searchNote ?? helpText}
             busy={searchNote !== null}
           />
           <button className="location-button" onClick={locate}>
@@ -782,6 +788,40 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
                     { label: "Clear area", handleAction: () => update({ area: null, tree: null }) },
                   ]}
                 />
+              ) : findings.data?.total === 0 ? (
+                <Notice
+                  title={
+                    view.q !== ""
+                      ? `No records match “${view.q}”`
+                      : activeGroup === null && view.area !== null
+                        ? "No records in this area"
+                        : "No records"
+                  }
+                  tone="info"
+                  text={`${
+                    view.q === ""
+                      ? ""
+                      : "Search looks in species, place names and tags, not addresses or landmarks. To explore a place, move the map and choose Search this area. "
+                  }A missing record does not mean there is no tree.`}
+                  actions={[
+                    ...(view.q === ""
+                      ? []
+                      : [
+                          {
+                            label: "Clear search",
+                            handleAction: () => update({ q: "", tree: null }),
+                          },
+                        ]),
+                    ...(view.area === null
+                      ? []
+                      : [
+                          {
+                            label: "Clear area",
+                            handleAction: () => update({ area: null, tree: null }),
+                          },
+                        ]),
+                  ]}
+                />
               ) : (
                 findings.data !== undefined && (
                   <TreeList
@@ -897,13 +937,6 @@ function TreeList({
   onSelect: (tree: Summary, source: Activation) => void;
   onPage: (offset: number) => void;
 }) {
-  if (total === 0)
-    return (
-      <p className="empty">
-        No matching source records. Try another term or clear the filters. This does not mean there
-        are no trees here.
-      </p>
-    );
   return (
     <>
       <ul className="tree-list" aria-label="Tree records">

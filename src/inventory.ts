@@ -6,6 +6,8 @@ import { contains, releaseSchema } from "./domain.ts";
 import type { Bounds, Dataset, Tree } from "./domain.ts";
 import { normalizeText } from "./normalize-text.ts";
 import { rankSuggestions, suggestionStats } from "./suggest.ts";
+import { searchProfile } from "./search-profile.ts";
+import type { SearchProfile } from "./search-profile.ts";
 import { splitOverlapping } from "./map-groups.ts";
 import type { LocatedRow } from "./map-groups.ts";
 import type { Suggestion } from "./suggest.ts";
@@ -24,6 +26,8 @@ import type {
 export interface InventorySession {
   query(query: InventoryQuery): InventoryResult;
   suggest(text: string): Suggestion[];
+  /** What text search can match in this release, with examples present in it. */
+  profile?: SearchProfile;
   detail(sourceId: string): Promise<Tree | null>;
   dispose(): void;
   spatialReady?: Promise<void>;
@@ -151,7 +155,7 @@ export const filterCacheEntries = 3;
 /** Bounds retained cluster points; the newest filter is always kept, whatever its size. */
 export const filterCachePoints = 1_400_000;
 
-type Engine = InventorySession & { invalidateSpatial(): void };
+type Engine = InventorySession & { invalidateSpatial(): void; profile: SearchProfile };
 function engine(
   index: CompactIndex,
   readDetail: (sourceId: string) => Promise<Tree | null>,
@@ -161,6 +165,7 @@ function engine(
   const normalized = index.strings.map(normalizeText);
   const ids = index.rows.map((row) => normalizeText(row[0]));
   const stats = suggestionStats(normalized, index.rows);
+  const profile = searchProfile(index.strings, index.rows, stats);
   const cache = new Map<string, Filtered>();
   function open() {
     controller.signal.throwIfAborted();
@@ -337,6 +342,7 @@ function engine(
       open();
       return rankSuggestions(index.strings, normalized, stats, normalizeText(text));
     },
+    profile,
     detail(sourceId) {
       open();
       return readDetail(sourceId);
@@ -578,6 +584,7 @@ export async function loadInventory(
         };
       },
       suggest: (text) => active.suggest(text),
+      profile: active.profile,
       detail: readDetail,
       dispose: () => active.dispose(),
       spatialReady,
