@@ -589,7 +589,7 @@ h1 em {
   position: absolute;
   top: 20px;
   left: 50%;
-  transform: translateX(-50%);
+  translate: -50% 0;
   z-index: var(--layer-map-controls);
   box-shadow: var(--shadow-1);
   white-space: nowrap;
@@ -742,12 +742,6 @@ h1 em {
   .about-link:hover {
     text-decoration: underline;
   }
-  button:active:not(:focus-visible) {
-    transform: scale(0.97);
-  }
-  .area-button:active:not(:focus-visible) {
-    transform: translateX(-50%) scale(0.97);
-  }
 }
 @media (max-width: 1000px) {
   .atlas {
@@ -757,7 +751,7 @@ h1 em {
     padding: 24px 20px;
   }
   .masthead {
-    padding: 0 22px;
+    padding: 0 max(22px, env(safe-area-inset-right)) 0 max(22px, env(safe-area-inset-left));
   }
   .map-key {
     column-gap: var(--space-3);
@@ -842,11 +836,8 @@ h1 em {
     animation: none !important;
     transition: none !important;
   }
-  button:active:not(:focus-visible) {
-    transform: none;
-  }
-  .area-button:active:not(:focus-visible) {
-    transform: translateX(-50%);
+  button:active:not(:focus-visible, :disabled) {
+    scale: none;
   }
 }
 .leaflet-marker-icon.inventory-cluster {
@@ -944,7 +935,7 @@ h1 em {
   position: absolute;
   bottom: 73px;
   left: 50%;
-  transform: translateX(-50%);
+  translate: -50% 0;
   z-index: var(--layer-map-hint);
   width: max-content;
   max-width: calc(100% - 32px);
@@ -982,8 +973,31 @@ h1 em {
 .tree-tooltip > span {
   display: block;
 }
+/*
+ * Press feedback, for touch as well as mouse: a 3 % scale from the pointer, 120 ms strong ease-out,
+ * and a darker fill that also shows with reduced motion. Rows and suggestion options are wide and
+ * used many times in a row, so they only change colour.
+ */
 button {
   transform-origin: var(--press-x, 0px) var(--press-y, 0px);
+  transition: scale var(--motion-press-duration) var(--ease-out);
+}
+button:active:not(:focus-visible, :disabled) {
+  scale: 0.97;
+  background-color: var(--color-surface-hover);
+}
+button.primary:active:not(:disabled),
+.search-row button:active:not(:disabled) {
+  background-color: var(--color-action-hover);
+}
+.tree-list button,
+.suggestions button {
+  transition: none;
+}
+.tree-list button:active:not(:focus-visible),
+.suggestions button:active:not(:focus-visible) {
+  scale: none;
+  background-color: var(--color-surface-hover);
 }
 .suggestions,
 .trigger-reveal,
