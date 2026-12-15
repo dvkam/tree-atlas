@@ -16,8 +16,8 @@
     "test:e2e": "playwright test",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test",
     "data:download": "node scripts/download-all-sources.mjs",
-    "data:prepare": "tsx scripts/prepare.ts",
-    "benchmark": "tsx scripts/benchmark.ts"
+    "data:prepare": "node scripts/prepare.ts",
+    "benchmark": "node scripts/benchmark.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "5.104.5",
@@ -42,7 +42,6 @@
     "oxlint": "1.89.0",
     "oxlint-tsgolint": "7.0.2005",
     "proj4": "2.22.0",
-    "tsx": "4.23.15",
     "typescript": "7.0.2",
     "vite": "8.3.5",
     "vitest": "5.0.5"

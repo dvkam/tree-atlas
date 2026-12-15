@@ -14,7 +14,6 @@ import { releaseSchema } from "../src/domain.ts";
 
 const run = promisify(execFile);
 const script = fileURLToPath(new URL("../scripts/prepare.ts", import.meta.url));
-const loader = import.meta.resolve("tsx");
 const workspaces: string[] = [];
 const digest = (text: string) => createHash("sha256").update(text).digest("hex");
 const manifestShape = z.object({
@@ -100,7 +99,7 @@ async function fixture() {
   return { cwd, rawRoot, sources, save };
 }
 async function prepare(cwd: string, options: string[] = []) {
-  return run(process.execPath, ["--import", loader, script, ...options], { cwd, timeout: 20_000 });
+  return run(process.execPath, [script, ...options], { cwd, timeout: 20_000 });
 }
 async function manifest(cwd: string) {
   return manifestShape.parse(
