@@ -8,6 +8,7 @@ import {
   treeKey,
 } from "./domain.ts";
 import type { Bounds, Dataset, Tree } from "./domain.ts";
+import { maxMapZoom } from "./index-format.ts";
 import type { MapItem } from "./index-format.ts";
 import { assetSchema } from "./index-format.ts";
 import { readVerifiedAsset } from "./verified-asset.ts";
@@ -202,7 +203,8 @@ export async function openProgressiveMap(
               Math.max(bounds[1], Math.min(bounds[3], node.position[1])),
             ],
             count: node.count,
-            zoom: Math.min(20, Math.floor(zoom) + 2),
+            zoom: Math.min(maxMapZoom, Math.floor(zoom) + 2),
+            members: false,
           });
       }
       return markers;

@@ -6,8 +6,10 @@ import { contains, releaseSchema } from "./domain.ts";
 import type { Bounds, Dataset, Tree } from "./domain.ts";
 import { normalizeText } from "./normalize-text.ts";
 import { rankSuggestions, suggestionStats } from "./suggest.ts";
+import { splitOverlapping } from "./map-groups.ts";
+import type { LocatedRow } from "./map-groups.ts";
 import type { Suggestion } from "./suggest.ts";
-import { compactIndexSchema, indexDescriptorSchema } from "./index-format.ts";
+import { compactIndexSchema, indexDescriptorSchema, maxMapZoom } from "./index-format.ts";
 import { inventoryQuerySchema } from "./inventory-protocol.ts";
 import type {
   CompactIndex,
@@ -138,6 +140,12 @@ type Filtered = {
   clusters: Supercluster<PointProperties, ClusterProperties>;
   points: number;
 };
+/**
+ * 70 px on screen (radius 70 of a 256-unit tile): 44 px badges rarely touch (measured over
+ * Vienna and Berlin, zoom 11-19). Clusters stop at the closest map zoom; one that is still
+ * grouped there lists its records instead of zooming.
+ */
+export const clusterOptions = { maxZoom: maxMapZoom, radius: 70, extent: 256 } as const;
 /** Recent filters and their cluster indexes. Returning to a previous search reuses them. */
 export const filterCacheEntries = 3;
 /** Bounds retained cluster points; the newest filter is always kept, whatever its size. */
@@ -202,10 +210,7 @@ function engine(
           properties: { row: i },
         });
     }
-    const clusters = new Supercluster<PointProperties, ClusterProperties>({
-      maxZoom: 20,
-      radius: 60,
-    });
+    const clusters = new Supercluster<PointProperties, ClusterProperties>(clusterOptions);
     clusters.load(points);
     const entry = { rows, clusters, points: points.length };
     cache.set(key, entry);
@@ -224,35 +229,92 @@ function engine(
       open();
       const started = performance.now();
       const query = inventoryQuerySchema.parse(input);
-      const { rows: filtered, clusters } = filter(normalizeText(query.q), query.area);
-      let zoom = Math.min(20, Math.floor(query.zoom));
-      let features = clusters.getClusters(query.viewport, zoom);
+      const { rows: matches, clusters } = filter(normalizeText(query.q), query.area);
+      const leaves = (id: number): LocatedRow[] =>
+        clusters.getLeaves(id, Infinity).map((leaf) => ({
+          row: leaf.properties.row,
+          lon: leaf.geometry.coordinates[0] ?? 0,
+          lat: leaf.geometry.coordinates[1] ?? 0,
+        }));
+      let filtered = matches;
+      const group = query.group;
+      if (group != null) {
+        let rows: number[] | undefined;
+        try {
+          const members = leaves(group.id);
+          rows =
+            group.part === null
+              ? members.map((member) => member.row)
+              : splitOverlapping(members).find((part) => part.rows[0] === group.part)?.rows;
+        } catch {
+          rows = undefined;
+        }
+        if (rows === undefined)
+          throw new Error("This map group is no longer available. Show all results to continue.");
+        filtered = Uint32Array.from(rows).sort();
+      }
+      let zoom = Math.min(maxMapZoom, Math.floor(query.zoom));
+      const visible = (level: number) =>
+        query.viewport === null ? [] : clusters.getClusters(query.viewport, level);
+      let features = visible(zoom);
       while (features.length > 1000 && zoom > 0) {
         zoom--;
-        features = clusters.getClusters(query.viewport, zoom);
+        features = visible(zoom);
       }
-      // The bounded world has <1000 radius-60 clusters at zoom zero. Fail explicitly if that invariant changes.
+      // The bounded world has <1000 radius-70 clusters at zoom zero. Fail explicitly if that invariant changes.
       if (features.length > 1000)
         throw new Error("Map density exceeds the display budget. Narrow the search area.");
-      let mapAggregated = zoom < Math.floor(query.zoom);
-      const markers: MapItem[] = features.map((feature) => {
-        if ("cluster" in feature.properties) {
-          const [lon, lat] = feature.geometry.coordinates;
-          if (lon === undefined || lat === undefined) throw new Error("Invalid cluster position.");
-          const expansion = clusters.getClusterExpansionZoom(feature.properties.cluster_id);
-          if (expansion > 20) mapAggregated = true;
-          return {
-            kind: "cluster",
-            id: feature.properties.cluster_id,
-            position: [lon, lat],
-            count: feature.properties.point_count,
-            zoom: Math.min(20, expansion),
-          };
-        }
-        const row = index.rows[feature.properties.row];
+      let mapAggregated = zoom < Math.min(maxMapZoom, Math.floor(query.zoom));
+      let budget = 1000 - features.length;
+      const markers: MapItem[] = [];
+      const tree = (i: number): MapItem => {
+        const row = index.rows[i];
         if (!row) throw new Error("Invalid cluster record.");
         return { kind: "tree", tree: summary(index, row) };
-      });
+      };
+      for (const feature of features) {
+        if (!("cluster" in feature.properties)) {
+          markers.push(tree(feature.properties.row));
+          continue;
+        }
+        const [lon, lat] = feature.geometry.coordinates;
+        if (lon === undefined || lat === undefined) throw new Error("Invalid cluster position.");
+        const id = feature.properties.cluster_id;
+        const expansion = clusters.getClusterExpansionZoom(id);
+        const members = expansion > maxMapZoom;
+        const parts = members && zoom === maxMapZoom ? splitOverlapping(leaves(id)) : [];
+        // At the closest zoom, show records that do not overlap as dots; group only those that do.
+        if (parts.length > 1 && parts.length - 1 <= budget) {
+          budget -= parts.length - 1;
+          for (const part of parts) {
+            const first = part.rows[0];
+            if (first === undefined) continue;
+            if (part.rows.length === 1) markers.push(tree(first));
+            else
+              markers.push({
+                kind: "cluster",
+                id,
+                position: [part.lon, part.lat],
+                count: part.rows.length,
+                zoom: maxMapZoom,
+                members: true,
+                part: first,
+              });
+          }
+          if (parts.some((part) => part.rows.length > 1)) mapAggregated = true;
+          continue;
+        }
+        if (members) mapAggregated = true;
+        markers.push({
+          kind: "cluster",
+          id,
+          position: [lon, lat],
+          count: feature.properties.point_count,
+          zoom: Math.min(maxMapZoom, expansion),
+          members,
+          part: null,
+        });
+      }
       const items: Summary[] = [];
       for (const i of filtered.subarray(query.offset, query.offset + query.limit)) {
         const row = index.rows[i];

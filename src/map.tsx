@@ -3,7 +3,9 @@ import type { Activation } from "./trigger-motion.ts";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import L from "leaflet";
 import type { Bounds, Dataset } from "./domain.ts";
-import type { MapItem, Summary } from "./index-format.ts";
+import { maxMapZoom } from "./index-format.ts";
+import type { MapGroup, MapItem, Summary } from "./index-format.ts";
+import { normalizeViewport } from "./viewport.ts";
 
 import "leaflet/dist/leaflet.css";
 
@@ -18,8 +20,11 @@ type Props = {
   canopy: boolean;
   area: Bounds | null;
   onSelect: (tree: Summary, source: Activation) => void;
-  onViewport: (bounds: Bounds, zoom: number) => void;
+  /** Null bounds: the view shows no part of the world. */
+  onViewport: (bounds: Bounds | null, zoom: number) => void;
   onArea: (bounds: Bounds) => void;
+  /** Lists records that stay grouped at the closest zoom. */
+  onGroup: (group: MapGroup) => void;
 };
 
 export function TreeMap({
@@ -35,6 +40,7 @@ export function TreeMap({
   onSelect,
   onArea,
   onViewport,
+  onGroup,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -43,7 +49,7 @@ export function TreeMap({
   const [basemapError, setBasemapError] = useState(false);
   const select = useEffectEvent(onSelect);
   const reportViewport = useEffectEvent(onViewport);
-  const commitArea = useEffectEvent(onArea);
+  const listGroup = useEffectEvent(onGroup);
   const [mapMessage, setMapMessage] = useState("");
   const areaKey = area?.join(",") ?? "";
 
@@ -53,7 +59,7 @@ export function TreeMap({
       preferCanvas: true,
       scrollWheelZoom: true,
       zoomControl: true,
-      maxZoom: 19,
+      maxZoom: maxMapZoom,
       worldCopyJump: true,
     }).setView([48.207, 16.394], 15);
     mapRef.current = map;
@@ -65,7 +71,7 @@ export function TreeMap({
     const basemap = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      maxZoom: 19,
+      maxZoom: maxMapZoom,
     });
     basemap.on("loading", () => setBasemapError(false));
     basemap.on("tileerror", () => setBasemapError(true));
@@ -136,28 +142,31 @@ export function TreeMap({
         const label = document.createElement("span");
         label.className = "cluster-count";
         label.textContent = compact.format(item.count);
+        const name = item.members
+          ? `${item.count.toLocaleString("en")} records too close to separate; list them`
+          : `${item.count.toLocaleString("en")} records; zoom in`;
         const marker = L.marker([item.position[1], item.position[0]], {
           icon: L.divIcon({
-            className: "inventory-cluster",
+            className: item.members ? "inventory-cluster inventory-group" : "inventory-cluster",
             html: label,
             iconSize: [44, 44],
             iconAnchor: [22, 22],
           }),
-          title: `${item.count.toLocaleString("en")} records; zoom in`,
+          title: name,
           keyboard: true,
         }).addTo(map);
-        marker
-          .getElement()
-          ?.setAttribute("aria-label", `${item.count.toLocaleString("en")} records; zoom in`);
+        marker.getElement()?.setAttribute("aria-label", name);
         marker.on("click", () => {
-          const nextZoom = Math.min(19, Math.max(map.getZoom() + 1, item.zoom));
-          map.setView([item.position[1], item.position[0]], nextZoom, { animate: false });
-          if (nextZoom === 19) {
-            setMapMessage(
-              "At the closest map scale, some records share a position. The result list provides their individual details.",
-            );
-            commitArea(viewportBounds(map));
+          const position: L.LatLngTuple = [item.position[1], item.position[0]];
+          if (item.members) {
+            // No zoom separates these records. List exactly them; keep the search area.
+            if (map.getZoom() < maxMapZoom) map.setView(position, maxMapZoom, { animate: false });
+            listGroup({ id: item.id, part: item.part ?? null });
+            return;
           }
+          map.setView(position, Math.min(maxMapZoom, Math.max(map.getZoom() + 1, item.zoom)), {
+            animate: false,
+          });
         });
         layers.set(key, marker);
         continue;
@@ -226,10 +235,11 @@ export function TreeMap({
   }, [canopy]);
 
   function searchArea() {
-    const bounds = mapRef.current?.getBounds();
-    if (bounds === undefined) return;
     const map = mapRef.current;
-    if (map !== null) onArea(viewportBounds(map));
+    if (map === null) return;
+    const bounds = viewportBounds(map);
+    if (bounds === null) setMapMessage("Move the map back over the world to search an area.");
+    else onArea(bounds);
   }
 
   return (
@@ -269,7 +279,11 @@ export function TreeMap({
         <p className="cluster-hint">Unfiltered map · groups may extend beyond the view</p>
       )}
       {!loading && !preview && aggregated && (
-        <p className="cluster-hint">Grouped records · zoom in to explore</p>
+        <p className="cluster-hint">
+          {markers.some((item) => item.kind === "cluster" && item.members)
+            ? "Records too close to separate are grouped · select a group to list them"
+            : "Grouped records · zoom in to explore"}
+        </p>
       )}
       {mapMessage !== "" && (
         <p className="map-message" aria-live="polite">
@@ -287,12 +301,12 @@ export function TreeMap({
   );
 }
 
-function viewportBounds(map: L.Map): Bounds {
+function viewportBounds(map: L.Map): Bounds | null {
   const bounds = map.getBounds();
-  return [
-    Math.max(-180, bounds.getWest()),
-    Math.max(-85, bounds.getSouth()),
-    Math.min(180, bounds.getEast()),
-    Math.min(85, bounds.getNorth()),
-  ];
+  return normalizeViewport(
+    bounds.getWest(),
+    bounds.getSouth(),
+    bounds.getEast(),
+    bounds.getNorth(),
+  );
 }

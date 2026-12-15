@@ -11,7 +11,7 @@ import { inventoryAt } from "./local-inventory.ts";
 import type { Bounds, Dataset, Manifest, Tree } from "./domain.ts";
 import { createInventorySession } from "./inventory-client.ts";
 import type { InventoryClient } from "./inventory-client.ts";
-import type { InventoryQuery, Summary } from "./index-format.ts";
+import type { InventoryQuery, MapGroup, Summary } from "./index-format.ts";
 import { useView } from "./navigation.ts";
 import type { ViewState } from "./navigation.ts";
 
@@ -180,9 +180,17 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
   const preview = useProgressiveMap(dataBase, dataset);
   const [handoff, setHandoff] = useState<string | null>(null);
   const scopeKey = `${datasetKey(dataset)}:${view.q}:${view.area?.join(",") ?? ""}`;
-  const [paging, setPaging] = useState({ key: scopeKey, offset: 0 });
-  const offset = paging.key === scopeKey ? paging.offset : 0;
-  const [camera, setCamera] = useState<{ key: string; bounds: Bounds; zoom: number } | null>(null);
+  // Records of one map group that no zoom separates. Not part of the link (see docs/ui-components.md).
+  const [group, setGroup] = useState<{ scope: string; group: MapGroup } | null>(null);
+  const activeGroup = group?.scope === scopeKey ? group.group : null;
+  const listKey = `${scopeKey}:${activeGroup === null ? "" : `${activeGroup.id}.${activeGroup.part ?? ""}`}`;
+  const [paging, setPaging] = useState({ key: listKey, offset: 0 });
+  const offset = paging.key === listKey ? paging.offset : 0;
+  const [camera, setCamera] = useState<{
+    key: string;
+    bounds: Bounds | null;
+    zoom: number;
+  } | null>(null);
   const viewport =
     camera?.key === datasetKey(dataset) ? camera.bounds : (dataset.viewBounds ?? dataset.bounds);
   const zoom = camera?.key === datasetKey(dataset) ? camera.zoom : 11;
@@ -190,7 +198,7 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
     queryKey: ["progressive-map", preview.key, viewport, zoom],
     queryFn: ({ signal }) => {
       if (preview.client === null) throw new Error("Map data is not ready.");
-      return preview.client.query(viewport, zoom, signal);
+      return viewport === null ? [] : preview.client.query(viewport, zoom, signal);
     },
     enabled: preview.client !== null && handoff !== preview.key,
     gcTime: 0,
@@ -204,12 +212,20 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
     previewQuery.data !== undefined ||
     handoff === preview.key;
   const session = useInventory(dataset, canStartSearch);
-  const request: InventoryQuery = { q: view.q, area: view.area, viewport, zoom, offset, limit: 30 };
+  const request: InventoryQuery = {
+    q: view.q,
+    area: view.area,
+    viewport,
+    zoom,
+    offset,
+    limit: 30,
+    group: activeGroup,
+  };
   const findings = useQuery({
     queryKey: [
       "inventory-query",
       session.key,
-      scopeKey,
+      listKey,
       offset,
       viewport,
       zoom,
@@ -220,7 +236,7 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
       return { ...(await session.client.query(request, signal)), offset };
     },
     placeholderData: (previous, previousQuery) =>
-      previousQuery?.queryKey[1] === session.key && previousQuery.queryKey[2] === scopeKey
+      previousQuery?.queryKey[1] === session.key && previousQuery.queryKey[2] === listKey
         ? previous
         : undefined,
     enabled: session.client !== null && (view.area === null || session.spatialRevision > 0),
@@ -253,6 +269,10 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
       (session.client !== null || preview.client?.detail(selectedId) != null),
   });
   const [locationMessage, setLocationMessage] = useState("");
+  /** Moves focus to the results heading once the list that replaced the activator renders. */
+  function focusResults() {
+    requestAnimationFrame(() => document.getElementById("results-heading")?.focus());
+  }
   const outsideCoverage =
     view.area !== null &&
     (view.area[2] < dataset.bounds[0] ||
@@ -483,10 +503,10 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
               />
             )}
             <div className="results-heading">
-              <h2>
+              <h2 id="results-heading" tabIndex={-1}>
                 {findings.data === undefined
                   ? "Searching…"
-                  : `${number.format(findings.data.total)} records`}
+                  : `${number.format(findings.data.total)} records${activeGroup === null ? "" : " at this map spot"}`}
               </h2>
               {(view.q !== "" || view.area !== null) && (
                 <button
@@ -498,11 +518,24 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
               )}
             </div>
             <p className="small result-scope">
-              {view.area === null
-                ? "Across this published inventory"
-                : "Inside your selected map area"}
+              {activeGroup !== null
+                ? "Grouped on the map: no closer zoom separates them"
+                : view.area === null
+                  ? "Across this published inventory"
+                  : "Inside your selected map area"}
               {view.q !== "" ? ` · “${view.q}”` : ""}
             </p>
+            {activeGroup !== null && (
+              <button
+                className="text-button"
+                onClick={() => {
+                  setGroup(null);
+                  focusResults();
+                }}
+              >
+                Show all results
+              </button>
+            )}
             {outsideCoverage ? (
               <Notice
                 title="Outside this inventory’s extent"
@@ -515,7 +548,7 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
                   total={findings.data.total}
                   offset={findings.data.offset}
                   selected={view.tree}
-                  onPage={(next) => setPaging({ key: scopeKey, offset: next })}
+                  onPage={(next) => setPaging({ key: listKey, offset: next })}
                   onSelect={openRecord}
                 />
               )
@@ -578,6 +611,10 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
           onViewport={(bounds, nextZoom) =>
             setCamera({ key: datasetKey(dataset), bounds, zoom: nextZoom })
           }
+          onGroup={(next) => {
+            setGroup({ scope: scopeKey, group: next });
+            focusResults();
+          }}
         />
       </Suspense>
     </main>

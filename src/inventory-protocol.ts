@@ -5,10 +5,14 @@ const requestId = z.number().int().nonnegative();
 export const inventoryQuerySchema = z.object({
   q: z.string().max(500),
   area: boundsSchema.nullable(),
-  viewport: boundsSchema,
+  viewport: boundsSchema.nullable(),
   zoom: z.number().finite().min(0).max(24),
   offset: z.number().int().nonnegative(),
   limit: z.number().int().min(1).max(100),
+  group: z
+    .object({ id: z.number().int().nonnegative(), part: z.number().int().nonnegative().nullable() })
+    .nullable()
+    .optional(),
 });
 export const inventoryRequestSchema = z.discriminatedUnion("kind", [
   z.object({ id: requestId, kind: z.literal("init"), base: z.url(), dataset: datasetSchema }),
@@ -43,6 +47,8 @@ const resultSchema = z.object({
           position: positionSchema,
           count: z.number().int().positive(),
           zoom: z.number(),
+          members: z.boolean(),
+          part: z.number().int().nonnegative().nullable().optional(),
         }),
       ]),
     )
