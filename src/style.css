@@ -58,7 +58,7 @@ p {
   margin: 0;
 }
 button:disabled {
-  cursor: wait;
+  cursor: not-allowed;
   opacity: 0.65;
 }
 .masthead {
@@ -512,6 +512,18 @@ h1 em {
   white-space: nowrap;
   background: var(--color-surface);
 }
+.extent-button {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 500;
+  box-shadow: 0 2px 12px #233f3324;
+  border-color: #b8c3b2;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  background: var(--color-surface);
+}
 .area-button span {
   padding-left: 10px;
 }
@@ -716,6 +728,10 @@ h1 em {
   .area-button {
     top: 14px;
   }
+  .extent-button {
+    top: 64px;
+    right: 14px;
+  }
   .leaflet-control-zoom {
     margin: 14px !important;
   }
@@ -877,35 +893,17 @@ h1 em {
 .tree-tooltip > span {
   display: block;
 }
-.leaflet-tooltip-left {
-  --reveal-x: 100%;
-  --reveal-y: 50%;
-}
-.leaflet-tooltip-right {
-  --reveal-x: 0%;
-  --reveal-y: 50%;
-}
-.leaflet-tooltip-top {
-  --reveal-x: 50%;
-  --reveal-y: 100%;
-}
-.leaflet-tooltip-bottom {
-  --reveal-x: 50%;
-  --reveal-y: 0%;
-}
 button {
   transform-origin: var(--press-x, 0px) var(--press-y, 0px);
 }
 .suggestions,
 .trigger-reveal,
-.tree-tooltip > span,
 details[open] > .source-notes-body {
   transform-origin: var(--reveal-x, 0%) var(--reveal-y, 0%);
 }
 @media (prefers-reduced-motion: no-preference) {
   .suggestions,
   .trigger-reveal,
-  .tree-tooltip > span,
   details[open] > .source-notes-body {
     animation: atlas-reveal var(--motion-reveal-duration) var(--motion-reveal-easing);
   }
@@ -919,4 +917,61 @@ details[open] > .source-notes-body {
     opacity: 1;
     transform: scale(1);
   }
+}
+
+/* Map failures stay inside the map region; the list beside it keeps working. */
+.map-early-error {
+  top: auto;
+  bottom: 120px;
+}
+.map-early-error h2,
+.map-failure h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+.map-early-error p,
+.map-failure p {
+  margin: 0 0 8px;
+}
+.map-failure {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: start;
+  padding: 24px;
+  max-width: 28rem;
+  margin: auto;
+}
+
+/* Recovery actions for links the atlas could not read. */
+.notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.recovery {
+  max-width: 40rem;
+  padding: 0 20px 40px;
+}
+.recovery .notice {
+  margin: 20px 0;
+}
+
+/* Focus returned to the map after closing a record opened there. */
+.map[data-returned-focus]:focus {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }

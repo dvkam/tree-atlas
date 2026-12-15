@@ -1,15 +1,24 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { maxQueryLength } from "./navigation.ts";
-import { normalizeText } from "./catalog.ts";
+import { normalizeText } from "./normalize-text.ts";
 import type { Dataset } from "./domain.ts";
 import type { InventoryClient } from "./inventory-client.ts";
+import type { Suggestion, SuggestionField } from "./suggest.ts";
+
+const fieldLabels: Record<SuggestionField, string> = {
+  species: "Recorded species",
+  location: "Recorded location",
+  tag: "Recorded tag",
+};
 
 type Choice =
   | { kind: "city"; city: Dataset }
-  | { kind: "term"; text: string }
+  | { kind: "term"; text: string; field: SuggestionField }
   | { kind: "submit"; text: string };
 
 export type InventorySearchProps = {
+  /** Identifies the open inventory; a new scope discards the draft and its suggestions. */
+  scope: string;
   query: string;
   client: Pick<InventoryClient, "suggest"> | null;
   datasets: readonly Dataset[];
@@ -23,6 +32,7 @@ function key(choice: Choice): string {
 
 /** Search one release. Arrow keys explore explicit choices; Enter also accepts the typed text. */
 export function InventorySearch({
+  scope,
   query,
   client,
   datasets,
@@ -31,15 +41,21 @@ export function InventorySearch({
 }: InventorySearchProps) {
   const [draft, setDraft] = useState(query);
   const [previousQuery, setPreviousQuery] = useState(query);
+  const [previousScope, setPreviousScope] = useState(scope);
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState<string | null>(null);
-  const [matches, setMatches] = useState<{ term: string; values: string[] } | null>(null);
+  const [matches, setMatches] = useState<{
+    scope: string;
+    term: string;
+    values: Suggestion[];
+  } | null>(null);
   const root = useRef<HTMLFormElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const id = useId();
-  if (query !== previousQuery) {
+  if (query !== previousQuery || scope !== previousScope) {
     setPreviousQuery(query);
+    setPreviousScope(scope);
     setDraft(query);
     setOpen(false);
     setHighlight(null);
@@ -48,22 +64,22 @@ export function InventorySearch({
   const expanded = open && term.length >= 2;
   useEffect(() => {
     if (client === null || !expanded) return;
-    let active = true;
+    const controller = new AbortController();
     const timer = window.setTimeout(() => {
-      void client.suggest(term).then(
+      client.suggest(term, controller.signal).then(
         (values) => {
-          if (active) setMatches({ term, values });
+          if (!controller.signal.aborted) setMatches({ scope, term, values });
         },
         () => {
-          if (active) setMatches({ term, values: [] });
+          if (!controller.signal.aborted) setMatches({ scope, term, values: [] });
         },
       );
     }, 200);
     return () => {
-      active = false;
+      controller.abort();
       window.clearTimeout(timer);
     };
-  }, [client, term, expanded]);
+  }, [client, scope, term, expanded]);
   useEffect(() => {
     if (!expanded) return;
     function dismiss(event: PointerEvent) {
@@ -114,10 +130,13 @@ export function InventorySearch({
           ...datasets
             .filter((city) => normalizeText(`${city.city} ${city.country}`).includes(term))
             .map((city): Choice => ({ kind: "city", city })),
-          ...(matches?.term === term ? matches.values : []).map((text): Choice => ({
-            kind: "term",
-            text,
-          })),
+          ...(matches?.term === term && matches.scope === scope ? matches.values : []).map(
+            ({ text, field }): Choice => ({
+              kind: "term",
+              text,
+              field,
+            }),
+          ),
           { kind: "submit", text: draft.trim() },
         ]
       : [];
@@ -245,11 +264,12 @@ export function InventorySearch({
                   : choice.kind === "term"
                     ? choice.text
                     : `Search for “${draft}”`}
+                <span className="visually-hidden">, </span>
                 <small>
                   {choice.kind === "city"
                     ? `Inventory · ${choice.city.country}`
                     : choice.kind === "term"
-                      ? "Recorded name or tag"
+                      ? fieldLabels[choice.field]
                       : "In the selected inventory"}
                 </small>
               </button>

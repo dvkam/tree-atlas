@@ -2,7 +2,8 @@ import type { Dataset, DatasetId } from "./domain.ts";
 
 type Props = {
   datasets: readonly Dataset[];
-  selected: DatasetId;
+  /** Null shows an empty choice, e.g. when a link named an unknown inventory. */
+  selected: DatasetId | null;
   onChange: (dataset: Dataset) => void;
 };
 export function LocationPicker({ datasets, selected, onChange }: Props) {
@@ -26,12 +27,17 @@ export function LocationPicker({ datasets, selected, onChange }: Props) {
         <label className="inventory-picker">
           <span>Inventory location</span>
           <select
-            value={selected}
+            value={selected ?? ""}
             onChange={(event) => {
               const dataset = datasets.find((item) => item.id === event.target.value);
               if (dataset !== undefined) onChange(dataset);
             }}
           >
+            {selected === null && (
+              <option value="" disabled>
+                Choose an inventory
+              </option>
+            )}
             {countries.map((country) => (
               <optgroup key={country} label={country}>
                 {datasets

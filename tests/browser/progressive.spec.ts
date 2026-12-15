@@ -198,27 +198,39 @@ test("a corrupt spatial catalogue reports fallback and keeps the full inventory 
   page,
 }) => {
   let corrupted = false;
+  let releaseIndex = () => {};
+  const indexGate = new Promise<void>((resolve) => {
+    releaseIndex = resolve;
+  });
   await page.context().route("**/map.bin", async (route) => {
     corrupted = true;
     await route.fulfill({ status: 200, body: "invalid spatial bytes" });
   });
-  await page.goto("/?city=vienna");
-  await expect.poll(() => corrupted).toBe(true);
-  await expect(page.getByRole("heading", { name: "Early map data could not load" })).toBeVisible();
-  await expect(page.getByRole("list", { name: "Tree records" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Tree map" })).toHaveAttribute(
-    "data-city",
-    "vienna",
-  );
-  await expect
-    .poll(async () =>
-      Number(
-        await page.getByRole("region", { name: "Tree map" }).getAttribute("data-marker-count"),
-      ),
-    )
-    .toBeGreaterThan(0);
-  await page.getByRole("list", { name: "Tree records" }).getByRole("button").first().click();
-  await expect(page.getByRole("region", { name: "Selected tree details" })).toBeVisible();
+  await page.context().route(/\/vienna-[^/]+\/(?:index|text)\.bin$/u, async (route) => {
+    await indexGate;
+    await route.continue().catch(() => undefined);
+  });
+  try {
+    await page.goto("/?city=vienna");
+    await expect.poll(() => corrupted).toBe(true);
+    const mapRegion = page.getByRole("region", { name: "Tree map" });
+    await expect(
+      mapRegion.getByRole("heading", { name: "Early map data could not load" }),
+    ).toBeVisible();
+    releaseIndex();
+    await expect(page.getByRole("list", { name: "Tree records" })).toBeVisible();
+    await expect(
+      mapRegion.getByRole("heading", { name: "Early map data could not load" }),
+    ).toHaveCount(0);
+    await expect(mapRegion).toHaveAttribute("data-city", "vienna");
+    await expect
+      .poll(async () => Number(await mapRegion.getAttribute("data-marker-count")))
+      .toBeGreaterThan(0);
+    await page.getByRole("list", { name: "Tree records" }).getByRole("button").first().click();
+    await expect(page.getByRole("region", { name: "Selected tree details" })).toBeVisible();
+  } finally {
+    releaseIndex();
+  }
 });
 
 test("London complete text search and exact details work before geometry; area results wait", async ({

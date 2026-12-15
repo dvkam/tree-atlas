@@ -108,12 +108,16 @@ it("makes all records searchable before geometry, including outside the initial 
   expect(result.spatialReady).toBe(false);
   expect(result.items[0]?.positionPending).toBe(true);
   expect((await session.detail("outside"))?.position).toEqual([0.2, 51.7]);
-  expect(session.suggest("Rare")).toEqual(["Rare outside"]);
+  expect(session.suggest("Rare").map((item) => item.text)).toEqual(["Rare outside"]);
   expect(() => session.query({ ...query, area: query.viewport })).toThrow("still loading");
   release();
   await session.spatialReady;
   expect(session.query({ ...query, area: query.viewport }).total).toBe(1);
   expect(session.query(query).spatialReady).toBe(true);
+  // Filters cached before geometry had no positions; hand-off must not reuse them.
+  expect(
+    session.query({ ...query, q: "Rare outside", viewport: [-1, 50, 1, 52] }).markers,
+  ).toHaveLength(1);
   session.dispose();
 });
 it("keeps complete text search usable if exact geometry fails", async () => {

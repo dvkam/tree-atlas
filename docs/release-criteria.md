@@ -28,7 +28,7 @@ Issue-by-issue status is in [issue status](issue-status.md).
 
 **Closes** #9, and with Gate 3 #3.
 
-**Status: in progress** on `fix/explorer-recovery-and-search` (work not yet committed). On `main` none of the bad-link cases above recover; a foreign tree ID loads forever (UI review, 15 December).
+**Status: met by the explorer fixes pull request**, except the archived-link sweep. Every bad-link case above names the value and offers its action, with browser tests (`saved-links.spec.ts`, `location.spec.ts`) and unit tests for link parsing (`navigation.test.ts`). `VIENNA` is corrected in place; `notacity` keeps its URL and shows the notice with the picker, so no city is substituted. Recovery writes only values the screen uses, and Back returns to the original link. Not done: the browser test over one archived link per inventory (only the Geneva study link is tested). On `main` none of the bad-link cases recover.
 
 ## Gate 2 — Search does not depend on the map
 
@@ -44,7 +44,7 @@ Issue-by-issue status is in [issue status](issue-status.md).
 
 **Closes** #5.
 
-**Status: in progress** on `fix/explorer-recovery-and-search` (gate removal designed, not yet committed). `main` fails the first check.
+**Status: met by the explorer fixes pull request.** Search starts with the page; the map loads behind its own error boundary with a retry; early-map failures and retries stay in the map region (`map-failure.spec.ts`: stalled `map.bin` reaches results, rejected chunk, failed and late early map). Emulated Slow 4G with 4× CPU: London first complete result 26.6 s → 24.9 s, first map 6.7 s → 8.2 s; Vienna first result 30.3 s → 29.0 s. `main` fails the first check.
 
 ## Gate 3 — Accessible journeys
 
@@ -66,7 +66,7 @@ Issue-by-issue status is in [issue status](issue-status.md).
 
 **Closes** #3 (with Gate 1), #18, and the v1 part of #17.
 
-**Status: partly met.** PR #19 (merged) fixed the combobox and focus after search. `fix/explorer-recovery-and-search` commit `72104133` lists max-zoom groups and clamps map bounds as a pair (overlapping cluster pairs in Vienna at zoom 11: 97 → 0); focus and tap-target fixes are in progress there. On `main`: map-dot tap area 9 px, two text contrast failures (4.36:1, 4.47:1), input border 1.72:1, search field below the fold at 360 × 740. Type scale and contrast wait for the visual-polish pass (not started). No screen-reader pass recorded.
+**Status: partly met.** PR #19 (merged) fixed the combobox. The explorer fixes pull request adds: max-zoom groups listed exactly and paginated (keyboard-reachable badges); map bounds clamped as a pair, with antimeridian and polar tests; badges that no longer overlap (Vienna zoom 11: 97 overlapping pairs → 0); a 44 px tap target for map dots (was 9 px); the selected tree drawn above clusters; focus on the control used or the results heading after search, Clear filters, city change, page change and closing details; and one persistent status region (`focus.spec.ts`, `map-dots.spec.ts`, `map-groups.spec.ts`, `live-status.spec.ts`). Still open: focus after Back, other controls below 44 px (zoom buttons, detail close, Clear filters, summaries, footer links), text contrast and input border, the 360 × 740 search-field fold and small text (visual-polish pass), the search scope copy (#17) and the screen-reader pass.
 
 ## Gate 4 — Catalogue and source accuracy
 
@@ -87,7 +87,7 @@ Issue-by-issue status is in [issue status](issue-status.md).
 
 **Closes** #6; the v1 parts of #7 and #8.
 
-**Status: mostly met on branches.** PR #25 `fix/data-quality-releases` publishes corrected Rotterdam, Bordeaux, Geneva and Belfast releases (U+FFFD 42,455 → 0) and adds the catalogue scan. This branch adds the attribution, register, withheld-source and range checks. `fix/explorer-recovery-and-search` commit `3570da0e` folds ß and × (Hamburg `strasse`: 668 → 83,676 records). Remaining: show `statusLabel` in the detail panel (one line in `src/app.tsx`) and the Belfast "show all records" control.
+**Status: mostly met on branches.** PR #25 `fix/data-quality-releases` publishes corrected Rotterdam, Bordeaux, Geneva and Belfast releases (U+FFFD 42,455 → 0) and adds the catalogue scan. This branch adds the attribution, register, withheld-source and range checks. The explorer fixes pull request folds ß and × (Hamburg `strasse`: 668 → 83,676 records; Rotterdam `platanus x hispanica` finds all 12,654 `PLATANUS × HISPANICA` records), shows `statusLabel` in the detail panel (Bordeaux 8422: "Publisher status: MORT", `record-details.spec.ts`) and adds a "Show all records" map control for inventories with an opening view (`show-all-records.spec.ts`: every Belfast record on the map).
 
 ## Gate 5 — Measured phone performance
 
@@ -105,7 +105,7 @@ Emulated reference on `main` (UI review, n = 1, 15 December; not phone results):
 
 **Closes** the static-site part of #2.
 
-**Status: not started.** No physical-device measurement exists. `fix/explorer-recovery-and-search` commit `914066dc` removes repeated London engine rebuilds (return to the unfiltered view 2.9 s → 2 ms in Node).
+**Status: not started.** No physical-device measurement exists. The explorer fixes pull request starts search without waiting for the map, withdraws superseded worker requests and keeps recent filters (London in Node: return to the unfiltered view 2.9 s → 2 ms).
 
 ## Gate 6 — Rehearsed deployment and rollback
 

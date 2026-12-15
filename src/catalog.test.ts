@@ -78,11 +78,20 @@ describe("published catalogue", () => {
       http.get(`${base}releases/r0/dataset.json`, () => new HttpResponse(null, { status: 404 })),
     );
     await expect(loadManifest(base)).rejects.toThrow("500");
-    await expect(loadDataset(base, "vienna", "r0")).rejects.toThrow("unavailable");
+    await expect(loadDataset(base, "vienna", "r0")).rejects.toThrow("not published");
+  });
+  it("explains a saved release answered by a static host's HTML page", async () => {
+    server.use(
+      http.get(
+        `${base}releases/r9/dataset.json`,
+        () => new HttpResponse("<!doctype html><title>Tree Atlas</title>", { status: 200 }),
+      ),
+    );
+    await expect(loadDataset(base, "vienna", "r9")).rejects.toThrow("not published");
   });
   it("does not accept archived metadata for a different dataset", async () => {
     server.use(http.get(`${base}releases/r1/dataset.json`, () => HttpResponse.json(dataset)));
-    await expect(loadDataset(base, "porto", "r1")).rejects.toThrow("identity");
+    await expect(loadDataset(base, "porto", "r1")).rejects.toThrow("another inventory");
   });
   it("preserves exact edge membership and distinguishes no match from outside coverage", () => {
     const sample: Release = {

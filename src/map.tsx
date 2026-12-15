@@ -3,7 +3,10 @@ import type { Activation } from "./trigger-motion.ts";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import L from "leaflet";
 import type { Bounds, Dataset } from "./domain.ts";
-import type { MapItem, Summary } from "./index-format.ts";
+import { maxMapZoom } from "./index-format.ts";
+import type { MapGroup, MapItem, Summary } from "./index-format.ts";
+import { normalizeViewport } from "./viewport.ts";
+import { hitRadius, mouseHitRadius, nearestDot } from "./map-hit.ts";
 
 import "leaflet/dist/leaflet.css";
 
@@ -18,8 +21,14 @@ type Props = {
   canopy: boolean;
   area: Bounds | null;
   onSelect: (tree: Summary, source: Activation) => void;
-  onViewport: (bounds: Bounds, zoom: number) => void;
+  /** Null bounds: the view shows no part of the world. */
+  onViewport: (bounds: Bounds | null, zoom: number) => void;
   onArea: (bounds: Bounds) => void;
+  /** Lists records that stay grouped at the closest zoom. */
+  onGroup: (group: MapGroup) => void;
+  /** The optional early map failed before the complete index took over. */
+  earlyMapError: boolean;
+  onRetryEarlyMap: () => void;
 };
 
 export function TreeMap({
@@ -35,15 +44,20 @@ export function TreeMap({
   onSelect,
   onArea,
   onViewport,
+  onGroup,
+  earlyMapError,
+  onRetryEarlyMap,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const visibleLayers = useRef(new Map<string, L.Layer>());
+  // Tree dots are drawn without hit areas; the map finds the nearest one (see map-hit.ts).
+  const dotTrees = useRef(new Map<string, Summary>());
   const [canopyError, setCanopyError] = useState(false);
   const [basemapError, setBasemapError] = useState(false);
   const select = useEffectEvent(onSelect);
   const reportViewport = useEffectEvent(onViewport);
-  const commitArea = useEffectEvent(onArea);
+  const listGroup = useEffectEvent(onGroup);
   const [mapMessage, setMapMessage] = useState("");
   const areaKey = area?.join(",") ?? "";
 
@@ -53,11 +67,42 @@ export function TreeMap({
       preferCanvas: true,
       scrollWheelZoom: true,
       zoomControl: true,
-      maxZoom: 19,
+      maxZoom: maxMapZoom,
       worldCopyJump: true,
     }).setView([48.207, 16.394], 15);
     mapRef.current = map;
     const layers = visibleLayers.current;
+    const dots = dotTrees.current;
+    // The selected tree is drawn above cluster badges (marker pane 600).
+    map.createPane("selection").style.zIndex = "650";
+    const coarse = window.matchMedia("(pointer: coarse)");
+    function dotAt(event: L.LeafletMouseEvent, radius: number): Summary | null {
+      const points: { x: number; y: number; item: Summary }[] = [];
+      for (const tree of dots.values()) {
+        if (tree.position === null) continue;
+        const at = map.latLngToContainerPoint([tree.position[1], tree.position[0]]);
+        points.push({ x: at.x, y: at.y, item: tree });
+      }
+      return nearestDot(points, event.containerPoint.x, event.containerPoint.y, radius);
+    }
+    map.on("click", (event: L.LeafletMouseEvent) => {
+      const tree = dotAt(event, hitRadius(event.originalEvent, coarse.matches));
+      if (tree !== null) select(tree, activation(map.getContainer(), event.originalEvent));
+    });
+    const tooltip = L.tooltip({ className: "tree-tooltip", direction: "top", offset: [0, -6] });
+    map.on("mousemove", (event: L.LeafletMouseEvent) => {
+      const tree = dotAt(event, mouseHitRadius);
+      map.getContainer().style.cursor = tree === null ? "" : "pointer";
+      if (tree === null || tree.position === null) {
+        tooltip.remove();
+        return;
+      }
+      const label = document.createElement("span");
+      label.textContent = tree.commonName ?? tree.scientificName ?? `Record ${tree.sourceId}`;
+      tooltip.setLatLng([tree.position[1], tree.position[0]]).setContent(label);
+      if (!map.hasLayer(tooltip)) tooltip.addTo(map);
+    });
+    map.on("mouseout", () => tooltip.remove());
     map.on("moveend", () => {
       setMapMessage("");
       reportViewport(viewportBounds(map), map.getZoom());
@@ -65,7 +110,7 @@ export function TreeMap({
     const basemap = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      maxZoom: 19,
+      maxZoom: maxMapZoom,
     });
     basemap.on("loading", () => setBasemapError(false));
     basemap.on("tileerror", () => setBasemapError(true));
@@ -81,6 +126,7 @@ export function TreeMap({
       map.remove();
       mapRef.current = null;
       layers.clear();
+      dots.clear();
     };
   }, []);
 
@@ -136,28 +182,31 @@ export function TreeMap({
         const label = document.createElement("span");
         label.className = "cluster-count";
         label.textContent = compact.format(item.count);
+        const name = item.members
+          ? `${item.count.toLocaleString("en")} records too close to separate; list them`
+          : `${item.count.toLocaleString("en")} records; zoom in`;
         const marker = L.marker([item.position[1], item.position[0]], {
           icon: L.divIcon({
-            className: "inventory-cluster",
+            className: item.members ? "inventory-cluster inventory-group" : "inventory-cluster",
             html: label,
             iconSize: [44, 44],
             iconAnchor: [22, 22],
           }),
-          title: `${item.count.toLocaleString("en")} records; zoom in`,
+          title: name,
           keyboard: true,
         }).addTo(map);
-        marker
-          .getElement()
-          ?.setAttribute("aria-label", `${item.count.toLocaleString("en")} records; zoom in`);
+        marker.getElement()?.setAttribute("aria-label", name);
         marker.on("click", () => {
-          const nextZoom = Math.min(19, Math.max(map.getZoom() + 1, item.zoom));
-          map.setView([item.position[1], item.position[0]], nextZoom, { animate: false });
-          if (nextZoom === 19) {
-            setMapMessage(
-              "At the closest map scale, some records share a position. The result list provides their individual details.",
-            );
-            commitArea(viewportBounds(map));
+          const position: L.LatLngTuple = [item.position[1], item.position[0]];
+          if (item.members) {
+            // No zoom separates these records. List exactly them; keep the search area.
+            if (map.getZoom() < maxMapZoom) map.setView(position, maxMapZoom, { animate: false });
+            listGroup({ id: item.id, part: item.part ?? null });
+            return;
           }
+          map.setView(position, Math.min(maxMapZoom, Math.max(map.getZoom() + 1, item.zoom)), {
+            animate: false,
+          });
         });
         layers.set(key, marker);
         continue;
@@ -170,13 +219,9 @@ export function TreeMap({
         fillColor: "#438a5e",
         fillOpacity: 0.8,
         weight: 1,
+        interactive: false,
       });
-      const label = document.createElement("span");
-      label.textContent = tree.commonName ?? tree.scientificName ?? `Record ${tree.sourceId}`;
-      marker.bindTooltip(label, { className: "tree-tooltip" });
-      marker.on("click", (event: L.LeafletMouseEvent) =>
-        select(tree, activation(map.getContainer(), event.originalEvent)),
-      );
+      dotTrees.current.set(key, tree);
       marker.addTo(map);
       layers.set(key, marker);
     }
@@ -184,6 +229,7 @@ export function TreeMap({
       if (!next.has(key)) {
         layer.remove();
         layers.delete(key);
+        dotTrees.current.delete(key);
       }
     }
   }, [markers, dataset.release]);
@@ -193,6 +239,8 @@ export function TreeMap({
     if (map === null || selectedTree === null || selectedTree.position === null) return undefined;
     const position: L.LatLngTuple = [selectedTree.position[1], selectedTree.position[0]];
     const marker = L.circleMarker(position, {
+      pane: "selection",
+      interactive: false,
       radius: 9,
       color: "#713e20",
       fillColor: "#efac60",
@@ -225,11 +273,24 @@ export function TreeMap({
     };
   }, [canopy]);
 
+  /** The opening view frames the city; distant source records lie outside it (issue #8). */
+  function showAllRecords() {
+    const [w, s, e, n] = dataset.bounds;
+    mapRef.current?.fitBounds(
+      [
+        [s, w],
+        [n, e],
+      ],
+      { animate: false, padding: [25, 25] },
+    );
+  }
+
   function searchArea() {
-    const bounds = mapRef.current?.getBounds();
-    if (bounds === undefined) return;
     const map = mapRef.current;
-    if (map !== null) onArea(viewportBounds(map));
+    if (map === null) return;
+    const bounds = viewportBounds(map);
+    if (bounds === null) setMapMessage("Move the map back over the world to search an area.");
+    else onArea(bounds);
   }
 
   return (
@@ -249,6 +310,11 @@ export function TreeMap({
       <button className="area-button" onClick={searchArea}>
         Search this area <span aria-hidden="true">↗</span>
       </button>
+      {dataset.viewBounds !== undefined && (
+        <button className="extent-button" onClick={showAllRecords}>
+          Show all records
+        </button>
+      )}
       <div className="map-key">
         <span>
           <i className="tree-dot" /> Inventory record
@@ -263,13 +329,24 @@ export function TreeMap({
         )}
       </div>
       {loading && (
-        <output className="map-loading">Opening {dataset.city}… You can still move the map.</output>
+        <p className="map-loading">Opening {dataset.city}… You can still move the map.</p>
       )}
       {!loading && preview && (
         <p className="cluster-hint">Unfiltered map · groups may extend beyond the view</p>
       )}
       {!loading && !preview && aggregated && (
-        <p className="cluster-hint">Grouped records · zoom in to explore</p>
+        <p className="cluster-hint">
+          {markers.some((item) => item.kind === "cluster" && item.members)
+            ? "Records too close to separate are grouped · select a group to list them"
+            : "Grouped records · zoom in to explore"}
+        </p>
+      )}
+      {earlyMapError && (
+        <div className="map-alert map-early-error">
+          <h2>Early map data could not load</h2>
+          <p>The map will show records when the complete inventory is ready.</p>
+          <button onClick={onRetryEarlyMap}>Try again</button>
+        </div>
       )}
       {mapMessage !== "" && (
         <p className="map-message" aria-live="polite">
@@ -287,12 +364,12 @@ export function TreeMap({
   );
 }
 
-function viewportBounds(map: L.Map): Bounds {
+function viewportBounds(map: L.Map): Bounds | null {
   const bounds = map.getBounds();
-  return [
-    Math.max(-180, bounds.getWest()),
-    Math.max(-85, bounds.getSouth()),
-    Math.min(180, bounds.getEast()),
-    Math.min(85, bounds.getNorth()),
-  ];
+  return normalizeViewport(
+    bounds.getWest(),
+    bounds.getSouth(),
+    bounds.getEast(),
+    bounds.getNorth(),
+  );
 }

@@ -6,9 +6,11 @@ The atlas publishes 44 source inventories across Europe. Coverage varies: some d
 
 Prepare validated, immutable releases outside the browser and publish their manifest last. A small, verified spatial catalogue opens first. A quadtree selects aggregates or detail leaves for the viewport; each leaf normally contains at most 512 located records. Coincident records at the maximum tree depth may remain aggregated until full search is ready. The browser retains at most 16 leaves and fetches at most three at once. A viewport query caps individual records at 4,096 before further aggregation, then returns at most 1,000 markers. Leaf details allow selection before the global index is available.
 
-After the first map result, version-three releases load a complete compressed text index into a dedicated worker. London and the 34 new inventories use this format; nine unchanged current releases retain their version-two combined index. Exact geometry follows as a separate asset. Early map markers are unfiltered; the UI states that complete search is pending. Complete text search supplies full totals and suggestions before geometry is ready. The early map remains unfiltered until exact geometry is verified. Area queries wait without displaying partial results. Details can load independently from a selected text result. A geometry failure preserves text search and offers retry. The worker validates hashes and schemas, searches the complete snapshot and builds Supercluster indexes. Detailed records arrive on demand in 512-record shards, with four shards cached. Switching inventories disposes the worker and spatial session. Superseded viewport requests are aborted. A spatial failure displays a notice and falls back to the complete index. Saved releases without spatial assets use the original full-index path.
+In parallel, version-three releases load a complete compressed text index into a dedicated worker; search never waits for the spatial catalogue. London and the 34 new inventories use this format; nine unchanged current releases retain their version-two combined index. Exact geometry follows as a separate asset. Early map markers are unfiltered; the UI states that complete search is pending. Complete text search supplies full totals and suggestions before geometry is ready. The early map remains unfiltered until exact geometry is verified. Area queries wait without displaying partial results. Details can load independently from a selected text result. A geometry failure preserves text search and offers retry. The worker validates hashes and schemas, searches the complete snapshot and builds Supercluster indexes. Detailed records arrive on demand in 512-record shards, with four shards cached. Switching inventories disposes the worker and spatial session. Superseded viewport, search, suggestion and detail requests are aborted; the worker starts one search at a time and drops withdrawn requests before they start. A spatial failure displays a notice and falls back to the complete index. Saved releases without spatial assets use the original full-index path.
 
-The main thread receives only a result page of 30 records and at most 1,000 map markers or clusters. Dense views coarsen clustering rather than truncate matching records. Coincident records remain counted and accessible through the paginated list. Map movement reuses the existing clustering index; changing the text or area filter rebuilds it.
+The main thread receives only a result page of 30 records and at most 1,000 map markers or clusters. Dense views coarsen clustering rather than truncate matching records. A cluster that stays grouped at the closest zoom lists its exact members through the same paginated interface. Map movement reuses the existing clustering index. The worker keeps the three most recent filters with their cluster indexes (at most 1.4 million points), so returning to a previous search does not rebuild them. Map views are converted to bounds as a pair: copies of the world shift back, a view across the antimeridian keeps the half with its centre, and a view beyond a pole has no markers.
+
+The index and every query use one normaliser (`src/normalize-text.ts`). Its language-neutral golden cases in `tests/fixtures/normalize-golden.json` are the contract for any other implementation of the search.
 
 Stored gzip bytes use opaque `.bin` filenames. This prevents static servers from treating file compression as HTTP content encoding before the worker checks the stored-byte hash. Descriptor and detail identities must agree with the pinned release. Original study releases remain readable through the version-one interface.
 
@@ -22,7 +24,7 @@ These 44 inventories use static hosting with an owned preparation pipeline; they
 
 ## Public interfaces and tests
 
-Source import validates provider records and identity rules. The published catalogue interface validates descriptors, assets, release identity, complete query counts and lazy details, with MSW covering failures. Browser journeys cover search, map interactions, pagination, city changes and saved links. These are the three test interfaces agreed with the user.
+Source import validates provider records and identity rules. The published catalogue interface validates descriptors, assets, release identity, complete query counts and lazy details, with MSW covering failures. Browser journeys cover search, map interactions, pagination, city changes and saved links.
 
 ## Invariants
 
@@ -36,9 +38,9 @@ Source import validates provider records and identity rules. The published catal
 - Source extent is not an administrative boundary or proof of complete physical-tree coverage.
 - Copernicus coverage is vegetation, not individual species records.
 
-See [measured performance and limitations](performance.md) and [source evidence](sources.md).
+See [measured performance and limitations](history/performance.md) and [source evidence](source-apis/index.md).
 
-See [mobile architecture](mobile-architecture.md) for the cache, lossless encoding and partitioned-search comparison.
+See [mobile architecture](history/mobile-architecture.md) for the cache, lossless encoding and partitioned-search comparison.
 
 The country and inventory picker lists only published releases. Registered candidates without verified access or terms remain unavailable. A location name does not imply a city-wide census: national remarkable-tree collections, cantonal inventories and planting sites retain their source scope.
 

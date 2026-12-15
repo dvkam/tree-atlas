@@ -50,16 +50,33 @@ export type Summary = Pick<
   Tree,
   "dataset" | "sourceId" | "position" | "tag" | "scientificName" | "commonName" | "location"
 > & { positionPending?: true | undefined };
+/** The closest map zoom. Records that stay grouped at this zoom are listed, not zoomed. */
+export const maxMapZoom = 19;
 export type MapItem =
   | { kind: "tree"; tree: Summary }
-  | { kind: "cluster"; id: number; position: [number, number]; count: number; zoom: number };
+  | {
+      kind: "cluster";
+      id: number;
+      position: [number, number];
+      count: number;
+      zoom: number;
+      /** True when no map zoom separates the records; the engine lists them by `id`. */
+      members: boolean;
+      /** At the closest zoom: the lowest row of the overlapping records shown by this badge. */
+      part?: number | null | undefined;
+    };
+/** A map group to list: a cluster, or one overlapping part of it at the closest zoom. */
+export type MapGroup = { id: number; part: number | null };
 export type InventoryQuery = {
   q: string;
   area: Bounds | null;
-  viewport: Bounds;
+  /** Null when the visible map shows no part of the world (beyond a pole). */
+  viewport: Bounds | null;
   zoom: number;
   offset: number;
   limit: number;
+  /** Lists the members of this map group from the same filter instead of all matches. */
+  group?: MapGroup | null | undefined;
 };
 export type InventoryResult = {
   total: number;
