@@ -497,9 +497,29 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
     );
   }
   const locationText = locationMessage?.key === viewKey ? locationMessage.text : "";
+  // One polite live region for search state. Map movement keeps the text, so it is not re-read.
+  const searchStatus =
+    session.error !== null
+      ? "Records could not load."
+      : findings.isError
+        ? "The search could not complete."
+        : findings.data === undefined
+          ? session.client === null
+            ? `Preparing search for ${dataset.city}…`
+            : "Searching…"
+          : `${recordCount(findings.data.total)}${activeGroup === null ? "" : " at this map spot"}${
+              view.q === "" ? "" : ` for “${view.q}”`
+            }${view.area === null ? "" : " in the selected area"}${
+              findings.data.offset === 0
+                ? ""
+                : `, showing ${number.format(findings.data.offset + 1)}–${number.format(
+                    Math.min(findings.data.offset + pageSize, findings.data.total),
+                  )}`
+            }.`;
   return (
     <main className="atlas" onPointerDownCapture={pressFromPointer}>
       <aside className="sidebar" aria-label="Search and tree records">
+        <output className="visually-hidden">{searchStatus}</output>
         <div className="intro">
           <p className="eyebrow">A CLOSER LOOK AT CITY TREES</p>
           <h1>
@@ -629,20 +649,20 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
           />
         )}
         {findings.data?.spatialReady === false && session.spatialError === null && (
-          <p className="loading" aria-live="polite">
+          <p className="loading">
             All records are searchable. Exact map filtering is still loading; the map shows
             unfiltered trees.
           </p>
         )}
         {view.area !== null && findings.isPending && session.client !== null && (
-          <p className="loading" aria-live="polite">
+          <p className="loading">
             Preparing exact results for this area. No partial count is shown.
           </p>
         )}
         {findings.data === undefined &&
           session.error === null &&
           (session.client === null || view.area === null) && (
-            <p className="loading" aria-live="polite">
+            <p className="loading">
               Preparing complete search for {number.format(dataset.count)} records in {dataset.city}
               .
               {previewQuery.data !== undefined
@@ -653,9 +673,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
         {(session.client !== null || detail.data != null) && (
           <>
             {selectedId !== null && detail.isPending && (
-              <p className="loading" aria-live="polite">
-                Loading selected tree details…
-              </p>
+              <p className="loading">Loading selected tree details…</p>
             )}
             {view.tree !== null && detail.isError && (
               <Notice

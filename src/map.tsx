@@ -278,7 +278,7 @@ export function TreeMap({
         )}
       </div>
       {loading && (
-        <output className="map-loading">Opening {dataset.city}… You can still move the map.</output>
+        <p className="map-loading">Opening {dataset.city}… You can still move the map.</p>
       )}
       {!loading && preview && (
         <p className="cluster-hint">Unfiltered map · groups may extend beyond the view</p>

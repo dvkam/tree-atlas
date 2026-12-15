@@ -264,6 +264,7 @@ export function InventorySearch({
                   : choice.kind === "term"
                     ? choice.text
                     : `Search for “${draft}”`}
+                <span className="visually-hidden">, </span>
                 <small>
                   {choice.kind === "city"
                     ? `Inventory · ${choice.city.country}`
