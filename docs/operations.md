@@ -52,7 +52,7 @@ Commit each new release directory on its own, then the manifest, provenance and 
 
 ### 5. Deploy
 
-Open a pull request; CI runs type check, lint, format, unit tests, and build with browser tests. Merge to `main`. The deploy job publishes to GitHub Pages only after all five jobs pass on `main`.
+Open a pull request; CI runs type check, lint, format, unit tests, and build with browser tests, plus the backend job (Rust checks and the differential test against the static engine). Merge to `main`. The deploy job publishes to GitHub Pages only after the first five jobs pass on `main`; it does not wait for the backend job.
 
 Then verify the live site. A local build does not prove the deployment.
 

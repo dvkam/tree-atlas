@@ -121,11 +121,11 @@ Emulated reference on `main` (UI review, n = 1, 15 December; not phone results):
 
 **Closes** the procedure part of #13.
 
-**Status: partly met.** CI runs five jobs and deploys only after all pass (PR #24, merged). The procedure is written ([operations](operations.md)). Budget after PR #25: 953.4 of 995 MB. Not done: required-check names in branch protection (owner), rollback rehearsal, first live verification of PR #25's releases.
+**Status: partly met.** CI runs five jobs and deploys only after all pass (PR #24, merged); a sixth job checks the backend and does not gate the deployment. The procedure is written ([operations](operations.md)). Budget after PR #25: 953.4 of 995 MB. Not done: required-check names in branch protection (owner), rollback rehearsal, first live verification of PR #25's releases.
 
 ## Not in v1
 
-- Backend or API mode (Rust + PostgreSQL), and its hosting (#11, #16).
+- Backend or API mode (Rust + PostgreSQL), and its hosting (#11, #16). The service is in [`backend/`](../backend/README.md), but the site does not use it.
 - New inventories, including the six withheld sources (#14) and international candidates (#15).
 - Automated or monthly refresh, and the per-release coverage card (#13).
 - Offline city packs and their memory limits (#10, #12; Carbon pilot only).
@@ -150,7 +150,7 @@ Every push to `main` deploys, so checks happen on the pull request and the tag f
 ## After v1
 
 - Move release assets off GitHub Pages (object storage or the backend) and set a retention policy for archived releases.
-- Rust + PostgreSQL backend behind an explicit build flag, with a CI differential test against the static engine; then the #2 3 s target and #11.
+- A frontend client for the Rust + PostgreSQL service ([`backend/`](../backend/README.md), with its CI differential test against the static engine) behind an explicit build flag, and its hosting; then the #2 3 s target on phones.
 - Measurement screening and usable/unknown/suspect counts (#7); Turin coverage text; Berlin status decision.
 - Coverage card and monthly refresh job (#13); withheld and international sources (#14, #15).
 - Component ownership record and negative fixtures (#4); typed `.mjs` downloaders.
