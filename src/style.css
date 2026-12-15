@@ -512,6 +512,18 @@ h1 em {
   white-space: nowrap;
   background: var(--color-surface);
 }
+.extent-button {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 500;
+  box-shadow: 0 2px 12px #233f3324;
+  border-color: #b8c3b2;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  background: var(--color-surface);
+}
 .area-button span {
   padding-left: 10px;
 }
@@ -715,6 +727,10 @@ h1 em {
   }
   .area-button {
     top: 14px;
+  }
+  .extent-button {
+    top: 64px;
+    right: 14px;
   }
   .leaflet-control-zoom {
     margin: 14px !important;

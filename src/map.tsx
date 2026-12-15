@@ -273,6 +273,18 @@ export function TreeMap({
     };
   }, [canopy]);
 
+  /** The opening view frames the city; distant source records lie outside it (issue #8). */
+  function showAllRecords() {
+    const [w, s, e, n] = dataset.bounds;
+    mapRef.current?.fitBounds(
+      [
+        [s, w],
+        [n, e],
+      ],
+      { animate: false, padding: [25, 25] },
+    );
+  }
+
   function searchArea() {
     const map = mapRef.current;
     if (map === null) return;
@@ -298,6 +310,11 @@ export function TreeMap({
       <button className="area-button" onClick={searchArea}>
         Search this area <span aria-hidden="true">↗</span>
       </button>
+      {dataset.viewBounds !== undefined && (
+        <button className="extent-button" onClick={showAllRecords}>
+          Show all records
+        </button>
+      )}
       <div className="map-key">
         <span>
           <i className="tree-dot" /> Inventory record
