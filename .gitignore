@@ -8,3 +8,4 @@ data/raw/
 !.env.example
 test-results/
 playwright-report/
+backend/target/
