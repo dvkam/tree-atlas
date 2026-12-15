@@ -135,7 +135,9 @@ for (const source of provenance.sources) {
   const existing = previous?.datasets.find((dataset) => dataset.id === source.id);
   if (existing !== undefined) {
     const directory = resolve(output, "releases", existing.release);
-    const evidence = JSON.parse(await readFile(resolve(directory, "provenance.json"), "utf8"));
+    const evidence: unknown = JSON.parse(
+      await readFile(resolve(directory, "provenance.json"), "utf8"),
+    );
     if (JSON.stringify(evidence) === JSON.stringify(source)) {
       const descriptorBytes = await readFile(resolve(output, existing.file));
       if (
@@ -151,8 +153,8 @@ for (const source of provenance.sources) {
         .parse(JSON.parse(descriptorBytes.toString("utf8")));
       if (source.id !== "london" || descriptor.index?.encoding === "text-columns-v1") {
         const digest = createHash("sha256");
-        for await (const bytes of createReadStream(resolve(rawRoot, source.file)))
-          digest.update(bytes);
+        const raw: AsyncIterable<Buffer> = createReadStream(resolve(rawRoot, source.file));
+        for await (const bytes of raw) digest.update(bytes);
         if (digest.digest("hex") !== source.sha256)
           throw new Error(`Raw checksum mismatch: ${source.id}`);
         datasets.push(existing);
