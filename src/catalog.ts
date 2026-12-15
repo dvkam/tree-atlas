@@ -1,5 +1,6 @@
 import { manifestSchema, releaseSchema, datasetSchema, contains } from "./domain.ts";
 import type { Bounds, Dataset, Manifest, Release, Tree } from "./domain.ts";
+import { normalizeText } from "./normalize-text.ts";
 
 export async function loadDataset(
   base: string,
@@ -59,14 +60,6 @@ export async function loadRelease(
     ids.add(tree.sourceId);
   }
   return release;
-}
-
-export function normalizeText(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .trim();
 }
 
 export function searchInventory(

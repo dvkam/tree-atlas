@@ -1,0 +1,94 @@
+{
+  "description": "Search text normalisation contract. Each input must normalise to expected, identically for index values and queries, in every locale. Shared with other implementations of the atlas search.",
+  "version": 1,
+  "cases": [
+    { "input": "", "expected": "", "note": "empty" },
+    { "input": "Acer campestre", "expected": "acer campestre", "note": "ASCII lower case" },
+    {
+      "input": "TILIA",
+      "expected": "tilia",
+      "note": "upper-case I is never dotless in any locale"
+    },
+    { "input": "Tılıa", "expected": "tilia", "note": "Turkish dotless i folds to i" },
+    { "input": "TİLİA", "expected": "tilia", "note": "Turkish dotted capital I folds to i" },
+    {
+      "input": "İstanbul",
+      "expected": "istanbul",
+      "note": "dotted capital I followed by lower case"
+    },
+    { "input": "Straße", "expected": "strasse", "note": "sharp s" },
+    { "input": "STRASSE", "expected": "strasse", "note": "sharp s spelled ss" },
+    { "input": "GROẞE ALLEE", "expected": "grosse allee", "note": "capital sharp s" },
+    { "input": "Weißdorn", "expected": "weissdorn", "note": "sharp s inside a word" },
+    { "input": "Außerhalb", "expected": "ausserhalb", "note": "sharp s after a diphthong" },
+    {
+      "input": "Kastanienallee Nr. 3",
+      "expected": "kastanienallee nr. 3",
+      "note": "punctuation is kept"
+    },
+    { "input": "Ærøskøbing", "expected": "aeroskobing", "note": "ae ligature and o with stroke" },
+    { "input": "Cœur", "expected": "coeur", "note": "oe ligature" },
+    { "input": "ŒIL", "expected": "oeil", "note": "capital oe ligature" },
+    { "input": "Øresund", "expected": "oresund", "note": "capital o with stroke" },
+    { "input": "Đakovo", "expected": "dakovo", "note": "d with stroke" },
+    { "input": "Łódź", "expected": "lodz", "note": "l with stroke and acute accents" },
+    { "input": "Þórður", "expected": "thordur", "note": "thorn and eth" },
+    { "input": "Ħamrun", "expected": "hamrun", "note": "h with stroke" },
+    {
+      "input": "Ŀl",
+      "expected": "ll",
+      "note": "l with middle dot decomposes; the dot is a diacritic"
+    },
+    { "input": "Paral·lel", "expected": "parallel", "note": "Catalan middle dot is removed" },
+    {
+      "input": "ΟΔΟΣ",
+      "expected": "οδοσ",
+      "note": "Greek capital sigma at the end becomes sigma, not final sigma"
+    },
+    { "input": "οδός", "expected": "οδοσ", "note": "Greek final sigma and tonos" },
+    { "input": "Σοφία", "expected": "σοφια", "note": "Greek initial sigma" },
+    {
+      "input": "Platanus × acerifolia",
+      "expected": "platanus x acerifolia",
+      "note": "hybrid sign folds to x"
+    },
+    {
+      "input": "Platanus x acerifolia",
+      "expected": "platanus x acerifolia",
+      "note": "typed x matches the hybrid sign"
+    },
+    { "input": "×", "expected": "x", "note": "hybrid sign alone" },
+    {
+      "input": "TILIA � EUROPAEA",
+      "expected": "tilia � europaea",
+      "note": "replacement character is kept"
+    },
+    { "input": "Ahornblättrige Platane", "expected": "ahornblattrige platane", "note": "umlaut" },
+    { "input": "Cáceres", "expected": "caceres", "note": "combining acute accent" },
+    { "input": "Cáceres", "expected": "caceres", "note": "precomposed acute accent" },
+    { "input": "ñ", "expected": "n", "note": "combining tilde" },
+    { "input": "Façade", "expected": "facade", "note": "cedilla" },
+    { "input": "ﬁcus", "expected": "ficus", "note": "compatibility ligature" },
+    { "input": "ＡＣＥＲ", "expected": "acer", "note": "full-width letters" },
+    { "input": "m²", "expected": "m2", "note": "superscript digit" },
+    {
+      "input": "  Acer   campestre  ",
+      "expected": "acer campestre",
+      "note": "trim and collapse spaces"
+    },
+    {
+      "input": "Acer\tcampestre\n",
+      "expected": "acer campestre",
+      "note": "tabs and new lines are spaces"
+    },
+    { "input": "Acer campestre", "expected": "acer campestre", "note": "no-break space" },
+    { "input": "Crack-willow", "expected": "crack-willow", "note": "hyphen is kept" },
+    {
+      "input": "Tree’s ‘name’",
+      "expected": "tree's 'name'",
+      "note": "typographic apostrophes and quotes"
+    },
+    { "input": "12345", "expected": "12345", "note": "digits" },
+    { "input": "B-1234/a", "expected": "b-1234/a", "note": "identifier punctuation" }
+  ]
+}

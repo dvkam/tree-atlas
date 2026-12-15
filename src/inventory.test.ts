@@ -118,6 +118,14 @@ describe("full inventory published catalogue", () => {
     catalogue.dispose();
   });
 
+  it("folds the index and the query with the same locale-independent normaliser", async () => {
+    const fixture = serve();
+    const catalogue = await loadInventory(base, fixture.dataset);
+    for (const text of ["ausserhalb", "AUSSERHALB", "Außerhalb", "auẞerhalb", "  außerhalb "])
+      expect(catalogue.query({ ...query, q: text }).total).toBe(3);
+    catalogue.dispose();
+  });
+
   it("matches exact area membership, including boundary points, without limiting the search to a result page", async () => {
     const fixture = serve();
     const catalogue = await loadInventory(base, fixture.dataset);

@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { maxQueryLength } from "./navigation.ts";
-import { normalizeText } from "./catalog.ts";
+import { normalizeText } from "./normalize-text.ts";
 import type { Dataset } from "./domain.ts";
 import type { InventoryClient } from "./inventory-client.ts";
 

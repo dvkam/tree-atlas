@@ -4,7 +4,7 @@ import Supercluster from "supercluster";
 import type { PointFeature } from "supercluster";
 import { contains, releaseSchema } from "./domain.ts";
 import type { Dataset, Tree } from "./domain.ts";
-import { normalizeText } from "./catalog.ts";
+import { normalizeText } from "./normalize-text.ts";
 import { compactIndexSchema, indexDescriptorSchema } from "./index-format.ts";
 import { inventoryQuerySchema } from "./inventory-protocol.ts";
 import type {
