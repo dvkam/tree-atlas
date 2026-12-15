@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir, open, rename } from "node:fs/promises";
 import { inflateRawSync } from "node:zlib";
 import proj4 from "proj4";
 import { decodeBody, sha256Bytes } from "./http-body.ts";
+import { bordeauxStatus } from "../src/import-status.ts";
 const root = new URL("../data/raw/", import.meta.url),
   out = new URL("../tests/fixtures/south-sources.json", import.meta.url);
 let sources = [],
@@ -56,6 +57,13 @@ export function atlas(p, c, index) {
     if (p.descr_stato_posto_pianta === "Pianta viva") a.status = "existing";
     else
       a.qualityNotes.push("Source record may describe a planting site rather than a living tree.");
+  }
+  if (c.city === "bordeaux") {
+    // Same typed mapping that preparation re-applies to stored raw properties.
+    const mapped = bordeauxStatus(p);
+    a.status = mapped.status;
+    if (mapped.sourceStatus !== undefined) a.sourceStatus = mapped.sourceStatus;
+    a.qualityNotes.push(...mapped.notes);
   }
   return a;
 }
@@ -230,6 +238,7 @@ export const ods = [
     locations: ["station", "nom"],
     year: "date_plantation",
     notes: ["hauteur", "diametre_couronne", "circonference_tronc", "statut", "date_disparition"],
+    // statut is also mapped to status/sourceStatus by bordeauxStatus (src/import-status.ts).
   },
   {
     city: "strasbourg",

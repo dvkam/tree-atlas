@@ -2,6 +2,7 @@ import { importUkTree } from "./import-uk.ts";
 import { importAdditionalTree } from "./import-additional.ts";
 import { z } from "zod";
 import { positionSchema, treeSchema } from "./domain.ts";
+import { preparedAdapters } from "./import-status.ts";
 import type { DatasetId, Measurement, Tree } from "./domain.ts";
 
 const collectionSchema = z.object({
@@ -64,6 +65,25 @@ function epoch(value: unknown): Date | null {
   if (!Number.isFinite(date.getTime())) throw new Error("Invalid source date");
   return date;
 }
+/** Observation dates outside this year range are treated as source errors, not surveys. */
+export const OBSERVATION_YEARS = { min: 1900, max: 2100 } as const;
+/**
+ * Converts an epoch-millisecond observation date to `YYYY-MM-DD`. An implausible year is
+ * never corrected (0202 is not assumed to mean 2002): the date stays unknown and the original
+ * timestamp is kept in a quality note. The range check also keeps years above 9999, which
+ * `toISOString()` writes as `+0YYYYY`, out of the fixed-width date field.
+ */
+export function observationDate(value: unknown): { date: string | null; note: string | null } {
+  const observed = epoch(value);
+  if (observed === null) return { date: null, note: null };
+  const year = observed.getUTCFullYear();
+  if (year < OBSERVATION_YEARS.min || year > OBSERVATION_YEARS.max)
+    return {
+      date: null,
+      note: `Source observation date ${observed.toISOString().slice(0, -5)}Z (year ${year}) is outside the supported range (${OBSERVATION_YEARS.min}–${OBSERVATION_YEARS.max}); kept as unknown. Source timestamp: ${String(value)}.`,
+    };
+  return { date: observed.toISOString().slice(0, 10), note: null };
+}
 
 /** Each import is all-or-nothing. Provider schema failures cannot publish a partial inventory. */
 export function importInventory(dataset: DatasetId, raw: unknown): Tree[] {
@@ -84,10 +104,11 @@ export function importInventory(dataset: DatasetId, raw: unknown): Tree[] {
     const { features } = collectionSchema.parse(raw);
     const ids = new Set<string>();
     return features.map(({ geometry, properties }) => {
-      const atlas = treeSchema
+      const baked = treeSchema
         .omit({ dataset: true, position: true })
         .strict()
         .parse(properties["atlas"]);
+      const atlas = preparedAdapters[dataset]?.(baked, properties) ?? baked;
       if (ids.has(atlas.sourceId)) throw new Error("Duplicate source identity");
       ids.add(atlas.sourceId);
       return treeSchema.parse({ ...atlas, dataset, position: geometry?.coordinates ?? null });
@@ -174,9 +195,17 @@ export function importInventory(dataset: DatasetId, raw: unknown): Tree[] {
       });
     if (dataset === "geneva") {
       const planted = epoch(p["DATE_PLANTATION"]);
-      const observed = epoch(p["DATE_OBSERVATION"]);
+      const observed = observationDate(p["DATE_OBSERVATION"]);
       const year = planted?.getUTCFullYear() ?? null;
       const invalidYear = year !== null && (year < 1000 || year > 2200);
+      const notes = [
+        ...(invalidYear
+          ? [
+              `Source planting year ${year} is outside the supported range (1000–2200); kept as unknown. Source timestamp: ${String(p["DATE_PLANTATION"])}.`,
+            ]
+          : []),
+        ...(observed.note === null ? [] : [observed.note]),
+      ];
       return treeSchema.parse({
         dataset,
         sourceId,
@@ -190,16 +219,10 @@ export function importInventory(dataset: DatasetId, raw: unknown): Tree[] {
         crown: scalar(p["DIAMETRE_COURONNE"], "m"),
         circumference: scalar(p["CIRCONFERENCE_1M"], "cm"),
         plantingYear: invalidYear ? null : year,
-        ...(invalidYear
-          ? {
-              qualityNotes: [
-                `Source planting year ${year} is outside the supported range (1000–2200); kept as unknown. Source timestamp: ${String(p["DATE_PLANTATION"])}.`,
-              ],
-            }
-          : {}),
+        ...(notes.length > 0 ? { qualityNotes: notes } : {}),
         plantingEstimated: p["DATE_PLANTATION_ESTIMEE"] === 1,
         age: null,
-        observedAt: observed === null ? null : observed.toISOString().slice(0, 10),
+        observedAt: observed.date,
         status: p["SOUCHE"] === "Oui" ? "removed" : p["SOUCHE"] === "Non" ? "existing" : "unknown",
       });
     }
