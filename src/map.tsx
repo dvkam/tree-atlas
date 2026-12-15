@@ -25,6 +25,9 @@ type Props = {
   onArea: (bounds: Bounds) => void;
   /** Lists records that stay grouped at the closest zoom. */
   onGroup: (group: MapGroup) => void;
+  /** The optional early map failed before the complete index took over. */
+  earlyMapError: boolean;
+  onRetryEarlyMap: () => void;
 };
 
 export function TreeMap({
@@ -41,6 +44,8 @@ export function TreeMap({
   onArea,
   onViewport,
   onGroup,
+  earlyMapError,
+  onRetryEarlyMap,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -284,6 +289,13 @@ export function TreeMap({
             ? "Records too close to separate are grouped · select a group to list them"
             : "Grouped records · zoom in to explore"}
         </p>
+      )}
+      {earlyMapError && (
+        <div className="map-alert map-early-error">
+          <h2>Early map data could not load</h2>
+          <p>The map will show records when the complete inventory is ready.</p>
+          <button onClick={onRetryEarlyMap}>Try again</button>
+        </div>
       )}
       {mapMessage !== "" && (
         <p className="map-message" aria-live="polite">

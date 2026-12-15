@@ -1,9 +1,10 @@
 import { InventorySearch } from "./inventory-search.tsx";
 import { activation, pressFromPointer, revealFromTrigger } from "./trigger-motion.ts";
 import type { Activation } from "./trigger-motion.ts";
-import { useProgressiveMap } from "./use-progressive-map.ts";
+import { progressiveMapKey, useProgressiveMap } from "./use-progressive-map.ts";
 import { LocationPicker } from "./location-picker.tsx";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { MapRegion } from "./map-region.tsx";
 import { useQuery } from "@tanstack/react-query";
 import { loadDataset, loadManifest } from "./catalog.ts";
 import { measurementLabel, treeKey } from "./domain.ts";
@@ -15,7 +16,6 @@ import type { InventoryQuery, MapGroup, Summary } from "./index-format.ts";
 import { useView } from "./navigation.ts";
 import type { ViewState } from "./navigation.ts";
 
-const TreeMap = lazy(async () => ({ default: (await import("./map.tsx")).TreeMap }));
 const dataBase = new URL("data/", document.baseURI).href;
 const number = new Intl.NumberFormat("en");
 function summaryKey(tree: Summary): string {
@@ -122,13 +122,12 @@ function Explorer({ manifest }: { manifest: Manifest }) {
 }
 
 type SessionState = { key: string; client: InventoryClient | null; error: string | null };
-function useInventory(dataset: Dataset, enabled: boolean) {
+function useInventory(dataset: Dataset) {
   const [attempt, setAttempt] = useState(0);
   const key = `${datasetKey(dataset)}:${attempt}`;
   const [state, setState] = useState<SessionState | null>(null);
   const [spatial, setSpatial] = useState<{ key: string; error: string | null } | null>(null);
   useEffect(() => {
-    if (!enabled) return undefined;
     const controller = new AbortController();
     let active = true;
     let client: InventoryClient | null = null;
@@ -157,7 +156,7 @@ function useInventory(dataset: Dataset, enabled: boolean) {
       controller.abort();
       client?.dispose();
     };
-  }, [dataset, key, enabled]);
+  }, [dataset, key]);
   const current = state?.key === key ? state : null;
   return {
     key,
@@ -177,8 +176,9 @@ type ExplorerProps = {
   navigate: (view: ViewState) => void;
 };
 function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerProps) {
-  const preview = useProgressiveMap(dataBase, dataset);
+  // The exact index replaces the early map once its first complete result arrives.
   const [handoff, setHandoff] = useState<string | null>(null);
+  const preview = useProgressiveMap(dataBase, dataset, handoff !== progressiveMapKey(dataset));
   const scopeKey = `${datasetKey(dataset)}:${view.q}:${view.area?.join(",") ?? ""}`;
   // Records of one map group that no zoom separates. Not part of the link (see docs/ui-components.md).
   const [group, setGroup] = useState<{ scope: string; group: MapGroup } | null>(null);
@@ -195,7 +195,7 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
     camera?.key === datasetKey(dataset) ? camera.bounds : (dataset.viewBounds ?? dataset.bounds);
   const zoom = camera?.key === datasetKey(dataset) ? camera.zoom : 11;
   const previewQuery = useQuery({
-    queryKey: ["progressive-map", preview.key, viewport, zoom],
+    queryKey: ["progressive-map", preview.session, viewport, zoom],
     queryFn: ({ signal }) => {
       if (preview.client === null) throw new Error("Map data is not ready.");
       return viewport === null ? [] : preview.client.query(viewport, zoom, signal);
@@ -203,15 +203,10 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
     enabled: preview.client !== null && handoff !== preview.key,
     gcTime: 0,
     placeholderData: (previous, query) =>
-      query?.queryKey[1] === preview.key ? previous : undefined,
+      query?.queryKey[1] === preview.session ? previous : undefined,
   });
-  const canStartSearch =
-    dataset.map === undefined ||
-    preview.error !== null ||
-    previewQuery.isError ||
-    previewQuery.data !== undefined ||
-    handoff === preview.key;
-  const session = useInventory(dataset, canStartSearch);
+  // Search starts at once; it never waits for the optional early map (issue #5).
+  const session = useInventory(dataset);
   const request: InventoryQuery = {
     q: view.q,
     area: view.area,
@@ -424,12 +419,6 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
             </p>
           )}
         </div>
-        {findings.data === undefined && (preview.error !== null || previewQuery.isError) && (
-          <Notice
-            title="Early map data could not load"
-            text="The complete inventory is still loading. The map will use it when it is ready."
-          />
-        )}
         {session.error !== null && (
           <Notice title="Records could not load" text={session.error} retry={session.retry} />
         )}
@@ -459,7 +448,7 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
               .
               {previewQuery.data !== undefined
                 ? " The map is ready to explore. Map markers are not yet filtered by your search."
-                : " Opening the map first…"}
+                : ""}
             </p>
           )}
         {(session.client !== null || detail.data != null) && (
@@ -580,43 +569,45 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
           </details>
         </footer>
       </aside>
-      <Suspense
-        fallback={
-          <div className="map-panel loading" aria-live="polite">
-            Opening the map…
-          </div>
-        }
-      >
-        <TreeMap
-          dataset={dataset}
-          markers={
-            findings.data?.spatialReady === false
-              ? (previewQuery.data ?? [])
-              : (findings.data?.markers ?? previewQuery.data ?? [])
-          }
-          aggregated={findings.data?.mapAggregated ?? false}
-          preview={
-            (findings.data === undefined || findings.data.spatialReady === false) &&
-            previewQuery.data !== undefined
-          }
-          loading={
-            session.error === null && findings.data === undefined && previewQuery.data === undefined
-          }
-          updating={findings.data !== undefined ? findings.isFetching : previewQuery.isFetching}
-          selectedTree={view.tree !== null ? (detail.data ?? null) : null}
-          canopy={view.canopy}
-          area={view.area}
-          onSelect={openRecord}
-          onArea={(area) => update({ area, tree: null })}
-          onViewport={(bounds, nextZoom) =>
-            setCamera({ key: datasetKey(dataset), bounds, zoom: nextZoom })
-          }
-          onGroup={(next) => {
-            setGroup({ scope: scopeKey, group: next });
-            focusResults();
-          }}
-        />
-      </Suspense>
+      <MapRegion city={dataset.id}>
+        {(TreeMap) => (
+          <TreeMap
+            dataset={dataset}
+            markers={
+              findings.data?.spatialReady === false
+                ? (previewQuery.data ?? [])
+                : (findings.data?.markers ?? previewQuery.data ?? [])
+            }
+            aggregated={findings.data?.mapAggregated ?? false}
+            preview={
+              (findings.data === undefined || findings.data.spatialReady === false) &&
+              previewQuery.data !== undefined
+            }
+            loading={
+              session.error === null &&
+              findings.data === undefined &&
+              previewQuery.data === undefined
+            }
+            updating={findings.data !== undefined ? findings.isFetching : previewQuery.isFetching}
+            selectedTree={view.tree !== null ? (detail.data ?? null) : null}
+            canopy={view.canopy}
+            area={view.area}
+            onSelect={openRecord}
+            onArea={(area) => update({ area, tree: null })}
+            onViewport={(bounds, nextZoom) =>
+              setCamera({ key: datasetKey(dataset), bounds, zoom: nextZoom })
+            }
+            onGroup={(next) => {
+              setGroup({ scope: scopeKey, group: next });
+              focusResults();
+            }}
+            earlyMapError={
+              findings.data === undefined && (preview.error !== null || previewQuery.isError)
+            }
+            onRetryEarlyMap={() => preview.retry()}
+          />
+        )}
+      </MapRegion>
     </main>
   );
 }

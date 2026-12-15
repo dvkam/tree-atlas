@@ -920,3 +920,28 @@ details[open] > .source-notes-body {
     transform: scale(1);
   }
 }
+
+/* Map failures stay inside the map region; the list beside it keeps working. */
+.map-early-error {
+  top: auto;
+  bottom: 120px;
+}
+.map-early-error h2,
+.map-failure h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+.map-early-error p,
+.map-failure p {
+  margin: 0 0 8px;
+}
+.map-failure {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: start;
+  padding: 24px;
+  max-width: 28rem;
+  margin: auto;
+}
