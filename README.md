@@ -8,7 +8,7 @@ This is a new project by David Kaminski. It builds on the search and map work in
 
 ## Start
 
-Use Node.js 24 LTS and pnpm 11.25.0:
+Use Node.js 26 LTS (`.nvmrc`) and pnpm 12.29.0 (`packageManager`):
 
 ```sh
 git clone https://github.com/dvkam/tree-atlas.git
@@ -83,15 +83,17 @@ Turin’s full GeoJSON response contains 105,476 unique planting-site records, w
 ## Development checks
 
 ```sh
-pnpm check       # TypeScript, Oxlint, Oxfmt, Vitest
-pnpm build      # Production build with the React Compiler
-pnpm test:e2e   # Run after build; journeys use the production preview
-pnpm benchmark # Local engine measurements, excluding network and browser startup
+pnpm check       # pnpm typecheck, pnpm lint, pnpm format:check and pnpm test
+pnpm build       # Production build with the React Compiler
+pnpm test:e2e    # Run after build; journeys use the production preview
+pnpm benchmark   # Local engine measurements, excluding network and browser startup
 ```
 
-Install the test browser with `pnpm exec playwright install chromium`.
+Install the test browser with `pnpm exec playwright install chromium`. Every pull request and every push to `main` runs type checking, linting, formatting, unit tests, and the build with browser tests as separate GitHub Actions jobs. A push to `main` deploys to GitHub Pages only after all of them pass.
 
-Dependencies were checked against npm's stable `latest` tags on 26 October 2026 and pinned: TypeScript 7.0.2, React 19.3.1, Vite 8.3.5 and Vitest 5.0.5. pnpm uses a committed lockfile. Oxlint 1.89.0 runs type-aware and React Compiler validation rules; Oxfmt 0.74.0 formats code. The actual React Compiler transform is `oxc-transform-react` 0.155.0 via `react({ compiler: true })`, not the linter. [Oxc marks this integration experimental](https://oxc.rs/docs/guide/usage/transformer/react-compiler).
+Node.js runs the TypeScript data scripts directly (`node scripts/prepare.ts`); no loader is needed.
+
+Dependencies were checked against npm's stable `latest` tags on 15 December 2026 and pinned exactly: TypeScript 7.0.2, React 19.3.1, Vite 8.4.3 and Vitest 5.1.2. pnpm 12 generates the committed lockfile and refuses versions published less than 24 hours earlier (`minimumReleaseAge` in `pnpm-workspace.yaml`). Oxlint 1.98.0 runs type-aware, React Compiler, React and JSX accessibility rules from `oxlint.config.ts`, which records why each remaining rule is off. Its type-aware rules run on [tsrs](https://oxc.rs/blog/2026-11-17-faster-type-aware-linting-with-tsrs) 7.1.0-rc.4, a release candidate of the Rust port of TypeScript 7.1; `tsc` still type-checks with stable TypeScript 7.0.2. Oxfmt 0.83.0 formats code (`oxfmt.config.ts`). The actual React Compiler transform is `oxc-transform-react` 0.156.0 via `react({ compiler: true })`, not the linter; `@vitejs/plugin-react` 6.3.1 accepts only versions below 0.157. [Oxc marks this integration experimental](https://oxc.rs/docs/guide/usage/transformer/react-compiler).
 
 React Strict Mode is enabled. It checks effect cleanup and other lifecycle assumptions in development. Its extra development renders do not run in production. We keep it to catch leaked workers and stale map sessions.
 

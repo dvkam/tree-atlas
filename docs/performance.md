@@ -7,13 +7,13 @@ The app searches complete published inventories: **233,102 Vienna records, 240,8
 Run the benchmark from the repository root:
 
 ```sh
-pnpm exec tsx scripts/benchmark.ts
+node scripts/benchmark.ts
 ```
 
 For a garbage-collection pass before each dataset measurement:
 
 ```sh
-pnpm exec node --expose-gc --import tsx scripts/benchmark.ts
+node --expose-gc scripts/benchmark.ts
 ```
 
 The script reads the current published manifest and uses the same `loadInventory` interface as the worker. MSW answers requests from local files; it does not start a server or contact external services. The `.bin` assets contain gzip-compressed JSON. The engine verifies their stored-byte hashes before decompressing them.

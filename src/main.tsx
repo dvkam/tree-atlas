@@ -53,6 +53,11 @@ const router = createRouter({
     return `?${params}`;
   },
 });
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: typeof router;
+  }
+}
 const root = document.getElementById("root");
 if (root === null) throw new Error("Application mount point is missing.");
 createRoot(root).render(
