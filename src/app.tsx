@@ -13,8 +13,8 @@ import type { Bounds, Dataset, Manifest, Tree } from "./domain.ts";
 import { createInventorySession } from "./inventory-client.ts";
 import type { InventoryClient } from "./inventory-client.ts";
 import type { InventoryQuery, MapGroup, Summary } from "./index-format.ts";
-import { useView } from "./navigation.ts";
-import type { ViewState } from "./navigation.ts";
+import { treeDataset, useView } from "./navigation.ts";
+import type { InvalidLink, Navigate, ViewState } from "./navigation.ts";
 
 const dataBase = new URL("data/", document.baseURI).href;
 const number = new Intl.NumberFormat("en");
@@ -25,12 +25,33 @@ function datasetKey(dataset: Dataset): string {
   return `${dataset.id}:${dataset.release}:${dataset.sha256}`;
 }
 
-function Notice({ title, text, retry }: { title: string; text: string; retry?: () => void }) {
+type NoticeAction = { label: string; handleAction: () => void };
+const noActions: readonly NoticeAction[] = [];
+function Notice({
+  title,
+  text,
+  retry,
+  actions = noActions,
+}: {
+  title: string;
+  text: string;
+  retry?: () => void;
+  actions?: readonly NoticeAction[];
+}) {
   return (
-    <div className="notice" aria-live="polite">
+    <div className="notice">
       <h2>{title}</h2>
       <p>{text}</p>
-      {retry !== undefined && <button onClick={retry}>Try again</button>}
+      {(retry !== undefined || actions.length > 0) && (
+        <div className="notice-actions">
+          {retry !== undefined && <button onClick={retry}>Try again</button>}
+          {actions.map((action) => (
+            <button key={action.label} onClick={action.handleAction}>
+              {action.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -74,7 +95,7 @@ export function App() {
 }
 
 function Explorer({ manifest }: { manifest: Manifest }) {
-  const [view, navigate] = useView();
+  const [view, navigate, invalid, canonical] = useView();
   const current = manifest.datasets.find((item) => item.id === view.city);
   const archived = view.release !== null && view.release !== current?.release;
   const archive = useQuery({
@@ -83,13 +104,33 @@ function Explorer({ manifest }: { manifest: Manifest }) {
       if (view.release === null) throw new Error("No release was selected.");
       return loadDataset(dataBase, view.city, view.release, signal);
     },
-    enabled: archived,
+    enabled: archived && invalid.city === undefined,
   });
+  const clean = Object.keys(invalid).length === 0;
+  useEffect(() => {
+    // `city=VIENNA` and similar spellings: rewrite the link to the value on screen.
+    if (!canonical && clean) navigate(view, { replace: true });
+  });
+  if (invalid.city !== undefined)
+    return <CityRecovery manifest={manifest} view={view} name={invalid.city} navigate={navigate} />;
   if (current === undefined)
     return (
       <Notice
         title="This inventory is unavailable"
         text="Choose another location from the atlas home page."
+      />
+    );
+  if (invalid.release !== undefined)
+    return (
+      <Notice
+        title="This saved release link is malformed"
+        text={`“${invalid.release}” is not a release identifier. We have not substituted newer records.`}
+        actions={[
+          {
+            label: "Open the current release",
+            handleAction: () => navigate({ ...view, release: current.release, tree: null }),
+          },
+        ]}
       />
     );
   if (archived && archive.isPending)
@@ -101,13 +142,16 @@ function Explorer({ manifest }: { manifest: Manifest }) {
     );
   if (archived && archive.isError)
     return (
-      <div className="notice" aria-live="polite">
-        <h2>This saved release is unavailable</h2>
-        <p>{archive.error.message} We have not substituted newer records.</p>
-        <button onClick={() => navigate({ ...view, release: current.release, tree: null })}>
-          Open the current release
-        </button>
-      </div>
+      <Notice
+        title="This saved release is unavailable"
+        text={`${archive.error.message} We have not substituted newer records.`}
+        actions={[
+          {
+            label: "Open the current release",
+            handleAction: () => navigate({ ...view, release: current.release, tree: null }),
+          },
+        ]}
+      />
     );
   const dataset = archived && archive.data !== undefined ? archive.data : current;
   return (
@@ -116,8 +160,47 @@ function Explorer({ manifest }: { manifest: Manifest }) {
       dataset={dataset}
       current={current}
       view={view}
+      invalid={invalid}
       navigate={navigate}
     />
+  );
+}
+
+/** A link named an inventory the atlas does not have. Keep its search and offer the picker. */
+function CityRecovery({
+  manifest,
+  view,
+  name,
+  navigate,
+}: {
+  manifest: Manifest;
+  view: ViewState;
+  name: string;
+  navigate: Navigate;
+}) {
+  const treeCity = view.tree === null ? null : treeDataset(view.tree);
+  const owner = manifest.datasets.find((item) => item.id === treeCity);
+  function open(next: Dataset) {
+    navigate({
+      ...view,
+      city: next.id,
+      release: null,
+      tree: view.tree !== null && treeDataset(view.tree) === next.id ? view.tree : null,
+    });
+  }
+  return (
+    <main className="recovery">
+      <Notice
+        title={`We could not open the inventory “${name}”`}
+        text={`This link names an inventory that is not in the atlas.${view.q === "" ? "" : ` Your search “${view.q}” is kept.`} Choose an inventory to continue.`}
+        actions={
+          owner === undefined
+            ? []
+            : [{ label: `Open ${owner.city}`, handleAction: () => open(owner) }]
+        }
+      />
+      <LocationPicker datasets={manifest.datasets} selected={null} onChange={open} />
+    </main>
   );
 }
 
@@ -173,9 +256,10 @@ type ExplorerProps = {
   dataset: Dataset;
   current: Dataset;
   view: ViewState;
-  navigate: (view: ViewState) => void;
+  invalid: InvalidLink;
+  navigate: Navigate;
 };
-function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerProps) {
+function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: ExplorerProps) {
   // The exact index replaces the early map once its first complete result arrives.
   const [handoff, setHandoff] = useState<string | null>(null);
   const preview = useProgressiveMap(dataBase, dataset, handoff !== progressiveMapKey(dataset));
@@ -247,6 +331,12 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
     view.tree?.startsWith(`${dataset.id}:`) === true
       ? view.tree.slice(dataset.id.length + 1)
       : null;
+  // A record from another inventory is never loaded here; the visitor chooses where to go.
+  const foreignTree = view.tree !== null && selectedId === null ? view.tree : null;
+  const foreignOwner =
+    foreignTree === null
+      ? undefined
+      : manifest.datasets.find((item) => item.id === treeDataset(foreignTree));
   const exactDetails =
     handoff === preview.key ||
     (findings.data !== undefined && findings.data.spatialReady !== false);
@@ -278,6 +368,13 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
   function update(changes: Partial<ViewState>) {
     navigate({ ...view, release: dataset.release, ...changes });
   }
+  const clearSelection: NoticeAction = {
+    label: "Clear selection",
+    handleAction: () => {
+      update({ tree: null });
+      focusResults();
+    },
+  };
   const opener = useRef<{ id: string; source: Activation } | null>(null);
   const takeOpener = useCallback((id: string): Activation | null => {
     const selected = opener.current;
@@ -367,6 +464,45 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
             <button onClick={() => changeCity(current)}>Open full inventory</button>
           </div>
         )}
+        {invalid.area !== undefined && (
+          <Notice
+            title="The map area in this link could not be read"
+            text={`“${invalid.area}” is not a map area. Results cover the whole inventory.`}
+            actions={[{ label: "Clear area", handleAction: () => update({ area: null }) }]}
+          />
+        )}
+        {invalid.tree !== undefined && (
+          <Notice
+            title="The record in this link could not be read"
+            text={`“${invalid.tree}” is not a tree record identifier.`}
+            actions={[clearSelection]}
+          />
+        )}
+        {foreignTree !== null && (
+          <Notice
+            title={`This record belongs to ${foreignOwner?.city ?? "another inventory"}`}
+            text={`The link selects a record from another inventory than ${dataset.city}.`}
+            actions={[
+              ...(foreignOwner === undefined
+                ? []
+                : [
+                    {
+                      label: `Open it in ${foreignOwner.city}`,
+                      handleAction: () =>
+                        navigate({
+                          city: foreignOwner.id,
+                          release: null,
+                          q: "",
+                          area: null,
+                          tree: foreignTree,
+                          canopy: view.canopy,
+                        }),
+                    },
+                  ]),
+              clearSelection,
+            ]}
+          />
+        )}
         <div className="search-section">
           <InventorySearch
             key={session.key}
@@ -453,7 +589,7 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
           )}
         {(session.client !== null || detail.data != null) && (
           <>
-            {view.tree !== null && detail.isPending && (
+            {selectedId !== null && detail.isPending && (
               <p className="loading" aria-live="polite">
                 Loading selected tree details…
               </p>
@@ -467,10 +603,11 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
                 }}
               />
             )}
-            {view.tree !== null && detail.isSuccess && detail.data === null && (
+            {selectedId !== null && detail.isSuccess && detail.data === null && (
               <Notice
                 title="Record not found in this release"
                 text="The selected identifier does not belong to this published snapshot."
+                actions={[clearSelection]}
               />
             )}
             {view.tree !== null && detail.data !== undefined && detail.data !== null && (
@@ -528,7 +665,10 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
             {outsideCoverage ? (
               <Notice
                 title="Outside this inventory’s extent"
-                text="The selected area lies beyond the published records. Clear filters to return to the available inventory."
+                text="The selected area lies beyond the published records."
+                actions={[
+                  { label: "Clear area", handleAction: () => update({ area: null, tree: null }) },
+                ]}
               />
             ) : (
               findings.data !== undefined && (

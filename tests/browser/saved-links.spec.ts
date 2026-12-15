@@ -1,0 +1,124 @@
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+
+let errors: string[] = [];
+test.beforeEach(async ({ page }) => {
+  errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.route("https://tile.openstreetmap.org/**", (route) => route.abort());
+});
+test.afterEach(() => {
+  expect(errors).toEqual([]);
+});
+
+const param = (page: Page, key: string) => new URL(page.url()).searchParams.get(key);
+const list = (page: Page) => page.getByRole("list", { name: "Tree records" });
+
+test("an unknown city names the value and offers the inventory picker", async ({ page }) => {
+  await page.goto("/?city=notacity&q=Tilia");
+  const notice = page.getByRole("heading", { name: "We could not open the inventory “notacity”" });
+  await expect(notice).toBeVisible();
+  await expect(page.getByText("Your search “Tilia” is kept.", { exact: false })).toBeVisible();
+  await expect(list(page)).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /records$/u })).toHaveCount(0);
+  await page.getByRole("combobox", { name: "Inventory location" }).selectOption("porto");
+  await expect(page.getByRole("heading", { name: "2,676 records" })).toBeVisible();
+  expect(param(page, "city")).toBe("porto");
+  expect(param(page, "q")).toBe("Tilia");
+  await page.goBack();
+  await expect(notice).toBeVisible();
+  expect(param(page, "city")).toBe("notacity");
+  await page.goForward();
+  await expect(page.getByRole("heading", { name: "2,676 records" })).toBeVisible();
+});
+
+test("a differently cased city opens that inventory and corrects the link", async ({ page }) => {
+  await page.goto("/?city=PORTO");
+  await expect(page.getByRole("heading", { name: "71,634 records" })).toBeVisible();
+  await expect.poll(() => param(page, "city")).toBe("porto");
+});
+
+test("a malformed release is explicit and opens the current release on request", async ({
+  page,
+}) => {
+  await page.goto("/?city=porto&release=bad!!release&q=Tilia");
+  const notice = page.getByRole("heading", { name: "This saved release link is malformed" });
+  await expect(notice).toBeVisible();
+  await expect(
+    page.getByText("“bad!!release” is not a release identifier.", { exact: false }),
+  ).toBeVisible();
+  await expect(list(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Open the current release" }).click();
+  await expect(page.getByRole("heading", { name: "2,676 records" })).toBeVisible();
+  expect(param(page, "release")).toMatch(/^porto-[a-f0-9]{16}$/u);
+  expect(param(page, "q")).toBe("Tilia");
+  await page.goBack();
+  await expect(notice).toBeVisible();
+});
+
+test("a release the host answers with its page is reported as unpublished", async ({ page }) => {
+  await page.goto("/?city=vienna&release=vienna-0000000000000000");
+  await expect(
+    page.getByRole("heading", { name: "This saved release is unavailable" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("It is not published in this atlas.", { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByText(/not valid JSON/u)).toHaveCount(0);
+});
+
+test("a record from another inventory can be opened there or cleared", async ({ page }) => {
+  await page.goto("/?city=porto&q=Tilia&tree=vienna%3A831570994");
+  const notice = page.getByRole("heading", { name: "This record belongs to Vienna" });
+  await expect(notice).toBeVisible();
+  await expect(page.getByRole("heading", { name: "2,676 records" })).toBeVisible();
+  await expect(page.getByText("Loading selected tree details…")).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear selection" }).click();
+  await expect(notice).toHaveCount(0);
+  expect(param(page, "tree")).toBeNull();
+  expect(param(page, "q")).toBe("Tilia");
+  await expect(page.locator("#results-heading")).toBeFocused();
+  await page.goBack();
+  await expect(notice).toBeVisible();
+  expect(param(page, "tree")).toBe("vienna:831570994");
+  await page.getByRole("button", { name: "Open it in Vienna" }).click();
+  await expect(page.getByRole("region", { name: "Selected tree details" })).toBeVisible();
+  expect(param(page, "city")).toBe("vienna");
+  expect(param(page, "tree")).toBe("vienna:831570994");
+});
+
+test("a record missing from the release can be cleared", async ({ page }) => {
+  await page.goto("/?city=porto&q=Tilia&tree=porto%3A999999999");
+  const notice = page.getByRole("heading", { name: "Record not found in this release" });
+  await expect(notice).toBeVisible();
+  await page.getByRole("button", { name: "Clear selection" }).click();
+  await expect(notice).toHaveCount(0);
+  expect(param(page, "tree")).toBeNull();
+  expect(param(page, "q")).toBe("Tilia");
+});
+
+test("an unreadable record or area is explained and can be cleared", async ({ page }) => {
+  await page.goto("/?city=porto&q=Tilia&tree=123&area=1,2,3");
+  const record = page.getByRole("heading", { name: "The record in this link could not be read" });
+  const area = page.getByRole("heading", { name: "The map area in this link could not be read" });
+  await expect(record).toBeVisible();
+  await expect(area).toBeVisible();
+  await expect(page.getByRole("heading", { name: "2,676 records" })).toBeVisible();
+  await page.getByRole("button", { name: "Clear area" }).click();
+  // Any navigation writes only values the screen uses.
+  await expect(area).toHaveCount(0);
+  await expect(record).toHaveCount(0);
+  expect(param(page, "area")).toBeNull();
+  expect(param(page, "tree")).toBeNull();
+  expect(param(page, "q")).toBe("Tilia");
+});
+
+test("an area outside the inventory offers to clear it", async ({ page }) => {
+  await page.goto("/?city=porto&area=0,0,1,1");
+  await expect(
+    page.getByRole("heading", { name: "Outside this inventory’s extent" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Clear area" }).click();
+  await expect(page.getByRole("heading", { name: "71,634 records" })).toBeVisible();
+  expect(param(page, "area")).toBeNull();
+});

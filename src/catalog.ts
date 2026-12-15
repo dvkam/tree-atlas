@@ -13,12 +13,20 @@ export async function loadDataset(
     new URL(`releases/${release}/dataset.json`, base),
     signal ? { signal } : {},
   );
-  if (!response.ok)
-    throw new Error("This saved release is unavailable. Open the latest catalogue to continue.");
-  const dataset = datasetSchema.parse(await response.json());
-  if (dataset.id !== id || dataset.release !== release)
-    throw new Error("Saved release identity mismatch");
-  return dataset;
+  const unavailable = "It is not published in this atlas.";
+  if (!response.ok) throw new Error(unavailable);
+  // A static host may answer an unknown path with its HTML page instead of 404.
+  let parsed: unknown;
+  try {
+    parsed = await response.json();
+  } catch {
+    throw new Error(unavailable);
+  }
+  const dataset = datasetSchema.safeParse(parsed);
+  if (!dataset.success) throw new Error(unavailable);
+  if (dataset.data.id !== id || dataset.data.release !== release)
+    throw new Error("It belongs to another inventory.");
+  return dataset.data;
 }
 
 export async function loadManifest(base: string, signal?: AbortSignal): Promise<Manifest> {

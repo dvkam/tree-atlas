@@ -945,3 +945,17 @@ details[open] > .source-notes-body {
   max-width: 28rem;
   margin: auto;
 }
+
+/* Recovery actions for links the atlas could not read. */
+.notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.recovery {
+  max-width: 40rem;
+  padding: 0 20px 40px;
+}
+.recovery .notice {
+  margin: 20px 0;
+}
