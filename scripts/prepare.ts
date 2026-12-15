@@ -220,7 +220,7 @@ for (const source of provenance.sources) {
       const descriptor = z
         .object({
           version: z.number().int(),
-          index: z.object({ encoding: z.string() }).optional(),
+          index: z.object({ encoding: z.string().optional() }).optional(),
         })
         .parse(JSON.parse(descriptorBytes.toString("utf8")));
       if (source.id !== "london" || descriptor.index?.encoding === "text-columns-v1") {
