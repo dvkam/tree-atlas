@@ -72,7 +72,8 @@ export async function loadSourceTrees(
     return importInventory(dataset, JSON.parse(bytes.toString("utf8")));
   }
   const digest = createHash("sha256");
-  for await (const bytes of createReadStream(path)) digest.update(bytes);
+  const raw: AsyncIterable<Buffer> = createReadStream(path);
+  for await (const bytes of raw) digest.update(bytes);
   if (digest.digest("hex") !== expectedHash) throw new Error(`Raw checksum mismatch: ${dataset}`);
   const trees: Tree[] = [];
   const ids = new Set<string>();

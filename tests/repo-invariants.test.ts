@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import oxlintConfig from "../oxlint.config.ts";
 import { locations } from "../src/datasets.ts";
 import { manifestSchema, measurementSchema, observedAtSchema } from "../src/domain.ts";
 
@@ -9,9 +10,6 @@ const ROOT = resolve(import.meta.dirname, "..");
 
 const tsconfigSchema = z.object({
   compilerOptions: z.record(z.string(), z.unknown()),
-});
-const oxlintSchema = z.object({
-  rules: z.record(z.string(), z.unknown()),
 });
 const packageJsonSchema = z.object({
   dependencies: z.record(z.string(), z.string()).optional(),
@@ -58,8 +56,8 @@ describe("repository architecture and data invariants", () => {
       noUncheckedSideEffectImports: true,
     });
 
-    const oxlint = oxlintSchema.parse(JSON.parse(readRepoFile(".oxlintrc.json")));
-    expect(oxlint.rules).toMatchObject({
+    expect(oxlintConfig.options?.typeAware).toBe(true);
+    expect(oxlintConfig.rules).toMatchObject({
       "typescript/no-explicit-any": "error",
       "typescript/no-non-null-assertion": "error",
       "typescript/no-unsafe-type-assertion": "error",
