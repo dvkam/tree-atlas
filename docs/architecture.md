@@ -41,3 +41,5 @@ See [measured performance and limitations](performance.md) and [source evidence]
 See [mobile architecture](mobile-architecture.md) for the cache, lossless encoding and partitioned-search comparison.
 
 The country and inventory picker lists only published releases. Registered candidates without verified access or terms remain unavailable. A location name does not imply a city-wide census: national remarkable-tree collections, cantonal inventories and planting sites retain their source scope.
+
+The [v1 release criteria](release-criteria.md) define when this design ships as v1; the [documentation index](README.md) lists current and historical documents.
