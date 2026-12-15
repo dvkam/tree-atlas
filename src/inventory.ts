@@ -160,7 +160,7 @@ function engine(
 ): Engine {
   const normalized = index.strings.map(normalizeText);
   const ids = index.rows.map((row) => normalizeText(row[0]));
-  const stats = suggestionStats(index.strings.length, index.rows);
+  const stats = suggestionStats(normalized, index.rows);
   const cache = new Map<string, Filtered>();
   function open() {
     controller.signal.throwIfAborted();

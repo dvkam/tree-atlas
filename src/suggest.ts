@@ -8,13 +8,38 @@ const SPECIES = 2;
 const LOCATION = 4;
 export const maxSuggestions = 8;
 
-/** Per dictionary string: how many record fields use it and which kinds of field. */
-export type SuggestionStats = { frequency: Uint32Array; fields: Uint8Array };
+/**
+ * Per dictionary string: its value (strings that normalise to the same text share one), how many
+ * field references use this spelling, and which kinds of field use it. Per value: how many records
+ * contain it in any field, each record counted once.
+ */
+export type SuggestionStats = {
+  value: Int32Array;
+  spelling: Uint32Array;
+  fields: Uint8Array;
+  records: Uint32Array;
+};
 
-export function suggestionStats(stringCount: number, rows: readonly IndexRow[]): SuggestionStats {
-  const frequency = new Uint32Array(stringCount);
-  const fields = new Uint8Array(stringCount);
+export function suggestionStats(
+  normalized: readonly string[],
+  rows: readonly IndexRow[],
+): SuggestionStats {
+  const value = new Int32Array(normalized.length);
+  const ids = new Map<string, number>();
+  for (const [index, text] of normalized.entries()) {
+    let id = ids.get(text);
+    if (id === undefined) {
+      id = ids.size;
+      ids.set(text, id);
+    }
+    value[index] = id;
+  }
+  const spelling = new Uint32Array(normalized.length);
+  const fields = new Uint8Array(normalized.length);
+  const records = new Uint32Array(ids.size);
+  const seen: number[] = [];
   for (const row of rows) {
+    seen.length = 0;
     const references: readonly [number, number][] = [
       [row[3], TAG],
       [row[4], SPECIES],
@@ -23,11 +48,15 @@ export function suggestionStats(stringCount: number, rows: readonly IndexRow[]):
     ];
     for (const [reference, field] of references) {
       if (reference < 0) continue;
-      frequency[reference] = (frequency[reference] ?? 0) + 1;
+      spelling[reference] = (spelling[reference] ?? 0) + 1;
       fields[reference] = (fields[reference] ?? 0) | field;
+      const id = value[reference] ?? -1;
+      if (id < 0 || seen.includes(id)) continue;
+      seen.push(id);
+      records[id] = (records[id] ?? 0) + 1;
     }
   }
-  return { frequency, fields };
+  return { value, spelling, fields, records };
 }
 
 const wordCharacter = /[\p{L}\p{N}]/u;
@@ -44,22 +73,28 @@ export function matchTier(value: string, term: string): number {
 }
 
 type Candidate = {
+  /** Dictionary index of the spelling shown. */
   index: number;
+  /** Lowest dictionary index of any spelling of the value; the stable tie-break. */
+  first: number;
   tier: number;
-  frequency: number;
+  records: number;
   fields: number;
-  variant: number;
+  spelling: number;
 };
 function before(a: Candidate, b: Candidate): boolean {
   if (a.tier !== b.tier) return a.tier < b.tier;
-  if (a.frequency !== b.frequency) return a.frequency > b.frequency;
-  return a.index < b.index;
+  if (a.records !== b.records) return a.records > b.records;
+  return a.first < b.first;
 }
 
 /**
- * Rank recorded values for a normalised term: exact, prefix, word start, then inside a word;
- * within a tier, values used by more records first, then dictionary order. Values that
- * normalise to the same text are offered once, spelled as their most frequent variant.
+ * Rank recorded values for a normalised term.
+ * 1. Tier: exact, prefix, start of a later word, inside a word (best occurrence).
+ * 2. Records containing the value in any field, each record counted once.
+ * 3. Lowest dictionary index of the value's spellings.
+ * A value is offered once, spelled as its most used spelling (ties: lowest index). Its field is
+ * species if any spelling is a scientific or common name, else location, else tag.
  * One pass over the dictionary; returns at most eight values.
  */
 export function rankSuggestions(
@@ -69,29 +104,36 @@ export function rankSuggestions(
   term: string,
 ): Suggestion[] {
   if (term.length < 2) return [];
-  const variants = new Map<string, Candidate>();
+  const values = new Map<number, Candidate>();
   for (let index = 0; index < normalized.length; index++) {
-    const value = normalized[index];
-    if (value === undefined) continue;
-    const tier = matchTier(value, term);
-    if (tier < 0) continue;
-    const frequency = stats.frequency[index] ?? 0;
-    if (frequency === 0) continue;
+    const text = normalized[index];
+    const id = stats.value[index];
+    if (text === undefined || id === undefined) continue;
+    const spelling = stats.spelling[index] ?? 0;
+    if (spelling === 0) continue;
     const fields = stats.fields[index] ?? 0;
-    const known = variants.get(value);
-    if (known === undefined)
-      variants.set(value, { index, tier, frequency, fields, variant: frequency });
-    else {
-      if (frequency > known.variant) {
+    const known = values.get(id);
+    if (known !== undefined) {
+      if (spelling > known.spelling) {
         known.index = index;
-        known.variant = frequency;
+        known.spelling = spelling;
       }
-      known.frequency += frequency;
       known.fields |= fields;
+      continue;
     }
+    const tier = matchTier(text, term);
+    if (tier < 0) continue;
+    values.set(id, {
+      index,
+      first: index,
+      tier,
+      records: stats.records[id] ?? 0,
+      fields,
+      spelling,
+    });
   }
   const top: Candidate[] = [];
-  for (const candidate of variants.values()) {
+  for (const candidate of values.values()) {
     if (top.length === maxSuggestions && !before(candidate, top[maxSuggestions - 1] ?? candidate))
       continue;
     let at = top.length;
