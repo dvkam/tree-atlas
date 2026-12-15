@@ -40,8 +40,8 @@
     "oxc-transform-react": "0.156.0",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
-    "oxlint-tsgolint": "7.0.2009",
     "proj4": "2.23.0",
+    "tsrs": "7.1.0-rc.4",
     "typescript": "7.0.2",
     "vite": "8.4.3",
     "vitest": "5.1.2"
