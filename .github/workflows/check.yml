@@ -122,6 +122,79 @@ jobs:
         with:
           path: dist
 
+  # The Rust and PostgreSQL service in backend/. It runs on every pull request because it also
+  # guards the contract between the two search engines: a change to the JavaScript engine, the
+  # normaliser, the packers or the published data can break the service without touching
+  # backend/. The public site does not use the service yet, so the deployment does not wait for
+  # this job; make "Backend" a required check for pull requests in branch protection.
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:19.0-trixie@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+        env:
+          POSTGRES_USER: tree_atlas
+          # Only for this throwaway CI container, which is reachable from the runner alone.
+          POSTGRES_PASSWORD: ci-only-throwaway
+          POSTGRES_DB: tree_atlas
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tree_atlas -d tree_atlas"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      CARGO_TERM_COLOR: always
+      DATABASE_URL: postgres://tree_atlas:ci-only-throwaway@127.0.0.1:5432/tree_atlas
+      TEST_DATABASE_URL: postgres://tree_atlas:ci-only-throwaway@127.0.0.1:5432/postgres
+      REQUIRE_TEST_DATABASE: "1"
+    steps:
+      # The differential test imports two published cities, so the job needs the data.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            backend/target/
+          key: cargo-${{ runner.os }}-${{ hashFiles('backend/Cargo.lock', 'backend/rust-toolchain.toml') }}
+          restore-keys: cargo-${{ runner.os }}-
+      - name: Install the pinned Rust toolchain (backend/rust-toolchain.toml)
+        working-directory: backend
+        run: rustup toolchain install
+      - name: Format
+        working-directory: backend
+        run: cargo fmt --check
+      - name: Lint
+        working-directory: backend
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Unit and PostgreSQL integration tests
+        working-directory: backend
+        run: cargo test --locked
+      - name: Release build
+        working-directory: backend
+        run: cargo build --locked --release
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The fixture's expected answers come from the static engine; regenerating must not change
+      # them, or the two engines have drifted apart.
+      - name: Test fixture is current
+        run: |
+          node backend/tests/fixtures/generate.ts
+          git diff --exit-code -- backend/tests/fixtures
+      - name: Differential test against the static engine (Porto v2, Frankfurt v3)
+        run: backend/tests/differential/run.sh porto frankfurt
+
   deploy:
     name: Deploy to GitHub Pages
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
