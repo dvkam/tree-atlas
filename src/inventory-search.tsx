@@ -25,6 +25,10 @@ export type InventorySearchProps = {
   datasets: readonly Dataset[];
   onSearch: (query: string) => void;
   onCity: (dataset: Dataset) => void;
+  /** What this inventory's search can match, or its progress while it opens. */
+  help: string;
+  /** True while `help` reports progress rather than describing the search. */
+  busy?: boolean;
 };
 
 function key(choice: Choice): string {
@@ -39,6 +43,8 @@ export function InventorySearch({
   datasets,
   onSearch,
   onCity,
+  help,
+  busy = false,
 }: InventorySearchProps) {
   const [draft, setDraft] = useState(query);
   const [previousQuery, setPreviousQuery] = useState(query);
@@ -278,9 +284,11 @@ export function InventorySearch({
           </div>
         )}
       </div>
-      <p id="search-help" className="small">
-        Search recorded species, street labels or tree tags. Full address and landmark search is not
-        included.
+      <p
+        id="search-help"
+        className={busy ? "small search-help search-status" : "small search-help"}
+      >
+        {help}
       </p>
     </form>
   );

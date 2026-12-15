@@ -316,8 +316,9 @@ h1 em {
   line-height: var(--leading-caption);
   color: var(--color-text-secondary);
 }
-.search-form > .small {
-  margin-top: 9px;
+.search-help {
+  margin-top: var(--space-2);
+  min-height: calc(3 * var(--leading-caption));
 }
 .search-anchor {
   position: relative;
@@ -374,6 +375,9 @@ h1 em {
   background: transparent;
   border: 0;
   padding-left: 0;
+}
+.results {
+  min-height: 70dvh;
 }
 .results-heading {
   display: flex;
@@ -717,6 +721,24 @@ h1 em {
 .loading {
   color: var(--color-text-secondary);
   padding: 25px 0;
+}
+/* Search progress sits under the field it belongs to. */
+.search-status {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.search-status::before {
+  content: "";
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--color-text-label);
+}
+.tree-detail {
+  scroll-margin-top: var(--space-3);
 }
 .fatal {
   padding: 40px;

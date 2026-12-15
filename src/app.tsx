@@ -528,6 +528,19 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
     );
   }
   const locationText = locationMessage?.key === viewKey ? locationMessage.text : "";
+  // Search progress takes the place of the help text under the field, so nothing below moves.
+  const searchNote =
+    findings.data === undefined &&
+    session.error === null &&
+    (session.client === null || view.area === null)
+      ? `Preparing complete search for ${number.format(dataset.count)} records in ${dataset.city}.`
+      : view.area !== null && findings.isPending && session.client !== null
+        ? "Preparing exact results for this area. No partial count is shown."
+        : findings.data?.spatialReady === false && session.spatialError === null
+          ? "All records are searchable. The map is not filtered by your search yet."
+          : null;
+  const searchHelp =
+    "Search recorded species, street labels or tree tags. Full address and landmark search is not included.";
   // One polite live region for search state. Map movement keeps the text, so it is not re-read.
   const searchStatus =
     session.error !== null
@@ -621,6 +634,8 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
               if (window.matchMedia("(pointer: coarse)").matches) focusResults();
             }}
             onCity={changeCity}
+            help={searchNote ?? searchHelp}
+            busy={searchNote !== null}
           />
           <button className="location-button" onClick={locate}>
             <LocateIcon /> Near me
@@ -641,129 +656,110 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
             retry={session.retry}
           />
         )}
-        {findings.data?.spatialReady === false && session.spatialError === null && (
-          <p className="loading">
-            All records are searchable. Exact map filtering is still loading; the map shows
-            unfiltered trees.
-          </p>
-        )}
-        {view.area !== null && findings.isPending && session.client !== null && (
-          <p className="loading">
-            Preparing exact results for this area. No partial count is shown.
-          </p>
-        )}
-        {findings.data === undefined &&
-          session.error === null &&
-          (session.client === null || view.area === null) && (
-            <p className="loading">
-              Preparing complete search for {number.format(dataset.count)} records in {dataset.city}
-              .
-              {previewQuery.data !== undefined
-                ? " The map is ready to explore. Map markers are not yet filtered by your search."
-                : ""}
-            </p>
-          )}
-        {(session.client !== null || detail.data != null) && (
-          <>
-            {selectedId !== null && detail.isPending && (
-              <p className="loading">Loading selected tree details…</p>
-            )}
-            {view.tree !== null && detail.isError && (
-              <Notice
-                title="Details could not load"
-                text={detail.error.message}
-                retry={() => {
-                  void detail.refetch();
-                }}
-              />
-            )}
-            {selectedId !== null && detail.isSuccess && detail.data === null && (
-              <Notice
-                title="Record not found in this release"
-                text="The selected identifier does not belong to this published snapshot."
-                actions={[clearSelection]}
-              />
-            )}
-            {view.tree !== null && detail.data !== undefined && detail.data !== null && (
-              <TreeDetails
-                key={treeKey(detail.data)}
-                tree={detail.data}
-                dataset={dataset}
-                takeOpener={takeOpener}
-                close={() => update({ tree: null })}
-              />
-            )}
-            {findings.isError && (
-              <Notice
-                title="The search could not complete"
-                text={findings.error.message}
-                retry={() => {
-                  void findings.refetch();
-                }}
-              />
-            )}
-            <div className="results-heading">
-              <h2 id="results-heading" tabIndex={-1}>
-                {findings.data === undefined
-                  ? "Searching…"
-                  : `${recordCount(findings.data.total)}${activeGroup === null ? "" : " at this map spot"}`}
-              </h2>
-              {(view.q !== "" || view.area !== null) && (
+        {/* Reserves the list's room, so the footer never jumps into view as results arrive. */}
+        <div className="results">
+          {(session.client !== null || detail.data != null) && (
+            <>
+              {selectedId !== null && detail.isPending && (
+                <p className="loading">Loading selected tree details…</p>
+              )}
+              {view.tree !== null && detail.isError && (
+                <Notice
+                  title="Details could not load"
+                  text={detail.error.message}
+                  retry={() => {
+                    void detail.refetch();
+                  }}
+                />
+              )}
+              {selectedId !== null && detail.isSuccess && detail.data === null && (
+                <Notice
+                  title="Record not found in this release"
+                  text="The selected identifier does not belong to this published snapshot."
+                  actions={[clearSelection]}
+                />
+              )}
+              {view.tree !== null && detail.data !== undefined && detail.data !== null && (
+                <TreeDetails
+                  key={treeKey(detail.data)}
+                  tree={detail.data}
+                  dataset={dataset}
+                  takeOpener={takeOpener}
+                  close={() => update({ tree: null })}
+                />
+              )}
+              {findings.isError && (
+                <Notice
+                  title="The search could not complete"
+                  text={findings.error.message}
+                  retry={() => {
+                    void findings.refetch();
+                  }}
+                />
+              )}
+              <div className="results-heading">
+                <h2 id="results-heading" tabIndex={-1}>
+                  {findings.data === undefined
+                    ? "Searching…"
+                    : `${recordCount(findings.data.total)}${activeGroup === null ? "" : " at this map spot"}`}
+                </h2>
+                {(view.q !== "" || view.area !== null) && (
+                  <button
+                    className="text-button"
+                    onClick={() => {
+                      update({ q: "", area: null, tree: null });
+                      focusResults();
+                    }}
+                  >
+                    Clear filters
+                  </button>
+                )}
+              </div>
+              <p className="small result-scope">
+                {activeGroup !== null
+                  ? "Grouped on the map: no closer zoom separates them"
+                  : view.area === null
+                    ? "Across this published inventory"
+                    : "Inside your selected map area"}
+                {view.q !== "" ? ` · “${view.q}”` : ""}
+              </p>
+              {activeGroup !== null && (
                 <button
                   className="text-button"
                   onClick={() => {
-                    update({ q: "", area: null, tree: null });
+                    setGroup(null);
                     focusResults();
                   }}
                 >
-                  Clear filters
+                  Show all results
                 </button>
               )}
-            </div>
-            <p className="small result-scope">
-              {activeGroup !== null
-                ? "Grouped on the map: no closer zoom separates them"
-                : view.area === null
-                  ? "Across this published inventory"
-                  : "Inside your selected map area"}
-              {view.q !== "" ? ` · “${view.q}”` : ""}
-            </p>
-            {activeGroup !== null && (
-              <button
-                className="text-button"
-                onClick={() => {
-                  setGroup(null);
-                  focusResults();
-                }}
-              >
-                Show all results
-              </button>
-            )}
-            {outsideCoverage ? (
-              <Notice
-                title="Outside this inventory’s extent"
-                text="The selected area lies beyond the published records."
-                actions={[
-                  { label: "Clear area", handleAction: () => update({ area: null, tree: null }) },
-                ]}
-              />
-            ) : (
-              findings.data !== undefined && (
-                <TreeList
-                  trees={findings.data.items}
-                  total={findings.data.total}
-                  offset={findings.data.offset}
-                  selected={view.tree}
-                  onPage={(next) => {
-                    pageFocus.current = next;
-                    setPaging({ key: listKey, offset: next });
-                  }}
-                  onSelect={openRecord}
+              {outsideCoverage ? (
+                <Notice
+                  title="Outside this inventory’s extent"
+                  text="The selected area lies beyond the published records."
+                  actions={[
+                    { label: "Clear area", handleAction: () => update({ area: null, tree: null }) },
+                  ]}
                 />
-              )
-            )}
-          </>
-        )}
+              ) : (
+                findings.data !== undefined && (
+                  <TreeList
+                    trees={findings.data.items}
+                    total={findings.data.total}
+                    offset={findings.data.offset}
+                    selected={view.tree}
+                    onPage={(next) => {
+                      pageFocus.current = next;
+                      setPaging({ key: listKey, offset: next });
+                    }}
+                    onSelect={openRecord}
+                  />
+                )
+              )}
+            </>
+          )}
+        </div>
         <footer className="source-footer">
           <h2>About the {dataset.city} records</h2>
           <p>{dataset.coverage}</p>
@@ -945,7 +941,14 @@ function TreeDetails({
   useEffect(() => {
     const heading = document.getElementById(`detail-${selection}`);
     heading?.focus({ preventScroll: true });
-    heading?.scrollIntoView({ block: "nearest", behavior: "instant" });
+    // Bring the panel's heading and first facts into view, not just its top edge (phones).
+    const panel = section.current;
+    const scroller = panel?.closest(".sidebar")?.getBoundingClientRect();
+    const top = panel?.getBoundingClientRect().top ?? 0;
+    const viewTop = Math.max(0, scroller?.top ?? 0);
+    const viewBottom = Math.min(innerHeight, scroller?.bottom ?? innerHeight);
+    if (top < viewTop || top > viewTop + (viewBottom - viewTop) * 0.4)
+      panel?.scrollIntoView({ block: "start", behavior: "instant" });
     const opened = takeOpener(selection);
     if (section.current && opened) {
       returnTo.current = opened.source.element;
