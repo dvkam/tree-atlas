@@ -31,78 +31,46 @@ Links retain the city, filters, selected record, layer choice and source release
 
 ## Sources
 
-| Dataset       |            Published records | Source and licence                                                                                                                             |
-| ------------- | ---------------------------: | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Vienna        |                      233,102 | [Stadt Wien Baumkataster](https://www.data.gv.at/datasets/c91a4635-8b7d-43fe-9b27-d95dec8392a7), CC BY 4.0                                     |
-| Geneva canton |                      240,827 | [SITG isolated-tree inventory](https://sitg.ge.ch/donnees/sipv-ica-arbre-isole), SITG A open access                                            |
-| Porto         |                       71,634 | [Município do Porto inventory](https://dadosabertos.cm-porto.pt/dataset/identificacao-e-caracterizacao-do-arvoredo-do-municipio-do-porto), CC0 |
-| Amsterdam     |                      326,518 | [Gemeente Amsterdam v2 tree API](https://api.data.amsterdam.nl/v1/docs/datasets/bomen@v2.html), published public-data terms                    |
-| Hamburg       |                      229,876 | [Transparenzportal street-tree inventory](https://suche.transparenz.hamburg.de/dataset/strassenbaumkataster-hamburg34), DL-DE-BY 2.0           |
-| Zürich        |                       81,142 | [Stadt Zürich Baumkataster](https://data.stadt-zuerich.ch/dataset/geo_baumkataster), CC0                                                       |
-| London        |                    1,111,784 | [GLA Public Realm Trees](https://data.london.gov.uk/dataset/london-public-realm-trees-2r45m), OGL v3.0; Camden contributor excluded            |
-| Camden        |                       28,128 | [Trees in Camden](https://opendata.camden.gov.uk/d/csqp-kdss), OGL v3.0                                                                        |
-| Edinburgh     |                       50,400 | [Council Trees service](https://services-eu1.arcgis.com/FgpikkYuSUOuITxp/arcgis/rest/services/Trees/FeatureServer/41), OGL v3.0                |
-| Belfast       |                       56,521 | [Council tree downloads](https://www.belfastcity.gov.uk/open-and-linked-data), OGL v3.0                                                        |
-| Copernicus    | Not an individual-tree count | [Urban Atlas Street Tree Layer 2021](https://land.copernicus.eu/en/products/urban-atlas/street-tree-layer-stl-2021), live WMS                  |
+The inventories come from 11 countries; the interface is in English and source names stay in their original languages. They were retrieved on 26–27 October 2026; Rotterdam was retrieved again on 15 December 2026. Retrieval dates are not survey dates. The [source register](docs/source-apis/index.md) lists every inventory with its record count, licence, retrieval date and current release, and links one page per source with its interface, fields, identity rules, terms and limits.
 
-The remaining 34 inventories are listed in the [complete source API index](docs/source-apis/index.md), with individual counts, licences, fields and limitations. Luxembourg City, Gdańsk, Wrocław, Poznań and Warsaw remain unpublished because access or redistribution terms are not verified. Nottingham remains unpublished under the inspected restrictive GIS terms.
+Six registered locations are not published because access or redistribution terms are not verified: Luxembourg City, Gdańsk, Wrocław, Poznań, Warsaw and Nottingham. The register records each blocker.
 
-Inventory extracts were retrieved on 26–27 October 2026. Retrieval dates are not survey dates. See the [per-city API reference](docs/source-apis/index.md), [UK source review](docs/uk-source-review.md), [original source documentation](docs/sources.md), [new source documentation](docs/new-sources.md), [Copernicus findings](docs/copernicus.md), and the machine-readable [manifest](public/data/manifest.json), which points to immutable provenance with requests, licences, transformations and limitations.
+Exact attribution and licence for every inventory are in [NOTICE](NOTICE). The [manifest](public/data/manifest.json) points to immutable provenance with requests, licences, transformations and limitations.
 
-Vienna height and crown values remain ranges. Geneva measurements remain values, with estimated planting years identified. Porto age ranges do not become invented planting years. Six Geneva records share two identifiers documented as stable; each is retained with an object-qualified, release-scoped identity. One Geneva record has source planting year 202, outside the supported range: the record remains available, its planting year is shown as unknown, and the original value is preserved in a quality note. No nearby records are automatically merged. London excludes 24,265 rows whose maintainer is exactly `LB Camden`; the separate Camden inventory supplies current coverage. This is a provider partition, not record-by-record matching. Camden row IDs are release-scoped because asset identifiers repeat. Edinburgh includes group records, so record counts are not physical-tree counts. Belfast’s companion XML was created on 24 February 2026; this is not a confirmed CSV survey date.
+The Copernicus overlay is a live image service, separate from the pinned inventory snapshots. It shows tree-covered patches and rows with reference year 2021, not current individual trees or species. Official vector download requires a Copernicus account. The optional local vector importer has fixture tests but has **not** been validated with the official Vienna file or connected to the map. See [Copernicus](docs/copernicus.md).
 
-Nottingham is not published. Its GIS terms prohibit redistribution, and we have not verified an open licence for layer 42. The [Nottingham source note](docs/source-apis/nottingham.md) records the blocker.
-
-The Copernicus overlay is a live image service, separate from the pinned inventory snapshots. It shows tree-covered patches and rows with reference year 2021, not current individual trees or species. Official vector download requires a Copernicus account. The optional local vector importer has fixture tests but has **not** been validated with the official Vienna file or connected to the map.
-
-## Refresh data
-
-```sh
-pnpm data:download
-pnpm data:prepare
-pnpm check
-pnpm build
-```
-
-Downloads go into ignored `data/raw/`. Vienna uses ordered keyset paging with before/after source counts. Geneva uses all source IDs, validated batches and a final ID-set comparison. Porto uses the full published GeoJSON resource. Amsterdam uses the current v2 REST collection, Hamburg its Transparenzportal-linked WFS, and Zürich its WFS tree-point layer. Where the provider supports count or ID checks, the downloader compares them. Turin’s unresolved count mismatch is disclosed. WFS, GeoJSON and Amsterdam vector-tile capabilities are documented; the app uses pinned snapshots rather than mixing live provider tiles with saved records. Preparation validates every record; full-inventory releases fail if any record would be excluded by their geographic extent. Unlocated records remain searchable and readable; exact map-area searches exclude them. The manifest gives located and unlocated totals for each release. Thirty distant Amsterdam source coordinates and 28 distant Belfast rows remain unchanged with quality notes; both inventories open on the city. Immutable files are written before the manifest pointer changes. Review the generated reports before committing a release. Imports are manual; no freshness schedule is promised. See the [operations guide](docs/operations.md) for refresh, failed-publication recovery and rollback.
-
-## Architecture and backend
-
-React renders the interface; TanStack Router owns shareable search state; TanStack Query caches query results and details. A dedicated worker loads and validates the selected inventory's compact search index. Search and Supercluster indexing run off the UI thread. Leaflet draws at most 1,000 result markers or clusters for the viewport, plus the selected-record highlight. The list returns 30 records per page. Search results remain complete: clusters change presentation, not which records match.
-
-Each current release has a small spatial catalogue. The map loads this first, then requests only the detail leaves needed for its viewport. It keeps at most 16 leaves, with at most three leaf downloads at a time. Spatial assets and the complete search index belong to the same immutable release. Once complete search is ready, the map switches to its filtered results. Older releases without spatial assets use the original loading path.
-
-London and the 34 new inventories load a complete text index first, then exact geometry. All records become searchable before coordinates finish downloading. Exact area filtering waits for geometry; the early map remains unfiltered and says so. Retained version-two releases use the previous combined index. Coordinates are preserved exactly. Measurements and other details are loaded in 512-record compressed shards on demand, with four shards cached per worker. Files use opaque `.bin` names to prevent static hosts from interpreting stored gzip bytes as HTTP content encoding. Hashes are checked before worker decompression. A bounded browser cache retains verified immutable bytes (up to 32 MiB and 18 entries); denied or corrupted storage falls back to the network. Switching inventory disposes its worker, so parsed inventories do not accumulate. See the current [search performance comparison](docs/search-performance.md) and the earlier [cold-load drill-down](docs/cold-profile.md), [repository review](docs/repository-review.md), [mobile-like measurements and limitations](docs/mobile-performance.md) and the [architecture comparison](docs/mobile-architecture.md).
-
-We own the preparation pipeline. These 44 published inventories use static hosting without an always-running application API. London is the largest test case; early map access does not remove the cost of downloading and building its complete search index. Broader coverage should use object storage and a measured indexing strategy; complete cross-country queries or more complex spatial filters would justify a spatial backend such as PostGIS. This implementation is not a claim that loading a complete index per country will scale. See the [architecture decision](docs/architecture.md).
-
-The UI is English, with source names preserved in their original languages. Countrywide search, translated interfaces and full address geocoding are not included.
-
-Turin’s full GeoJSON response contains 105,476 unique planting-site records, while WFS hits reported 105,439. The import preserves the returned records and reports this unresolved mismatch; it does not claim live-service completeness. Frankfurt retains three malformed UTM positions as unlocated records.
-
-## Development checks
+## Checks
 
 ```sh
 pnpm check       # pnpm typecheck, pnpm lint, pnpm format:check and pnpm test
-pnpm build       # Production build with the React Compiler
+pnpm build       # Data-budget check, type check and production build with the React Compiler
 pnpm test:e2e    # Run after build; journeys use the production preview
 pnpm benchmark   # Local engine measurements, excluding network and browser startup
 ```
 
-Install the test browser with `pnpm exec playwright install chromium`. Every pull request and every push to `main` runs type checking, linting, formatting, unit tests, and the build with browser tests as separate GitHub Actions jobs. A push to `main` deploys to GitHub Pages only after all of them pass.
+Install the test browser with `pnpm exec playwright install chromium`. Every pull request and every push to `main` runs type checking, linting, formatting, unit tests, and the build with browser tests as separate GitHub Actions jobs. A push to `main` deploys to GitHub Pages only after all of them pass. To refresh data, follow the [operations guide](docs/operations.md).
 
-Node.js runs the TypeScript data scripts directly (`node scripts/prepare.ts`); no loader is needed.
+Dependencies were checked against npm's stable `latest` tags on 15 December 2026 and pinned exactly. pnpm refuses versions published less than 24 hours earlier (`minimumReleaseAge` in `pnpm-workspace.yaml`). Oxlint runs type-aware, React Compiler, React and JSX accessibility rules from `oxlint.config.ts`, which records why each disabled rule is off; its type-aware rules run on [tsrs](https://oxc.rs/blog/2026-11-17-faster-type-aware-linting-with-tsrs) 7.1.0-rc.4, a release candidate, while `tsc` uses stable TypeScript 7.0.2. The React Compiler transform is `oxc-transform-react` 0.156.0, which [Oxc marks experimental](https://oxc.rs/docs/guide/usage/transformer/react-compiler); `@vitejs/plugin-react` 6.3.1 accepts only versions below 0.157. React Strict Mode stays on to catch leaked workers and stale map sessions in development. Node.js runs the TypeScript data scripts directly (`node scripts/prepare.ts`).
 
-Dependencies were checked against npm's stable `latest` tags on 15 December 2026 and pinned exactly: TypeScript 7.0.2, React 19.3.1, Vite 8.4.3 and Vitest 5.1.2. pnpm 12 generates the committed lockfile and refuses versions published less than 24 hours earlier (`minimumReleaseAge` in `pnpm-workspace.yaml`). Oxlint 1.98.0 runs type-aware, React Compiler, React and JSX accessibility rules from `oxlint.config.ts`, which records why each remaining rule is off. Its type-aware rules run on [tsrs](https://oxc.rs/blog/2026-11-17-faster-type-aware-linting-with-tsrs) 7.1.0-rc.4, a release candidate of the Rust port of TypeScript 7.1; `tsc` still type-checks with stable TypeScript 7.0.2. Oxfmt 0.83.0 formats code (`oxfmt.config.ts`). The actual React Compiler transform is `oxc-transform-react` 0.156.0 via `react({ compiler: true })`, not the linter; `@vitejs/plugin-react` 6.3.1 accepts only versions below 0.157. [Oxc marks this integration experimental](https://oxc.rs/docs/guide/usage/transformer/react-compiler).
+## Documentation
 
-React Strict Mode is enabled. It checks effect cleanup and other lifecycle assumptions in development. Its extra development renders do not run in production. We keep it to catch leaked workers and stale map sessions.
+| Document                                     | Use it for                                                  |
+| -------------------------------------------- | ----------------------------------------------------------- |
+| [Release criteria](docs/release-criteria.md) | What v1 means and what is still open                        |
+| [Source register](docs/source-apis/index.md) | Every source, its terms and limits                          |
+| [Operations](docs/operations.md)             | Refresh, publish, deploy and roll back                      |
+| [Architecture](docs/architecture.md)         | How releases are built and loaded                           |
+| [Verification](docs/verification.md)         | What the current releases contain and what the checks prove |
+| [All documents](docs/README.md)              | Full index, including dated history                         |
 
-TypeScript enables strict mode, exact optional properties, checked indexed access, unused-code and fallthrough checks, explicit overrides, checked side-effect imports and unreachable-code errors. `skipLibCheck` is **false**. Oxlint's `consistent-return` rule is disabled because it misreports exhaustive discriminated-union switches; TypeScript's `noImplicitReturns` and exhaustive-switch linting remain enabled. CSS side-effect imports are explicitly allowed.
+## Architecture
 
-Tests cover provider conformance, source identity conflicts, release integrity, saved-release handling, full-source count reconciliation, spatial edge membership, cluster count conservation, lazy details and public user journeys. MSW intercepts network requests at the catalogue interface. Synthetic canopy fixtures are marked as fixtures and are never published as observations.
+A preparation pipeline validates each source and publishes immutable, hash-addressed releases; the manifest switches to them last. In the browser, React renders the interface, TanStack Router keeps city, filters, selection and release in the URL, and a dedicated worker loads the selected inventory's complete search index, searches it and clusters the results. A small spatial catalogue opens the map first and loads at most 16 bounded leaves for the viewport, so trees can be opened before complete search is ready. The map draws at most 1,000 markers or clusters and the list returns 30 records per page; clusters change presentation, not which records match. Details load in 512-record shards. Release files use opaque `.bin` names so static hosts do not treat stored gzip bytes as content encoding, and hashes are checked before decompression. A browser cache keeps verified bytes up to 32 MiB and 18 entries, but never stores an asset above 8 MiB: the geometry of London (13.0 MB), Berlin (9.9 MB) and Madrid (9.4 MB) is downloaded again on each cold visit once the 10-minute HTTP cache expires. Everything is served as static files from GitHub Pages without an application server. See [architecture](docs/architecture.md) and [search performance](docs/search-performance.md).
 
 ## Privacy and map services
 
 There are no analytics or application accounts. Location stays in browser state and may appear in a copied area link. Opening the map sends tile-area requests to OpenStreetMap; enabling canopy sends them to Copernicus. Public services have no availability guarantee. Follow their terms and choose an appropriate tile provider before wider deployment.
 
-Code is MIT licensed. Dataset licences and attribution remain separate; see [NOTICE](NOTICE).
+## Licence
+
+Code is MIT licensed ([LICENSE](LICENSE)). Dataset licences and attribution remain separate; see [NOTICE](NOTICE).
