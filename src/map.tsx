@@ -348,10 +348,12 @@ export function TreeMap({
         </p>
       )}
       {earlyMapError && (
-        <div className="map-alert map-early-error">
+        <div className="map-early-error notice" data-tone="error">
           <h2>Early map data could not load</h2>
           <p>The map will show records when the complete inventory is ready.</p>
-          <button onClick={onRetryEarlyMap}>Try again</button>
+          <button className="primary" onClick={onRetryEarlyMap}>
+            Try again
+          </button>
         </div>
       )}
       {mapMessage !== "" && (

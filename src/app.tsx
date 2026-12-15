@@ -5,6 +5,7 @@ import type { Activation } from "./trigger-motion.ts";
 import { progressiveMapKey, useProgressiveMap } from "./use-progressive-map.ts";
 import { LocationPicker } from "./location-picker.tsx";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { MapRegion } from "./map-region.tsx";
 import { useQuery } from "@tanstack/react-query";
 import { loadDataset, loadManifest } from "./catalog.ts";
@@ -44,31 +45,58 @@ function datasetKey(dataset: Dataset): string {
 
 type NoticeAction = { label: string; handleAction: () => void };
 const noActions: readonly NoticeAction[] = [];
+/**
+ * One notice style. `info` explains a state, `recovery` offers a way out of a link the atlas
+ * could not follow, `error` reports a failure. The first action (or Try again) is the primary one.
+ */
 function Notice({
   title,
   text,
+  tone,
   retry,
   actions = noActions,
+  children,
 }: {
   title: string;
   text: string;
+  tone: "info" | "recovery" | "error";
   retry?: () => void;
   actions?: readonly NoticeAction[];
+  children?: ReactNode;
 }) {
+  const buttons = [
+    ...(retry === undefined ? [] : [{ label: "Try again", handleAction: retry }]),
+    ...actions,
+  ];
   return (
-    <div className="notice">
+    <div className="notice" data-tone={tone}>
       <h2>{title}</h2>
       <p>{text}</p>
-      {(retry !== undefined || actions.length > 0) && (
+      {children}
+      {buttons.length > 0 && (
         <div className="notice-actions">
-          {retry !== undefined && <button onClick={retry}>Try again</button>}
-          {actions.map((action) => (
-            <button key={action.label} onClick={action.handleAction}>
+          {buttons.map((action, index) => (
+            <button
+              key={action.label}
+              className={index === 0 ? "primary" : undefined}
+              onClick={action.handleAction}
+            >
               {action.label}
             </button>
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function Intro({ count }: { count: number }) {
+  return (
+    <div className="intro">
+      <h1>
+        Every city has <em>its own canopy.</em>
+      </h1>
+      <p className="lede">Public tree records from {count} European inventories.</p>
     </div>
   );
 }
@@ -95,11 +123,12 @@ export function App() {
         </a>
       </header>
       {manifest.isPending && (
-        <Notice title="Opening the atlas" text="Loading the published catalogue…" />
+        <Notice title="Opening the atlas" tone="info" text="Loading the published catalogue…" />
       )}
       {manifest.isError && (
         <Notice
           title="The catalogue could not load"
+          tone="error"
           text={manifest.error.message}
           retry={() => {
             void manifest.refetch();
@@ -134,6 +163,7 @@ function Explorer({ manifest }: { manifest: Manifest }) {
     return (
       <Notice
         title="This inventory is unavailable"
+        tone="error"
         text="Choose another location from the atlas home page."
       />
     );
@@ -141,6 +171,7 @@ function Explorer({ manifest }: { manifest: Manifest }) {
     return (
       <Notice
         title="This saved release link is malformed"
+        tone="recovery"
         text={`“${invalid.release}” is not a release identifier. We have not substituted newer records.`}
         actions={[
           {
@@ -154,6 +185,7 @@ function Explorer({ manifest }: { manifest: Manifest }) {
     return (
       <Notice
         title="Opening the saved release"
+        tone="info"
         text="Loading the snapshot retained by this link…"
       />
     );
@@ -166,6 +198,7 @@ function Explorer({ manifest }: { manifest: Manifest }) {
     return (
       <Notice
         title="This saved release is unavailable"
+        tone="recovery"
         text={`${archive.error.message} We have not substituted newer records.`}
         actions={[
           ...(releaseOwner === undefined || releaseOwner.id === current.id
@@ -234,16 +267,19 @@ function CityRecovery({
   }
   return (
     <main className="recovery">
+      <Intro count={manifest.datasets.length} />
       <Notice
         title={`We could not open the inventory “${name}”`}
+        tone="recovery"
         text={`This link names an inventory that is not in the atlas.${view.q === "" ? "" : ` Your search “${view.q}” is kept.`} Choose an inventory to continue.`}
         actions={
           owner === undefined
             ? []
             : [{ label: `Open ${owner.city}`, handleAction: () => open(owner) }]
         }
-      />
-      <LocationPicker datasets={manifest.datasets} selected={null} onChange={open} />
+      >
+        <LocationPicker datasets={manifest.datasets} selected={null} onChange={open} />
+      </Notice>
     </main>
   );
 }
@@ -564,28 +600,19 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
     <main className="atlas" onPointerDownCapture={pressFromPointer}>
       <aside className="sidebar" aria-label="Search and tree records">
         <output className="visually-hidden">{searchStatus}</output>
-        <div className="intro">
-          <h1>
-            Every city has <em>its own canopy.</em>
-          </h1>
-          <p className="lede">
-            Public tree records from {manifest.datasets.length} European inventories.
-          </p>
-        </div>
-        <LocationPicker datasets={manifest.datasets} selected={dataset.id} onChange={changeCity} />
+        <Intro count={manifest.datasets.length} />
         {archived && (
-          <div className="archive-note">
-            <strong>You are viewing a saved release</strong>
-            <p>
-              This link retains its original coverage and records. A newer full inventory is
-              available.
-            </p>
-            <button onClick={() => changeCity(current)}>Open full inventory</button>
-          </div>
+          <Notice
+            title="You are viewing a saved release"
+            tone="info"
+            text="This link keeps the records as they were when it was made. A newer full inventory is available."
+            actions={[{ label: "Open full inventory", handleAction: () => changeCity(current) }]}
+          />
         )}
         {invalid.area !== undefined && (
           <Notice
             title="The map area in this link could not be read"
+            tone="recovery"
             text={`“${invalid.area}” is not a map area. Results cover the whole inventory.`}
             actions={[{ label: "Clear area", handleAction: () => update({ area: null }) }]}
           />
@@ -593,6 +620,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
         {invalid.tree !== undefined && (
           <Notice
             title="The record in this link could not be read"
+            tone="recovery"
             text={`“${invalid.tree}” is not a tree record identifier.`}
             actions={[clearSelection]}
           />
@@ -600,6 +628,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
         {foreignTree !== null && (
           <Notice
             title={`This record belongs to ${foreignOwner?.city ?? "another inventory"}`}
+            tone="recovery"
             text={`The link selects a record from another inventory than ${dataset.city}.`}
             actions={[
               ...(foreignOwner === undefined
@@ -622,6 +651,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
             ]}
           />
         )}
+        <LocationPicker datasets={manifest.datasets} selected={dataset.id} onChange={changeCity} />
         <div className="search-section">
           <InventorySearch
             scope={session.key}
@@ -647,11 +677,17 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
           )}
         </div>
         {session.error !== null && (
-          <Notice title="Records could not load" text={session.error} retry={session.retry} />
+          <Notice
+            title="Records could not load"
+            tone="error"
+            text={session.error}
+            retry={session.retry}
+          />
         )}
         {session.spatialError !== null && (
           <Notice
             title="Exact map search could not load"
+            tone="error"
             text={`${session.spatialError} Complete text search is still available.`}
             retry={session.retry}
           />
@@ -666,6 +702,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
               {view.tree !== null && detail.isError && (
                 <Notice
                   title="Details could not load"
+                  tone="error"
                   text={detail.error.message}
                   retry={() => {
                     void detail.refetch();
@@ -675,6 +712,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
               {selectedId !== null && detail.isSuccess && detail.data === null && (
                 <Notice
                   title="Record not found in this release"
+                  tone="recovery"
                   text="The selected identifier does not belong to this published snapshot."
                   actions={[clearSelection]}
                 />
@@ -691,6 +729,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
               {findings.isError && (
                 <Notice
                   title="The search could not complete"
+                  tone="error"
                   text={findings.error.message}
                   retry={() => {
                     void findings.refetch();
@@ -737,6 +776,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
               {outsideCoverage ? (
                 <Notice
                   title="Outside this inventory’s extent"
+                  tone="info"
                   text="The selected area lies beyond the published records."
                   actions={[
                     { label: "Clear area", handleAction: () => update({ area: null, tree: null }) },
