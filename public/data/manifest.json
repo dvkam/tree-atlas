@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "publishedAt": "2026-10-27T00:35:04.609Z",
-  "provenance": "provenance/6ae8d5865d3265710a7bff2862c458f55474b5c231656f692b37b99c45cc2ac5.json",
+  "publishedAt": "2026-12-15T13:29:41.905Z",
+  "provenance": "provenance/1f0afc15b9e71c116c4e18d23079774e94396dcdfcb88a69bbcddb05723501ca.json",
   "datasets": [
     {
       "id": "vienna",
@@ -49,12 +49,12 @@
         46.36400288193435
       ],
       "map": {
-        "file": "releases/geneva-a3456b2d943dc57d/map.bin",
-        "sha256": "cf0267a8f4e6c1922835cb9a3e60a649d03f10b066caba95ae18dc2e9f57bea1"
+        "file": "releases/geneva-663e5b8b85115d98/map.bin",
+        "sha256": "d0f9851f243d56636455411fa84d899912af16809736cc2f022be8142cd01292"
       },
-      "release": "geneva-a3456b2d943dc57d",
-      "file": "releases/geneva-a3456b2d943dc57d/geneva.json",
-      "sha256": "3f86ef219778dc48e910f26470d5d128ef2656ec592420a0f1f924b9486cf093",
+      "release": "geneva-663e5b8b85115d98",
+      "file": "releases/geneva-663e5b8b85115d98/geneva.json",
+      "sha256": "06d2120fbb2fc9ffde97dcd21d67edc1abdeaf122546cde5f7e73170320e3aca",
       "count": 240827,
       "locatedCount": 240827,
       "fetchedAt": "2026-10-26T21:26:33.845Z",
@@ -302,13 +302,19 @@
         -5.535145,
         54.89519
       ],
+      "viewBounds": [
+        -6.0601801,
+        54.5305618,
+        -5.8073559,
+        54.6649674
+      ],
       "map": {
-        "file": "releases/belfast-6002ead22edbb8db/map.bin",
-        "sha256": "b4adbcedfa7b951937428375be0172232042704c4ccc9af5e71abb2d200fc655"
+        "file": "releases/belfast-50cd2dbb7797f8b5/map.bin",
+        "sha256": "48b8aed4c07f6d6bbfb22738c01d7835239a642e9cd230466a8a3d885f89c3dd"
       },
-      "release": "belfast-6002ead22edbb8db",
-      "file": "releases/belfast-6002ead22edbb8db/belfast.json",
-      "sha256": "3bcb3b0b4c7d5d96b9def88309a8c58f4669c149a5fb9ed178dadb38924e158c",
+      "release": "belfast-50cd2dbb7797f8b5",
+      "file": "releases/belfast-50cd2dbb7797f8b5/belfast.json",
+      "sha256": "d69117ea8cdde1ab050060c46c0db12d6704f1d3da68d547cd94bff749fd63bb",
       "count": 56521,
       "locatedCount": 56521,
       "fetchedAt": "2026-10-26T22:47:59.259Z",
@@ -427,12 +433,12 @@
         44.9706267
       ],
       "map": {
-        "file": "releases/bordeaux-081ecf92c51d9738/map.bin",
-        "sha256": "88269c6ef22891390e9a556ea8fd82bf17d73787202fca38b4fc317a0cdd323f"
+        "file": "releases/bordeaux-e67ded524023a45c/map.bin",
+        "sha256": "704109e342b72bb56e0678946433288ac3e273d92014986342aff956d1b1b1b5"
       },
-      "release": "bordeaux-081ecf92c51d9738",
-      "file": "releases/bordeaux-081ecf92c51d9738/bordeaux.json",
-      "sha256": "da310b9cbd49b8cef79169145b272e8e67d174ca208c6a713b3b05cbf99aeada",
+      "release": "bordeaux-e67ded524023a45c",
+      "file": "releases/bordeaux-e67ded524023a45c/bordeaux.json",
+      "sha256": "36b56b7e96d5e8dc64001b8aeff552459d1017e193e2fd456b1637c94c9782cd",
       "count": 84718,
       "locatedCount": 84718,
       "fetchedAt": "2026-10-26T23:41:24.450Z",
@@ -1295,15 +1301,15 @@
         51.993860342212706
       ],
       "map": {
-        "file": "releases/rotterdam-c7e7373fa32c6b81/map.bin",
-        "sha256": "8bf756be5622d5c22375f54631bd88ce62f82cfee876432b3bd9b244a69de3ee"
+        "file": "releases/rotterdam-6a039527b63a309c/map.bin",
+        "sha256": "29d605982e85f7607048356859fe0b281f4664668b209d4bbeb45aeba476a0c6"
       },
-      "release": "rotterdam-c7e7373fa32c6b81",
-      "file": "releases/rotterdam-c7e7373fa32c6b81/rotterdam.json",
-      "sha256": "5edee42f716a82b8cb2b78e58cbca586486c5ce0a0b98fcc451b5fd994f4785c",
-      "count": 199558,
-      "locatedCount": 199558,
-      "fetchedAt": "2026-10-26T23:54:27.349Z",
+      "release": "rotterdam-6a039527b63a309c",
+      "file": "releases/rotterdam-6a039527b63a309c/rotterdam.json",
+      "sha256": "be9dd381d52a54784871ed32e9cdf0d59853a77dd7a0c9312b6ae561620dc35a",
+      "count": 199295,
+      "locatedCount": 199295,
+      "fetchedAt": "2026-12-15T13:21:52.028Z",
       "sourceUrl": "https://data.overheid.nl/dataset/6371060d-ebef-480f-939e-a07a678cf0b3",
       "attribution": "Gemeente Rotterdam",
       "license": "Public Domain Mark 1.0",

@@ -22,6 +22,12 @@ Example: ACER SACCHARINUM; ZUIDZIJDE. Source height class: 6-9 m.. Diameter and 
 
 Coordinates are stored as WGS84 longitude then latitude. Source IDs are release-scoped. Keep links tied to the published release. The acquisition retains unlocated records; they remain searchable and have no invented map point.
 
+## Character encoding
+
+The WFS GeoJSON declares no charset and is not UTF-8. A 15 December 2026 check found bytes `D7`, `C4`, `D6`, `C8`, `91` and `92` for ×, Ä, Ö, È, ‘ and ’ (`POPULUS × CANESCENS`, `SPÄTHS ELS`, `PTEROCAYRA STENOPTERA ‘FERN LEAF’`). That is windows-1252, set as an explicit override in the downloader. ISO-8859-1 would make `91`/`92` control characters, so the decoder rejects that label for these bytes.
+
+The 26 October release `rotterdam-c7e7373fa32c6b81` decoded the pages as UTF-8. 42,455 records contain U+FFFD instead of these characters. It stays published for saved links. The 15 December release replaces it. Its row IDs (`ms:obs_bmn_alg:row:N`) are release-scoped and shift when the publisher adds or removes trees. The publisher `ID` is kept as the tag.
+
 ## Refresh and checks
 
 Run `node scripts/download-expansion-north.mjs rotterdam --refresh`, then prepare and validate the catalogue. Review upstream terms and schema before publication. [Source conformance tests](../../tests/import-north.test.ts) cover fixed factual examples; they cannot prove that the upstream inventory is complete.

@@ -1,6 +1,6 @@
 # Tree Atlas
 
-Explore **44 public tree inventories across Europe**, with **7,613,581 source records** and an optional **Copernicus 2021 tree-cover overlay**. Choose a country and inventory in the location picker. These records describe what each publisher supplies, not every physical tree in those places.
+Explore **44 public tree inventories across Europe**, with **7,613,318 source records** and an optional **Copernicus 2021 tree-cover overlay**. Choose a country and inventory in the location picker. These records describe what each publisher supplies, not every physical tree in those places.
 
 [Open Tree Atlas](https://dvkam.github.io/tree-atlas/)
 
@@ -64,7 +64,7 @@ pnpm check
 pnpm build
 ```
 
-Downloads go into ignored `data/raw/`. Vienna uses ordered keyset paging with before/after source counts. Geneva uses all source IDs, validated batches and a final ID-set comparison. Porto uses the full published GeoJSON resource. Amsterdam uses the current v2 REST collection, Hamburg its Transparenzportal-linked WFS, and Zürich its WFS tree-point layer. Where the provider supports count or ID checks, the downloader compares them. Turin’s unresolved count mismatch is disclosed. WFS, GeoJSON and Amsterdam vector-tile capabilities are documented; the app uses pinned snapshots rather than mixing live provider tiles with saved records. Preparation validates every record; full-inventory releases fail if any record would be excluded by their geographic extent. Unlocated records remain searchable and readable; exact map-area searches exclude them. The manifest gives located and unlocated totals for each release. Thirty distant Amsterdam source coordinates remain unchanged with quality notes. Immutable files are written before the manifest pointer changes. Review the generated reports before committing a release. Imports are manual; no freshness schedule is promised. See the [operations guide](docs/operations.md) for refresh, failed-publication recovery and rollback.
+Downloads go into ignored `data/raw/`. Vienna uses ordered keyset paging with before/after source counts. Geneva uses all source IDs, validated batches and a final ID-set comparison. Porto uses the full published GeoJSON resource. Amsterdam uses the current v2 REST collection, Hamburg its Transparenzportal-linked WFS, and Zürich its WFS tree-point layer. Where the provider supports count or ID checks, the downloader compares them. Turin’s unresolved count mismatch is disclosed. WFS, GeoJSON and Amsterdam vector-tile capabilities are documented; the app uses pinned snapshots rather than mixing live provider tiles with saved records. Preparation validates every record; full-inventory releases fail if any record would be excluded by their geographic extent. Unlocated records remain searchable and readable; exact map-area searches exclude them. The manifest gives located and unlocated totals for each release. Thirty distant Amsterdam source coordinates and 28 distant Belfast rows remain unchanged with quality notes; both inventories open on the city. Immutable files are written before the manifest pointer changes. Review the generated reports before committing a release. Imports are manual; no freshness schedule is promised. See the [operations guide](docs/operations.md) for refresh, failed-publication recovery and rollback.
 
 ## Architecture and backend
 

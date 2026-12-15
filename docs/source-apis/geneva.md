@@ -14,6 +14,8 @@ The downloader obtains the full object-ID list and count. It requests batches of
 - `DATE_PLANTATION` and `DATE_OBSERVATION` use epoch milliseconds. Negative values can represent valid historic dates. `DATE_PLANTATION_ESTIMEE = 1` marks an estimated planting date.
 - `SOUCHE = Oui` marks a removed tree. `STATUT` describes survey or position status; it does not describe whether a tree is alive.
 - The source year `202` for record `384757` becomes unknown. A quality note preserves the source value.
+- An observation date outside 1900–2100 becomes unknown, with the original timestamp in a quality note. No date is corrected. The 26 October snapshot has two: `ID_ARBRE` 392600 (`0202-11-08`) and 390745 (`0224-04-11`). Both were planted in 2024, so they are probably typing errors, but the intended year is not recorded. Releases before 15 December 2026 publish these dates unchanged.
+- 96,605 records share the observation date 1976-06-06. It looks like a bulk import date rather than a survey, but it is plausible and remains published.
 
 Historic positions can be approximate to about 25 metres; recent survey positions can be about one metre. Do not imply a uniform accuracy. The importer does not request the observer field `ID_ACTEUR`.
 
