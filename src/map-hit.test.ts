@@ -13,8 +13,8 @@ describe("tree dot hit testing", () => {
     expect(nearestDot(dots, 110, 100, touchHitRadius)).toBe("a");
   });
   it("honours the radius for touch and mouse", () => {
-    expect(nearestDot(dots, 300, 318, touchHitRadius)).toBe("c");
-    expect(nearestDot(dots, 300, 319, touchHitRadius)).toBeNull();
+    expect(nearestDot(dots, 300, 322, touchHitRadius)).toBe("c");
+    expect(nearestDot(dots, 300, 323, touchHitRadius)).toBeNull();
     expect(nearestDot(dots, 306, 300, mouseHitRadius)).toBe("c");
     expect(nearestDot(dots, 307, 300, mouseHitRadius)).toBeNull();
     expect(nearestDot([], 0, 0, touchHitRadius)).toBeNull();

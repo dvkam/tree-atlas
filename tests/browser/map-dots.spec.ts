@@ -34,9 +34,9 @@ const selected = (page: Page) => new URL(page.url()).searchParams.get("tree");
 
 test.describe("touch", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  test("a tap within 18 px of a tree dot opens it", async ({ page }) => {
+  test("a tap within 22 px of a tree dot opens it", async ({ page }) => {
     await openMap(page);
-    for (const offset of [0, 12, 17]) {
+    for (const offset of [0, 12, 21]) {
       const point = await centre(page);
       await page.touchscreen.tap(point.x + offset, point.y);
       await expect(details(page)).toBeVisible();
@@ -58,7 +58,7 @@ test.describe("touch", () => {
       await page.waitForTimeout(250);
     }
     const point = await centre(page);
-    await page.touchscreen.tap(point.x + 26, point.y);
+    await page.touchscreen.tap(point.x + 30, point.y);
     await settled(page);
     expect(selected(page)).toBeNull();
   });

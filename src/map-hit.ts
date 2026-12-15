@@ -1,5 +1,8 @@
-/** Hit distance around a tree dot, in CSS pixels: a 36 px circle for touch, 12 px for a mouse. */
-export const touchHitRadius = 18;
+/**
+ * Hit distance around a tree dot, in CSS pixels: a 44 px circle for touch, 12 px for a mouse.
+ * Dots at the closest zoom are at least 44 px apart (map-groups.ts), so touch circles do not meet.
+ */
+export const touchHitRadius = 22;
 export const mouseHitRadius = 6;
 
 export function hitRadius(event: Event | undefined, coarse: boolean): number {

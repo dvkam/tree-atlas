@@ -34,7 +34,7 @@ Suggestions are ranked exact, prefix, word start, then inner substring, and with
 
 Focus stays on the control used, or moves to the heading of the content that replaced it. Submitting a search keeps focus in the field on a fine pointer; on a touch screen it moves to the results heading so the on-screen keyboard closes. Clear filters, Clear selection and Show all results focus the results heading. Next and Previous focus the first row of the new page. Closing a record returns focus to its activator; the map shows a focus ring when it receives focus back. One polite status region announces result counts, query, area, page and failures; map movement does not change it. Notices do not carry their own live regions.
 
-On the map, a tap within 18 px (touch, pen) or a click within 6 px (mouse) opens the nearest tree dot. The selected tree is drawn above cluster badges.
+On the map, a tap within 22 px (touch, pen; a 44 px target) or a click within 6 px (mouse) opens the nearest tree dot. The selected tree is drawn above cluster badges.
 
 ## Color and motion
 
