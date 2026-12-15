@@ -777,8 +777,10 @@ async function main() {
       const sha256 = digest.digest("hex"),
         file = `${definition.id}-${sha256.slice(0, 16)}.json`;
       await rename(temporary, new URL(file, raw));
+      // A refreshed source keeps its catalogue position, so the manifest order is stable.
+      const position = sources.findIndex((source) => source.id === definition.id);
       sources = sources.filter((source) => source.id !== definition.id);
-      sources.push({
+      sources.splice(position === -1 ? sources.length : position, 0, {
         id: definition.id,
         scope: "full",
         file,
