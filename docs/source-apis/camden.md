@@ -8,4 +8,4 @@ The reviewed acquisition contains **28,128 rows**, including **245 without coord
 
 The [London compilation](london.md) excludes its exact `LB Camden` contributor rows when this source is published separately. This replacement does not establish complete deduplication across London.
 
-Use [OGL v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) and credit the London Borough of Camden. Acquisition is implemented in [download-uk-sources.mjs](../../scripts/download-uk-sources.mjs). See the [UK review](../uk-source-review.md) for snapshot evidence.
+Use [OGL v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) and credit the London Borough of Camden. Reviewed 26 October 2026. Acquisition is implemented in [download-uk-sources.mjs](../../scripts/download-uk-sources.mjs); refresh steps are on the [London page](london.md#refresh). The source is mutable: a count or uniqueness failure must stop publication and trigger a new acquisition.

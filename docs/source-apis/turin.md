@@ -4,7 +4,7 @@
 
 The acquired export contains 105,476 source records; 0 have no usable coordinates. Licence: CC BY 4.0. Keep this licence and the publisher credit with redistributed data. The project code licence does not replace the data licence.
 
-The full GeoJSON export contains 105,476 unique planting-site IDs. A second fresh export contains the same ID set. The WFS hits response reports 105,439. These counts are not reconciled. Completeness against the live service is unverified. Records can describe empty planting sites or non-living trees. Only Pianta viva maps to existing status; other source statuses remain notes.
+The full GeoJSON export contains 105,476 unique planting-site IDs. A second fresh export contains the same ID set. The WFS hits response reports 105,439. These counts are not reconciled. Completeness against the live service is unverified. Records can describe empty planting sites or non-living trees. Only Pianta viva maps to existing status; other source statuses remain notes. In the 26 October export every one of the 105,476 rows has `descr_stato_posto_pianta = Pianta viva`, so all records are `existing`. The release coverage text still says the export includes non-living planting sites; correct it at the next Turin acquisition (a text change creates a new release). Turin declares `charset=ISO-8859-1` but sends UTF-8; the downloader forces UTF-8.
 
 Identifiers use id_posto_pianta and are scoped to the published release. Missing values remain unknown. Raw publisher attributes are retained alongside the normalized fields. Acquisition time records a download, not a survey.
 

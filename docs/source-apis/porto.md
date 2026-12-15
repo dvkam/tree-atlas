@@ -4,7 +4,7 @@
 
 The [municipal open-data catalogue](https://dadosabertos.cm-porto.pt/dataset/identificacao-e-caracterizacao-do-arvoredo-do-municipio-do-porto) publishes the inventory. The downloader discovers its GeoJSON resource through [CKAN package metadata](https://dadosabertos.cm-porto.pt/api/3/action/package_show?id=identificacao-e-caracterizacao-do-arvoredo-do-municipio-do-porto). Resource URLs can change. Do not hard-code a historical download UUID as the permanent interface.
 
-The snapshot contains **71,634 records**. The importer validates WGS84 points and unique `objectid` values. The download has no independent API count to reconcile. Coverage means all records in this resource, not every tree within Porto.
+The 26 October 2026 snapshot contains **71,634 records**, all with valid point geometry. Measured point extent: longitude −8.68967341 to −8.55626826, latitude 41.14006668–41.18585492. The importer validates the complete FeatureCollection, WGS84 points and unique `objectid` values. The download has no independent API count to reconcile, so completeness is relative to the downloaded resource. The publisher describes public-domain municipal trees; this is not a census of private trees or all vegetation.
 
 ## Field rules
 

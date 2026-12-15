@@ -10,4 +10,4 @@ The CSV extent spans most of Ireland, so the map opens on the bounding box of th
 
 Height, spread and DBH remain source values until their units are verified. Plausible numbers are not evidence of units. The CSV provides more attributes than the XML.
 
-Retain the credit **Belfast City Council** and the [Open Government Licence notice](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Acquisition: [download-uk-sources.mjs](../../scripts/download-uk-sources.mjs). Evidence and limitations: [UK source review](../uk-source-review.md).
+Retain the credit **Belfast City Council** and the [Open Government Licence notice](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Reviewed 26 October 2026; new release on 15 December 2026 for the opening view. Acquisition: [download-uk-sources.mjs](../../scripts/download-uk-sources.mjs); refresh steps are on the [London page](london.md#refresh). Download both the CSV and the XML when checking dates.

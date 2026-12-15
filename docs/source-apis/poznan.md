@@ -1,4 +1,4 @@
-# poznan
+# Poznań — not published
 
 Reviewed 27 October 2026. Status: not published.
 
@@ -6,7 +6,7 @@ Reviewed 27 October 2026. Status: not published.
 
 The official 3D model and public configuration expose inventoried vegetation and separate remote-sensing layers. The map offers area-based exports. This review did not verify a complete repeatable individual-tree export with applicable redistribution terms. LiDAR trees must not be presented as species inventories.
 
-Do not infer a licence from public access. Add this location only after the missing source contract is verified. See [north expansion review](../expansion-north.md).
+Do not infer a licence from public access. Add this location only after the missing source contract is verified. The [source register](index.md#not-published) lists every withheld location. Issue #14 tracks the access and licence checks.
 
 ## Tested alternatives
 

@@ -8,6 +8,6 @@ Preserve `PrimaryKey`, `LocationOrTagNo` and `OBJECTID`. Height, spread and brea
 
 The originally suggested `Council_Trees` endpoint in ArcGIS organisation `1qjjJoUN1p26Md36` is an Esri UK demonstration copy. Its metadata identifies demo data, an April 2019 edit and no licence grant. It is not the source used here.
 
-Retain the publisher's council and Ordnance Survey attribution: **Copyright City of Edinburgh Council, contains Ordnance Survey data © Crown copyright and database right 2026**. Acquisition: [download-uk-sources.mjs](../../scripts/download-uk-sources.mjs). Evidence: [UK source review](../uk-source-review.md).
+Retain the publisher's council and Ordnance Survey attribution: **Copyright City of Edinburgh Council, contains Ordnance Survey data © Crown copyright and database right 2026**. Reviewed 26 October 2026. Acquisition: [download-uk-sources.mjs](../../scripts/download-uk-sources.mjs); refresh steps are on the [London page](london.md#refresh).
 
-Some records use a group identifier (Grp/) rather than a single-tree identifier. The app preserves this distinction in source notes. Published coordinates can also disagree with a site label; the app retains the official coordinates and does not invent a corrected position.
+Some records use a group identifier (Grp/) rather than a single-tree identifier. The app preserves this distinction in source notes. Report inventory totals as records, not trees. Published coordinates can also disagree with a site label; the app retains the official coordinates and does not invent a corrected position.

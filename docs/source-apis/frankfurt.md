@@ -28,4 +28,4 @@ Run `node scripts/download-expansion-north.mjs frankfurt --refresh`, then prepar
 
 Three rows have malformed eight-digit UTM northings (about 55 million metres). Their positions are withheld. All three remain searchable. The snapshot has 163,566 located records and three unlocated records.
 
-Validation uses the native UTM northing range of 0–10,000,000 metres, not a city bounding box. Valid distant coordinates are retained. Planting years use the shared 1000–2200 domain range.
+Validation uses the native UTM northing range of 0–10,000,000 metres, not a city bounding box. Valid distant coordinates are retained. Planting years use the shared 1000–2200 domain range. The CSV uses UTM zone 32; a test pins the projection to a known point.

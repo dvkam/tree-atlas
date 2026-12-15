@@ -23,6 +23,8 @@ Example: Prunus cerasifera 'Nigra'; Gentbruggeplein. Source height class: <6 m..
 
 Coordinates are stored as WGS84 longitude then latitude. Source IDs are release-scoped. Keep links tied to the published release. The acquisition retains unlocated records; they remain searchable and have no invented map point.
 
+Some source rows have no GIS identifier. Release row IDs keep those rows instead of dropping them.
+
 ## Refresh and checks
 
 Run `node scripts/download-expansion-north.mjs ghent --refresh`, then prepare and validate the catalogue. Review upstream terms and schema before publication. [Source conformance tests](../../tests/import-north.test.ts) cover fixed factual examples; they cannot prove that the upstream inventory is complete.
