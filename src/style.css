@@ -224,14 +224,10 @@ button:disabled {
   border-right: 1px solid var(--color-border);
   z-index: var(--layer-sidebar);
 }
-.intro .eyebrow {
-  color: var(--color-text-label);
-  margin-bottom: 12px;
-}
 h1 {
   font-family: var(--font-display);
-  font-size: var(--text-display);
-  line-height: var(--leading-display);
+  font-size: var(--text-title);
+  line-height: var(--leading-title);
   letter-spacing: -0.02em;
   font-weight: 400;
 }
@@ -241,19 +237,19 @@ h1 em {
 }
 .lede {
   color: var(--color-text-secondary);
-  max-width: 330px;
-  margin: 16px 0 23px;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  margin: var(--space-1) 0 var(--space-5);
 }
+/* A short list of inventories shows as buttons; the full catalogue uses a native select. */
 .cities {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
-  padding-bottom: 22px;
+  padding-bottom: var(--space-5);
 }
 .cities button {
-  flex: 1;
   text-align: left;
-  font-size: var(--text-body);
   padding: 10px;
 }
 .cities button span {
@@ -266,6 +262,9 @@ h1 em {
   background: var(--color-action);
   color: var(--color-on-action);
   border-color: var(--color-action);
+}
+.status {
+  padding: var(--space-2) 0;
 }
 .search-section {
   border-top: 1px solid var(--color-border);
@@ -375,47 +374,6 @@ h1 em {
   background: transparent;
   border: 0;
   padding-left: 0;
-}
-.status {
-  padding: 8px 0;
-}
-.coverage-note {
-  background: var(--color-surface-muted);
-  border-radius: var(--radius-l);
-  padding: 13px 15px;
-  margin: 10px 0 17px;
-  border: 1px solid var(--color-border);
-}
-.coverage-note .eyebrow {
-  color: var(--color-text-label);
-}
-.coverage-note p {
-  margin-top: 5px;
-}
-.layer-control {
-  border-bottom: 1px solid var(--color-border);
-  padding-bottom: 18px;
-}
-.layer-control label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  min-height: 44px;
-}
-.layer-control input {
-  accent-color: var(--color-action);
-  width: 18px;
-  height: 18px;
-}
-.layer-control small {
-  display: block;
-  color: var(--color-text-secondary);
-  font-size: var(--text-caption);
-  line-height: var(--leading-caption);
-}
-.layer-control > .small {
-  margin: 5px 0 0 28px;
 }
 .results-heading {
   display: flex;
@@ -559,8 +517,15 @@ h1 em {
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
 }
-.source-footer p + p {
-  margin-top: 7px;
+.source-footer h2 {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-text);
+  margin-bottom: var(--space-1);
+}
+.source-footer p + p,
+.source-notes-body p {
+  margin-top: var(--space-2);
 }
 .source-footer summary {
   display: flex;
@@ -643,20 +608,35 @@ h1 em {
   left: 20px;
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  align-items: center;
+  column-gap: var(--space-4);
   z-index: var(--layer-map-controls);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-m);
   background: #fffef9ed;
-  padding: 10px 13px;
+  padding: 0 var(--space-3);
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
   box-shadow: var(--shadow-1);
 }
-.map-key span {
+.map-key span,
+.map-key label {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+.map-key span {
+  min-height: 32px;
+}
+.map-key label {
+  min-height: 44px;
+  cursor: pointer;
+}
+.map-key input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-action);
 }
 .tree-dot {
   height: 8px;
@@ -751,7 +731,6 @@ h1 em {
   button:hover {
     background: var(--color-surface-hover);
   }
-  .cities button[aria-pressed="true"]:hover,
   .search-row button:hover {
     background: var(--color-action-hover);
   }
@@ -779,7 +758,7 @@ h1 em {
     padding: 0 22px;
   }
   .map-key {
-    gap: 9px;
+    column-gap: var(--space-3);
     left: 12px;
     right: 12px;
     width: fit-content;
@@ -799,6 +778,7 @@ h1 em {
   }
   .about-link::after {
     content: "About ↗";
+    white-space: nowrap;
     font-size: var(--text-caption);
   }
   .atlas {
@@ -813,15 +793,6 @@ h1 em {
     padding: 25px max(20px, env(safe-area-inset-right))
       calc(25px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left));
   }
-  .intro h1 br {
-    display: none;
-  }
-  .intro h1 em {
-    display: block;
-  }
-  .lede {
-    max-width: 450px;
-  }
   .map-panel {
     order: -1;
     height: 42dvh;
@@ -830,7 +801,6 @@ h1 em {
   }
   .map-key {
     bottom: 25px;
-    padding: 8px 10px;
   }
   .area-button {
     top: 14px;
@@ -841,9 +811,6 @@ h1 em {
   }
   .leaflet-control-zoom {
     margin: 14px !important;
-  }
-  .cities {
-    max-width: 480px;
   }
   .tree-detail dl {
     grid-template-columns: 1fr 1fr 1fr;
@@ -962,7 +929,7 @@ h1 em {
   text-align: center;
   pointer-events: none;
 }
-@media (max-width: 380px) {
+@media (max-width: 520px) {
   .pilot-badge {
     display: none;
   }

@@ -552,15 +552,11 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
       <aside className="sidebar" aria-label="Search and tree records">
         <output className="visually-hidden">{searchStatus}</output>
         <div className="intro">
-          <p className="eyebrow">A CLOSER LOOK AT CITY TREES</p>
           <h1>
-            Every city has
-            <br />
-            <em>its own canopy.</em>
+            Every city has <em>its own canopy.</em>
           </h1>
           <p className="lede">
-            Explore public tree inventories across Europe. Choose a location, then zoom in to see
-            individual records.
+            Public tree records from {manifest.datasets.length} European inventories.
           </p>
         </div>
         <LocationPicker datasets={manifest.datasets} selected={dataset.id} onChange={changeCity} />
@@ -632,40 +628,6 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
           {locationText !== "" && (
             <p className="small status" aria-live="polite">
               {locationText}
-            </p>
-          )}
-        </div>
-        <div className="coverage-note">
-          <span className="eyebrow">
-            {dataset.city} · {archived ? "SAVED RELEASE" : "PUBLIC INVENTORY"}
-          </span>
-          <p>{dataset.coverage}</p>
-          {dataset.locatedCount !== undefined && dataset.locatedCount < dataset.count && (
-            <p className="small">
-              {number.format(dataset.count - dataset.locatedCount)} records have no recorded
-              position. They remain searchable in the list.
-            </p>
-          )}
-          <p className="small">
-            The dashed extent encloses published records. It is not a guarantee that every tree
-            inside it is recorded.
-          </p>
-        </div>
-        <div className="layer-control">
-          <label>
-            <input
-              type="checkbox"
-              checked={view.canopy}
-              onChange={(event) => update({ canopy: event.target.checked })}
-            />
-            <span>
-              Show canopy <small>Copernicus · reference year 2021</small>
-            </span>
-          </label>
-          {view.canopy && (
-            <p className="small">
-              A live image layer of tree-covered patches and rows. It has no species or
-              individual-tree details and is not pinned to the inventory release.
             </p>
           )}
         </div>
@@ -803,25 +765,38 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
           </>
         )}
         <footer className="source-footer">
+          <h2>About the {dataset.city} records</h2>
+          <p>{dataset.coverage}</p>
+          {dataset.locatedCount !== undefined && dataset.locatedCount < dataset.count && (
+            <p>
+              {number.format(dataset.count - dataset.locatedCount)} records have no recorded
+              position. They are in the list but not on the map.
+            </p>
+          )}
           <p className="source-links">
             <a href={dataset.sourceUrl}>{dataset.attribution} ↗</a>
             <a href={dataset.licenseUrl}>{dataset.license}</a>
           </p>
-          <p>
-            Retrieved {new Date(dataset.fetchedAt).toLocaleDateString("en-GB")}. These are source
-            records, not a census of every tree.
-          </p>
           <details>
-            <summary>Release and source notes</summary>
+            <summary>Source notes</summary>
             <div className="source-notes-body">
               <p>
-                Release <code>{dataset.release}</code>. {number.format(dataset.count)} validated
-                records. Missing measurements stay unknown. Source records may describe different
-                survey dates.
+                {number.format(dataset.count)} records, retrieved{" "}
+                {new Date(dataset.fetchedAt).toLocaleDateString("en-GB")}. Version{" "}
+                <code>{dataset.release}</code>. Measurements the source does not give stay unknown,
+                and records may come from different survey dates.
               </p>
               <p>
-                Map tiles: OpenStreetMap. Canopy: Copernicus Land Monitoring Service. Opening these
-                layers sends map-area requests to their providers.
+                The dashed line on the map encloses the records. It does not mean every tree inside
+                it is recorded.
+              </p>
+              <p>
+                Canopy is the Copernicus Street Tree Layer 2021: tree-covered areas with no species
+                or individual trees, loaded live and not tied to this version of the records.
+              </p>
+              <p>
+                Map tiles come from OpenStreetMap and canopy from the Copernicus Land Monitoring
+                Service. Showing these layers sends map-area requests to them.
               </p>
             </div>
           </details>
@@ -849,6 +824,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
             updating={findings.data !== undefined ? findings.isFetching : previewQuery.isFetching}
             selectedTree={view.tree !== null ? (detail.data ?? null) : null}
             canopy={view.canopy}
+            onCanopy={(canopy) => update({ canopy })}
             area={view.area}
             onSelect={openRecord}
             onArea={(area) => update({ area, tree: null })}

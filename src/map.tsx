@@ -19,6 +19,7 @@ type Props = {
   updating: boolean;
   selectedTree: Summary | null;
   canopy: boolean;
+  onCanopy: (canopy: boolean) => void;
   area: Bounds | null;
   onSelect: (tree: Summary, source: Activation) => void;
   /** Null bounds: the view shows no part of the world. */
@@ -40,6 +41,7 @@ export function TreeMap({
   updating,
   selectedTree,
   canopy,
+  onCanopy,
   area,
   onSelect,
   onArea,
@@ -317,16 +319,20 @@ export function TreeMap({
       )}
       <div className="map-key">
         <span>
-          <i className="tree-dot" /> Inventory record
+          <i className="tree-dot" /> Tree record
         </span>
         <span>
-          <i className="coverage-line" /> Published extent
+          <i className="coverage-line" /> Record extent
         </span>
-        {canopy && (
-          <span>
-            <i className="canopy-swatch" /> Canopy · 2021
-          </span>
-        )}
+        <label>
+          <input
+            type="checkbox"
+            title="Copernicus Street Tree Layer 2021"
+            checked={canopy}
+            onChange={(event) => onCanopy(event.target.checked)}
+          />
+          <i className="canopy-swatch" /> Canopy
+        </label>
       </div>
       {loading && (
         <p className="map-loading">Opening {dataset.city}… You can still move the map.</p>
