@@ -17,6 +17,8 @@ type Choice =
   | { kind: "submit"; text: string };
 
 export type InventorySearchProps = {
+  /** Identifies the open inventory; a new scope discards the draft and its suggestions. */
+  scope: string;
   query: string;
   client: Pick<InventoryClient, "suggest"> | null;
   datasets: readonly Dataset[];
@@ -30,6 +32,7 @@ function key(choice: Choice): string {
 
 /** Search one release. Arrow keys explore explicit choices; Enter also accepts the typed text. */
 export function InventorySearch({
+  scope,
   query,
   client,
   datasets,
@@ -38,15 +41,21 @@ export function InventorySearch({
 }: InventorySearchProps) {
   const [draft, setDraft] = useState(query);
   const [previousQuery, setPreviousQuery] = useState(query);
+  const [previousScope, setPreviousScope] = useState(scope);
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState<string | null>(null);
-  const [matches, setMatches] = useState<{ term: string; values: Suggestion[] } | null>(null);
+  const [matches, setMatches] = useState<{
+    scope: string;
+    term: string;
+    values: Suggestion[];
+  } | null>(null);
   const root = useRef<HTMLFormElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const id = useId();
-  if (query !== previousQuery) {
+  if (query !== previousQuery || scope !== previousScope) {
     setPreviousQuery(query);
+    setPreviousScope(scope);
     setDraft(query);
     setOpen(false);
     setHighlight(null);
@@ -59,10 +68,10 @@ export function InventorySearch({
     const timer = window.setTimeout(() => {
       client.suggest(term, controller.signal).then(
         (values) => {
-          if (!controller.signal.aborted) setMatches({ term, values });
+          if (!controller.signal.aborted) setMatches({ scope, term, values });
         },
         () => {
-          if (!controller.signal.aborted) setMatches({ term, values: [] });
+          if (!controller.signal.aborted) setMatches({ scope, term, values: [] });
         },
       );
     }, 200);
@@ -70,7 +79,7 @@ export function InventorySearch({
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [client, term, expanded]);
+  }, [client, scope, term, expanded]);
   useEffect(() => {
     if (!expanded) return;
     function dismiss(event: PointerEvent) {
@@ -121,11 +130,13 @@ export function InventorySearch({
           ...datasets
             .filter((city) => normalizeText(`${city.city} ${city.country}`).includes(term))
             .map((city): Choice => ({ kind: "city", city })),
-          ...(matches?.term === term ? matches.values : []).map(({ text, field }): Choice => ({
-            kind: "term",
-            text,
-            field,
-          })),
+          ...(matches?.term === term && matches.scope === scope ? matches.values : []).map(
+            ({ text, field }): Choice => ({
+              kind: "term",
+              text,
+              field,
+            }),
+          ),
           { kind: "submit", text: draft.trim() },
         ]
       : [];

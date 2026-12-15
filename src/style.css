@@ -959,3 +959,9 @@ details[open] > .source-notes-body {
 .recovery .notice {
   margin: 20px 0;
 }
+
+/* Focus returned to the map after closing a record opened there. */
+.map[data-returned-focus]:focus {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -3px;
+}

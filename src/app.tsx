@@ -376,6 +376,16 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
   function focusResults() {
     requestAnimationFrame(() => document.getElementById("results-heading")?.focus());
   }
+  // After Next or Previous, the new page's first row takes focus once it has rendered.
+  const pageFocus = useRef<number | null>(null);
+  const shownOffset = findings.isPlaceholderData ? null : (findings.data?.offset ?? null);
+  useEffect(() => {
+    if (pageFocus.current === null || shownOffset !== pageFocus.current) return;
+    pageFocus.current = null;
+    const first = document.querySelector<HTMLElement>(".tree-list button");
+    first?.scrollIntoView({ block: "start", behavior: "instant" });
+    first?.focus({ preventScroll: true });
+  }, [shownOffset]);
   const outsideCoverage =
     view.area !== null &&
     (view.area[2] < dataset.bounds[0] ||
@@ -547,11 +557,15 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
         )}
         <div className="search-section">
           <InventorySearch
-            key={session.key}
+            scope={session.key}
             query={view.q}
             client={session.client}
             datasets={manifest.datasets}
-            onSearch={(q) => update({ q, tree: null })}
+            onSearch={(q) => {
+              update({ q, tree: null });
+              // On touch screens the on-screen keyboard would cover the results it just filled.
+              if (window.matchMedia("(pointer: coarse)").matches) focusResults();
+            }}
             onCity={changeCity}
           />
           <button className="location-button" onClick={locate}>
@@ -679,7 +693,10 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
               {(view.q !== "" || view.area !== null) && (
                 <button
                   className="text-button"
-                  onClick={() => update({ q: "", area: null, tree: null })}
+                  onClick={() => {
+                    update({ q: "", area: null, tree: null });
+                    focusResults();
+                  }}
                 >
                   Clear filters
                 </button>
@@ -719,7 +736,10 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
                   total={findings.data.total}
                   offset={findings.data.offset}
                   selected={view.tree}
-                  onPage={(next) => setPaging({ key: listKey, offset: next })}
+                  onPage={(next) => {
+                    pageFocus.current = next;
+                    setPaging({ key: listKey, offset: next });
+                  }}
                   onSelect={openRecord}
                 />
               )
@@ -865,6 +885,16 @@ function TreeList({
   );
 }
 
+/** Programmatic focus after a pointer click is not :focus-visible; mark the map so its ring shows. */
+function returnFocus(target: HTMLElement | null) {
+  if (target === null) return;
+  if (target.classList.contains("map")) {
+    target.dataset["returnedFocus"] = "";
+    target.addEventListener("blur", () => delete target.dataset["returnedFocus"], { once: true });
+  }
+  target.focus();
+}
+
 function TreeDetails({
   takeOpener,
   tree,
@@ -893,8 +923,10 @@ function TreeDetails({
     const trigger = returnTo.current?.isConnected
       ? returnTo.current
       : document.getElementById(`record-${selection}`);
-    (trigger ?? document.getElementById("tree-search"))?.focus();
+    const target = trigger ?? document.getElementById("tree-search");
     close();
+    // After the panel is gone, so the activator is scrolled into view where it now sits.
+    requestAnimationFrame(() => returnFocus(target));
   }
   return (
     <section ref={section} className="tree-detail" aria-label="Selected tree details">

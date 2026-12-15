@@ -1,7 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-test.use({ hasTouch: true });
-
 test("search keeps keyboard focus, announces the active choice and dismisses outside", async ({
   page,
 }) => {
@@ -45,44 +43,48 @@ test("search keeps keyboard focus, announces the active choice and dismisses out
   await expect(popup).toHaveCount(0);
 });
 
-test("touch suggestions stay anchored to their input and honor reduced motion", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.route("https://tile.openstreetmap.org/**", (route) => route.abort());
-  await page.goto("/?city=porto");
-  const field = page.getByRole("combobox", { name: "Find a tree or place" });
-  await field.scrollIntoViewIfNeeded();
-  await field.fill("tilia");
-  const popup = page.getByRole("listbox");
-  await expect(popup).toBeVisible();
-  const layout = await popup.evaluate((list) => {
-    const input = document.getElementById("tree-search");
-    if (!input) throw Error("Missing input");
-    const a = input.getBoundingClientRect(),
-      b = list.getBoundingClientRect();
-    const [x, y] = getComputedStyle(list).transformOrigin.split(" ").map(parseFloat);
-    return {
-      source: a.left + a.width / 2,
-      origin: b.left + (x ?? 0),
-      edge: list.dataset["side"] === "above" ? b.height : 0,
-      y,
-      animation: getComputedStyle(list).animationName,
-    };
+// A touch screen is a coarse pointer: submitting there moves focus to the results (focus.spec.ts).
+test.describe("touch", () => {
+  test.use({ hasTouch: true });
+  test("touch suggestions stay anchored to their input and honor reduced motion", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.route("https://tile.openstreetmap.org/**", (route) => route.abort());
+    await page.goto("/?city=porto");
+    const field = page.getByRole("combobox", { name: "Find a tree or place" });
+    await field.scrollIntoViewIfNeeded();
+    await field.fill("tilia");
+    const popup = page.getByRole("listbox");
+    await expect(popup).toBeVisible();
+    const layout = await popup.evaluate((list) => {
+      const input = document.getElementById("tree-search");
+      if (!input) throw Error("Missing input");
+      const a = input.getBoundingClientRect(),
+        b = list.getBoundingClientRect();
+      const [x, y] = getComputedStyle(list).transformOrigin.split(" ").map(parseFloat);
+      return {
+        source: a.left + a.width / 2,
+        origin: b.left + (x ?? 0),
+        edge: list.dataset["side"] === "above" ? b.height : 0,
+        y,
+        animation: getComputedStyle(list).animationName,
+      };
+    });
+    expect(layout.animation).toBe("none");
+    expect(Math.abs(layout.source - layout.origin)).toBeLessThan(2);
+    expect(Math.abs((layout.y ?? 0) - layout.edge)).toBeLessThan(2);
+    await field.evaluate((input) =>
+      scrollBy(0, input.getBoundingClientRect().top - (innerHeight - 80)),
+    );
+    await expect(popup).toHaveAttribute("data-side", "above");
+    await field.evaluate((input) => scrollBy(0, input.getBoundingClientRect().top - 70));
+    await expect(popup).toHaveAttribute("data-side", "below");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect(popup).toHaveCSS("animation-name", "atlas-reveal");
+    await popup.getByRole("option", { name: /Search for/u }).tap();
+    await expect(page.getByRole("heading", { name: "2,676 records" })).toBeVisible();
+    await expect(popup).toHaveCount(0);
   });
-  expect(layout.animation).toBe("none");
-  expect(Math.abs(layout.source - layout.origin)).toBeLessThan(2);
-  expect(Math.abs((layout.y ?? 0) - layout.edge)).toBeLessThan(2);
-  await field.evaluate((input) =>
-    scrollBy(0, input.getBoundingClientRect().top - (innerHeight - 80)),
-  );
-  await expect(popup).toHaveAttribute("data-side", "above");
-  await field.evaluate((input) => scrollBy(0, input.getBoundingClientRect().top - 70));
-  await expect(popup).toHaveAttribute("data-side", "below");
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(popup).toHaveCSS("animation-name", "atlas-reveal");
-  await popup.getByRole("option", { name: /Search for/u }).tap();
-  await expect(page.getByRole("heading", { name: "2,676 records" })).toBeVisible();
-  await expect(popup).toHaveCount(0);
 });
