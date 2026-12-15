@@ -1,0 +1,33 @@
+{
+  "version": 3,
+  "dataset": "brussels",
+  "release": "brussels-d9e4df26c41131d4",
+  "index": {
+    "file": "releases/brussels-d9e4df26c41131d4/text.bin",
+    "sha256": "c2d26797a332fc57bf6aeed553c518a3d732a15dd46081185ef16555c5f9f752",
+    "count": 1100,
+    "encoding": "text-columns-v1"
+  },
+  "geometry": {
+    "file": "releases/brussels-d9e4df26c41131d4/geometry.bin",
+    "sha256": "61098da154679cf2378f4a1142936f60df3105827ee84e40e2fa677b9c7df4fa",
+    "count": 1100
+  },
+  "details": [
+    {
+      "file": "releases/brussels-d9e4df26c41131d4/detail-0.bin",
+      "sha256": "1d58eb65cded08555541785a7b24472ea7195300b97d72ff6d1c8a1d6e12377e",
+      "count": 512
+    },
+    {
+      "file": "releases/brussels-d9e4df26c41131d4/detail-1.bin",
+      "sha256": "a68699512e8abc3ad92bf91f3dffc68b18b847c35693338eb3cf19bc36392143",
+      "count": 512
+    },
+    {
+      "file": "releases/brussels-d9e4df26c41131d4/detail-2.bin",
+      "sha256": "2aa07a05ae377fb7aada930c2b445b9fa8ddc610591f6f04ca3a57671691ebca",
+      "count": 76
+    }
+  ]
+}

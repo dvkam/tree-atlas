@@ -1,0 +1,19 @@
+{
+  "id": "geneva",
+  "city": "Geneva",
+  "country": "Testland",
+  "center": [6.13, 46.245],
+  "bounds": [5.95, 46.12, 6.31, 46.37],
+  "release": "geneva-7a59aaa2b5426654",
+  "file": "releases/geneva-7a59aaa2b5426654/geneva.json",
+  "sha256": "e8ee5c79297873cbde7d9f5936d6a013e6de55f1bfc49809cc3609315328b86c",
+  "count": 60,
+  "locatedCount": 60,
+  "fetchedAt": "2026-10-26T00:00:00.000Z",
+  "sourceUrl": "https://example.test/geneva",
+  "attribution": "Synthetic geneva fixture",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "coverage": "Synthetic test records, not a real inventory.",
+  "scope": "full"
+}

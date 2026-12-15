@@ -50,7 +50,7 @@ pnpm test:e2e    # Run after build; journeys use the production preview
 pnpm benchmark   # Local engine measurements, excluding network and browser startup
 ```
 
-Install the test browser with `pnpm exec playwright install chromium`. Every pull request and every push to `main` runs type checking, linting, formatting, unit tests, and the build with browser tests as separate GitHub Actions jobs. A push to `main` deploys to GitHub Pages only after all of them pass. To refresh data, follow the [operations guide](docs/operations.md).
+Install the test browser with `pnpm exec playwright install chromium`. Every pull request and every push to `main` runs type checking, linting, formatting, unit tests, and the build with browser tests as separate GitHub Actions jobs, plus a backend job. A push to `main` deploys to GitHub Pages only after the five site jobs pass. To refresh data, follow the [operations guide](docs/operations.md).
 
 Dependencies were checked against npm's stable `latest` tags on 15 December 2026 and pinned exactly. pnpm refuses versions published less than 24 hours earlier (`minimumReleaseAge` in `pnpm-workspace.yaml`). Oxlint runs type-aware, React Compiler, React and JSX accessibility rules from `oxlint.config.ts`, which records why each disabled rule is off; its type-aware rules run on [tsrs](https://oxc.rs/blog/2026-11-17-faster-type-aware-linting-with-tsrs) 7.1.0-rc.4, a release candidate, while `tsc` uses stable TypeScript 7.0.2. The React Compiler transform is `oxc-transform-react` 0.156.0, which [Oxc marks experimental](https://oxc.rs/docs/guide/usage/transformer/react-compiler); `@vitejs/plugin-react` 6.3.1 accepts only versions below 0.157. React Strict Mode stays on to catch leaked workers and stale map sessions in development. Node.js runs the TypeScript data scripts directly (`node scripts/prepare.ts`).
 
@@ -62,12 +62,15 @@ Dependencies were checked against npm's stable `latest` tags on 15 December 2026
 | [Source register](docs/source-apis/index.md) | Every source, its terms and limits                          |
 | [Operations](docs/operations.md)             | Refresh, publish, deploy and roll back                      |
 | [Architecture](docs/architecture.md)         | How releases are built and loaded                           |
+| [Backend](backend/README.md)                 | The Rust and PostgreSQL service (not used by the site yet)  |
 | [Verification](docs/verification.md)         | What the current releases contain and what the checks prove |
 | [All documents](docs/README.md)              | Full index, including dated history                         |
 
 ## Architecture
 
 A preparation pipeline validates each source and publishes immutable, hash-addressed releases; the manifest switches to them last. In the browser, React renders the interface, TanStack Router keeps city, filters, selection and release in the URL, and a dedicated worker loads the selected inventory's complete search index, searches it and clusters the results. A small spatial catalogue opens the map first and loads at most 16 bounded leaves for the viewport, so trees can be opened before complete search is ready. The map draws at most 1,000 markers or clusters and the list returns 30 records per page; clusters change presentation, not which records match. Details load in 512-record shards. Release files use opaque `.bin` names so static hosts do not treat stored gzip bytes as content encoding, and hashes are checked before decompression. A browser cache keeps verified bytes up to 32 MiB and 18 entries, but never stores an asset above 8 MiB: the geometry of London (13.0 MB), Berlin (9.9 MB) and Madrid (9.4 MB) is downloaded again on each cold visit once the 10-minute HTTP cache expires. Everything is served as static files from GitHub Pages without an application server. See [architecture](docs/architecture.md) and [search performance](docs/search-performance.md).
+
+The long-term backend is Rust with PostgreSQL. [`backend/`](backend/README.md) contains that service: it imports the published releases, verifying each against its release ID, and answers the same searches, suggestions and record details as the browser engine; CI compares the two on every pull request. **The public site still runs entirely from static files and does not use the service.** A frontend client and a hosting decision will follow separately; see [ADR 0002](docs/adr/0002-rust-postgresql-backend.md).
 
 ## Privacy and map services
 

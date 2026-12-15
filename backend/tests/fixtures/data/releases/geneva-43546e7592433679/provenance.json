@@ -1,0 +1,14 @@
+{
+  "id": "geneva",
+  "file": "geneva-0000000000000000.json",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "count": 150,
+  "bbox": [5.95, 46.12, 6.31, 46.37],
+  "retrievedAt": "2026-10-26T00:00:00.000Z",
+  "url": "https://example.test/geneva",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "Synthetic geneva fixture",
+  "coverage": "Synthetic test records, not a real inventory.",
+  "scope": "full"
+}
