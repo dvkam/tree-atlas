@@ -171,9 +171,11 @@ export function TreeMap({
     if (map === null) return;
     const layers = visibleLayers.current;
     const next = new Set<string>();
-    const compact = new Intl.NumberFormat("en", {
+    // "843", "4.1K", "46K", "1.1M": four characters at most, so the count fits its 44 px badge.
+    const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+    const compactWhole = new Intl.NumberFormat("en", {
       notation: "compact",
-      maximumFractionDigits: 1,
+      maximumFractionDigits: 0,
     });
     for (const item of markers) {
       // Cluster IDs are local to a filtered index. Include their rendered content and action.
@@ -183,7 +185,9 @@ export function TreeMap({
       if (item.kind === "cluster") {
         const label = document.createElement("span");
         label.className = "cluster-count";
-        label.textContent = compact.format(item.count);
+        label.textContent = (
+          item.count >= 10_000 && item.count < 1_000_000 ? compactWhole : compact
+        ).format(item.count);
         const name = item.members
           ? `${item.count.toLocaleString("en")} records too close to separate; list them`
           : `${item.count.toLocaleString("en")} records; zoom in`;
@@ -338,13 +342,13 @@ export function TreeMap({
         <p className="map-loading">Opening {dataset.city}… You can still move the map.</p>
       )}
       {!loading && preview && (
-        <p className="cluster-hint">Unfiltered map · groups may extend beyond the view</p>
+        <p className="cluster-hint">The map is not filtered by your search yet</p>
       )}
       {!loading && !preview && aggregated && (
         <p className="cluster-hint">
           {markers.some((item) => item.kind === "cluster" && item.members)
-            ? "Records too close to separate are grouped · select a group to list them"
-            : "Grouped records · zoom in to explore"}
+            ? "Square badges hold records too close to separate. Select one to list them."
+            : "Round badges count nearby records. Zoom in to separate them."}
         </p>
       )}
       {earlyMapError && (

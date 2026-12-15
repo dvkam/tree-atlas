@@ -395,7 +395,7 @@ h1 em {
   background: none;
   min-height: 44px;
   padding: 0 var(--space-2);
-  margin-right: calc(-1 * var(--space-2));
+  margin-inline: calc(-1 * var(--space-2));
 }
 .result-scope {
   margin: 2px 0 10px;
@@ -422,6 +422,7 @@ h1 em {
 }
 .tree-list button[aria-pressed="true"] {
   background: var(--color-surface-selected);
+  box-shadow: inset 3px 0 var(--color-action);
 }
 .tree-list button > .icon {
   color: var(--color-text-secondary);
@@ -806,9 +807,19 @@ h1 em {
   .area-button {
     top: 14px;
   }
+  /* Stacked under Search this area, so neither covers the other on a narrow map. */
   .extent-button {
-    top: 64px;
-    right: 14px;
+    top: 66px;
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+  }
+  .cluster-hint {
+    top: 66px;
+    max-width: calc(100% - 2 * 72px);
+  }
+  .map-panel:has(.extent-button) .cluster-hint {
+    top: 118px;
   }
   .leaflet-control-zoom {
     margin: 14px !important;
@@ -857,18 +868,42 @@ h1 em {
 .cluster-count {
   pointer-events: none;
 }
+/* A group that no zoom separates lists its records: a square badge with a list mark. */
+.leaflet-marker-icon.inventory-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 2px solid #6b5636;
+  border-radius: var(--radius-m);
+  background: #fff8e8f2;
+  box-shadow: 0 0 0 4px #8a6d3b29;
+  color: #5c4626;
+}
+.inventory-group::before {
+  content: "";
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  background:
+    linear-gradient(currentColor 0 0) top / 100% 2px no-repeat,
+    linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
+    linear-gradient(currentColor 0 0) bottom / 100% 2px no-repeat;
+}
 .cluster-hint {
   position: absolute;
-  top: 73px;
+  top: 76px;
   left: 50%;
-  transform: translateX(-50%);
+  translate: -50% 0;
   z-index: var(--layer-map-hint);
-  border-radius: var(--radius-pill);
-  padding: 5px 11px;
+  width: max-content;
+  max-width: calc(100% - 2 * 84px);
+  border-radius: var(--radius-m);
+  padding: var(--space-1) var(--space-3);
   background: #fffef9f0;
-  font-size: var(--text-caption);
-  line-height: var(--leading-caption);
-  white-space: nowrap;
+  box-shadow: var(--shadow-1);
+  text-align: center;
+  pointer-events: none;
 }
 .map-message {
   position: absolute;
