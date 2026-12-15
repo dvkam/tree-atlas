@@ -7,6 +7,7 @@ use tokio::net::TcpListener;
 use tracing_subscriber::EnvFilter;
 use tree_atlas_backend::api::{self, AppState, HttpSettings};
 use tree_atlas_backend::db::{AtlasDb, Settings};
+use tree_atlas_backend::startup::{self, Readiness, ReadinessFlag};
 
 /// Tree Atlas inventory API. Every option can also be set through its environment variable.
 #[derive(Parser, Debug)]
@@ -104,15 +105,20 @@ async fn main() -> Result<()> {
         cache_bytes: args.cache_max_bytes,
     };
     tracing::info!(?settings, "starting");
+    // Bind first: liveness answers even while the database is unreachable or unresponsive.
+    let listener = TcpListener::bind(args.bind_addr)
+        .await
+        .with_context(|| format!("binding {}", args.bind_addr))?;
+    // Schema and normalisation versions are verified in the background, each attempt bounded by
+    // the statement timeout; until they match, readiness and data endpoints answer 503.
+    let readiness = ReadinessFlag::new(Readiness::Starting);
+    startup::watch_schema(
+        pg_config.clone(),
+        readiness.clone(),
+        Duration::from_millis(args.statement_timeout_ms),
+        Duration::from_secs(2),
+    );
     let db = AtlasDb::new(pg_config, settings)?;
-    match db.health().await {
-        Ok((version, active)) => {
-            tracing::info!(postgres = %version, active_releases = active, "database reachable")
-        }
-        // Start anyway: /api/health reports the database as unreachable until it is back.
-        Err(error) => tracing::warn!(?error, "database not reachable at startup"),
-    }
-
     let http = HttpSettings {
         request_timeout: Duration::from_millis(args.request_timeout_ms),
         compression: args.compression,
@@ -122,12 +128,10 @@ async fn main() -> Result<()> {
         AppState {
             db,
             enable_stats: args.enable_stats,
+            readiness,
         },
         &http,
     );
-    let listener = TcpListener::bind(args.bind_addr)
-        .await
-        .with_context(|| format!("binding {}", args.bind_addr))?;
     tracing::info!(address = %listener.local_addr()?, "listening");
     axum::serve(listener, router)
         .with_graceful_shutdown(shutdown_signal())

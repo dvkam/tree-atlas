@@ -112,6 +112,9 @@ impl TestDb {
             AppState {
                 db: db.clone(),
                 enable_stats: true,
+                readiness: tree_atlas_backend::startup::ReadinessFlag::new(
+                    tree_atlas_backend::startup::Readiness::Ready,
+                ),
             },
             &http,
         );

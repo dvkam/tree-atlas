@@ -1,6 +1,6 @@
 //! Imports validated static releases into PostgreSQL, one transaction per release.
 
-use crate::normalize::normalize_text;
+use crate::normalize::{NORMALIZATION_VERSION, normalize_text};
 use crate::release::{self, DatasetEntry, Loaded, Record};
 use crate::suggest::{LOCATION, SPECIES, TAG};
 use anyhow::{Context, Result, bail, ensure};
@@ -49,18 +49,40 @@ pub async fn apply_schema(client: &Client) -> Result<()> {
     client
         .batch_execute(SCHEMA_SQL)
         .await
-        .context("applying schema.sql")
+        .context("applying schema.sql")?;
+    // The first import fixes the normalisation version for the database's lifetime: search
+    // columns are only comparable with terms normalised the same way.
+    client
+        .execute(
+            "INSERT INTO atlas.normalization (id, version) VALUES (1, $1) ON CONFLICT (id) DO NOTHING",
+            &[&NORMALIZATION_VERSION],
+        )
+        .await
+        .context("recording the normalisation version")?;
+    Ok(())
 }
 
+/// Refuses a database with another schema version, or whose search columns were normalised
+/// under another version of the normalisation contract (re-import into a new database).
 pub async fn check_schema(client: &Client) -> Result<()> {
     let row = client
-        .query_opt("SELECT max(version) FROM atlas.schema_version", &[])
+        .query_opt(
+            "SELECT (SELECT max(version) FROM atlas.schema_version),
+                    (SELECT version FROM atlas.normalization WHERE id = 1)",
+            &[],
+        )
         .await
         .context("atlas schema is missing; run tree-atlas-import --init-schema")?;
-    let version: Option<i32> = row.and_then(|r| r.get(0));
+    let version: Option<i32> = row.as_ref().and_then(|r| r.get(0));
     ensure!(
         version == Some(SCHEMA_VERSION),
         "atlas schema version {version:?} is not {SCHEMA_VERSION}"
+    );
+    let normalization: Option<i32> = row.and_then(|r| r.get(1));
+    ensure!(
+        normalization == Some(NORMALIZATION_VERSION),
+        "the database was normalised with version {normalization:?} of the normalisation \
+         contract, this build uses {NORMALIZATION_VERSION}; import into a new database"
     );
     Ok(())
 }
@@ -147,7 +169,7 @@ pub async fn run(
         .await
         .with_context(|| format!("importing {}", entry.release))?;
         log(&format!(
-            "IMPORTED {} ({} records, {} located, format v{}, identity {}, {:.1} s){}",
+            "IMPORTED {} ({} records, {} located, format v{}, identity {}, {}, {:.1} s){}",
             imported.release,
             imported.records,
             imported.located,
@@ -156,6 +178,11 @@ pub async fn run(
                 .identity_scheme
                 .as_deref()
                 .unwrap_or("not reproducible (legacy format)"),
+            if imported.detail_order_matches_index {
+                "detail order = index order"
+            } else {
+                "detail order differs from index order"
+            },
             imported.seconds,
             if activate {
                 ", to publish"

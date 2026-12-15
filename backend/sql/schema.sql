@@ -25,6 +25,13 @@ END $$;
 
 INSERT INTO atlas.schema_version (version) VALUES (5) ON CONFLICT DO NOTHING;
 
+-- Version of the search normalisation contract (tests/fixtures/normalize-golden.json) that the
+-- search columns were computed with. Written by the importer on first use, never changed.
+CREATE TABLE IF NOT EXISTS atlas.normalization (
+  id integer PRIMARY KEY CHECK (id = 1),
+  version integer NOT NULL
+);
+
 -- The published catalogue pointer, written only after every requested release validated.
 CREATE TABLE IF NOT EXISTS atlas.catalogue (
   id integer PRIMARY KEY CHECK (id = 1),

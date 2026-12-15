@@ -664,6 +664,9 @@ async fn health_separates_process_from_database() {
         tree_atlas_backend::api::AppState {
             db: service,
             enable_stats: false,
+            readiness: tree_atlas_backend::startup::ReadinessFlag::new(
+                tree_atlas_backend::startup::Readiness::Ready,
+            ),
         },
         &HttpSettings::default(),
     );
@@ -773,6 +776,124 @@ async fn abandoned_statements_never_hit_other_requests() {
         failures.is_empty(),
         "{} of {details} detail lookups failed: {failures:?}",
         failures.len()
+    );
+    db.drop_database().await;
+}
+
+/// A database that accepts connections but never answers must not keep the server from
+/// answering liveness, and nothing is served until the schema is verified.
+#[tokio::test(flavor = "multi_thread")]
+async fn an_unresponsive_database_never_blocks_liveness() {
+    use tree_atlas_backend::startup::{self, CheckError, Readiness, ReadinessFlag};
+    let silent = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = silent.local_addr().unwrap().port();
+    tokio::spawn(async move {
+        let mut held = Vec::new();
+        while let Ok((socket, _)) = silent.accept().await {
+            held.push(socket);
+        }
+    });
+    let config: tokio_postgres::Config = format!("postgres://atlas@127.0.0.1:{port}/atlas")
+        .parse()
+        .unwrap();
+    let started = Instant::now();
+    let check = startup::check_once(&config, Duration::from_millis(300)).await;
+    assert!(
+        matches!(check, Err(CheckError::Unreachable(_))),
+        "{check:?}"
+    );
+    assert!(
+        started.elapsed() < Duration::from_secs(2),
+        "{:?}",
+        started.elapsed()
+    );
+
+    let readiness = ReadinessFlag::new(Readiness::Starting);
+    startup::watch_schema(
+        config.clone(),
+        readiness.clone(),
+        Duration::from_millis(300),
+        Duration::from_millis(200),
+    );
+    let service = tree_atlas_backend::db::AtlasDb::new(
+        config,
+        Settings {
+            pool_wait: Duration::from_millis(200),
+            ..Settings::default()
+        },
+    )
+    .unwrap();
+    let router = tree_atlas_backend::api::build_router(
+        tree_atlas_backend::api::AppState {
+            db: service,
+            enable_stats: false,
+            readiness: readiness.clone(),
+        },
+        &HttpSettings::default(),
+    );
+    let started = Instant::now();
+    let live = get(&router, "/api/health/live").await;
+    assert_eq!(live.status, StatusCode::OK);
+    let ready = get(&router, "/api/health").await;
+    assert_eq!(ready.status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(ready.json["status"], "starting");
+    let data = get(&router, "/api/v1/manifest").await;
+    assert_eq!(data.status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(data.json["error"]["code"], "not_ready");
+    assert!(
+        started.elapsed() < Duration::from_millis(500),
+        "{:?}",
+        started.elapsed()
+    );
+    tokio::time::sleep(Duration::from_millis(800)).await;
+    assert_eq!(readiness.get(), Readiness::Starting);
+}
+
+/// A database with another schema version is detected and never served.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_mismatched_schema_is_reported_and_not_served() {
+    use tree_atlas_backend::startup::{self, CheckError, Readiness, ReadinessFlag};
+    let Some(db) = setup().await else { return };
+    assert!(
+        startup::check_once(&db.config, Duration::from_secs(5))
+            .await
+            .is_ok()
+    );
+    db.client()
+        .await
+        .batch_execute("UPDATE atlas.schema_version SET version = 4")
+        .await
+        .unwrap();
+    let check = startup::check_once(&db.config, Duration::from_secs(5)).await;
+    assert!(matches!(check, Err(CheckError::Mismatch(_))), "{check:?}");
+    let readiness = ReadinessFlag::new(Readiness::Starting);
+    startup::watch_schema(
+        db.config.clone(),
+        readiness.clone(),
+        Duration::from_secs(5),
+        Duration::from_millis(100),
+    );
+    let (service, _) = db.service(Settings::default(), HttpSettings::default());
+    let router = tree_atlas_backend::api::build_router(
+        tree_atlas_backend::api::AppState {
+            db: service,
+            enable_stats: false,
+            readiness: readiness.clone(),
+        },
+        &HttpSettings::default(),
+    );
+    for _ in 0..50 {
+        if readiness.get() == Readiness::SchemaMismatch {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    let data = get(&router, "/api/v1/manifest").await;
+    assert_eq!(data.status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(data.json["error"]["code"], "schema_mismatch");
+    assert_eq!(
+        get(&router, "/api/health").await.json["status"],
+        "schema_mismatch"
     );
     db.drop_database().await;
 }

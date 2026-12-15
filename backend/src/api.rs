@@ -2,6 +2,7 @@
 
 use crate::db::{ApiError, AtlasDb};
 use crate::normalize::utf16_len;
+use crate::startup::{Readiness, ReadinessFlag};
 use crate::types::{
     Bounds, ClusterMembersRequest, DetailRequest, QueryRequest, SuggestRequest, default_limit,
     valid_bounds, valid_identifier,
@@ -18,6 +19,7 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::json;
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::Duration;
 use tower_http::catch_panic::CatchPanicLayer;
 use tower_http::compression::CompressionLayer;
@@ -43,6 +45,8 @@ const BODY_LIMIT: usize = 64 * 1024;
 pub struct AppState {
     pub db: AtlasDb,
     pub enable_stats: bool,
+    /// Whether the database's schema has been verified (see `startup`).
+    pub readiness: Arc<ReadinessFlag>,
 }
 
 #[derive(Clone, Debug)]
@@ -205,6 +209,10 @@ pub fn build_router(state: AppState, http: &HttpSettings) -> Router {
         .route("/api", any(api_not_found))
         .route("/api/{*rest}", any(api_not_found))
         .method_not_allowed_fallback(method_not_allowed)
+        .layer(middleware::from_fn_with_state(
+            state.readiness.clone(),
+            require_verified_schema,
+        ))
         .with_state(state)
         .layer(DefaultBodyLimit::max(BODY_LIMIT));
 
@@ -333,7 +341,45 @@ async fn live() -> Response {
 }
 
 /// Readiness: 200 only when PostgreSQL answers within the pool and statement timeouts.
+/// Data endpoints answer 503 until the schema has been verified, and never from a database with
+/// another schema or normalisation version. Health checks stay available.
+async fn require_verified_schema(
+    State(readiness): State<Arc<ReadinessFlag>>,
+    request: Request,
+    next: Next,
+) -> Response {
+    if !request.uri().path().starts_with("/api/v1/") {
+        return next.run(request).await;
+    }
+    match readiness.get() {
+        Readiness::Ready => next.run(request).await,
+        Readiness::Starting => error_body(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "not_ready",
+            "The service is starting; the database has not been verified yet.",
+        ),
+        Readiness::SchemaMismatch => error_body(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "schema_mismatch",
+            "The database has another schema or normalisation version than this server.",
+        ),
+    }
+}
+
 async fn health(State(state): State<AppState>) -> Response {
+    let not_ready = match state.readiness.get() {
+        Readiness::Ready => None,
+        Readiness::Starting => Some("starting"),
+        Readiness::SchemaMismatch => Some("schema_mismatch"),
+    };
+    if let Some(status) = not_ready {
+        let mut response = cached(&json!({ "status": status }), NO_STORE);
+        *response.status_mut() = StatusCode::SERVICE_UNAVAILABLE;
+        response
+            .headers_mut()
+            .insert(RETRY_AFTER, HeaderValue::from_static("5"));
+        return response;
+    }
     match state.db.health().await {
         Ok((version, active)) => cached(
             &json!({

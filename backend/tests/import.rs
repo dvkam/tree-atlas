@@ -270,6 +270,26 @@ async fn releases_are_immutable_and_retired_through_one_audited_function() {
     let report = db.import(fixture_dir(), true).await.unwrap();
     assert!(report.skipped.contains(&archived));
     assert!(import::retire(&client, &archived, "again").await.is_err());
+    // A database normalised under another contract version is refused.
+    client
+        .batch_execute("UPDATE atlas.normalization SET version = version + 1")
+        .await
+        .unwrap();
+    let error = import::check_schema(&client).await.unwrap_err();
+    assert!(
+        format!("{error:#}").contains("normalised with version"),
+        "{error:#}"
+    );
+    // So is one with an older schema, whose suggestion statistics differ.
+    client
+        .batch_execute(
+            "UPDATE atlas.normalization SET version = version - 1;
+             UPDATE atlas.schema_version SET version = 4",
+        )
+        .await
+        .unwrap();
+    let error = import::check_schema(&client).await.unwrap_err();
+    assert!(format!("{error:#}").contains("schema version"), "{error:#}");
     // Other releases are untouched.
     assert_eq!(
         count(&db, "SELECT count(*) FROM atlas.active_releases").await,
