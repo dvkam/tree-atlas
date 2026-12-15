@@ -1,48 +1,68 @@
 # Data operations
 
-## Refresh and validate
+How to refresh sources, publish releases, deploy them and undo a bad publication. The [release criteria](release-criteria.md) list what a v1 release must pass; the [source register](source-apis/index.md) has the per-source endpoints and evidence.
 
-Use the Node and pnpm versions in the README. Run `pnpm data:download`, then `pnpm data:prepare`. Preparation of the London inventory can require several gigabytes of memory. If Node reaches its heap limit, run `node --max-old-space-size=8192 scripts/prepare.ts` on a machine with enough free memory.
+## Rules
 
-The downloader writes evidence for five acquisition groups. It replaces the combined provenance only after all 49 registered locations are accounted for: 44 acquired inventories and five explicit blockers. London retains an original CSV cache in `data/raw/london-original.csv`; rename or remove that cache when you intend to retrieve a fresh export. Do not treat the time of a cached import as a new source survey date.
+- **Releases are immutable.** Never overwrite a published release path and never delete a release as routine cleanup: saved links reference them. To repair data, publish a new release.
+- **The manifest is the only pointer.** `public/data/manifest.json` selects the current release of each inventory. Preparation writes it last, so a failure leaves the previous manifest in force.
+- **A push to `main` deploys.** Everything on `main` goes live once CI passes.
+- **The data budget is 995 MB** of public assets, below the GitHub Pages limit of 1 GB per site. The build fails above it. After the 15 December 2026 corrections the assets use 953.4 MB, so about 41.6 MB is left; a London- or Berlin-sized new release does not fit. Move data hosting before the next large refresh.
+- **Refresh is manual.** There is no schedule; upstream availability, licences and schemas can change between runs.
 
-Check each new release's `report.json`, `dataset.json` and `provenance.json`. Compare upstream counts, exclusions, missing coordinates and identity rules with the previous release. London excludes the exact `LB Camden` contributor; this is the only cross-source partition. Nottingham is not an input until an applicable redistribution licence is verified.
+## Procedure
 
-Run `pnpm check`, then `pnpm build`, then `pnpm test:e2e`. Browser journeys use the production preview, so rebuild after source changes before running them. Inspect the map, a known source record and a search outside the initial viewport. Browser tests use Chromium and block external map tiles. They do not test the availability of OpenStreetMap or Copernicus.
+Use the Node.js and pnpm versions pinned in `.nvmrc` and `package.json`. Steps 1–2 need the raw files in ignored `data/raw/` on the maintainer's machine; they are not in Git.
+
+### 1. Acquire
+
+Run `pnpm data:download` for every source, or one downloader for one group or source (see [acquisition groups](source-apis/index.md#acquisition-groups)). Downloads go to `data/raw/` with request URLs, response hashes and counts. The combined `data/raw/provenance.json` is replaced only after all 49 registered locations are accounted for: 44 acquired inventories and five explicit blockers. Nottingham is never requested.
+
+A count, ID or decoding check that fails stops the download. Nothing published changes; fix the cause or wait for the provider, then run it again.
+
+London keeps its original CSV in `data/raw/london-original.csv`. Rename or remove that cache to fetch a fresh export, and do not treat a cached import as a new survey date.
 
 ### Character sets
 
-Downloaders hash the response bytes as received, then decode them with `scripts/http-body.ts`. The decoder uses the charset in the `Content-Type` header or XML prolog, or an explicit per-source override. Without either it uses UTF-8. Invalid bytes, ISO-8859-1 bodies with bytes 0x80–0x9F, and single-byte labels on valid multi-byte UTF-8 stop the download. Do not read a response with `Response.text()` or `Buffer.toString()`: both replace bad bytes with U+FFFD before the checksum. Confirm a new override with accented sample bytes and note it beside the source definition. Rotterdam uses windows-1252. Turin declares ISO-8859-1 but sends UTF-8.
+Downloaders hash the response bytes as received, then decode them with `scripts/http-body.ts`. The decoder uses the charset in the `Content-Type` header or XML prolog, or an explicit per-source override; without either it uses UTF-8. Invalid bytes, ISO-8859-1 bodies with bytes 0x80–0x9F, and single-byte labels on valid multi-byte UTF-8 stop the download. Do not read a response with `Response.text()` or `Buffer.toString()`: both replace bad bytes with U+FFFD before the checksum. Confirm a new override with accented sample bytes and note it beside the source definition. Rotterdam uses windows-1252. Turin declares ISO-8859-1 but sends UTF-8.
 
 ### Re-normalise stored sources
 
-The 34 expansion downloaders store a normalised `atlas` object beside the raw publisher properties. A prepare-time adapter in `src/import-status.ts` can re-derive fields from the stored properties, so a mapping fix does not need a new download. Bordeaux status uses this path. Register each adapter's source in `scripts/source-settings.ts` with a new `normalization` revision. Preparation records the settings in the release `provenance.json` and in the release identity. `node --max-old-space-size=8192 scripts/prepare.ts --reuse-unchanged` then rebuilds only sources whose evidence or settings changed. Every other release stays byte-identical. Opening views (`view`) and distant-position notes (`outlierDistanceKm`) use the same settings.
+Use this instead of step 1 when only a field mapping changes. The 34 expansion downloaders store a normalised `atlas` object beside the raw publisher properties. A prepare-time adapter in `src/import-status.ts` re-derives fields from the stored properties, so a mapping fix needs no new download; Bordeaux status uses this path. Register the adapter's source in `scripts/source-settings.ts` and bump its `normalization` revision. Opening views (`view`) and distant-position notes (`outlierDistanceKm`) live in the same settings. Preparation records the settings in the release `provenance.json` and in the release identity, so a changed setting produces a new release.
 
-## Failed preparation
+### 2. Prepare
 
-Preparation writes immutable assets one source at a time. It replaces the manifest only after every source succeeds. A failure may leave unreferenced release files. The previous manifest remains active. Fix the input or failure and rerun preparation. Identical files are accepted; changed bytes at an existing immutable path cause an error.
+Run `node --max-old-space-size=8192 scripts/prepare.ts --reuse-unchanged`. It rebuilds only sources whose evidence or settings changed; every other release stays byte-identical. Reuse needs identical source evidence and settings, matching immutable metadata and a valid raw checksum, so all raw files must be present. London is rebuilt unless it already uses the text-column encoding. Without `--reuse-unchanged` (`pnpm data:prepare`) every source is rebuilt and the older version-2 releases are re-encoded as new releases, which costs budget; avoid that unless intended.
 
-Do not overwrite a published release to repair data. Publish a new release. Do not delete old releases as routine cleanup: saved URLs reference them.
+Preparing London needs several gigabytes of memory. Preparation validates every record, writes each source's immutable files before starting the next one, and replaces the manifest only after every source succeeds. Identical files at an existing path are accepted; different bytes at an existing path stop preparation.
 
-## Deploy and recover
+**If preparation fails**, the previous manifest stays active and the new, unreferenced release files are harmless. Fix the input or the error and run preparation again.
 
-Push reviewed commits to `main`. The GitHub workflow checks types, lint, formatting, unit and conformance tests, builds the app and runs browser journeys. Deployment starts only after those checks pass.
+### 3. Review
 
-Verify the workflow result and the live manifest. Open a city, select a record and check its release. A successful local build alone does not confirm deployment.
+For each new release, read `report.json`, `dataset.json` and `provenance.json`. Compare upstream counts, exclusions, rows without positions, identity rules and outliers with the previous release. Reports give the number of records with quality notes and at most 1,000 examples; the full notes are in the detail assets. London excludes rows whose maintainer is exactly `LB Camden`; that is the only cross-source partition.
 
-To roll back application code, revert the faulty change and pass the same workflow. To restore a previous data selection, restore its manifest from a known commit while retaining all published release assets. Never create a second version of an existing release path.
+`git status` and `git diff --name-status -- public/data` must show only added files plus a modified `manifest.json`. Any other modification under `public/data` is a defect. Update the [source register](source-apis/index.md) and [NOTICE](../NOTICE) for changed counts, licences or attribution; unit tests compare both with the manifest.
 
-There is no automatic refresh schedule. API availability, licences and schemas can change. The city pages in [source-apis](source-apis/index.md) identify the endpoints and evidence to check.
+### 4. Check
 
-Diagnostic reports include the total number of records with quality notes and at most 1,000 examples. Full notes remain in every record's detail assets. This bounds report size without discarding searchable records or their evidence.
+Run `pnpm check`, then `pnpm build` (includes the data-budget check), then `pnpm test:e2e`. Browser journeys use the production preview, so rebuild after any change. In the preview, open a changed inventory, select a known record, search for a record outside the first view, and check that text search works while geometry is still loading and the area filter afterwards.
 
-## Expansion review
+Commit each new release directory on its own, then the manifest, provenance and test changes last in one commit, so every commit leaves a valid manifest.
 
-Review [north and east source findings](expansion-north.md) and each [source API page](source-apis/index.md). Turin has an unresolved difference between its returned GeoJSON rows and the advertised count. Frankfurt retains three records with invalid native UTM northings as unlocated records. Do not silently replace these disclosures with a completeness claim.
+### 5. Deploy
 
-The country picker exposes only entries in the final manifest. Compare its 44 entries and aggregate count with the prepared reports before deployment. Check text search while geometry is delayed, then exact area filtering after geometry loads.
+Open a pull request; CI runs type check, lint, format, unit tests, and build with browser tests. Merge to `main`. The deploy job publishes to GitHub Pages only after all five jobs pass on `main`.
 
-For a publication that adds or refreshes some sources, `node --max-old-space-size=8192 scripts/prepare.ts --reuse-unchanged` retains the other releases. Reuse requires identical source evidence and preparation settings, matching immutable metadata and a valid raw checksum. All raw files must therefore be present. London is rebuilt unless it already uses the separate text-column encoding. When normalisation changes for an existing source, bump its revision in `scripts/source-settings.ts` rather than dropping the flag. A full rebuild would also re-encode older version 2 releases as new releases.
+Then verify the live site. A local build does not prove the deployment.
 
-The build checks the size of public assets against a 995 MB data budget, leaving room for application code below the GitHub Pages 1 GB site limit. Keep published snapshots. Move data hosting before exceeding that budget.
-The 27 October expansion used 893.0 MB of public assets. The 15 December corrections (Rotterdam, Bordeaux, Geneva, Belfast) add four releases and one provenance file; see [verification](verification.md) for the current total. A future full refresh will need a storage review before publication; the size check does not remove old releases to make room.
+1. The workflow run on `main` shows the deploy job succeeded.
+2. `https://dvkam.github.io/tree-atlas/data/manifest.json` has the new `publishedAt` and release IDs.
+3. Open each changed inventory, select a record, and check the release ID in its link and the retrieval date in the footer. The location picker lists exactly the manifest's inventories.
+4. Open a saved link to the previous release; it must show the saved-release notice and the old records.
+
+### 6. Roll back
+
+- **Application code:** revert the faulty commit on a branch and merge it; it passes the same workflow and deploys.
+- **Data selection:** restore the previous manifest from a known commit (`git checkout <commit> -- public/data/manifest.json`), commit and merge. Keep every release directory and provenance file; the old manifest's files are still present because nothing is deleted.
+- Never create a second version of an existing release path. A corrected release always gets a new release ID.
