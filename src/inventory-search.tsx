@@ -3,10 +3,17 @@ import { maxQueryLength } from "./navigation.ts";
 import { normalizeText } from "./normalize-text.ts";
 import type { Dataset } from "./domain.ts";
 import type { InventoryClient } from "./inventory-client.ts";
+import type { Suggestion, SuggestionField } from "./suggest.ts";
+
+const fieldLabels: Record<SuggestionField, string> = {
+  species: "Recorded species",
+  location: "Recorded location",
+  tag: "Recorded tag",
+};
 
 type Choice =
   | { kind: "city"; city: Dataset }
-  | { kind: "term"; text: string }
+  | { kind: "term"; text: string; field: SuggestionField }
   | { kind: "submit"; text: string };
 
 export type InventorySearchProps = {
@@ -33,7 +40,7 @@ export function InventorySearch({
   const [previousQuery, setPreviousQuery] = useState(query);
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState<string | null>(null);
-  const [matches, setMatches] = useState<{ term: string; values: string[] } | null>(null);
+  const [matches, setMatches] = useState<{ term: string; values: Suggestion[] } | null>(null);
   const root = useRef<HTMLFormElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -114,9 +121,10 @@ export function InventorySearch({
           ...datasets
             .filter((city) => normalizeText(`${city.city} ${city.country}`).includes(term))
             .map((city): Choice => ({ kind: "city", city })),
-          ...(matches?.term === term ? matches.values : []).map((text): Choice => ({
+          ...(matches?.term === term ? matches.values : []).map(({ text, field }): Choice => ({
             kind: "term",
             text,
+            field,
           })),
           { kind: "submit", text: draft.trim() },
         ]
@@ -249,7 +257,7 @@ export function InventorySearch({
                   {choice.kind === "city"
                     ? `Inventory · ${choice.city.country}`
                     : choice.kind === "term"
-                      ? "Recorded name or tag"
+                      ? fieldLabels[choice.field]
                       : "In the selected inventory"}
                 </small>
               </button>

@@ -108,7 +108,7 @@ it("makes all records searchable before geometry, including outside the initial 
   expect(result.spatialReady).toBe(false);
   expect(result.items[0]?.positionPending).toBe(true);
   expect((await session.detail("outside"))?.position).toEqual([0.2, 51.7]);
-  expect(session.suggest("Rare")).toEqual(["Rare outside"]);
+  expect(session.suggest("Rare").map((item) => item.text)).toEqual(["Rare outside"]);
   expect(() => session.query({ ...query, area: query.viewport })).toThrow("still loading");
   release();
   await session.spatialReady;

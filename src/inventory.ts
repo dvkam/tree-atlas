@@ -5,6 +5,8 @@ import type { PointFeature } from "supercluster";
 import { contains, releaseSchema } from "./domain.ts";
 import type { Dataset, Tree } from "./domain.ts";
 import { normalizeText } from "./normalize-text.ts";
+import { rankSuggestions, suggestionStats } from "./suggest.ts";
+import type { Suggestion } from "./suggest.ts";
 import { compactIndexSchema, indexDescriptorSchema } from "./index-format.ts";
 import { inventoryQuerySchema } from "./inventory-protocol.ts";
 import type {
@@ -19,7 +21,7 @@ import type {
 
 export interface InventorySession {
   query(query: InventoryQuery): InventoryResult;
-  suggest(text: string): string[];
+  suggest(text: string): Suggestion[];
   detail(sourceId: string): Promise<Tree | null>;
   dispose(): void;
   spatialReady?: Promise<void>;
@@ -140,6 +142,7 @@ function engine(
 ): InventorySession {
   const normalized = index.strings.map(normalizeText);
   const ids = index.rows.map((row) => normalizeText(row[0]));
+  const stats = suggestionStats(index.strings.length, index.rows);
   let cachedFilter: string | null = null;
   let filtered: number[] = [];
   let clusters: Supercluster<PointProperties, ClusterProperties> | null = null;
@@ -235,15 +238,7 @@ function engine(
     },
     suggest(text) {
       open();
-      const term = normalizeText(text);
-      if (term.length < 2) return [];
-      const matches = new Set<string>();
-      for (let i = 0; i < index.strings.length; i++) {
-        const value = index.strings[i];
-        if (value !== undefined && normalized[i]?.includes(term)) matches.add(value);
-        if (matches.size === 8) break;
-      }
-      return [...matches];
+      return rankSuggestions(index.strings, normalized, stats, normalizeText(text));
     },
     detail(sourceId) {
       open();

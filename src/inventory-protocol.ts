@@ -53,7 +53,13 @@ export const inventoryResponseSchema = z.discriminatedUnion("kind", [
   z.object({ id: requestId, kind: z.literal("spatial"), error: z.string().nullable() }),
   z.object({ id: requestId, kind: z.literal("ready") }),
   z.object({ id: requestId, kind: z.literal("result"), result: resultSchema }),
-  z.object({ id: requestId, kind: z.literal("suggestions"), values: z.array(z.string()).max(8) }),
+  z.object({
+    id: requestId,
+    kind: z.literal("suggestions"),
+    values: z
+      .array(z.object({ text: z.string(), field: z.enum(["species", "location", "tag"]) }))
+      .max(8),
+  }),
   z.object({ id: requestId, kind: z.literal("record"), tree: treeSchema.nullable() }),
   z.object({ id: requestId, kind: z.literal("error"), message: z.string() }),
 ]);

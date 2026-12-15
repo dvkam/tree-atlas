@@ -1,11 +1,12 @@
 import type { Dataset, Tree } from "./domain.ts";
 import type { InventoryQuery, InventoryResult } from "./index-format.ts";
+import type { Suggestion } from "./suggest.ts";
 import { inventoryResponseSchema } from "./inventory-protocol.ts";
 import type { InventoryRequest, InventoryResponse } from "./inventory-protocol.ts";
 
 export interface InventoryClient {
   query(query: InventoryQuery): Promise<InventoryResult>;
-  suggest(text: string): Promise<string[]>;
+  suggest(text: string): Promise<Suggestion[]>;
   detail(sourceId: string): Promise<Tree | null>;
   dispose(): void;
   subscribeSpatial(listener: (error: string | null) => void): () => void;

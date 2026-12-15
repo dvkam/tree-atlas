@@ -138,7 +138,7 @@ describe("full inventory published catalogue", () => {
     expect(result.total).toBe(2);
     expect(result.items.map((item) => item.sourceId)).toEqual(["three"]);
     expect(catalogue.query({ ...query, q: "ACER" }).total).toBe(3);
-    expect(catalogue.suggest("außer")).toEqual(["Außerhalb"]);
+    expect(catalogue.suggest("außer")).toEqual([{ text: "Außerhalb", field: "location" }]);
     expect(catalogue.query({ ...query, q: "unknown species" }).total).toBe(0);
     catalogue.dispose();
     expect(() => catalogue.query(query)).toThrow("aborted");
