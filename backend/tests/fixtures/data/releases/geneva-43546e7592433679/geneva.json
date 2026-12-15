@@ -1,0 +1,23 @@
+{
+  "version": 3,
+  "dataset": "geneva",
+  "release": "geneva-43546e7592433679",
+  "index": {
+    "file": "releases/geneva-43546e7592433679/text.bin",
+    "sha256": "e9cb4eca64c2bcecbc12ed9a5e34624e50cdc2c9cdf031a8a825d09338534cb5",
+    "count": 150,
+    "encoding": "text-columns-v1"
+  },
+  "geometry": {
+    "file": "releases/geneva-43546e7592433679/geometry.bin",
+    "sha256": "8e619ed9baeac5f73d8fe2f77ced1438398133c25a29bf998c81d98cf7ffbd7a",
+    "count": 150
+  },
+  "details": [
+    {
+      "file": "releases/geneva-43546e7592433679/detail-0.bin",
+      "sha256": "6dea2e5fd9d5d364a61c8de3c8c2daaf36f31149aa5bc0cf9f5e563d2d37da55",
+      "count": 150
+    }
+  ]
+}

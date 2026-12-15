@@ -1,0 +1,14 @@
+{
+  "id": "vienna",
+  "file": "vienna-0000000000000000.json",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "count": 180,
+  "bbox": [16.18, 48.11, 16.58, 48.33],
+  "retrievedAt": "2026-10-26T00:00:00.000Z",
+  "url": "https://example.test/vienna",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "Synthetic vienna fixture",
+  "coverage": "Synthetic test records, not a real inventory.",
+  "scope": "full"
+}

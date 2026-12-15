@@ -1,0 +1,19 @@
+{
+  "id": "vienna",
+  "city": "Vienna",
+  "country": "Testland",
+  "center": [16.38, 48.22],
+  "bounds": [16.18, 48.11, 16.58, 48.33],
+  "release": "vienna-3aa558bd6909f55b",
+  "file": "releases/vienna-3aa558bd6909f55b/vienna.json",
+  "sha256": "d13746edd35ca11913ea62f3c60a777bb94a13244c2c534cab5107e83f23cf00",
+  "count": 180,
+  "locatedCount": 180,
+  "fetchedAt": "2026-10-26T00:00:00.000Z",
+  "sourceUrl": "https://example.test/vienna",
+  "attribution": "Synthetic vienna fixture",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "coverage": "Synthetic test records, not a real inventory.",
+  "scope": "full"
+}

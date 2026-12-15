@@ -1,0 +1,23 @@
+{
+  "id": "brussels",
+  "city": "Brussels",
+  "country": "Testland",
+  "center": [4.36, 50.84],
+  "bounds": [4.24, 50.76, 4.48, 50.92],
+  "map": {
+    "file": "releases/brussels-d9e4df26c41131d4/map.bin",
+    "sha256": "196f03c05007ccfd1588241befb7734c7e88ae616be010b443aa9d484d4dd037"
+  },
+  "release": "brussels-d9e4df26c41131d4",
+  "file": "releases/brussels-d9e4df26c41131d4/brussels.json",
+  "sha256": "4713dbf0e5bb701d69c93f35a2bf550c4afc16c11dd622eb54a03659c4b164a1",
+  "count": 1100,
+  "locatedCount": 1075,
+  "fetchedAt": "2026-10-26T00:00:00.000Z",
+  "sourceUrl": "https://example.test/brussels",
+  "attribution": "Synthetic brussels fixture",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "coverage": "Synthetic test records, not a real inventory.",
+  "scope": "full"
+}

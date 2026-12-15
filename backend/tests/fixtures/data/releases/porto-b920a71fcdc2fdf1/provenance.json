@@ -1,0 +1,14 @@
+{
+  "id": "porto",
+  "file": "porto-0000000000000000.json",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "count": 260,
+  "bbox": [-8.7, 41.14, -8.55, 41.19],
+  "retrievedAt": "2026-10-26T00:00:00.000Z",
+  "url": "https://example.test/porto",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "Synthetic porto fixture",
+  "coverage": "Synthetic test records, not a real inventory.",
+  "scope": "full"
+}

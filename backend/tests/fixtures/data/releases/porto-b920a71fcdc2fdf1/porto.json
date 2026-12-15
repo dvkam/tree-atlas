@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "dataset": "porto",
+  "release": "porto-b920a71fcdc2fdf1",
+  "index": {
+    "file": "releases/porto-b920a71fcdc2fdf1/index.bin",
+    "sha256": "9f6bc1e461c7228cf9b30f4865a04e682ff61be20465cfa8805f1dfa4f78e9eb",
+    "count": 260,
+    "encoding": "columns-v1"
+  },
+  "details": [
+    {
+      "file": "releases/porto-b920a71fcdc2fdf1/detail-0.bin",
+      "sha256": "d695b7c986259ad262090ccab49fc56be35a4ce87c730ef47bbf9cefebe70c2f",
+      "count": 260
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "dataset": "vienna",
+  "release": "vienna-3aa558bd6909f55b",
+  "index": {
+    "file": "releases/vienna-3aa558bd6909f55b/index.bin",
+    "sha256": "22d97ca1b09049c461164fb1aa9bcfd5cd7f0c55c0a3ee1e34d3cf5f29873df5",
+    "count": 180
+  },
+  "details": [
+    {
+      "file": "releases/vienna-3aa558bd6909f55b/detail-0.bin",
+      "sha256": "f60fd293ff57665ecefe171893b1759ca61fe8fbfb63186b6a4ead7a8e2d9534",
+      "count": 180
+    }
+  ]
+}
