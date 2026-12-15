@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-tree_atlas}
+      POSTGRES_USER: ${POSTGRES_USER:-tree_atlas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tree_atlas_dev}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./backend/sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tree_atlas} -d ${POSTGRES_DB:-tree_atlas}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGPORT: 5432
+      PGUSER: ${POSTGRES_USER:-tree_atlas}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-tree_atlas_dev}
+      PGDATABASE: ${POSTGRES_DB:-tree_atlas}
+      BIND_ADDR: 0.0.0.0:8080
+      STATIC_DIR: /app/dist
+      DB_POOL_MAX: ${DB_POOL_MAX:-32}
+      SUMMARY_CACHE_CAPACITY: ${SUMMARY_CACHE_CAPACITY:-2048}
+      RUST_LOG: ${RUST_LOG:-tree_atlas_server=info,tower_http=info}
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  pgdata:

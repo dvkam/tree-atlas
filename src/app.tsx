@@ -5,12 +5,16 @@ import { useProgressiveMap } from "./use-progressive-map.ts";
 import { LocationPicker } from "./location-picker.tsx";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { loadDataset, loadManifest } from "./catalog.ts";
 import { measurementLabel, treeKey } from "./domain.ts";
 import { inventoryAt } from "./local-inventory.ts";
 import type { Bounds, Dataset, Manifest, Tree } from "./domain.ts";
 import { createInventorySession } from "./inventory-client.ts";
 import type { InventoryClient } from "./inventory-client.ts";
+import {
+  createRemoteInventorySession,
+  loadDatasetWithApi,
+  loadManifestWithApi,
+} from "./remote-inventory.ts";
 import type { InventoryQuery, Summary } from "./index-format.ts";
 import { useView } from "./navigation.ts";
 import type { ViewState } from "./navigation.ts";
@@ -38,7 +42,7 @@ function Notice({ title, text, retry }: { title: string; text: string; retry?: (
 export function App() {
   const manifest = useQuery({
     queryKey: ["manifest", dataBase],
-    queryFn: ({ signal }) => loadManifest(dataBase, signal),
+    queryFn: ({ signal }) => loadManifestWithApi(dataBase, signal),
   });
   return (
     <>
@@ -68,20 +72,25 @@ export function App() {
           }}
         />
       )}
-      {manifest.data !== undefined && <Explorer manifest={manifest.data} />}
+      {manifest.data !== undefined && (
+        <Explorer manifest={manifest.data.manifest} apiBase={manifest.data.apiBase} />
+      )}
     </>
   );
 }
 
-function Explorer({ manifest }: { manifest: Manifest }) {
+function Explorer({ manifest, apiBase }: { manifest: Manifest; apiBase: string | null }) {
   const [view, navigate] = useView();
-  const current = manifest.datasets.find((item) => item.id === view.city);
+  const hasExplicitCity = new URLSearchParams(window.location.search).has("city");
+  const current =
+    manifest.datasets.find((item) => item.id === view.city) ??
+    (hasExplicitCity ? undefined : manifest.datasets[0]);
   const archived = view.release !== null && view.release !== current?.release;
   const archive = useQuery({
-    queryKey: ["dataset-release", view.city, view.release],
+    queryKey: ["dataset-release", apiBase, view.city, view.release],
     queryFn: ({ signal }) => {
       if (view.release === null) throw new Error("No release was selected.");
-      return loadDataset(dataBase, view.city, view.release, signal);
+      return loadDatasetWithApi(apiBase, dataBase, view.city, view.release, signal);
     },
     enabled: archived,
   });
@@ -113,6 +122,7 @@ function Explorer({ manifest }: { manifest: Manifest }) {
   return (
     <CityExplorer
       manifest={manifest}
+      apiBase={apiBase}
       dataset={dataset}
       current={current}
       view={view}
@@ -122,9 +132,9 @@ function Explorer({ manifest }: { manifest: Manifest }) {
 }
 
 type SessionState = { key: string; client: InventoryClient | null; error: string | null };
-function useInventory(dataset: Dataset, enabled: boolean) {
+function useInventory(dataset: Dataset, apiBase: string | null, enabled: boolean) {
   const [attempt, setAttempt] = useState(0);
-  const key = `${datasetKey(dataset)}:${attempt}`;
+  const key = `${datasetKey(dataset)}:${apiBase ?? "static"}:${attempt}`;
   const [state, setState] = useState<SessionState | null>(null);
   const [spatial, setSpatial] = useState<{ key: string; error: string | null } | null>(null);
   useEffect(() => {
@@ -132,7 +142,11 @@ function useInventory(dataset: Dataset, enabled: boolean) {
     const controller = new AbortController();
     let active = true;
     let client: InventoryClient | null = null;
-    void createInventorySession(dataBase, dataset, controller.signal)
+    const create =
+      apiBase !== null
+        ? Promise.resolve(createRemoteInventorySession(apiBase, dataset, controller.signal))
+        : createInventorySession(dataBase, dataset, controller.signal);
+    void create
       .then((created) => {
         if (!active) {
           created.dispose();
@@ -157,7 +171,7 @@ function useInventory(dataset: Dataset, enabled: boolean) {
       controller.abort();
       client?.dispose();
     };
-  }, [dataset, key, enabled]);
+  }, [dataset, apiBase, key, enabled]);
   const current = state?.key === key ? state : null;
   return {
     key,
@@ -171,12 +185,13 @@ function useInventory(dataset: Dataset, enabled: boolean) {
 
 type ExplorerProps = {
   manifest: Manifest;
+  apiBase: string | null;
   dataset: Dataset;
   current: Dataset;
   view: ViewState;
   navigate: (view: ViewState) => void;
 };
-function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerProps) {
+function CityExplorer({ manifest, apiBase, dataset, current, view, navigate }: ExplorerProps) {
   const preview = useProgressiveMap(dataBase, dataset);
   const [handoff, setHandoff] = useState<string | null>(null);
   const scopeKey = `${datasetKey(dataset)}:${view.q}:${view.area?.join(",") ?? ""}`;
@@ -198,12 +213,13 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
       query?.queryKey[1] === preview.key ? previous : undefined,
   });
   const canStartSearch =
+    apiBase !== null ||
     dataset.map === undefined ||
     preview.error !== null ||
     previewQuery.isError ||
     previewQuery.data !== undefined ||
     handoff === preview.key;
-  const session = useInventory(dataset, canStartSearch);
+  const session = useInventory(dataset, apiBase, canStartSearch);
   const request: InventoryQuery = { q: view.q, area: view.area, viewport, zoom, offset, limit: 30 };
   const findings = useQuery({
     queryKey: [

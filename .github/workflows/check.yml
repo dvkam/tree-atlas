@@ -1,4 +1,4 @@
-name: Verify pilot
+name: Verify Tree Atlas
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  check:
+  frontend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,26 +20,43 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install chromium
       - run: pnpm test:e2e
-      - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/main'
-        with:
-          path: dist
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: browser-failure
           path: test-results/
-  deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    needs: check
+
+  backend:
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    services:
+      postgres:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_DB: tree_atlas
+          POSTGRES_USER: tree_atlas
+          POSTGRES_PASSWORD: tree_atlas_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tree_atlas -d tree_atlas"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
     steps:
-      - name: Deploy preview
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - name: Import sample city and run live PostgreSQL 19 integration check
+        env:
+          DATABASE_URL: postgres://tree_atlas:tree_atlas_ci@127.0.0.1:5432/tree_atlas
+        run: |
+          cargo run --release --bin tree-atlas-import -- \
+            --init-schema --schema-file sql/schema.sql \
+            --data-dir ../public/data --dataset porto
