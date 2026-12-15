@@ -13,7 +13,8 @@ use tree_atlas_backend::startup::{self, Readiness, ReadinessFlag};
 #[derive(Parser, Debug)]
 #[command(name = "tree-atlas-server", version)]
 struct Args {
-    /// PostgreSQL connection URL. Use a role that can only read the atlas schema.
+    /// PostgreSQL connection URL. Alternatively set PGHOST, PGPORT, PGUSER, PGPASSWORD (or
+    /// PGPASSWORD_FILE) and PGDATABASE. Use a role that can only read the atlas schema.
     #[arg(long, env = "DATABASE_URL", hide_env_values = true)]
     database_url: Option<String>,
 
@@ -92,10 +93,7 @@ async fn main() -> Result<()> {
         tracing_subscriber::fmt().with_env_filter(filter).init();
     }
 
-    let url = args
-        .database_url
-        .context("DATABASE_URL is required (there is no default password)")?;
-    let pg_config: tokio_postgres::Config = url.parse().context("invalid DATABASE_URL")?;
+    let pg_config = tree_atlas_backend::pgconfig::from_process(args.database_url.clone())?;
     let settings = Settings {
         pool_max: args.pool_max,
         pool_wait: Duration::from_millis(args.pool_wait_timeout_ms),

@@ -10,8 +10,10 @@ use tree_atlas_backend::import::{self, ImportOptions};
 #[command(name = "tree-atlas-import", version)]
 struct Args {
     /// PostgreSQL connection URL, e.g. postgres://tree_atlas@127.0.0.1:5432/tree_atlas.
+    /// Alternatively set PGHOST, PGPORT, PGUSER, PGPASSWORD (or
+    /// PGPASSWORD_FILE) and PGDATABASE, which take any password without URL encoding.
     #[arg(long, env = "DATABASE_URL", hide_env_values = true)]
-    database_url: String,
+    database_url: Option<String>,
 
     /// Directory with manifest.json and releases/, normally the repository's public/data.
     #[arg(long, default_value = "public/data")]
@@ -50,7 +52,9 @@ struct Args {
 #[tokio::main]
 async fn main() -> Result<()> {
     let args = Args::parse();
-    let (mut client, connection) = tokio_postgres::connect(&args.database_url, NoTls)
+    let config = tree_atlas_backend::pgconfig::from_process(args.database_url.clone())?;
+    let (mut client, connection) = config
+        .connect(NoTls)
         .await
         .context("connecting to PostgreSQL")?;
     tokio::spawn(async move {

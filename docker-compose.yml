@@ -9,7 +9,14 @@
 # Not verified in this repository's CI: no Docker is available where it was written.
 name: tree-atlas
 
-x-database-url: &database-url postgres://tree_atlas:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/tree_atlas
+# Connection settings for both binaries, passed as separate variables so that any password works
+# (a password inside a URL would need percent-encoding for @ : / % # and spaces).
+x-database: &database
+  PGHOST: db
+  PGPORT: "5432"
+  PGUSER: tree_atlas
+  PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+  PGDATABASE: tree_atlas
 
 services:
   db:
@@ -40,7 +47,7 @@ services:
     entrypoint: ["tree-atlas-import"]
     command: ["--init-schema", "--data-dir", "/data", "--all"]
     environment:
-      DATABASE_URL: *database-url
+      <<: *database
     volumes:
       - ./public/data:/data:ro
     depends_on:
@@ -52,7 +59,7 @@ services:
     image: tree-atlas-backend:local
     restart: unless-stopped
     environment:
-      DATABASE_URL: *database-url
+      <<: *database
       BIND_ADDR: 0.0.0.0:8080
       LOG_FORMAT: json
       # Caddy (Caddyfile.example) compresses; avoid doing it twice.

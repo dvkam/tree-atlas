@@ -7,6 +7,7 @@ pub mod grid;
 pub mod import;
 pub mod jsjson;
 pub mod normalize;
+pub mod pgconfig;
 pub mod release;
 pub mod startup;
 pub mod suggest;

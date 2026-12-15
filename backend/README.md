@@ -97,25 +97,26 @@ The normaliser is checked against every case of the shared contract `tests/fixtu
 
 `tree-atlas-server` reads these environment variables (or the matching `--kebab-case` flags):
 
-| Variable                  | Default          | Meaning                                                                                         |
-| ------------------------- | ---------------- | ----------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`            | required         | PostgreSQL URL. There is no default password. Use a role that can only read the `atlas` schema. |
-| `BIND_ADDR`               | `127.0.0.1:8080` | Listen address.                                                                                 |
-| `DB_POOL_MAX`             | `16`             | Maximum PostgreSQL connections.                                                                 |
-| `POOL_WAIT_TIMEOUT_MS`    | `1000`           | How long a request waits for a free connection before it gets 503.                              |
-| `STATEMENT_TIMEOUT_MS`    | `5000`           | PostgreSQL `statement_timeout` for every statement.                                             |
-| `SEARCH_CONCURRENCY`      | `4`              | Searches and coordinate loads that may run at once.                                             |
-| `SEARCH_QUEUE_TIMEOUT_MS` | `2000`           | How long a search may wait for a slot before it gets 503.                                       |
-| `CACHE_MAX_BYTES`         | `536870912`      | Bound of the in-memory cache (coordinates, dictionaries, search selections).                    |
-| `REQUEST_TIMEOUT_MS`      | `10000`          | Whole-request limit (504); the request's statements are cancelled.                              |
-| `COMPRESSION`             | `true`           | Compress responses (br, zstd, gzip). Turn off behind a compressing proxy.                       |
-| `STATIC_DIR`              | unset            | Optional directory to serve as the site, for example a `pnpm build` output.                     |
-| `ENABLE_STATS`            | `false`          | Expose `/api/stats` (pool, limiter and cache counters).                                         |
-| `LOG_FORMAT`              | `text`           | `json` for structured logs. `RUST_LOG` sets levels (default `info`).                            |
+| Variable                                                                      | Default                    | Meaning                                                                                                                                                                                                 |
+| ----------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                                                | –                          | PostgreSQL URL. A password in it must be percent-encoded (`@`, `:`, `/`, `%`, `#`, spaces). There is no default password. Use a role that can only read the `atlas` schema.                             |
+| `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD` or `PGPASSWORD_FILE`, `PGDATABASE` | –, `5432`, –, –, user name | Used when `DATABASE_URL` is unset: each part as it is, so any password works without encoding (`docker-compose.yml` does this). `PGPASSWORD_FILE` reads the password from a file, e.g. a Docker secret. |
+| `BIND_ADDR`                                                                   | `127.0.0.1:8080`           | Listen address.                                                                                                                                                                                         |
+| `DB_POOL_MAX`                                                                 | `16`                       | Maximum PostgreSQL connections.                                                                                                                                                                         |
+| `POOL_WAIT_TIMEOUT_MS`                                                        | `1000`                     | How long a request waits for a free connection before it gets 503.                                                                                                                                      |
+| `STATEMENT_TIMEOUT_MS`                                                        | `5000`                     | PostgreSQL `statement_timeout` for every statement.                                                                                                                                                     |
+| `SEARCH_CONCURRENCY`                                                          | `4`                        | Searches and coordinate loads that may run at once.                                                                                                                                                     |
+| `SEARCH_QUEUE_TIMEOUT_MS`                                                     | `2000`                     | How long a search may wait for a slot before it gets 503.                                                                                                                                               |
+| `CACHE_MAX_BYTES`                                                             | `536870912`                | Bound of the in-memory cache (coordinates, dictionaries, search selections).                                                                                                                            |
+| `REQUEST_TIMEOUT_MS`                                                          | `10000`                    | Whole-request limit (504); the request's statements are cancelled.                                                                                                                                      |
+| `COMPRESSION`                                                                 | `true`                     | Compress responses (br, zstd, gzip). Turn off behind a compressing proxy.                                                                                                                               |
+| `STATIC_DIR`                                                                  | unset                      | Optional directory to serve as the site, for example a `pnpm build` output.                                                                                                                             |
+| `ENABLE_STATS`                                                                | `false`                    | Expose `/api/stats` (pool, limiter and cache counters).                                                                                                                                                 |
+| `LOG_FORMAT`                                                                  | `text`                     | `json` for structured logs. `RUST_LOG` sets levels (default `info`).                                                                                                                                    |
 
 Access logs contain method, path, status and latency, not query strings or bodies (search terms are not logged). `tree-atlas-server --healthcheck --bind-addr HOST:PORT` exits 0 when a server answers there (for container healthchecks).
 
-`tree-atlas-import` reads `DATABASE_URL` too.
+`tree-atlas-import` reads the same connection settings (`DATABASE_URL`, or the `PG*` variables).
 
 A read-only role for the server, created by the database owner after the first import:
 
