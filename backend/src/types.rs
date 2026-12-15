@@ -1,16 +1,17 @@
-use serde::{Deserialize, Serialize};
+//! Request and response bodies of the HTTP API.
+
+use serde::de::Error as _;
+use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
+use serde_json::value::RawValue;
 
 pub type Bounds = [f64; 4];
 
 pub fn valid_identifier(value: &str) -> bool {
-    !value.is_empty()
-        && value.len() <= 200
-        && value
-            .bytes()
-            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+    crate::release::is_identifier(value)
 }
 
+/// `boundsSchema` in `src/domain.ts`.
 pub fn valid_bounds(b: Bounds) -> bool {
     b.iter().all(|v| v.is_finite())
         && b[0] >= -180.0
@@ -21,12 +22,61 @@ pub fn valid_bounds(b: Bounds) -> bool {
         && b[1] < b[3]
 }
 
+/// Stands in for a lone UTF-16 surrogate. JavaScript strings may contain one; Rust strings
+/// cannot. Neither can match a record (PostgreSQL text never contains NUL and published text is
+/// valid Unicode), so a term with a lone surrogate behaves like the static engine: no results.
+pub const UNMATCHABLE: char = '\0';
+
+/// Deserialises a JSON string the way `JSON.parse` does, keeping lone surrogates (as
+/// [`UNMATCHABLE`]) instead of rejecting the request.
+pub fn js_string<'de, D: Deserializer<'de>>(deserializer: D) -> Result<String, D::Error> {
+    let raw = <Box<RawValue>>::deserialize(deserializer)?;
+    decode_js_string(raw.get()).ok_or_else(|| D::Error::custom("expected a string"))
+}
+
+fn decode_js_string(literal: &str) -> Option<String> {
+    let inner = literal.strip_prefix('"')?.strip_suffix('"')?;
+    let mut units: Vec<u16> = Vec::with_capacity(inner.len());
+    let mut chars = inner.chars();
+    while let Some(c) = chars.next() {
+        if c != '\\' {
+            let mut buffer = [0u16; 2];
+            units.extend_from_slice(c.encode_utf16(&mut buffer));
+            continue;
+        }
+        let unit = match chars.next()? {
+            '"' => 0x22,
+            '\\' => 0x5C,
+            '/' => 0x2F,
+            'b' => 0x08,
+            'f' => 0x0C,
+            'n' => 0x0A,
+            'r' => 0x0D,
+            't' => 0x09,
+            'u' => {
+                let hex: String = chars.by_ref().take(4).collect();
+                if hex.len() != 4 {
+                    return None;
+                }
+                u16::from_str_radix(&hex, 16).ok()?
+            }
+            _ => return None,
+        };
+        units.push(unit);
+    }
+    Some(
+        char::decode_utf16(units)
+            .map(|r| r.unwrap_or(UNMATCHABLE))
+            .collect(),
+    )
+}
+
 #[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct QueryRequest {
     pub dataset: String,
     pub release: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "js_string")]
     pub q: String,
     #[serde(default)]
     pub area: Option<Bounds>,
@@ -38,11 +88,11 @@ pub struct QueryRequest {
     pub limit: i64,
 }
 
-fn default_limit() -> i64 {
+pub fn default_limit() -> i64 {
     30
 }
 
-#[derive(Debug, Serialize, Deserialize, Clone)]
+#[derive(Debug, Serialize, Clone)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum Marker {
     Tree {
@@ -57,7 +107,7 @@ pub enum Marker {
     },
 }
 
-#[derive(Debug, Serialize, Clone)]
+#[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct QueryResponse {
     pub dataset: String,
@@ -73,11 +123,11 @@ pub struct QueryResponse {
 }
 
 #[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ClusterMembersRequest {
     pub dataset: String,
     pub release: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "js_string")]
     pub q: String,
     #[serde(default)]
     pub area: Option<Bounds>,
@@ -99,10 +149,11 @@ pub struct ClusterMembersResponse {
 }
 
 #[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SuggestRequest {
     pub dataset: String,
     pub release: String,
+    #[serde(deserialize_with = "js_string")]
     pub q: String,
 }
 
@@ -114,10 +165,11 @@ pub struct SuggestResponse {
 }
 
 #[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DetailRequest {
     pub dataset: String,
     pub release: String,
+    #[serde(deserialize_with = "js_string")]
     pub source_id: String,
 }
 
@@ -126,4 +178,33 @@ pub struct DetailRequest {
 pub struct DetailResponse {
     pub tree: Option<Value>,
     pub elapsed_ms: f64,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn keeps_lone_surrogates_as_an_unmatchable_character() {
+        let request: SuggestRequest =
+            serde_json::from_str(r#"{"dataset":"porto","release":"porto-1","q":"a\ud800b"}"#)
+                .unwrap();
+        assert_eq!(request.q, "a\0b");
+        let request: SuggestRequest =
+            serde_json::from_str(r#"{"dataset":"porto","release":"porto-1","q":"🌳 é\n\"\\/"}"#)
+                .unwrap();
+        assert_eq!(request.q, "🌳 é\n\"\\/");
+    }
+
+    #[test]
+    fn rejects_non_string_terms() {
+        assert!(
+            serde_json::from_str::<SuggestRequest>(r#"{"dataset":"a","release":"a-1","q":null}"#)
+                .is_err()
+        );
+        assert!(
+            serde_json::from_str::<SuggestRequest>(r#"{"dataset":"a","release":"a-1","q":5}"#)
+                .is_err()
+        );
+    }
 }

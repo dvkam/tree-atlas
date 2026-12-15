@@ -127,32 +127,6 @@ pub fn like_pattern(term: &str) -> String {
     out
 }
 
-/// Unit separator used between fields in `search_text` so trigram matches cannot span fields.
-pub const FIELD_SEP: char = '\x1f';
-
-pub fn normalize_opt(input: Option<&str>) -> Option<String> {
-    input.map(normalize_text)
-}
-
-/// Join normalized searchable fields with `\x1f` so a single GIN trigram index covers all 5 fields.
-pub fn build_search_text(
-    id: &str,
-    tag: Option<&str>,
-    scientific: Option<&str>,
-    common: Option<&str>,
-    location: Option<&str>,
-) -> String {
-    let mut out = String::new();
-    out.push_str(id);
-    for field in [tag, scientific, common, location].into_iter().flatten() {
-        if !field.is_empty() {
-            out.push(FIELD_SEP);
-            out.push_str(field);
-        }
-    }
-    out
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

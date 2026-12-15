@@ -1,78 +1,138 @@
 use anyhow::{Context, Result};
+use clap::Parser;
 use std::net::SocketAddr;
 use std::path::PathBuf;
+use std::time::Duration;
 use tokio::net::TcpListener;
 use tracing_subscriber::EnvFilter;
-use tree_atlas_backend::api::{AppState, build_router};
-use tree_atlas_backend::db::AtlasDb;
+use tree_atlas_backend::api::{self, AppState, HttpSettings};
+use tree_atlas_backend::db::{AtlasDb, Settings};
+
+/// Tree Atlas inventory API. Every option can also be set through its environment variable.
+#[derive(Parser, Debug)]
+#[command(name = "tree-atlas-server", version)]
+struct Args {
+    /// PostgreSQL connection URL. Use a role that can only read the atlas schema.
+    #[arg(long, env = "DATABASE_URL", hide_env_values = true)]
+    database_url: Option<String>,
+
+    #[arg(long, env = "BIND_ADDR", default_value = "127.0.0.1:8080")]
+    bind_addr: SocketAddr,
+
+    /// Maximum PostgreSQL connections.
+    #[arg(long, env = "DB_POOL_MAX", default_value_t = 16)]
+    pool_max: usize,
+
+    /// How long a request waits for a free connection before it gets 503.
+    #[arg(long, env = "POOL_WAIT_TIMEOUT_MS", default_value_t = 1000)]
+    pool_wait_timeout_ms: u64,
+
+    /// Server-side limit for every SQL statement (PostgreSQL statement_timeout).
+    #[arg(long, env = "STATEMENT_TIMEOUT_MS", default_value_t = 5000)]
+    statement_timeout_ms: u64,
+
+    /// Searches and geometry loads allowed to run at once; the rest queue.
+    #[arg(long, env = "SEARCH_CONCURRENCY", default_value_t = 4)]
+    search_concurrency: usize,
+
+    /// How long a search may queue for a slot before it gets 503.
+    #[arg(long, env = "SEARCH_QUEUE_TIMEOUT_MS", default_value_t = 2000)]
+    search_queue_timeout_ms: u64,
+
+    /// Upper bound of the in-memory cache (release geometry, dictionaries, search selections).
+    #[arg(long, env = "CACHE_MAX_BYTES", default_value_t = 512 * 1024 * 1024)]
+    cache_max_bytes: u64,
+
+    /// Whole-request limit; the request's statements are cancelled when it is reached.
+    #[arg(long, env = "REQUEST_TIMEOUT_MS", default_value_t = 10_000)]
+    request_timeout_ms: u64,
+
+    /// Compress responses (turn off behind a proxy that compresses).
+    #[arg(long, env = "COMPRESSION", default_value_t = true, action = clap::ArgAction::Set,
+          value_parser = clap::builder::BoolishValueParser::new())]
+    compression: bool,
+
+    /// Optional directory to serve as the static site (a `pnpm build` output).
+    #[arg(long, env = "STATIC_DIR")]
+    static_dir: Option<PathBuf>,
+
+    /// Expose /api/stats (pool, cache and limiter counters).
+    #[arg(long, env = "ENABLE_STATS", default_value_t = false, action = clap::ArgAction::Set,
+          value_parser = clap::builder::BoolishValueParser::new())]
+    enable_stats: bool,
+
+    /// Log format: text or json.
+    #[arg(long, env = "LOG_FORMAT", default_value = "text")]
+    log_format: String,
+
+    /// Check that a server on --bind-addr is up, then exit 0 or 1 (for container healthchecks).
+    #[arg(long)]
+    healthcheck: bool,
+}
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    tracing_subscriber::fmt()
-        .with_env_filter(
-            EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| EnvFilter::new("tree_atlas_server=info,tower_http=warn")),
-        )
-        .init();
-
-    let pg_config = if let Ok(url) = std::env::var("DATABASE_URL") {
-        url.parse::<tokio_postgres::Config>()
-            .context("invalid DATABASE_URL")?
+    let args = Args::parse();
+    if args.healthcheck {
+        std::process::exit(if api::probe(args.bind_addr).await {
+            0
+        } else {
+            1
+        });
+    }
+    let filter = EnvFilter::try_from_default_env()
+        .unwrap_or_else(|_| EnvFilter::new("info,tokio_postgres=warn"));
+    if args.log_format == "json" {
+        tracing_subscriber::fmt()
+            .json()
+            .with_env_filter(filter)
+            .init();
     } else {
-        let mut cfg = tokio_postgres::Config::new();
-        cfg.host(std::env::var("PGHOST").unwrap_or_else(|_| "127.0.0.1".into()));
-        let port: u16 = std::env::var("PGPORT")
-            .ok()
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(5432);
-        cfg.port(port);
-        cfg.user(std::env::var("PGUSER").unwrap_or_else(|_| "tree_atlas".into()));
-        cfg.password(std::env::var("PGPASSWORD").unwrap_or_else(|_| "tree_atlas_dev".into()));
-        cfg.dbname(std::env::var("PGDATABASE").unwrap_or_else(|_| "tree_atlas".into()));
-        cfg
+        tracing_subscriber::fmt().with_env_filter(filter).init();
+    }
+
+    let url = args
+        .database_url
+        .context("DATABASE_URL is required (there is no default password)")?;
+    let pg_config: tokio_postgres::Config = url.parse().context("invalid DATABASE_URL")?;
+    let settings = Settings {
+        pool_max: args.pool_max,
+        pool_wait: Duration::from_millis(args.pool_wait_timeout_ms),
+        statement_timeout: Duration::from_millis(args.statement_timeout_ms),
+        search_concurrency: args.search_concurrency,
+        search_queue_wait: Duration::from_millis(args.search_queue_timeout_ms),
+        cache_bytes: args.cache_max_bytes,
     };
-    let bind_addr: SocketAddr = std::env::var("BIND_ADDR")
-        .unwrap_or_else(|_| "127.0.0.1:8080".into())
-        .parse()
-        .context("invalid BIND_ADDR")?;
-    let pool_max: usize = std::env::var("DB_POOL_MAX")
-        .ok()
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(32);
-    let cache_cap: u64 = std::env::var("SUMMARY_CACHE_CAPACITY")
-        .ok()
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(2048);
-    let enable_stats = std::env::var("ENABLE_STATS")
-        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
-        .unwrap_or(false);
-    let static_dir = std::env::var("STATIC_DIR")
-        .ok()
-        .filter(|s| !s.is_empty())
-        .map(PathBuf::from);
+    tracing::info!(?settings, "starting");
+    let db = AtlasDb::new(pg_config, settings)?;
+    match db.health().await {
+        Ok((version, active)) => {
+            tracing::info!(postgres = %version, active_releases = active, "database reachable")
+        }
+        // Start anyway: /api/health reports the database as unreachable until it is back.
+        Err(error) => tracing::warn!(?error, "database not reachable at startup"),
+    }
 
-    let db = AtlasDb::connect_config(pg_config, pool_max, cache_cap)?;
-    let (pg_version, active_count) = db.health().await.context("initial postgres health check")?;
-    tracing::info!(
-        postgres = %pg_version,
-        active_datasets = active_count,
-        pool_max,
-        cache_cap,
-        "connected to PostgreSQL"
+    let http = HttpSettings {
+        request_timeout: Duration::from_millis(args.request_timeout_ms),
+        compression: args.compression,
+        static_dir: args.static_dir,
+    };
+    let router = api::build_router(
+        AppState {
+            db,
+            enable_stats: args.enable_stats,
+        },
+        &http,
     );
-
-    let router = build_router(AppState { db, enable_stats }, static_dir);
-    let listener = TcpListener::bind(bind_addr)
+    let listener = TcpListener::bind(args.bind_addr)
         .await
-        .with_context(|| format!("failed to bind {bind_addr}"))?;
-    let local_addr = listener.local_addr()?;
-    tracing::info!(%local_addr, "tree-atlas-server listening");
-
+        .with_context(|| format!("binding {}", args.bind_addr))?;
+    tracing::info!(address = %listener.local_addr()?, "listening");
     axum::serve(listener, router)
         .with_graceful_shutdown(shutdown_signal())
         .await
-        .context("server error")?;
-    Ok(())
+        .context("server error")
 }
 
 async fn shutdown_signal() {
@@ -81,10 +141,10 @@ async fn shutdown_signal() {
     };
     #[cfg(unix)]
     let terminate = async {
-        if let Ok(mut sig) =
+        if let Ok(mut signal) =
             tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
         {
-            sig.recv().await;
+            signal.recv().await;
         }
     };
     #[cfg(not(unix))]
@@ -93,5 +153,5 @@ async fn shutdown_signal() {
         _ = ctrl_c => {},
         _ = terminate => {},
     }
-    tracing::info!("shutdown signal received");
+    tracing::info!("shutting down");
 }

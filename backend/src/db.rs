@@ -1,803 +1,817 @@
+//! Query service: PostgreSQL access with overload protection, plus the in-memory structures that
+//! make repeated map requests cheap.
+//!
+//! Every search runs in two steps:
+//! 1. The *selection* (which records match a term and an optional area) is computed once per
+//!    `(release, term, area)` and cached as a sorted list of ordinals. Dictionary matching happens
+//!    in memory; PostgreSQL finds the records through the per-release partition.
+//! 2. Totals, the result page and the viewport's markers are derived from the selection and the
+//!    release's exact coordinates, which are read once per release. Panning or zooming therefore
+//!    never re-runs the search; it re-aggregates in memory and fetches at most a page of rows.
+//!
+//! Overload protection: every statement has a server-side `statement_timeout` and is cancelled
+//! when its HTTP request is dropped; waiting for a pooled connection is bounded; expensive work
+//! (searches and geometry loads) is limited to `search_concurrency` at a time with a bounded
+//! queue. Requests that cannot be served in time get 503 with `Retry-After`.
+
 use crate::grid::GridParams;
-use crate::normalize::{FIELD_SEP, like_pattern, normalize_text};
+use crate::normalize::{like_pattern, normalize_text, utf16_len};
 use crate::types::{
-    Bounds, ClusterMembersRequest, ClusterMembersResponse, DetailRequest, DetailResponse, Marker,
-    QueryRequest, QueryResponse, SuggestRequest, SuggestResponse,
+    Bounds, ClusterMembersRequest, ClusterMembersResponse, DetailResponse, Marker, QueryRequest,
+    QueryResponse, SuggestResponse, UNMATCHABLE,
 };
-use anyhow::{Context, Result};
-use deadpool_postgres::{Manager, ManagerConfig, Pool, RecyclingMethod, Runtime};
+use deadpool_postgres::{
+    Manager, ManagerConfig, Object, Pool, PoolError, RecyclingMethod, Runtime,
+};
 use moka::future::Cache;
-use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
+use serde_json::{Map, Value, json};
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::Instant;
-use tokio_postgres::NoTls;
+use std::time::{Duration, Instant};
+use tokio::sync::Semaphore;
+use tokio_postgres::error::SqlState;
+use tokio_postgres::types::ToSql;
+use tokio_postgres::{NoTls, Row};
 
 #[derive(Debug, Clone)]
-pub struct ReleaseMeta {
+pub struct Settings {
+    pub pool_max: usize,
+    pub pool_wait: Duration,
+    pub statement_timeout: Duration,
+    pub search_concurrency: usize,
+    pub search_queue_wait: Duration,
+    pub cache_bytes: u64,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            pool_max: 16,
+            pool_wait: Duration::from_millis(1000),
+            statement_timeout: Duration::from_millis(5000),
+            search_concurrency: 4,
+            search_queue_wait: Duration::from_millis(2000),
+            cache_bytes: 512 * 1024 * 1024,
+        }
+    }
+}
+
+/// Errors carry a stable machine-readable code; the API turns them into JSON bodies.
+#[derive(Debug, Clone)]
+pub enum ApiError {
+    BadRequest(&'static str, String),
+    NotFound(&'static str, String),
+    /// Temporarily unable to serve: 503 with `Retry-After`.
+    Overloaded(&'static str, String),
+    /// The database failed; details are logged, not returned.
+    Unavailable(String),
+}
+
+impl ApiError {
+    fn database(error: &tokio_postgres::Error) -> Self {
+        match error.code() {
+            Some(code) if *code == SqlState::QUERY_CANCELED => Self::Overloaded(
+                "query_timeout",
+                "The search took too long. Try again or narrow it.".into(),
+            ),
+            _ => Self::Unavailable(format!("{error:#}")),
+        }
+    }
+}
+
+impl From<tokio_postgres::Error> for ApiError {
+    fn from(error: tokio_postgres::Error) -> Self {
+        Self::database(&error)
+    }
+}
+
+impl From<PoolError> for ApiError {
+    fn from(error: PoolError) -> Self {
+        match error {
+            PoolError::Timeout(_) => Self::Overloaded(
+                "overloaded",
+                "All database connections are busy. Try again shortly.".into(),
+            ),
+            PoolError::Backend(error) => Self::database(&error),
+            other => Self::Unavailable(other.to_string()),
+        }
+    }
+}
+
+/// A servable release with its dictionary, loaded once and kept in the cache.
+#[derive(Debug)]
+pub struct ReleaseData {
+    pub key: i32,
     pub dataset: String,
     pub release: String,
     pub expected_count: i64,
-    pub expected_located_count: i64,
+    pub expected_located: i64,
     pub dataset_meta: Value,
+    pub values: Vec<String>,
+    pub normalized: Vec<String>,
+    id_alphabet: Vec<char>,
+    id_max_chars: usize,
+}
+
+impl ReleaseData {
+    fn weight(&self) -> u32 {
+        let strings: usize = self
+            .values
+            .iter()
+            .chain(&self.normalized)
+            .map(|s| s.len() + 24)
+            .sum();
+        u32::try_from(strings + 4096).unwrap_or(u32::MAX)
+    }
+
+    /// Whether `term` can occur in some normalised source ID of this release.
+    fn ids_may_contain(&self, term: &str) -> bool {
+        term.chars().count() <= self.id_max_chars
+            && term
+                .chars()
+                .all(|c| self.id_alphabet.binary_search(&c).is_ok())
+    }
+}
+
+#[derive(Debug, Clone, Hash, PartialEq, Eq)]
+enum CacheKey {
+    Release(String),
+    Geometry(i32),
+    Term(i32, String),
+    Area(i32, String, [u64; 4]),
 }
 
 #[derive(Debug, Clone)]
-struct CachedSummary {
-    total: i64,
-    located_total: i64,
-    viewport_located_total: i64,
-    markers: Vec<Marker>,
-    map_aggregated: bool,
+enum CacheValue {
+    Release(Arc<ReleaseData>),
+    Geometry(Arc<Vec<f64>>),
+    Ordinals(Arc<Vec<u32>>),
+}
+
+fn weigh(_: &CacheKey, value: &CacheValue) -> u32 {
+    match value {
+        CacheValue::Release(r) => r.weight(),
+        CacheValue::Geometry(g) => u32::try_from(g.len() * 8 + 64).unwrap_or(u32::MAX),
+        CacheValue::Ordinals(o) => u32::try_from(o.len() * 4 + 64).unwrap_or(u32::MAX),
+    }
+}
+
+/// The records a request covers, in result (index) order.
+#[derive(Clone)]
+enum Selection {
+    All(u32),
+    Some(Arc<Vec<u32>>),
+}
+
+impl Selection {
+    fn len(&self) -> usize {
+        match self {
+            Selection::All(n) => *n as usize,
+            Selection::Some(v) => v.len(),
+        }
+    }
+    fn page(&self, offset: i64, limit: i64) -> Vec<u32> {
+        let start = usize::try_from(offset)
+            .unwrap_or(usize::MAX)
+            .min(self.len());
+        let end = start
+            .saturating_add(usize::try_from(limit).unwrap_or(0))
+            .min(self.len());
+        match self {
+            Selection::All(_) => (start as u32..end as u32).collect(),
+            Selection::Some(v) => v[start..end].to_vec(),
+        }
+    }
+    fn for_each(&self, mut f: impl FnMut(u32)) {
+        match self {
+            Selection::All(n) => (0..*n).for_each(f),
+            Selection::Some(v) => v.iter().for_each(|o| f(*o)),
+        }
+    }
 }
 
 #[derive(Debug, Default)]
-pub struct DbStats {
-    pub summary_cache_hits: AtomicU64,
-    pub summary_cache_misses: AtomicU64,
-    pub page_sql_calls: AtomicU64,
-    pub page_sql_skipped: AtomicU64,
-    pub suggest_calls: AtomicU64,
-    pub detail_calls: AtomicU64,
+pub struct Stats {
+    pub searches: AtomicU64,
+    pub geometry_loads: AtomicU64,
+    pub overloaded: AtomicU64,
+    pub cancelled_statements: AtomicU64,
 }
 
 #[derive(Clone)]
 pub struct AtlasDb {
     pool: Pool,
-    releases: Cache<(String, String), ReleaseMeta>,
-    summaries: Cache<String, CachedSummary>,
-    pub stats: Arc<DbStats>,
+    settings: Arc<Settings>,
+    permits: Arc<Semaphore>,
+    cache: Cache<CacheKey, CacheValue>,
+    pub stats: Arc<Stats>,
 }
 
-#[derive(Debug)]
-pub enum ApiError {
-    BadRequest(String),
-    NotFound(String),
-    Internal(anyhow::Error),
+/// One request's pooled connection. A statement that is still running when the session is
+/// dropped (the client went away or the request timed out) is cancelled, and the connection is
+/// detached from the pool and closed once the cancel has been sent: it never carries another
+/// request's statement, and a late cancel can only hit the abandoned statement. Every completed
+/// statement, successful or not, leaves the session reusable.
+struct Session {
+    client: Option<Object>,
+    busy: bool,
+    stats: Arc<Stats>,
 }
 
-impl From<anyhow::Error> for ApiError {
-    fn from(value: anyhow::Error) -> Self {
-        Self::Internal(value)
+impl Session {
+    fn client(&self) -> &Object {
+        self.client
+            .as_ref()
+            .expect("session holds its client until dropped")
     }
+
+    async fn query(
+        &mut self,
+        sql: &str,
+        params: &[&(dyn ToSql + Sync)],
+    ) -> Result<Vec<Row>, tokio_postgres::Error> {
+        self.busy = true;
+        let result = self.client().query(sql, params).await;
+        self.busy = false;
+        result
+    }
+
+    async fn query_one(
+        &mut self,
+        sql: &str,
+        params: &[&(dyn ToSql + Sync)],
+    ) -> Result<Row, tokio_postgres::Error> {
+        self.busy = true;
+        let result = self.client().query_one(sql, params).await;
+        self.busy = false;
+        result
+    }
+
+    async fn query_opt(
+        &mut self,
+        sql: &str,
+        params: &[&(dyn ToSql + Sync)],
+    ) -> Result<Option<Row>, tokio_postgres::Error> {
+        self.busy = true;
+        let result = self.client().query_opt(sql, params).await;
+        self.busy = false;
+        result
+    }
+}
+
+impl Drop for Session {
+    fn drop(&mut self) {
+        if !self.busy {
+            return;
+        }
+        let Some(object) = self.client.take() else {
+            return;
+        };
+        // Out of the pool for good; the pool opens a fresh connection when it needs one.
+        let client = Object::take(object);
+        self.stats
+            .cancelled_statements
+            .fetch_add(1, Ordering::Relaxed);
+        if let Ok(handle) = tokio::runtime::Handle::try_current() {
+            let token = client.cancel_token();
+            handle.spawn(async move {
+                let _ = token.cancel_query(NoTls).await;
+                drop(client);
+            });
+        }
+    }
+}
+
+fn elapsed_ms(started: Instant) -> f64 {
+    started.elapsed().as_secs_f64() * 1000.0
 }
 
 impl AtlasDb {
-    pub fn connect_config(
-        pg_config: tokio_postgres::Config,
-        max_size: usize,
-        summary_cache_cap: u64,
-    ) -> Result<Self> {
-        let mgr_config = ManagerConfig {
-            recycling_method: RecyclingMethod::Fast,
-        };
-        let mgr = Manager::from_config(pg_config, NoTls, mgr_config);
-        let pool = Pool::builder(mgr)
-            .max_size(max_size)
+    pub fn new(mut pg_config: tokio_postgres::Config, settings: Settings) -> anyhow::Result<Self> {
+        let timeout_ms = settings.statement_timeout.as_millis();
+        // Custom plans: the best plan depends on how many dictionary entries a term matches.
+        pg_config.options(format!(
+            "-c statement_timeout={timeout_ms} -c idle_in_transaction_session_timeout=10000 \
+             -c plan_cache_mode=force_custom_plan"
+        ));
+        if pg_config.get_application_name().is_none() {
+            pg_config.application_name("tree-atlas-server");
+        }
+        pg_config.connect_timeout(Duration::from_secs(5));
+        let manager = Manager::from_config(
+            pg_config,
+            NoTls,
+            ManagerConfig {
+                recycling_method: RecyclingMethod::Fast,
+            },
+        );
+        let pool = Pool::builder(manager)
+            .max_size(settings.pool_max)
             .runtime(Runtime::Tokio1)
-            .build()
-            .context("failed to build postgres pool")?;
-
+            .wait_timeout(Some(settings.pool_wait))
+            .create_timeout(Some(Duration::from_secs(5)))
+            .recycle_timeout(Some(Duration::from_secs(2)))
+            .build()?;
         Ok(Self {
             pool,
-            releases: Cache::builder().max_capacity(512).build(),
-            summaries: Cache::builder().max_capacity(summary_cache_cap).build(),
-            stats: Arc::new(DbStats::default()),
+            permits: Arc::new(Semaphore::new(settings.search_concurrency.max(1))),
+            cache: Cache::builder()
+                .max_capacity(settings.cache_bytes)
+                .weigher(weigh)
+                .build(),
+            settings: Arc::new(settings),
+            stats: Arc::new(Stats::default()),
         })
     }
 
-    pub fn connect(database_url: &str, max_size: usize, summary_cache_cap: u64) -> Result<Self> {
-        let pg_config: tokio_postgres::Config =
-            database_url.parse().context("invalid DATABASE_URL")?;
-        Self::connect_config(pg_config, max_size, summary_cache_cap)
+    async fn session(&self) -> Result<Session, ApiError> {
+        Ok(Session {
+            client: Some(self.pool.get().await?),
+            busy: false,
+            stats: self.stats.clone(),
+        })
     }
 
-    pub async fn health(&self) -> Result<(String, i64)> {
-        let client = self.pool.get().await.context("pool get")?;
-        let row = client
+    /// Runs an expensive step with a concurrency permit, waiting at most `search_queue_wait`.
+    async fn limited<T, F>(&self, work: F) -> Result<T, ApiError>
+    where
+        F: std::future::Future<Output = Result<T, ApiError>>,
+    {
+        let permit = tokio::time::timeout(self.settings.search_queue_wait, self.permits.acquire())
+            .await
+            .map_err(|_| {
+                self.stats.overloaded.fetch_add(1, Ordering::Relaxed);
+                ApiError::Overloaded(
+                    "overloaded",
+                    "Too many searches are running. Try again shortly.".into(),
+                )
+            })?
+            .map_err(|_| ApiError::Unavailable("search limiter closed".into()))?;
+        let result = work.await;
+        drop(permit);
+        result
+    }
+
+    pub async fn health(&self) -> Result<(String, i64), ApiError> {
+        let mut session = self.session().await?;
+        let row = session
             .query_one(
                 "SELECT current_setting('server_version'), (SELECT count(*) FROM atlas.active_releases)",
                 &[],
             )
-            .await
-            .context("health query")?;
+            .await?;
         Ok((row.get(0), row.get(1)))
     }
 
-    pub async fn active_manifest(&self) -> Result<Value> {
-        let client = self.pool.get().await.context("pool get")?;
-        let meta_row = client
+    pub async fn manifest(&self) -> Result<Value, ApiError> {
+        let mut session = self.session().await?;
+        let catalogue = session
             .query_opt(
-                "SELECT published_at, provenance FROM atlas.catalogue_meta WHERE id = 1",
+                "SELECT published_at, provenance, dataset_order FROM atlas.catalogue WHERE id = 1",
                 &[],
             )
-            .await
-            .context("catalogue_meta query")?;
-        let rows = client
+            .await?;
+        let rows = session
             .query(
-                "SELECT dataset_meta FROM atlas.active_releases ORDER BY dataset",
+                "SELECT r.dataset_meta FROM atlas.active_releases r
+                 LEFT JOIN atlas.catalogue c ON c.id = 1
+                 ORDER BY array_position(c.dataset_order, r.dataset) NULLS LAST, r.dataset",
                 &[],
             )
-            .await
-            .context("active_manifest query")?;
-        let datasets: Vec<Value> = rows.into_iter().map(|r| r.get(0)).collect();
-        let (published_at, provenance) = match meta_row {
-            Some(row) => (row.get::<_, String>(0), row.get::<_, String>(1)),
-            None => (
-                "1970-01-01T00:00:00.000Z".to_owned(),
-                format!("provenance/{}.json", "0".repeat(64)),
-            ),
+            .await?;
+        let Some(catalogue) = catalogue else {
+            return Err(ApiError::NotFound(
+                "no_catalogue",
+                "No catalogue has been imported.".into(),
+            ));
         };
+        let datasets: Vec<Value> = rows.into_iter().map(|r| r.get(0)).collect();
         Ok(json!({
             "version": 1,
-            "publishedAt": published_at,
-            "provenance": provenance,
+            "publishedAt": catalogue.get::<_, String>(0),
+            "provenance": catalogue.get::<_, String>(1),
             "datasets": datasets,
         }))
     }
 
-    pub async fn require_release(
+    /// The validated release `release` of `dataset`, active or archived.
+    pub async fn release(
         &self,
         dataset: &str,
         release: &str,
-    ) -> std::result::Result<ReleaseMeta, ApiError> {
-        let key = (dataset.to_owned(), release.to_owned());
-        if let Some(meta) = self.releases.get(&key).await {
-            return Ok(meta);
-        }
-        let client = self.pool.get().await.context("pool get")?;
-        let row = client
-            .query_opt(
-                "SELECT expected_count, expected_located_count, dataset_meta
-                 FROM atlas.validated_releases
-                 WHERE dataset = $1 AND release = $2",
-                &[&dataset, &release],
-            )
+    ) -> Result<Arc<ReleaseData>, ApiError> {
+        let value = self
+            .cache
+            .try_get_with(CacheKey::Release(release.to_owned()), async {
+                let data = self.load_release(release).await?;
+                Ok::<_, ApiError>(CacheValue::Release(Arc::new(data)))
+            })
             .await
-            .context("release lookup")?;
-
-        let Some(row) = row else {
-            return Err(ApiError::NotFound(format!(
-                "Release {dataset}/{release} is unavailable"
-            )));
+            .map_err(|e| (*e).clone())?;
+        let CacheValue::Release(data) = value else {
+            unreachable!("release cache holds releases")
         };
-
-        let meta = ReleaseMeta {
-            dataset: dataset.to_owned(),
-            release: release.to_owned(),
-            expected_count: row.get(0),
-            expected_located_count: row.get(1),
-            dataset_meta: row.get(2),
-        };
-        self.releases.insert(key, meta.clone()).await;
-        Ok(meta)
+        if data.dataset != dataset {
+            return Err(not_found_release(dataset, release));
+        }
+        Ok(data)
     }
 
-    pub async fn query(&self, req: &QueryRequest) -> std::result::Result<QueryResponse, ApiError> {
-        let started = Instant::now();
-        let meta = self.require_release(&req.dataset, &req.release).await?;
-        let term = normalize_text(&req.q);
-
-        if term.contains('\0') {
-            return Ok(QueryResponse {
-                dataset: req.dataset.clone(),
-                release: req.release.clone(),
-                total: 0,
-                located_total: 0,
-                viewport_located_total: 0,
-                items: Vec::new(),
-                markers: Vec::new(),
-                map_aggregated: false,
-                spatial_ready: true,
-                elapsed_ms: started.elapsed().as_secs_f64() * 1000.0,
-            });
-        }
-
-        let summary_key = summary_cache_key(
-            &req.dataset,
-            &req.release,
-            &term,
-            req.area,
-            req.viewport,
-            req.zoom,
-        );
-
-        let summary = if let Some(hit) = self.summaries.get(&summary_key).await {
-            self.stats
-                .summary_cache_hits
-                .fetch_add(1, Ordering::Relaxed);
-            hit
-        } else {
-            self.stats
-                .summary_cache_misses
-                .fetch_add(1, Ordering::Relaxed);
-            let db = self.clone();
-            let meta_clone = meta.clone();
-            let term_clone = term.clone();
-            let area = req.area;
-            let viewport = req.viewport;
-            let zoom = req.zoom;
-            self.summaries
-                .try_get_with(summary_key, async move {
-                    db.compute_summary(&meta_clone, &term_clone, area, viewport, zoom)
-                        .await
-                })
-                .await
-                .map_err(|e| ApiError::Internal(anyhow::anyhow!("{e}")))?
+    async fn load_release(&self, release: &str) -> Result<ReleaseData, ApiError> {
+        let mut session = self.session().await?;
+        let row = session
+            .query_opt(
+                "SELECT key, dataset, expected_count, expected_located_count, dataset_meta,
+                        id_alphabet, id_max_chars
+                 FROM atlas.servable_releases WHERE release = $1",
+                &[&release],
+            )
+            .await?;
+        let Some(row) = row else {
+            return Err(not_found_release("", release));
         };
-
-        let items = if req.offset >= summary.total {
-            self.stats.page_sql_skipped.fetch_add(1, Ordering::Relaxed);
-            Vec::new()
-        } else {
-            self.stats.page_sql_calls.fetch_add(1, Ordering::Relaxed);
-            self.compute_page(&meta, &term, req.area, req.offset, req.limit)
-                .await?
-        };
-
-        Ok(QueryResponse {
-            dataset: req.dataset.clone(),
-            release: req.release.clone(),
-            total: summary.total,
-            located_total: summary.located_total,
-            viewport_located_total: summary.viewport_located_total,
-            items,
-            markers: summary.markers,
-            map_aggregated: summary.map_aggregated,
-            spatial_ready: true,
-            elapsed_ms: started.elapsed().as_secs_f64() * 1000.0,
+        let key: i32 = row.get(0);
+        let words = session
+            .query(
+                "SELECT value, normalized FROM atlas.dictionary WHERE release_key = $1 ORDER BY ordinal",
+                &[&key],
+            )
+            .await?;
+        let alphabet: String = row.get(5);
+        let mut id_alphabet: Vec<char> = alphabet.chars().collect();
+        id_alphabet.sort_unstable();
+        let (values, normalized) = words.into_iter().map(|w| (w.get(0), w.get(1))).unzip();
+        Ok(ReleaseData {
+            key,
+            dataset: row.get(1),
+            release: release.to_owned(),
+            expected_count: i64::from(row.get::<_, i32>(2)),
+            expected_located: i64::from(row.get::<_, i32>(3)),
+            dataset_meta: row.get(4),
+            values,
+            normalized,
+            id_alphabet,
+            id_max_chars: usize::try_from(row.get::<_, i32>(6)).unwrap_or(0),
         })
     }
 
-    async fn compute_summary(
+    /// Exact coordinates of every record in ordinal order, `[lon0, lat0, lon1, ...]`.
+    async fn geometry(&self, rel: &ReleaseData) -> Result<Arc<Vec<f64>>, ApiError> {
+        let key = rel.key;
+        let value = self
+            .cache
+            .try_get_with(CacheKey::Geometry(key), async {
+                self.limited(async {
+                    self.stats.geometry_loads.fetch_add(1, Ordering::Relaxed);
+                    let mut session = self.session().await?;
+                    let row = session
+                        .query_one(
+                            "SELECT coordinates FROM atlas.release_geometry WHERE release_key = $1",
+                            &[&key],
+                        )
+                        .await?;
+                    let bytes: &[u8] = row.get(0);
+                    let coordinates = bytes
+                        .as_chunks::<8>()
+                        .0
+                        .iter()
+                        .map(|c| f64::from_le_bytes(*c))
+                        .collect::<Vec<f64>>();
+                    Ok(CacheValue::Geometry(Arc::new(coordinates)))
+                })
+                .await
+            })
+            .await
+            .map_err(|e| (*e).clone())?;
+        let CacheValue::Geometry(geometry) = value else {
+            unreachable!("geometry cache holds geometry")
+        };
+        Ok(geometry)
+    }
+
+    /// Ordinals of the records whose source ID or any dictionary field contains `term`.
+    async fn term_matches(&self, rel: &ReleaseData, term: &str) -> Result<Arc<Vec<u32>>, ApiError> {
+        let value = self
+            .cache
+            .try_get_with(CacheKey::Term(rel.key, term.to_owned()), async {
+                let words: Vec<i32> = rel
+                    .normalized
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, w)| w.contains(term))
+                    .map(|(i, _)| i as i32)
+                    .collect();
+                let ids = rel.ids_may_contain(term);
+                if words.is_empty() && !ids {
+                    // Nothing can match; no database work at all (this is what punctuation-only
+                    // or otherwise trigram-free terms usually hit).
+                    return Ok(CacheValue::Ordinals(Arc::new(Vec::new())));
+                }
+                self.limited(async {
+                    self.stats.searches.fetch_add(1, Ordering::Relaxed);
+                    let mut conditions = Vec::new();
+                    if !words.is_empty() {
+                        conditions.push(
+                            "tag_ref = ANY($1) OR scientific_ref = ANY($1) OR common_ref = ANY($1) \
+                             OR location_ref = ANY($1)",
+                        );
+                    }
+                    if ids {
+                        conditions.push("search_id LIKE $2 ESCAPE '\\'");
+                    }
+                    let sql = format!(
+                        "SELECT coalesce(array_agg(ordinal ORDER BY ordinal), '{{}}')
+                         FROM atlas.records_{} WHERE ($1::int4[] IS NOT NULL) AND ($2::text IS NOT NULL)
+                           AND ({})",
+                        rel.key,
+                        conditions.join(" OR ")
+                    );
+                    let pattern = like_pattern(term);
+                    let mut session = self.session().await?;
+                    let row = session.query_one(&sql, &[&words, &pattern]).await?;
+                    let ordinals: Vec<i32> = row.get(0);
+                    Ok(CacheValue::Ordinals(Arc::new(
+                        ordinals.into_iter().map(|o| o as u32).collect(),
+                    )))
+                })
+                .await
+            })
+            .await
+            .map_err(|e| (*e).clone())?;
+        let CacheValue::Ordinals(ordinals) = value else {
+            unreachable!("term cache holds ordinals")
+        };
+        Ok(ordinals)
+    }
+
+    async fn selection(
         &self,
-        meta: &ReleaseMeta,
+        rel: &ReleaseData,
         term: &str,
         area: Option<Bounds>,
-        viewport: Bounds,
-        zoom: f64,
-    ) -> Result<CachedSummary> {
-        let client = self.pool.get().await.context("pool get")?;
-        let grid = GridParams::from_viewport(viewport, zoom);
-        let global_empty = term.is_empty() && area.is_none();
-
-        let rows = if global_empty {
-            // Fast path: index-only spatial scan on located rows inside viewport.
-            client
-                .query(
-                    "WITH grouped AS (
-                       SELECT
-                         CASE WHEN $7 <= 1 OR lon <= $3 THEN 0
-                              WHEN lon >= $4 THEN $7 - 1
-                              WHEN (lon - $3) * $7 < ($4 - $3) THEN 0
-                              ELSE least($7 - 1, floor(((lon - $3) / ($4 - $3)) * $7)::int) END AS gx,
-                         CASE WHEN $8 <= 1 OR lat <= $5 THEN 0
-                              WHEN lat >= $6 THEN $8 - 1
-                              WHEN (lat - $5) * $8 < ($6 - $5) THEN 0
-                              ELSE least($8 - 1, floor(((lat - $5) / ($6 - $5)) * $8)::int) END AS gy,
-                         count(*)::bigint AS members,
-                         avg(lon) AS mean_lon,
-                         avg(lat) AS mean_lat,
-                         min(ordinal)::bigint AS first_ordinal
-                       FROM atlas.records
-                       WHERE dataset = $1 AND release = $2
-                         AND lon IS NOT NULL
-                         AND lon >= $3 AND lon <= $4
-                         AND lat >= $5 AND lat <= $6
-                       GROUP BY 1, 2
-                     )
-                     SELECT g.gx, g.gy, g.members, g.members AS located_members,
-                            g.mean_lon, g.mean_lat,
-                            CASE WHEN g.members = 1 THEN (
-                              SELECT r.summary FROM atlas.records r
-                              WHERE r.dataset = $1 AND r.release = $2 AND r.ordinal = g.first_ordinal
-                            ) ELSE NULL END AS tree_summary
-                     FROM grouped g
-                     ORDER BY g.gx, g.gy",
-                    &[
-                        &meta.dataset,
-                        &meta.release,
-                        &grid.w,
-                        &grid.e,
-                        &grid.s,
-                        &grid.n,
-                        &grid.cols,
-                        &grid.rows,
-                    ],
-                )
-                .await
-                .context("summary global_empty query")?
-        } else {
-            let pattern = like_pattern(term);
-            let use_trgm =
-                !term.is_empty() && term.chars().count() >= 3 && !term.contains(FIELD_SEP);
-            let has_area = area.is_some();
-            let [aw, as_, ae, an] = area.unwrap_or([-180.0, -90.0, 180.0, 90.0]);
-            let has_term = !term.is_empty();
-
-            let sql = if use_trgm {
-                // Uses idx_records_search_trgm (GIN) + exact field-by-field recheck.
-                "WITH grouped AS (
-                   SELECT
-                     CASE WHEN lon IS NOT NULL AND lon >= $3 AND lon <= $4 AND lat >= $5 AND lat <= $6 THEN
-                       CASE WHEN $7 <= 1 OR lon <= $3 THEN 0
-                            WHEN lon >= $4 THEN $7 - 1
-                            WHEN (lon - $3) * $7 < ($4 - $3) THEN 0
-                            ELSE least($7 - 1, floor(((lon - $3) / ($4 - $3)) * $7)::int) END
-                     ELSE -1 END AS gx,
-                     CASE WHEN lon IS NOT NULL AND lon >= $3 AND lon <= $4 AND lat >= $5 AND lat <= $6 THEN
-                       CASE WHEN $8 <= 1 OR lat <= $5 THEN 0
-                            WHEN lat >= $6 THEN $8 - 1
-                            WHEN (lat - $5) * $8 < ($6 - $5) THEN 0
-                            ELSE least($8 - 1, floor(((lat - $5) / ($6 - $5)) * $8)::int) END
-                     ELSE -1 END AS gy,
-                     count(*)::bigint AS members,
-                     count(lon)::bigint AS located_members,
-                     avg(lon) AS mean_lon,
-                     avg(lat) AS mean_lat,
-                     min(ordinal)::bigint AS first_ordinal
-                   FROM atlas.records
-                   WHERE dataset = $1 AND release = $2
-                     AND search_text LIKE $9 ESCAPE E'\\\\'
-                     AND (search_id LIKE $9 ESCAPE E'\\\\'
-                       OR search_tag LIKE $9 ESCAPE E'\\\\'
-                       OR search_scientific LIKE $9 ESCAPE E'\\\\'
-                       OR search_common LIKE $9 ESCAPE E'\\\\'
-                       OR search_location LIKE $9 ESCAPE E'\\\\')
-                     AND (NOT $10 OR (lon IS NOT NULL AND lon >= $11 AND lon <= $12 AND lat >= $13 AND lat <= $14))
-                   GROUP BY 1, 2
-                 )
-                 SELECT g.gx, g.gy, g.members, g.located_members,
-                        g.mean_lon, g.mean_lat,
-                        CASE WHEN g.gx >= 0 AND g.members = 1 THEN (
-                          SELECT r.summary FROM atlas.records r
-                          WHERE r.dataset = $1 AND r.release = $2 AND r.ordinal = g.first_ordinal
-                        ) ELSE NULL END AS tree_summary
-                 FROM grouped g
-                 ORDER BY g.gx, g.gy"
-            } else {
-                // Uses idx_records_search_cover (index-only scan, zero heap fetches).
-                "WITH grouped AS (
-                   SELECT
-                     CASE WHEN lon IS NOT NULL AND lon >= $3 AND lon <= $4 AND lat >= $5 AND lat <= $6 THEN
-                       CASE WHEN $7 <= 1 OR lon <= $3 THEN 0
-                            WHEN lon >= $4 THEN $7 - 1
-                            WHEN (lon - $3) * $7 < ($4 - $3) THEN 0
-                            ELSE least($7 - 1, floor(((lon - $3) / ($4 - $3)) * $7)::int) END
-                     ELSE -1 END AS gx,
-                     CASE WHEN lon IS NOT NULL AND lon >= $3 AND lon <= $4 AND lat >= $5 AND lat <= $6 THEN
-                       CASE WHEN $8 <= 1 OR lat <= $5 THEN 0
-                            WHEN lat >= $6 THEN $8 - 1
-                            WHEN (lat - $5) * $8 < ($6 - $5) THEN 0
-                            ELSE least($8 - 1, floor(((lat - $5) / ($6 - $5)) * $8)::int) END
-                     ELSE -1 END AS gy,
-                     count(*)::bigint AS members,
-                     count(lon)::bigint AS located_members,
-                     avg(lon) AS mean_lon,
-                     avg(lat) AS mean_lat,
-                     min(ordinal)::bigint AS first_ordinal
-                   FROM atlas.records
-                   WHERE dataset = $1 AND release = $2
-                     AND (NOT $15 OR (search_id LIKE $9 ESCAPE E'\\\\'
-                       OR search_tag LIKE $9 ESCAPE E'\\\\'
-                       OR search_scientific LIKE $9 ESCAPE E'\\\\'
-                       OR search_common LIKE $9 ESCAPE E'\\\\'
-                       OR search_location LIKE $9 ESCAPE E'\\\\'))
-                     AND (NOT $10 OR (lon IS NOT NULL AND lon >= $11 AND lon <= $12 AND lat >= $13 AND lat <= $14))
-                   GROUP BY 1, 2
-                 )
-                 SELECT g.gx, g.gy, g.members, g.located_members,
-                        g.mean_lon, g.mean_lat,
-                        CASE WHEN g.gx >= 0 AND g.members = 1 THEN (
-                          SELECT r.summary FROM atlas.records r
-                          WHERE r.dataset = $1 AND r.release = $2 AND r.ordinal = g.first_ordinal
-                        ) ELSE NULL END AS tree_summary
-                 FROM grouped g
-                 ORDER BY g.gx, g.gy"
-            };
-
-            if use_trgm {
-                client
-                    .query(
-                        sql,
-                        &[
-                            &meta.dataset,
-                            &meta.release,
-                            &grid.w,
-                            &grid.e,
-                            &grid.s,
-                            &grid.n,
-                            &grid.cols,
-                            &grid.rows,
-                            &pattern,
-                            &has_area,
-                            &aw,
-                            &ae,
-                            &as_,
-                            &an,
-                        ],
-                    )
-                    .await
-                    .context("summary trgm query")?
-            } else {
-                client
-                    .query(
-                        sql,
-                        &[
-                            &meta.dataset,
-                            &meta.release,
-                            &grid.w,
-                            &grid.e,
-                            &grid.s,
-                            &grid.n,
-                            &grid.cols,
-                            &grid.rows,
-                            &pattern,
-                            &has_area,
-                            &aw,
-                            &ae,
-                            &as_,
-                            &an,
-                            &has_term,
-                        ],
-                    )
-                    .await
-                    .context("summary cover query")?
+        geometry: &Arc<Vec<f64>>,
+    ) -> Result<Selection, ApiError> {
+        if term.contains(UNMATCHABLE) {
+            return Ok(Selection::Some(Arc::new(Vec::new())));
+        }
+        let Some(area) = area else {
+            if term.is_empty() {
+                return Ok(Selection::All(rel.expected_count as u32));
             }
+            return Ok(Selection::Some(self.term_matches(rel, term).await?));
         };
+        let key = CacheKey::Area(rel.key, term.to_owned(), area.map(f64::to_bits));
+        let value = self
+            .cache
+            .try_get_with(key, async {
+                let base = if term.is_empty() {
+                    Selection::All(rel.expected_count as u32)
+                } else {
+                    Selection::Some(self.term_matches(rel, term).await?)
+                };
+                let mut inside = Vec::new();
+                base.for_each(|o| {
+                    let (lon, lat) = (geometry[o as usize * 2], geometry[o as usize * 2 + 1]);
+                    // `contains` in src/domain.ts; NaN (unlocated) never matches.
+                    if lon >= area[0] && lon <= area[2] && lat >= area[1] && lat <= area[3] {
+                        inside.push(o);
+                    }
+                });
+                Ok::<_, ApiError>(CacheValue::Ordinals(Arc::new(inside)))
+            })
+            .await
+            .map_err(|e| (*e).clone())?;
+        let CacheValue::Ordinals(ordinals) = value else {
+            unreachable!("area cache holds ordinals")
+        };
+        Ok(Selection::Some(ordinals))
+    }
 
-        let mut scanned_total: i64 = 0;
-        let mut scanned_located: i64 = 0;
-        let mut viewport_located: i64 = 0;
-        let mut map_aggregated = false;
-        let mut markers = Vec::with_capacity(rows.len());
-
+    /// Summaries (`Summary` in src/index-format.ts) of the given records.
+    async fn summaries(
+        &self,
+        rel: &ReleaseData,
+        ordinals: &[u32],
+    ) -> Result<HashMap<u32, Value>, ApiError> {
+        if ordinals.is_empty() {
+            return Ok(HashMap::new());
+        }
+        let wanted: Vec<i32> = ordinals.iter().map(|o| *o as i32).collect();
+        let mut session = self.session().await?;
+        let rows = session
+            .query(
+                &format!(
+                    "SELECT ordinal, source_id, lon, lat, tag_ref, scientific_ref, common_ref, location_ref
+                     FROM atlas.records_{} WHERE ordinal = ANY($1)",
+                    rel.key
+                ),
+                &[&wanted],
+            )
+            .await?;
+        let word = |r: Option<i32>| -> Value {
+            r.and_then(|i| rel.values.get(i as usize))
+                .map_or(Value::Null, |s| Value::String(s.clone()))
+        };
+        let mut out = HashMap::with_capacity(rows.len());
         for row in rows {
-            let gx: i32 = row.get(0);
-            let gy: i32 = row.get(1);
-            let members: i64 = row.get(2);
-            let located_members: i64 = row.get(3);
-            scanned_total += members;
-            scanned_located += located_members;
+            let lon: Option<f64> = row.get(2);
+            let lat: Option<f64> = row.get(3);
+            let mut summary = Map::new();
+            summary.insert("dataset".into(), Value::String(rel.dataset.clone()));
+            summary.insert("sourceId".into(), Value::String(row.get(1)));
+            summary.insert(
+                "position".into(),
+                match (lon, lat) {
+                    (Some(lon), Some(lat)) => json!([lon, lat]),
+                    _ => Value::Null,
+                },
+            );
+            summary.insert("tag".into(), word(row.get(4)));
+            summary.insert("scientificName".into(), word(row.get(5)));
+            summary.insert("commonName".into(), word(row.get(6)));
+            summary.insert("location".into(), word(row.get(7)));
+            out.insert(row.get::<_, i32>(0) as u32, Value::Object(summary));
+        }
+        Ok(out)
+    }
 
-            if gx < 0 {
+    pub async fn query(&self, req: &QueryRequest) -> Result<QueryResponse, ApiError> {
+        let started = Instant::now();
+        let rel = self.release(&req.dataset, &req.release).await?;
+        let geometry = self.geometry(&rel).await?;
+        let term = normalize_text(&req.q);
+        let selection = self.selection(&rel, &term, req.area, &geometry).await?;
+
+        let grid = GridParams::from_viewport(req.viewport, req.zoom);
+        let cells = grid.cols as usize * grid.rows as usize;
+        let mut counts = vec![0i64; cells];
+        let mut sums = vec![(0.0f64, 0.0f64); cells];
+        let mut first = vec![0u32; cells];
+        let mut located_total = 0i64;
+        let mut viewport_total = 0i64;
+        selection.for_each(|o| {
+            let (lon, lat) = (geometry[o as usize * 2], geometry[o as usize * 2 + 1]);
+            if lon.is_nan() {
+                return;
+            }
+            located_total += 1;
+            if !grid.inside(lon, lat) {
+                return;
+            }
+            viewport_total += 1;
+            let (gx, gy) = grid.cell_of(lon, lat);
+            let cell = gx as usize * grid.rows as usize + gy as usize;
+            if counts[cell] == 0 {
+                first[cell] = o;
+            }
+            counts[cell] += 1;
+            sums[cell].0 += lon;
+            sums[cell].1 += lat;
+        });
+        if let Selection::All(_) = selection {
+            located_total = rel.expected_located;
+        }
+
+        let page = selection.page(req.offset, req.limit);
+        let singles: Vec<u32> = (0..cells)
+            .filter(|c| counts[*c] == 1)
+            .map(|c| first[c])
+            .collect();
+        let wanted: Vec<u32> = page.iter().chain(&singles).copied().collect();
+        let summaries = self.summaries(&rel, &wanted).await?;
+        let summary = |o: &u32| summaries.get(o).cloned().unwrap_or(Value::Null);
+
+        let mut markers = Vec::new();
+        let mut map_aggregated = false;
+        for cell in 0..cells {
+            let count = counts[cell];
+            if count == 0 {
                 continue;
             }
-            viewport_located += members;
-            if members == 1 {
-                let tree: Option<Value> = row.get(6);
-                if let Some(tree) = tree {
-                    markers.push(Marker::Tree { tree });
-                }
+            let gx = (cell / grid.rows as usize) as i32;
+            let gy = (cell % grid.rows as usize) as i32;
+            if count == 1 {
+                markers.push(Marker::Tree {
+                    tree: summary(&first[cell]),
+                });
             } else {
                 map_aggregated = true;
-                let mean_lon: f64 = row.get(4);
-                let mean_lat: f64 = row.get(5);
-                let position = grid.badge_of(mean_lon, mean_lat, gx, gy);
-                let id = gy * 32 + gx + 1;
+                let n = count as f64;
                 markers.push(Marker::Cluster {
-                    id,
+                    id: gy * 32 + gx + 1,
                     cell: format!("{gx}:{gy}"),
-                    position,
-                    count: members,
+                    position: grid.badge_of(sums[cell].0 / n, sums[cell].1 / n, gx, gy),
+                    count,
                     zoom: grid.next_zoom,
                 });
             }
         }
 
-        let (total, located_total) = if global_empty {
-            (meta.expected_count, meta.expected_located_count)
-        } else {
-            (scanned_total, scanned_located)
-        };
-
-        Ok(CachedSummary {
-            total,
+        Ok(QueryResponse {
+            dataset: rel.dataset.clone(),
+            release: rel.release.clone(),
+            total: selection.len() as i64,
             located_total,
-            viewport_located_total: viewport_located,
+            viewport_located_total: viewport_total,
+            items: page.iter().map(summary).collect(),
             markers,
             map_aggregated,
+            spatial_ready: true,
+            elapsed_ms: elapsed_ms(started),
         })
-    }
-
-    async fn compute_page(
-        &self,
-        meta: &ReleaseMeta,
-        term: &str,
-        area: Option<Bounds>,
-        offset: i64,
-        limit: i64,
-    ) -> Result<Vec<Value>> {
-        let client = self.pool.get().await.context("pool get")?;
-        let rows = if term.is_empty() && area.is_none() {
-            let end = offset.saturating_add(limit);
-            client
-                .query(
-                    "SELECT summary FROM atlas.records
-                     WHERE dataset = $1 AND release = $2
-                       AND ordinal >= $3 AND ordinal < $4
-                     ORDER BY ordinal",
-                    &[&meta.dataset, &meta.release, &offset, &end],
-                )
-                .await
-                .context("page ordinal range query")?
-        } else {
-            let pattern = like_pattern(term);
-            let use_trgm =
-                !term.is_empty() && term.chars().count() >= 3 && !term.contains(FIELD_SEP);
-            let has_area = area.is_some();
-            let [aw, as_, ae, an] = area.unwrap_or([-180.0, -90.0, 180.0, 90.0]);
-            let has_term = !term.is_empty();
-
-            if use_trgm {
-                client
-                    .query(
-                        "WITH selected AS MATERIALIZED (
-                           SELECT ordinal FROM atlas.records
-                           WHERE dataset = $1 AND release = $2
-                             AND search_text LIKE $3 ESCAPE E'\\\\'
-                             AND (search_id LIKE $3 ESCAPE E'\\\\'
-                               OR search_tag LIKE $3 ESCAPE E'\\\\'
-                               OR search_scientific LIKE $3 ESCAPE E'\\\\'
-                               OR search_common LIKE $3 ESCAPE E'\\\\'
-                               OR search_location LIKE $3 ESCAPE E'\\\\')
-                             AND (NOT $4 OR (lon IS NOT NULL AND lon >= $5 AND lon <= $6 AND lat >= $7 AND lat <= $8))
-                           ORDER BY ordinal
-                           OFFSET $9 LIMIT $10
-                         )
-                         SELECT r.summary
-                         FROM selected s
-                         JOIN atlas.records r
-                           ON r.dataset = $1 AND r.release = $2 AND r.ordinal = s.ordinal
-                         ORDER BY s.ordinal",
-                        &[
-                            &meta.dataset,
-                            &meta.release,
-                            &pattern,
-                            &has_area,
-                            &aw,
-                            &ae,
-                            &as_,
-                            &an,
-                            &offset,
-                            &limit,
-                        ],
-                    )
-                    .await
-                    .context("page trgm query")?
-            } else {
-                client
-                    .query(
-                        "WITH selected AS MATERIALIZED (
-                           SELECT ordinal FROM atlas.records
-                           WHERE dataset = $1 AND release = $2
-                             AND (NOT $11 OR (search_id LIKE $3 ESCAPE E'\\\\'
-                               OR search_tag LIKE $3 ESCAPE E'\\\\'
-                               OR search_scientific LIKE $3 ESCAPE E'\\\\'
-                               OR search_common LIKE $3 ESCAPE E'\\\\'
-                               OR search_location LIKE $3 ESCAPE E'\\\\'))
-                             AND (NOT $4 OR (lon IS NOT NULL AND lon >= $5 AND lon <= $6 AND lat >= $7 AND lat <= $8))
-                           ORDER BY ordinal
-                           OFFSET $9 LIMIT $10
-                         )
-                         SELECT r.summary
-                         FROM selected s
-                         JOIN atlas.records r
-                           ON r.dataset = $1 AND r.release = $2 AND r.ordinal = s.ordinal
-                         ORDER BY s.ordinal",
-                        &[
-                            &meta.dataset,
-                            &meta.release,
-                            &pattern,
-                            &has_area,
-                            &aw,
-                            &ae,
-                            &as_,
-                            &an,
-                            &offset,
-                            &limit,
-                            &has_term,
-                        ],
-                    )
-                    .await
-                    .context("page cover query")?
-            }
-        };
-
-        Ok(rows.into_iter().map(|r| r.get(0)).collect())
     }
 
     pub async fn cluster_members(
         &self,
         req: &ClusterMembersRequest,
-    ) -> std::result::Result<ClusterMembersResponse, ApiError> {
+    ) -> Result<ClusterMembersResponse, ApiError> {
         let started = Instant::now();
-        let meta = self.require_release(&req.dataset, &req.release).await?;
+        let rel = self.release(&req.dataset, &req.release).await?;
         let grid = GridParams::from_viewport(req.viewport, req.zoom);
         let (cell_x, cell_y) = parse_cell(&req.cell, grid.cols, grid.rows)
-            .ok_or_else(|| ApiError::BadRequest("Invalid cluster cell".into()))?;
+            .ok_or_else(|| ApiError::BadRequest("invalid_cell", "Invalid cluster cell.".into()))?;
+        let geometry = self.geometry(&rel).await?;
         let term = normalize_text(&req.q);
-        if term.contains('\0') {
-            return Ok(ClusterMembersResponse {
-                total: 0,
-                items: Vec::new(),
-                elapsed_ms: started.elapsed().as_secs_f64() * 1000.0,
-            });
-        }
-
-        let client = self.pool.get().await.context("pool get")?;
-        let pattern = like_pattern(&term);
-        let has_term = !term.is_empty();
-        let has_area = req.area.is_some();
-        let [aw, as_, ae, an] = req.area.unwrap_or([-180.0, -90.0, 180.0, 90.0]);
-
-        let total_row = client
-            .query_one(
-                "SELECT count(*)::bigint FROM atlas.records
-                 WHERE dataset = $1 AND release = $2
-                   AND lon IS NOT NULL AND lon >= $3 AND lon <= $4 AND lat >= $5 AND lat <= $6
-                   AND (CASE WHEN $7 <= 1 OR lon <= $3 THEN 0
-                             WHEN lon >= $4 THEN $7 - 1
-                             WHEN (lon - $3) * $7 < ($4 - $3) THEN 0
-                             ELSE least($7 - 1, floor(((lon - $3) / ($4 - $3)) * $7)::int) END) = $9
-                   AND (CASE WHEN $8 <= 1 OR lat <= $5 THEN 0
-                             WHEN lat >= $6 THEN $8 - 1
-                             WHEN (lat - $5) * $8 < ($6 - $5) THEN 0
-                             ELSE least($8 - 1, floor(((lat - $5) / ($6 - $5)) * $8)::int) END) = $10
-                   AND (NOT $11 OR (search_id LIKE $12 ESCAPE E'\\\\'
-                     OR search_tag LIKE $12 ESCAPE E'\\\\'
-                     OR search_scientific LIKE $12 ESCAPE E'\\\\'
-                     OR search_common LIKE $12 ESCAPE E'\\\\'
-                     OR search_location LIKE $12 ESCAPE E'\\\\'))
-                   AND (NOT $13 OR (lon >= $14 AND lon <= $15 AND lat >= $16 AND lat <= $17))",
-                &[
-                    &meta.dataset,
-                    &meta.release,
-                    &grid.w,
-                    &grid.e,
-                    &grid.s,
-                    &grid.n,
-                    &grid.cols,
-                    &grid.rows,
-                    &cell_x,
-                    &cell_y,
-                    &has_term,
-                    &pattern,
-                    &has_area,
-                    &aw,
-                    &ae,
-                    &as_,
-                    &an,
-                ],
-            )
-            .await
-            .context("cluster_members count")?;
-        let total: i64 = total_row.get(0);
-
-        let items = if req.offset >= total {
-            Vec::new()
-        } else {
-            let rows = client
-                .query(
-                    "WITH selected AS MATERIALIZED (
-                       SELECT ordinal FROM atlas.records
-                       WHERE dataset = $1 AND release = $2
-                         AND lon IS NOT NULL AND lon >= $3 AND lon <= $4 AND lat >= $5 AND lat <= $6
-                         AND (CASE WHEN $7 <= 1 OR lon <= $3 THEN 0
-                                   WHEN lon >= $4 THEN $7 - 1
-                                   WHEN (lon - $3) * $7 < ($4 - $3) THEN 0
-                                   ELSE least($7 - 1, floor(((lon - $3) / ($4 - $3)) * $7)::int) END) = $9
-                         AND (CASE WHEN $8 <= 1 OR lat <= $5 THEN 0
-                                   WHEN lat >= $6 THEN $8 - 1
-                                   WHEN (lat - $5) * $8 < ($6 - $5) THEN 0
-                                   ELSE least($8 - 1, floor(((lat - $5) / ($6 - $5)) * $8)::int) END) = $10
-                         AND (NOT $11 OR (search_id LIKE $12 ESCAPE E'\\\\'
-                           OR search_tag LIKE $12 ESCAPE E'\\\\'
-                           OR search_scientific LIKE $12 ESCAPE E'\\\\'
-                           OR search_common LIKE $12 ESCAPE E'\\\\'
-                           OR search_location LIKE $12 ESCAPE E'\\\\'))
-                         AND (NOT $13 OR (lon >= $14 AND lon <= $15 AND lat >= $16 AND lat <= $17))
-                       ORDER BY ordinal
-                       OFFSET $18 LIMIT $19
-                     )
-                     SELECT r.summary FROM selected s
-                     JOIN atlas.records r
-                       ON r.dataset = $1 AND r.release = $2 AND r.ordinal = s.ordinal
-                     ORDER BY s.ordinal",
-                    &[
-                        &meta.dataset,
-                        &meta.release,
-                        &grid.w,
-                        &grid.e,
-                        &grid.s,
-                        &grid.n,
-                        &grid.cols,
-                        &grid.rows,
-                        &cell_x,
-                        &cell_y,
-                        &has_term,
-                        &pattern,
-                        &has_area,
-                        &aw,
-                        &ae,
-                        &as_,
-                        &an,
-                        &req.offset,
-                        &req.limit,
-                    ],
-                )
-                .await
-                .context("cluster_members page")?;
-            rows.into_iter().map(|r| r.get(0)).collect()
-        };
-
+        let selection = self.selection(&rel, &term, req.area, &geometry).await?;
+        let mut members = Vec::new();
+        selection.for_each(|o| {
+            let (lon, lat) = (geometry[o as usize * 2], geometry[o as usize * 2 + 1]);
+            if !lon.is_nan() && grid.inside(lon, lat) && grid.cell_of(lon, lat) == (cell_x, cell_y)
+            {
+                members.push(o);
+            }
+        });
+        let members = Selection::Some(Arc::new(members));
+        let page = members.page(req.offset, req.limit);
+        let summaries = self.summaries(&rel, &page).await?;
         Ok(ClusterMembersResponse {
-            total,
-            items,
-            elapsed_ms: started.elapsed().as_secs_f64() * 1000.0,
+            total: members.len() as i64,
+            items: page
+                .iter()
+                .map(|o| summaries.get(o).cloned().unwrap_or(Value::Null))
+                .collect(),
+            elapsed_ms: elapsed_ms(started),
         })
     }
 
+    /// The first eight dictionary values containing the term, in index order (`suggest` in
+    /// src/inventory.ts).
     pub async fn suggest(
         &self,
-        req: &SuggestRequest,
-    ) -> std::result::Result<SuggestResponse, ApiError> {
+        dataset: &str,
+        release: &str,
+        q: &str,
+    ) -> Result<SuggestResponse, ApiError> {
         let started = Instant::now();
-        self.stats.suggest_calls.fetch_add(1, Ordering::Relaxed);
-        let meta = self.require_release(&req.dataset, &req.release).await?;
-        let term = normalize_text(&req.q);
-        let utf16_len: usize = term.encode_utf16().count();
-        if term.contains('\0') || utf16_len < 2 {
-            return Ok(SuggestResponse {
-                values: Vec::new(),
-                elapsed_ms: started.elapsed().as_secs_f64() * 1000.0,
-            });
-        }
-        let pattern = like_pattern(&term);
-        let client = self.pool.get().await.context("pool get")?;
-        let rows = client
-            .query(
-                "SELECT value FROM atlas.dictionary
-                 WHERE dataset = $1 AND release = $2
-                   AND normalized LIKE $3 ESCAPE E'\\\\'
-                 ORDER BY ordinal
-                 LIMIT 8",
-                &[&meta.dataset, &meta.release, &pattern],
-            )
-            .await
-            .context("suggest query")?;
+        let rel = self.release(dataset, release).await?;
+        let term = normalize_text(q);
+        let values = if term.contains(UNMATCHABLE) || utf16_len(&term) < 2 {
+            Vec::new()
+        } else {
+            rel.normalized
+                .iter()
+                .zip(&rel.values)
+                .filter(|(n, _)| n.contains(term.as_str()))
+                .map(|(_, v)| v.clone())
+                .take(8)
+                .collect()
+        };
         Ok(SuggestResponse {
-            values: rows.into_iter().map(|r| r.get(0)).collect(),
-            elapsed_ms: started.elapsed().as_secs_f64() * 1000.0,
+            values,
+            elapsed_ms: elapsed_ms(started),
         })
     }
 
     pub async fn detail(
         &self,
-        req: &DetailRequest,
-    ) -> std::result::Result<DetailResponse, ApiError> {
+        dataset: &str,
+        release: &str,
+        source_id: &str,
+    ) -> Result<DetailResponse, ApiError> {
         let started = Instant::now();
-        self.stats.detail_calls.fetch_add(1, Ordering::Relaxed);
-        let meta = self.require_release(&req.dataset, &req.release).await?;
-        if req.source_id.contains('\0') {
+        let rel = self.release(dataset, release).await?;
+        if source_id.contains(UNMATCHABLE) {
             return Ok(DetailResponse {
                 tree: None,
-                elapsed_ms: started.elapsed().as_secs_f64() * 1000.0,
+                elapsed_ms: elapsed_ms(started),
             });
         }
-        let client = self.pool.get().await.context("pool get")?;
-        let row = client
+        let mut session = self.session().await?;
+        let row = session
             .query_opt(
-                "SELECT canonical FROM atlas.records
-                 WHERE dataset = $1 AND release = $2 AND source_id = $3",
-                &[&meta.dataset, &meta.release, &req.source_id],
+                &format!(
+                    "SELECT d.canonical FROM atlas.records_{k} r
+                     JOIN atlas.details_{k} d ON d.ordinal = r.ordinal
+                     WHERE r.source_id = $1",
+                    k = rel.key
+                ),
+                &[&source_id],
             )
-            .await
-            .context("detail query")?;
+            .await?;
         Ok(DetailResponse {
             tree: row.map(|r| r.get(0)),
-            elapsed_ms: started.elapsed().as_secs_f64() * 1000.0,
+            elapsed_ms: elapsed_ms(started),
         })
     }
 
@@ -806,56 +820,30 @@ impl AtlasDb {
         json!({
             "poolSize": status.size,
             "poolAvailable": status.available,
+            "poolWaiting": status.waiting,
             "poolMax": status.max_size,
-            "summaryCacheEntries": self.summaries.entry_count(),
-            "releaseCacheEntries": self.releases.entry_count(),
-            "summaryCacheHits": self.stats.summary_cache_hits.load(Ordering::Relaxed),
-            "summaryCacheMisses": self.stats.summary_cache_misses.load(Ordering::Relaxed),
-            "pageSqlCalls": self.stats.page_sql_calls.load(Ordering::Relaxed),
-            "pageSqlSkipped": self.stats.page_sql_skipped.load(Ordering::Relaxed),
-            "suggestCalls": self.stats.suggest_calls.load(Ordering::Relaxed),
-            "detailCalls": self.stats.detail_calls.load(Ordering::Relaxed),
+            "searchPermitsAvailable": self.permits.available_permits(),
+            "cacheEntries": self.cache.entry_count(),
+            "cacheBytes": self.cache.weighted_size(),
+            "searches": self.stats.searches.load(Ordering::Relaxed),
+            "geometryLoads": self.stats.geometry_loads.load(Ordering::Relaxed),
+            "overloaded": self.stats.overloaded.load(Ordering::Relaxed),
+            "cancelledStatements": self.stats.cancelled_statements.load(Ordering::Relaxed),
         })
     }
+}
+
+fn not_found_release(dataset: &str, release: &str) -> ApiError {
+    let _ = dataset;
+    ApiError::NotFound(
+        "release_not_found",
+        format!("Release {release} is unavailable."),
+    )
 }
 
 fn parse_cell(cell: &str, cols: i32, rows: i32) -> Option<(i32, i32)> {
     let (xs, ys) = cell.split_once(':')?;
     let x: i32 = xs.parse().ok()?;
     let y: i32 = ys.parse().ok()?;
-    if x >= 0 && x < cols && y >= 0 && y < rows {
-        Some((x, y))
-    } else {
-        None
-    }
-}
-
-fn summary_cache_key(
-    dataset: &str,
-    release: &str,
-    term: &str,
-    area: Option<Bounds>,
-    viewport: Bounds,
-    zoom: f64,
-) -> String {
-    let mut hasher = Sha256::new();
-    hasher.update(dataset.as_bytes());
-    hasher.update([0]);
-    hasher.update(release.as_bytes());
-    hasher.update([0]);
-    hasher.update(term.as_bytes());
-    hasher.update([0]);
-    if let Some(a) = area {
-        hasher.update([1]);
-        for v in a {
-            hasher.update(v.to_bits().to_le_bytes());
-        }
-    } else {
-        hasher.update([0]);
-    }
-    for v in viewport {
-        hasher.update(v.to_bits().to_le_bytes());
-    }
-    hasher.update(zoom.to_bits().to_le_bytes());
-    hex::encode(hasher.finalize())
+    (x >= 0 && x < cols && y >= 0 && y < rows).then_some((x, y))
 }

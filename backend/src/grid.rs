@@ -47,8 +47,11 @@ pub fn badge_position(
     }
     let width = (hi - lo) / f64::from(divisions);
     let margin = (24.0 * pixel_degrees).min(width / 2.0);
-    let min_pos = lo + f64::from(cell) * width + margin;
-    let max_pos = lo + f64::from(cell + 1) * width - margin;
+    // Both bounds from the same cell start, so rounding keeps them ordered (margin <= width / 2
+    // gives margin <= width - margin exactly).
+    let start = lo + f64::from(cell) * width;
+    let min_pos = start + margin;
+    let max_pos = (start + (width - margin)).max(min_pos);
     mean.clamp(min_pos, max_pos)
 }
 
@@ -116,6 +119,20 @@ mod tests {
         assert_eq!(params.rows, 1);
         let pos = params.badge_of(0.0, 0.0, 0, 0);
         assert!(pos[0].is_finite() && pos[1].is_finite());
+    }
+
+    /// A narrow single-cell viewport across the prime meridian (London, zoom 12): computing the
+    /// clamp bounds from opposite cell edges made the lower bound round above the upper one and
+    /// `f64::clamp` panicked.
+    #[test]
+    fn narrow_cells_across_zero_keep_ordered_bounds() {
+        let viewport = [-0.0017262915075670793, 51.5, 0.012136998677153383, 51.51];
+        let params = GridParams::from_viewport(viewport, 12.0);
+        assert_eq!(params.cols, 1);
+        let [lon, lat] = params.badge_of(0.001, 51.505, 0, 0);
+        assert!(
+            lon >= viewport[0] && lon <= viewport[2] && lat >= viewport[1] && lat <= viewport[3]
+        );
     }
 
     #[test]
