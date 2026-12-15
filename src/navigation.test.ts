@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { defaultCity, linkParams, parseView, treeDataset, viewParams } from "./navigation.ts";
+import {
+  defaultCity,
+  linkParams,
+  parseView,
+  releaseDataset,
+  treeDataset,
+  viewParams,
+} from "./navigation.ts";
 
 const empty = { city: defaultCity, q: "", area: null, tree: null, release: null, canopy: false };
 
@@ -129,5 +136,14 @@ describe("saved link parsing", () => {
     expect(viewParams(parseView({ city: "notacity", area: "1,2,3" }).view)).toEqual({
       city: defaultCity,
     });
+  });
+});
+
+describe("release ownership", () => {
+  it("reads the inventory from a release identifier", () => {
+    expect(releaseDataset("rotterdam-c7e7373fa32c6b81")).toBe("rotterdam");
+    expect(releaseDataset("luxembourgnational-0123456789abcdef")).toBe("luxembourgnational");
+    expect(releaseDataset("nowhere-0123")).toBeNull();
+    expect(releaseDataset("rotterdam")).toBeNull();
   });
 });

@@ -37,6 +37,11 @@ export function treeDataset(tree: string): DatasetId | null {
   return cities.find((id) => id === prefix) ?? null;
 }
 
+/** The inventory a release identifier belongs to (`<inventory>-<hash>`), if registered. */
+export function releaseDataset(release: string): DatasetId | null {
+  return cities.find((id) => release.startsWith(`${id}-`)) ?? null;
+}
+
 export function parseView(raw: Record<string, unknown>): ParsedView {
   const invalid: InvalidLink = {};
   let canonical = true;

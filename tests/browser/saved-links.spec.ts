@@ -122,3 +122,42 @@ test("an area outside the inventory offers to clear it", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "71,634 records" })).toBeVisible();
   expect(param(page, "area")).toBeNull();
 });
+
+// Present in the saved Rotterdam release, absent from the current one.
+const savedRelease = "rotterdam-c7e7373fa32c6b81";
+const savedTree = "rotterdam:ms:obs_bmn_alg:row:199296";
+
+test("recovering a misspelt city keeps the saved release of the selected record", async ({
+  page,
+}) => {
+  const link = `/?city=roterdam&release=${savedRelease}&tree=${encodeURIComponent(savedTree)}`;
+  await page.goto(link);
+  await page.getByRole("button", { name: "Open Rotterdam" }).click();
+  await expect(page.getByRole("region", { name: "Selected tree details" })).toBeVisible();
+  await expect(page.getByText("You are viewing a saved release")).toBeVisible();
+  expect(param(page, "release")).toBe(savedRelease);
+  expect(param(page, "tree")).toBe(savedTree);
+  // Choosing the record's inventory in the picker keeps the release as well.
+  await page.goto(link);
+  await page.getByRole("combobox", { name: "Inventory location" }).selectOption("rotterdam");
+  await expect(page.getByRole("region", { name: "Selected tree details" })).toBeVisible();
+  expect(param(page, "release")).toBe(savedRelease);
+  // Another inventory starts from its current release without the record.
+  await page.goto(link);
+  await page.getByRole("combobox", { name: "Inventory location" }).selectOption("porto");
+  await expect(page.getByRole("heading", { name: "71,634 records" })).toBeVisible();
+  expect(param(page, "release")).not.toBe(savedRelease);
+  await expect(page.getByText("You are viewing a saved release")).toHaveCount(0);
+  expect(param(page, "tree")).toBeNull();
+});
+
+test("a saved release of another inventory can be opened with its record", async ({ page }) => {
+  await page.goto(`/?city=porto&release=${savedRelease}&tree=${encodeURIComponent(savedTree)}`);
+  await expect(
+    page.getByRole("heading", { name: "This saved release is unavailable" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Open it in Rotterdam" }).click();
+  await expect(page.getByRole("region", { name: "Selected tree details" })).toBeVisible();
+  expect(param(page, "city")).toBe("rotterdam");
+  expect(param(page, "release")).toBe(savedRelease);
+});

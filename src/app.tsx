@@ -13,7 +13,7 @@ import type { Bounds, Dataset, Manifest, Tree } from "./domain.ts";
 import { createInventorySession } from "./inventory-client.ts";
 import type { InventoryClient } from "./inventory-client.ts";
 import type { InventoryQuery, MapGroup, Summary } from "./index-format.ts";
-import { treeDataset, useView, viewParams } from "./navigation.ts";
+import { releaseDataset, treeDataset, useView, viewParams } from "./navigation.ts";
 import type { InvalidLink, Navigate, ViewState } from "./navigation.ts";
 
 const dataBase = new URL("data/", document.baseURI).href;
@@ -156,12 +156,34 @@ function Explorer({ manifest }: { manifest: Manifest }) {
         text="Loading the snapshot retained by this link…"
       />
     );
+  // A saved release named under another inventory, e.g. a record link with a misspelt city.
+  const releaseOwner =
+    view.release === null
+      ? undefined
+      : manifest.datasets.find((item) => item.id === releaseDataset(view.release ?? ""));
   if (archived && archive.isError)
     return (
       <Notice
         title="This saved release is unavailable"
         text={`${archive.error.message} We have not substituted newer records.`}
         actions={[
+          ...(releaseOwner === undefined || releaseOwner.id === current.id
+            ? []
+            : [
+                {
+                  label: `Open it in ${releaseOwner.city}`,
+                  handleAction: () =>
+                    navigate({
+                      ...view,
+                      city: releaseOwner.id,
+                      area: null,
+                      tree:
+                        view.tree !== null && treeDataset(view.tree) === releaseOwner.id
+                          ? view.tree
+                          : null,
+                    }),
+                },
+              ]),
           {
             label: "Open the current release",
             handleAction: () => navigate({ ...view, release: current.release, tree: null }),
@@ -197,11 +219,16 @@ function CityRecovery({
   const treeCity = view.tree === null ? null : treeDataset(view.tree);
   const owner = manifest.datasets.find((item) => item.id === treeCity);
   function open(next: Dataset) {
+    const ownsTree = view.tree !== null && treeDataset(view.tree) === next.id;
+    // Keep a saved release that belongs to the chosen inventory; Explorer validates it and offers
+    // the current release only as an explicit recovery action.
+    const ownsRelease =
+      view.release !== null && (ownsTree || releaseDataset(view.release) === next.id);
     navigate({
       ...view,
       city: next.id,
-      release: null,
-      tree: view.tree !== null && treeDataset(view.tree) === next.id ? view.tree : null,
+      release: ownsRelease ? view.release : null,
+      tree: ownsTree ? view.tree : null,
     });
   }
   return (
