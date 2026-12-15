@@ -23,12 +23,15 @@ Checks on 15 December: TypeScript, Oxlint and Oxfmt passed; 252 Vitest tests pas
 
 ## What the automated checks cover
 
-Every pull request and every push to `main` runs these as separate CI jobs; a push to `main` deploys only when all pass.
+Every pull request and every push to `main` runs these as separate CI jobs; a push to `main` deploys only when all pass. With the catalogue, documentation and schema checks, `pnpm check` runs 273 tests in 25 files.
 
 | Check                    | What it proves                                                                                                                                                                                                                                                          |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Type check, lint, format | Strict TypeScript, type-aware Oxlint (`--deny-warnings`) and Oxfmt                                                                                                                                                                                                      |
 | Unit tests               | Provider conformance on fixtures; complete counts, pagination and cluster totals for all 44 published inventories; a scan of all 61 releases for U+FFFD, mojibake and implausible observation dates (`tests/catalogue-quality.test.ts`); immutable publication; caching |
+| Catalogue agreement      | NOTICE carries each inventory's exact attribution, licence and licence URL; the six withheld sources are absent from the manifest and releases; release files keep opaque names; the source register equals the manifest (`tests/catalogue-attribution.test.ts`)        |
+| Documentation            | Every relative link and heading anchor in README and docs/ resolves, as do paths named in NOTICE and docs paths in code comments (`tests/docs-links.test.ts`)                                                                                                           |
+| Schema                   | Range measurements have min ≤ max (`tests/measurement-schema.test.ts`); all 1,818,199 published ranges pass                                                                                                                                                             |
 | Build                    | Public assets stay within the 995 MB data budget (`scripts/check-data-budget.mjs`)                                                                                                                                                                                      |
 | Browser tests            | Production-preview journeys in Chromium, including the 44-inventory tour, saved releases, geometry failure and retry                                                                                                                                                    |
 
