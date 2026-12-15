@@ -14,19 +14,20 @@ Issue-by-issue status is in [issue status](issue-status.md).
 
 **Promise.** A shared or saved link opens the inventory, release and tree it names, or says what could not be opened and offers a way on.
 
-| Check                                                         | Threshold                                                                               | Verified by                                                         |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Unknown or misspelt `city` (`notacity`, `VIENNA`)             | Notice names the value; picker offered; URL replaced, no silent switch to Vienna        | Browser test                                                        |
-| Malformed `release` (`bad!!release`)                          | Notice with "Open the current release"                                                  | Browser test                                                        |
-| Well-formed but missing release                               | Explicit message, never substituted (already true)                                      | `journeys.spec.ts` "a missing saved release is explicit…"           |
-| `tree` from another inventory (`?city=porto&tree=vienna:123`) | No loading state left once requests settle; "Open in Vienna" and "Clear selection"      | Browser test                                                        |
-| `tree` not in the release                                     | Notice with a Close or Clear action                                                     | Browser test                                                        |
-| Malformed or outside-extent `area`                            | Notice with "Clear area"                                                                | Browser test                                                        |
-| Location answer arrives after a city change                   | Ignored; the later choice stands                                                        | Browser test with delayed geolocation                               |
-| Archived releases                                             | Every archived release ID in `public/data/releases` opens with the saved-release notice | Browser test over one archived link per inventory that has one (10) |
-| Back and forward                                              | Screen and URL name the same city, release, area and tree                               | Browser test                                                        |
+| Check                                                         | Threshold                                                                                      | Verified by                                                         |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Unknown or misspelt `city` (`notacity`, `VIENNA`)             | Notice names the value; picker offered; URL replaced, no silent switch to Vienna               | Browser test                                                        |
+| Malformed `release` (`bad!!release`)                          | Notice with "Open the current release"                                                         | Browser test                                                        |
+| Well-formed but missing release                               | Explicit message, never substituted (already true)                                             | `journeys.spec.ts` "a missing saved release is explicit…"           |
+| `tree` from another inventory (`?city=porto&tree=vienna:123`) | No loading state left once requests settle; "Open in Vienna" and "Clear selection"             | Browser test                                                        |
+| `tree` not in the release                                     | Notice with a Close or Clear action                                                            | Browser test                                                        |
+| Malformed or outside-extent `area`                            | Notice with "Clear area"                                                                       | Browser test                                                        |
+| Location answer arrives after a city change                   | Ignored; the later choice stands                                                               | Browser test with delayed geolocation                               |
+| Archived releases                                             | A saved link to an archived release opens it with the saved-release notice and its old records | Browser test over one archived link per inventory that has one (10) |
+| Back and forward                                              | Screen and URL name the same city, release, area and tree                                      | Browser test                                                        |
 
 **Closes** #9, and with Gate 3 #3.
+
 **Status: in progress** on `fix/explorer-recovery-and-search` (work not yet committed). On `main` none of the bad-link cases above recover; a foreign tree ID loads forever (UI review, 15 December).
 
 ## Gate 2 — Search does not depend on the map
@@ -42,6 +43,7 @@ Issue-by-issue status is in [issue status](issue-status.md).
 | Street tiles fail                                 | List usable; message shown (already true)                                                   | Manual check, tiles blocked                                                            |
 
 **Closes** #5.
+
 **Status: in progress** on `fix/explorer-recovery-and-search` (gate removal designed, not yet committed). `main` fails the first check.
 
 ## Gate 3 — Accessible journeys
@@ -63,6 +65,7 @@ Issue-by-issue status is in [issue status](issue-status.md).
 | Search scope copy | Help text names what the selected release can match, with examples present in it; no address lookup promised                                | Manual review against the release                                                 |
 
 **Closes** #3 (with Gate 1), #18, and the v1 part of #17.
+
 **Status: partly met.** PR #19 (merged) fixed the combobox and focus after search. `fix/explorer-recovery-and-search` commit `72104133` lists max-zoom groups and clamps map bounds as a pair (overlapping cluster pairs in Vienna at zoom 11: 97 → 0); focus and tap-target fixes are in progress there. On `main`: map-dot tap area 9 px, two text contrast failures (4.36:1, 4.47:1), input border 1.72:1, search field below the fold at 360 × 740. Type scale and contrast wait for the visual-polish pass (not started). No screen-reader pass recorded.
 
 ## Gate 4 — Catalogue and source accuracy
@@ -83,6 +86,7 @@ Issue-by-issue status is in [issue status](issue-status.md).
 | Search folding     | `strasse` finds `straße`; `x` finds `×`                                                                          | Golden normaliser cases                                            |
 
 **Closes** #6; the v1 parts of #7 and #8.
+
 **Status: mostly met on branches.** PR #25 `fix/data-quality-releases` publishes corrected Rotterdam, Bordeaux, Geneva and Belfast releases (U+FFFD 42,455 → 0) and adds the catalogue scan. This branch adds the attribution, register, withheld-source and range checks. `fix/explorer-recovery-and-search` commit `3570da0e` folds ß and × (Hamburg `strasse`: 668 → 83,676 records). Remaining: show `statusLabel` in the detail panel (one line in `src/app.tsx`) and the Belfast "show all records" control.
 
 ## Gate 5 — Measured phone performance
@@ -97,9 +101,10 @@ Issue-by-issue status is in [issue status](issue-status.md).
 | Failures              | 0 searches that never finish; 0 tab crashes in the London sessions                                                                                                                                                                   | Same runs                                                                            |
 | No regression         | Each release candidate within 10 % of the recorded baseline in the emulated run (390 × 844, Fast 4G, 4× CPU)                                                                                                                         | `node scripts/mobile-benchmark.mjs`                                                  |
 
-Emulated reference (UI review, n = 1, 15 December): Vienna first result 15.4 s on Fast 4G with 4× CPU and 49.0 s on Slow 4G; London 23.7 s. These are not phone results.
+Emulated reference on `main` (UI review, n = 1, 15 December; not phone results): Vienna's first complete result takes 15.4 s on Fast 4G with 4× CPU and 49.0 s on Slow 4G; London's 23.7 s. In that run the search worker starts only once the map is ready (5.1 s); Gate 2 lets it start at once.
 
 **Closes** the static-site part of #2.
+
 **Status: not started.** No physical-device measurement exists. `fix/explorer-recovery-and-search` commit `914066dc` removes repeated London engine rebuilds (return to the unfiltered view 2.9 s → 2 ms in Node).
 
 ## Gate 6 — Rehearsed deployment and rollback
@@ -115,6 +120,7 @@ Emulated reference (UI review, n = 1, 15 December): Vienna first result 15.4 s o
 | Failed publication | A failed manifest write leaves the previous publication unchanged                                                                  | `tests/prepare.test.ts` "a blocked final manifest write…" |
 
 **Closes** the procedure part of #13.
+
 **Status: partly met.** CI runs five jobs and deploys only after all pass (PR #24, merged). The procedure is written ([operations](operations.md)). Budget after PR #25: 953.4 of 995 MB. Not done: required-check names in branch protection (owner), rollback rehearsal, first live verification of PR #25's releases.
 
 ## Not in v1
@@ -133,11 +139,13 @@ GitHub Pages serves at most 1 GB per site. The build allows 995 MB of data; afte
 
 ## Release procedure
 
-1. **Candidate.** All gate work is merged to `main` through pull requests. Create `release/v1` from the candidate commit; no other changes go in.
-2. **Checks.** On the candidate: CI green; `pnpm check`, `pnpm build`, `pnpm test:e2e` locally; the manual checks of Gates 3, 5 and 6 recorded in [verification](verification.md) with the commit hash.
-3. **Promote.** Because every push to `main` deploys, the candidate is already live once merged. Tag the verified commit `v1.0.0` and publish release notes that link to [verification](verification.md).
-4. **Verify live.** Follow [operations](operations.md#5-deploy): live manifest, one record per inventory changed since the last deploy, one archived saved link.
-5. **Rollback path.** Code: revert on a branch and merge. Data: restore the previous `manifest.json` from the last good commit and merge ([operations](operations.md#6-roll-back)). Never delete or overwrite a release.
+Every push to `main` deploys, so checks happen on the pull request and the tag follows the live check.
+
+1. **Candidate.** The last pull request needed for the gates, or a release pull request that only updates the status lines here and in [verification](verification.md). Nothing else merges to `main` until the tag.
+2. **Checks.** On the candidate's head: CI green; `pnpm check`, `pnpm build` and `pnpm test:e2e` locally; the manual checks of Gates 3, 5 and 6 run against `pnpm preview` and recorded in [verification](verification.md) with the commit hash.
+3. **Promote.** Merge. The deploy job publishes after all five CI jobs pass on `main`.
+4. **Verify live.** Follow [operations](operations.md#5-deploy): live manifest, one record per inventory changed since the last deploy, one archived saved link. Then tag the merge commit `v1.0.0` and publish release notes that link to [verification](verification.md).
+5. **Rollback path.** Code: revert on a branch and merge. Data: restore the previous `manifest.json` from the last good commit and merge ([operations](operations.md#6-roll-back)). Never delete or overwrite a release. Move the tag only by tagging a new version.
 
 ## After v1
 
