@@ -24,7 +24,7 @@ These 44 inventories use static hosting with an owned preparation pipeline; they
 
 ## Public interfaces and tests
 
-Source import validates provider records and identity rules. The published catalogue interface validates descriptors, assets, release identity, complete query counts and lazy details, with MSW covering failures. Browser journeys cover search, map interactions, pagination, city changes and saved links. These are the three test interfaces agreed with the user.
+Source import validates provider records and identity rules. The published catalogue interface validates descriptors, assets, release identity, complete query counts and lazy details, with MSW covering failures. Browser journeys cover search, map interactions, pagination, city changes and saved links.
 
 ## Invariants
 
@@ -38,9 +38,9 @@ Source import validates provider records and identity rules. The published catal
 - Source extent is not an administrative boundary or proof of complete physical-tree coverage.
 - Copernicus coverage is vegetation, not individual species records.
 
-See [measured performance and limitations](performance.md) and [source evidence](sources.md).
+See [measured performance and limitations](history/performance.md) and [source evidence](source-apis/index.md).
 
-See [mobile architecture](mobile-architecture.md) for the cache, lossless encoding and partitioned-search comparison.
+See [mobile architecture](history/mobile-architecture.md) for the cache, lossless encoding and partitioned-search comparison.
 
 The country and inventory picker lists only published releases. Registered candidates without verified access or terms remain unavailable. A location name does not imply a city-wide census: national remarkable-tree collections, cantonal inventories and planting sites retain their source scope.
 
