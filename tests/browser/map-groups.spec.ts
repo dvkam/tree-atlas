@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { settle } from "./map-settle.ts";
 
 // Two Vienna records share one published position; neighbours lie in the same view.
 // The group around them also holds records less than a badge radius away.
@@ -71,28 +72,6 @@ test("a group that no zoom separates lists exactly its records and keeps the are
   await expect(heading(page)).toHaveText(`${areaTotal} records`);
   await expect(heading(page)).toBeFocused();
 });
-
-/** Leaflet ignores zoom input while it animates; wait until the map is still. */
-async function settle(page: Page) {
-  await page.waitForFunction(
-    () =>
-      new Promise<boolean>((resolve) => {
-        const pane = document.querySelector<HTMLElement>(".leaflet-map-pane");
-        const proxy = document.querySelector<HTMLElement>(".leaflet-proxy");
-        let last = "";
-        let stable = 0;
-        const tick = () => {
-          const now = `${pane?.style.transform}|${proxy?.style.transform}`;
-          if (now === last && document.querySelector(".leaflet-zoom-anim") === null) stable++;
-          else stable = 0;
-          last = now;
-          if (stable > 4) resolve(true);
-          else requestAnimationFrame(tick);
-        };
-        tick();
-      }),
-  );
-}
 
 /**
  * Leaflet wraps drags and arrow keys back into the world (worldCopyJump), but zooming in

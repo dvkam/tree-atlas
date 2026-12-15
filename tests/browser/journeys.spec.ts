@@ -1,4 +1,5 @@
 import { chooseInventory } from "./location.ts";
+import { mapScale, zoomed } from "./map-settle.ts";
 import { expect, test } from "@playwright/test";
 import { manifestSchema } from "../../src/domain.ts";
 
@@ -70,9 +71,10 @@ test("mouse wheel zoom changes the committed map area", async ({ page }) => {
   const before = new URL(page.url()).searchParams.get("area");
   expect(before).not.toBeNull();
   await page.locator(".map").hover({ position: { x: 300, y: 220 } });
+  const scale = await mapScale(page);
   await page.mouse.wheel(0, -600);
-  // Leaflet's debounced wheel zoom settles before an area is committed.
-  await page.waitForTimeout(600);
+  // Leaflet's debounced wheel zoom changes the scale and settles before an area is committed.
+  await zoomed(page, scale);
   await page.getByRole("button", { name: "Search this area" }).click();
   await expect.poll(() => new URL(page.url()).searchParams.get("area")).not.toBe(before);
 });
