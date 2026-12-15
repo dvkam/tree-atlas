@@ -215,14 +215,14 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
       zoom,
       session.spatialRevision,
     ],
+    queryFn: async ({ signal }) => {
+      if (session.client === null) throw new Error("The inventory is not ready.");
+      return { ...(await session.client.query(request, signal)), offset };
+    },
     placeholderData: (previous, previousQuery) =>
       previousQuery?.queryKey[1] === session.key && previousQuery.queryKey[2] === scopeKey
         ? previous
         : undefined,
-    queryFn: async () => {
-      if (session.client === null) throw new Error("The inventory is not ready.");
-      return { ...(await session.client.query(request)), offset };
-    },
     enabled: session.client !== null && (view.area === null || session.spatialRevision > 0),
     gcTime: 60_000,
   });
@@ -241,12 +241,12 @@ function CityExplorer({ manifest, dataset, current, view, navigate }: ExplorerPr
     (findings.data !== undefined && findings.data.spatialReady !== false);
   const detail = useQuery({
     queryKey: ["inventory-detail", datasetKey(dataset), view.tree, exactDetails],
-    queryFn: () => {
+    queryFn: ({ signal }) => {
       if (selectedId === null) return null;
-      if (exactDetails && session.client !== null) return session.client.detail(selectedId);
+      if (exactDetails && session.client !== null) return session.client.detail(selectedId, signal);
       const early = preview.client?.detail(selectedId);
       if (early !== null && early !== undefined) return early;
-      return session.client?.detail(selectedId) ?? null;
+      return session.client?.detail(selectedId, signal) ?? null;
     },
     enabled:
       selectedId !== null &&

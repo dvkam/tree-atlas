@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { beforeAll, afterAll, afterEach, describe, expect, it } from "vitest";
+import { beforeAll, afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import Supercluster from "supercluster";
 import { loadInventory } from "./inventory.ts";
 import type { Dataset, Tree } from "./domain.ts";
 import type { CompactIndex, IndexDescriptor, InventoryQuery, IndexRow } from "./index-format.ts";
@@ -172,6 +173,32 @@ describe("full inventory published catalogue", () => {
     expect(catalogue.query({ ...query, q: "2499" }).total).toBe(1);
     expect(catalogue.query(query).total).toBe(2500);
     catalogue.dispose();
+  });
+
+  it("reuses recent filters and their clusters when a visitor returns to a previous search", async () => {
+    const load = vi.spyOn(Supercluster.prototype, "load");
+    try {
+      const fixture = serve();
+      const catalogue = await loadInventory(base, fixture.dataset);
+      const builds = () => load.mock.calls.length;
+      catalogue.query(query);
+      catalogue.query({ ...query, q: "three" });
+      catalogue.query({ ...query, zoom: 3, offset: 1 });
+      expect(builds()).toBe(2);
+      catalogue.query({ ...query, q: "one" });
+      catalogue.query({ ...query, q: "two" });
+      expect(builds()).toBe(4);
+      // Three filters are kept. "" was used again after "three", so "three" was evicted.
+      expect(catalogue.query(query).total).toBe(3);
+      expect(builds()).toBe(4);
+      expect(catalogue.query({ ...query, q: "three" }).total).toBe(1);
+      expect(builds()).toBe(5);
+      expect(catalogue.query({ ...query, q: "two" }).total).toBe(1);
+      expect(builds()).toBe(5);
+      catalogue.dispose();
+    } finally {
+      load.mockRestore();
+    }
   });
 
   it("retains coincident trees as a counted cluster even at maximum map zoom", async () => {

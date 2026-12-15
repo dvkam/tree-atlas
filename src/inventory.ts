@@ -3,7 +3,7 @@ import { readVerifiedAsset } from "./verified-asset.ts";
 import Supercluster from "supercluster";
 import type { PointFeature } from "supercluster";
 import { contains, releaseSchema } from "./domain.ts";
-import type { Dataset, Tree } from "./domain.ts";
+import type { Bounds, Dataset, Tree } from "./domain.ts";
 import { normalizeText } from "./normalize-text.ts";
 import { rankSuggestions, suggestionStats } from "./suggest.ts";
 import type { Suggestion } from "./suggest.ts";
@@ -133,68 +133,98 @@ function compactLegacy(trees: Tree[], dataset: Dataset): CompactIndex {
 
 type PointProperties = { row: number };
 type ClusterProperties = Record<string, never>;
+type Filtered = {
+  rows: Uint32Array;
+  clusters: Supercluster<PointProperties, ClusterProperties>;
+  points: number;
+};
+/** Recent filters and their cluster indexes. Returning to a previous search reuses them. */
+export const filterCacheEntries = 3;
+/** Bounds retained cluster points; the newest filter is always kept, whatever its size. */
+export const filterCachePoints = 1_400_000;
 
+type Engine = InventorySession & { invalidateSpatial(): void };
 function engine(
   index: CompactIndex,
   readDetail: (sourceId: string) => Promise<Tree | null>,
   controller: AbortController,
   detach: () => void,
-): InventorySession {
+): Engine {
   const normalized = index.strings.map(normalizeText);
   const ids = index.rows.map((row) => normalizeText(row[0]));
   const stats = suggestionStats(index.strings.length, index.rows);
-  let cachedFilter: string | null = null;
-  let filtered: number[] = [];
-  let clusters: Supercluster<PointProperties, ClusterProperties> | null = null;
+  const cache = new Map<string, Filtered>();
   function open() {
     controller.signal.throwIfAborted();
+  }
+  function filter(term: string, area: Bounds | null): Filtered {
+    const key = JSON.stringify([term, area]);
+    const cached = cache.get(key);
+    if (cached !== undefined) {
+      cache.delete(key);
+      cache.set(key, cached);
+      return cached;
+    }
+    // Test each dictionary string once, then each record by reference.
+    const textMatch = new Uint8Array(index.strings.length);
+    if (term !== "")
+      for (let i = 0; i < normalized.length; i++)
+        if (normalized[i]?.includes(term) === true) textMatch[i] = 1;
+    const matches = (reference: number) => reference >= 0 && textMatch[reference] === 1;
+    const selected: number[] = [];
+    for (let i = 0; i < index.rows.length; i++) {
+      const row = index.rows[i];
+      if (!row) continue;
+      if (
+        area !== null &&
+        (row[1] === null || row[2] === null || !contains(area, [row[1], row[2]]))
+      )
+        continue;
+      if (
+        term !== "" &&
+        !matches(row[4]) &&
+        !matches(row[5]) &&
+        !matches(row[6]) &&
+        !matches(row[3]) &&
+        ids[i]?.includes(term) !== true
+      )
+        continue;
+      selected.push(i);
+    }
+    const rows = Uint32Array.from(selected);
+    const points: PointFeature<PointProperties>[] = [];
+    for (const i of rows) {
+      const row = index.rows[i];
+      if (row && row[1] !== null && row[2] !== null)
+        points.push({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [row[1], row[2]] },
+          properties: { row: i },
+        });
+    }
+    const clusters = new Supercluster<PointProperties, ClusterProperties>({
+      maxZoom: 20,
+      radius: 60,
+    });
+    clusters.load(points);
+    const entry = { rows, clusters, points: points.length };
+    cache.set(key, entry);
+    let retained = 0;
+    for (const item of cache.values()) retained += item.points;
+    for (const [oldest, item] of cache) {
+      if (cache.size <= 1 || (cache.size <= filterCacheEntries && retained <= filterCachePoints))
+        break;
+      cache.delete(oldest);
+      retained -= item.points;
+    }
+    return entry;
   }
   return {
     query(input) {
       open();
       const started = performance.now();
       const query = inventoryQuerySchema.parse(input);
-      const term = normalizeText(query.q);
-      const key = JSON.stringify([term, query.area]);
-      if (key !== cachedFilter) {
-        filtered = [];
-        for (let i = 0; i < index.rows.length; i++) {
-          const row = index.rows[i];
-          if (!row) continue;
-          if (
-            query.area !== null &&
-            (row[1] === null || row[2] === null || !contains(query.area, [row[1], row[2]]))
-          )
-            continue;
-          if (
-            term !== "" &&
-            !ids[i]?.includes(term) &&
-            ![row[3], row[4], row[5], row[6]].some((reference) =>
-              normalized[reference]?.includes(term),
-            )
-          )
-            continue;
-          filtered.push(i);
-        }
-        clusters = new Supercluster<PointProperties, ClusterProperties>({
-          maxZoom: 20,
-          radius: 60,
-        });
-        const points: PointFeature<PointProperties>[] = [];
-        for (const i of filtered) {
-          const row = index.rows[i];
-          if (row && row[1] !== null && row[2] !== null)
-            points.push({
-              type: "Feature",
-              geometry: { type: "Point", coordinates: [row[1], row[2]] },
-              properties: { row: i },
-            });
-        }
-        clusters.load(points);
-        cachedFilter = key;
-      }
-      if (clusters === null) throw new Error("Inventory index unavailable.");
-      const activeClusters = clusters;
+      const { rows: filtered, clusters } = filter(normalizeText(query.q), query.area);
       let zoom = Math.min(20, Math.floor(query.zoom));
       let features = clusters.getClusters(query.viewport, zoom);
       while (features.length > 1000 && zoom > 0) {
@@ -209,7 +239,7 @@ function engine(
         if ("cluster" in feature.properties) {
           const [lon, lat] = feature.geometry.coordinates;
           if (lon === undefined || lat === undefined) throw new Error("Invalid cluster position.");
-          const expansion = activeClusters.getClusterExpansionZoom(feature.properties.cluster_id);
+          const expansion = clusters.getClusterExpansionZoom(feature.properties.cluster_id);
           if (expansion > 20) mapAggregated = true;
           return {
             kind: "cluster",
@@ -224,7 +254,7 @@ function engine(
         return { kind: "tree", tree: summary(index, row) };
       });
       const items: Summary[] = [];
-      for (const i of filtered.slice(query.offset, query.offset + query.limit)) {
+      for (const i of filtered.subarray(query.offset, query.offset + query.limit)) {
         const row = index.rows[i];
         if (row) items.push(summary(index, row));
       }
@@ -247,8 +277,10 @@ function engine(
     dispose() {
       controller.abort();
       detach();
-      clusters = null;
-      filtered = [];
+      cache.clear();
+    },
+    invalidateSpatial() {
+      cache.clear();
     },
   };
 }
@@ -395,7 +427,7 @@ export async function loadInventory(
         pending.delete(shard);
       }
     };
-    let active = engine(index, readDetail, controller, detach);
+    const active = engine(index, readDetail, controller, detach);
     if (!split) return active;
     const spatialReady = (async () => {
       const asset = descriptor.geometry;
@@ -460,7 +492,8 @@ export async function loadInventory(
         row[2] = lat === undefined || Number.isNaN(lat) ? null : lat;
       }
       geometryReady = true;
-      active = engine(index, readDetail, controller, detach);
+      // Text and identifier normalisation are unchanged; only filters that saw no positions go.
+      active.invalidateSpatial();
     })();
     // Keep failures observable through the session promise without an unhandled rejection.
     void spatialReady.catch(() => undefined);

@@ -15,6 +15,8 @@ export const inventoryRequestSchema = z.discriminatedUnion("kind", [
   z.object({ id: requestId, kind: z.literal("query"), query: inventoryQuerySchema }),
   z.object({ id: requestId, kind: z.literal("suggest"), text: z.string().max(500) }),
   z.object({ id: requestId, kind: z.literal("detail"), sourceId: z.string() }),
+  // Withdraws the request with this id. A request that already started still finishes.
+  z.object({ id: requestId, kind: z.literal("cancel") }),
 ]);
 export type InventoryRequest = z.infer<typeof inventoryRequestSchema>;
 const summarySchema = treeSchema

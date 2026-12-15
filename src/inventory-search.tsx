@@ -55,19 +55,19 @@ export function InventorySearch({
   const expanded = open && term.length >= 2;
   useEffect(() => {
     if (client === null || !expanded) return;
-    let active = true;
+    const controller = new AbortController();
     const timer = window.setTimeout(() => {
-      void client.suggest(term).then(
+      client.suggest(term, controller.signal).then(
         (values) => {
-          if (active) setMatches({ term, values });
+          if (!controller.signal.aborted) setMatches({ term, values });
         },
         () => {
-          if (active) setMatches({ term, values: [] });
+          if (!controller.signal.aborted) setMatches({ term, values: [] });
         },
       );
     }, 200);
     return () => {
-      active = false;
+      controller.abort();
       window.clearTimeout(timer);
     };
   }, [client, term, expanded]);

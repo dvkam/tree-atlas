@@ -5,9 +5,9 @@ import { inventoryResponseSchema } from "./inventory-protocol.ts";
 import type { InventoryRequest, InventoryResponse } from "./inventory-protocol.ts";
 
 export interface InventoryClient {
-  query(query: InventoryQuery): Promise<InventoryResult>;
-  suggest(text: string): Promise<Suggestion[]>;
-  detail(sourceId: string): Promise<Tree | null>;
+  query(query: InventoryQuery, signal?: AbortSignal): Promise<InventoryResult>;
+  suggest(text: string, signal?: AbortSignal): Promise<Suggestion[]>;
+  detail(sourceId: string, signal?: AbortSignal): Promise<Tree | null>;
   dispose(): void;
   subscribeSpatial(listener: (error: string | null) => void): () => void;
 }
@@ -63,15 +63,34 @@ export async function createInventorySession(
     if (response.kind === "error") waiter.reject(new Error(response.message));
     else waiter.resolve(response);
   });
-  function call(request: InventoryRequest): Promise<InventoryResponse> {
+  /** An aborted request is withdrawn from the worker queue if it has not started yet. */
+  function call(request: InventoryRequest, cancel?: AbortSignal): Promise<InventoryResponse> {
     if (disposed)
       return Promise.reject(new DOMException("Inventory session disposed", "AbortError"));
+    if (cancel?.aborted === true)
+      return Promise.reject(new DOMException("Inventory request cancelled", "AbortError"));
     return new Promise((resolve, reject) => {
-      pending.set(request.id, { resolve, reject });
+      const withdraw = () => {
+        if (!pending.delete(request.id)) return;
+        reject(new DOMException("Inventory request cancelled", "AbortError"));
+        if (!disposed) worker.postMessage({ id: request.id, kind: "cancel" });
+      };
+      pending.set(request.id, {
+        resolve: (response) => {
+          cancel?.removeEventListener("abort", withdraw);
+          resolve(response);
+        },
+        reject: (reason) => {
+          cancel?.removeEventListener("abort", withdraw);
+          reject(reason);
+        },
+      });
+      cancel?.addEventListener("abort", withdraw, { once: true });
       try {
         worker.postMessage(request);
       } catch (error) {
         pending.delete(request.id);
+        cancel?.removeEventListener("abort", withdraw);
         reject(error);
       }
     });
@@ -87,18 +106,18 @@ export async function createInventorySession(
           spatialListeners.delete(listener);
         };
       },
-      async query(query) {
-        const response = await call({ id: nextId++, kind: "query", query });
+      async query(query, cancel) {
+        const response = await call({ id: nextId++, kind: "query", query }, cancel);
         if (response.kind !== "result") throw new Error("Unexpected inventory result.");
         return response.result;
       },
-      async suggest(text) {
-        const response = await call({ id: nextId++, kind: "suggest", text });
+      async suggest(text, cancel) {
+        const response = await call({ id: nextId++, kind: "suggest", text }, cancel);
         if (response.kind !== "suggestions") throw new Error("Unexpected suggestions result.");
         return response.values;
       },
-      async detail(sourceId) {
-        const response = await call({ id: nextId++, kind: "detail", sourceId });
+      async detail(sourceId, cancel) {
+        const response = await call({ id: nextId++, kind: "detail", sourceId }, cancel);
         if (response.kind !== "record") throw new Error("Unexpected detail result.");
         return response.tree;
       },
