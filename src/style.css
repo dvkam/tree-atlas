@@ -279,12 +279,17 @@ h1 em {
   opacity: 1;
 }
 .search-row button {
+  display: grid;
+  place-items: center;
   background: var(--color-action);
   border-color: var(--color-action);
   color: var(--color-on-action);
   min-width: 48px;
-  font-size: var(--text-title);
   padding: 6px;
+}
+.icon {
+  display: block;
+  flex-shrink: 0;
 }
 .small {
   font-size: var(--text-caption);
@@ -342,14 +347,13 @@ h1 em {
   font-weight: 400;
 }
 .location-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   margin-top: 10px;
   background: transparent;
   border: 0;
   padding-left: 0;
-}
-.location-button span {
-  font-size: var(--text-title);
-  margin-right: 5px;
 }
 .status {
   padding: 8px 0;
@@ -435,6 +439,9 @@ h1 em {
 .tree-list button[aria-pressed="true"] {
   background: var(--color-surface-selected);
 }
+.tree-list button > .icon {
+  color: var(--color-text-secondary);
+}
 .tree-list button > span:nth-child(2) {
   min-width: 0;
   flex: 1;
@@ -460,7 +467,6 @@ h1 em {
   width: 27px;
   color: #4f7a3c;
   background: #eef2e7;
-  font-size: var(--text-title);
   flex-shrink: 0;
 }
 .tree-detail {
@@ -479,7 +485,8 @@ h1 em {
   color: var(--color-text-label);
 }
 .detail-heading button {
-  font-size: var(--text-display);
+  display: grid;
+  place-items: center;
   padding: 0;
   min-height: 32px;
   min-width: 32px;

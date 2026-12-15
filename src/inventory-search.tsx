@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { maxQueryLength } from "./navigation.ts";
 import { normalizeText } from "./normalize-text.ts";
+import { SearchIcon } from "./icons.tsx";
 import type { Dataset } from "./domain.ts";
 import type { InventoryClient } from "./inventory-client.ts";
 import type { Suggestion, SuggestionField } from "./suggest.ts";
@@ -237,7 +238,7 @@ export function InventorySearch({
             }}
           />
           <button type="submit" aria-label="Search">
-            ↗
+            <SearchIcon />
           </button>
         </div>
         {expanded && (

@@ -1,4 +1,5 @@
 import { InventorySearch } from "./inventory-search.tsx";
+import { ChevronIcon, CloseIcon, LeafIcon, LocateIcon } from "./icons.tsx";
 import { activation, pressFromPointer, revealFromTrigger } from "./trigger-motion.ts";
 import type { Activation } from "./trigger-motion.ts";
 import { progressiveMapKey, useProgressiveMap } from "./use-progressive-map.ts";
@@ -626,7 +627,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
             onCity={changeCity}
           />
           <button className="location-button" onClick={locate}>
-            <span aria-hidden="true">⌖</span> Near me
+            <LocateIcon /> Near me
           </button>
           {locationText !== "" && (
             <p className="small status" aria-live="polite">
@@ -904,7 +905,7 @@ function TreeList({
               }
             >
               <span className="list-leaf" aria-hidden="true">
-                ⌁
+                <LeafIcon />
               </span>
               <span>
                 <strong>{treeTitle(tree)}</strong>
@@ -914,7 +915,7 @@ function TreeList({
                   {tree.tag !== null ? ` · Tag ${tree.tag}` : ""}
                 </small>
               </span>
-              <span aria-hidden="true">↗</span>
+              <ChevronIcon />
             </button>
           </li>
         ))}
@@ -989,7 +990,7 @@ function TreeDetails({
       <div className="detail-heading">
         <span className="eyebrow">INVENTORY RECORD</span>
         <button onClick={closeDetails} aria-label="Close tree details">
-          ×
+          <CloseIcon />
         </button>
       </div>
       <h2 id={`detail-${selection}`} tabIndex={-1}>
