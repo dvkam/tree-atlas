@@ -281,10 +281,15 @@ function engine(
         if (lon === undefined || lat === undefined) throw new Error("Invalid cluster position.");
         const id = feature.properties.cluster_id;
         const expansion = clusters.getClusterExpansionZoom(id);
-        const members = expansion > maxMapZoom;
-        const parts = members && zoom === maxMapZoom ? splitOverlapping(leaves(id)) : [];
+        // Supercluster keeps these records together at every map zoom; the closest-zoom partition
+        // (one badge width) decides whether they still render apart there.
+        const unseparated = expansion > maxMapZoom;
+        const parts = unseparated ? splitOverlapping(leaves(id)) : [];
+        // Listing is for records that render as one badge at the closest zoom, or the fallback when
+        // the marker budget prevents splitting there. Otherwise the badge zooms in.
+        const members = unseparated && (parts.length <= 1 || zoom === maxMapZoom);
         // At the closest zoom, show records that do not overlap as dots; group only those that do.
-        if (parts.length > 1 && parts.length - 1 <= budget) {
+        if (zoom === maxMapZoom && parts.length > 1 && parts.length - 1 <= budget) {
           budget -= parts.length - 1;
           for (const part of parts) {
             const first = part.rows[0];

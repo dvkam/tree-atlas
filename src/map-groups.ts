@@ -21,6 +21,22 @@ function pixels(lon: number, lat: number, zoom: number): [number, number] {
  */
 export function splitOverlapping(points: readonly LocatedRow[], zoom = maxMapZoom): MapPart[] {
   const located = points.map((point) => ({ point, at: pixels(point.lon, point.lat, zoom) }));
+  // Coincident or tightly packed records: one part without pairwise comparisons.
+  let [minX, minY, maxX, maxY] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const { at } of located) {
+    minX = Math.min(minX, at[0]);
+    minY = Math.min(minY, at[1]);
+    maxX = Math.max(maxX, at[0]);
+    maxY = Math.max(maxY, at[1]);
+  }
+  if (located.length > 0 && Math.hypot(maxX - minX, maxY - minY) <= separationPixels)
+    return [
+      {
+        rows: points.map((point) => point.row).sort((a, b) => a - b),
+        lon: points.reduce((sum, point) => sum + point.lon, 0) / points.length,
+        lat: points.reduce((sum, point) => sum + point.lat, 0) / points.length,
+      },
+    ];
   located.sort((a, b) => a.at[0] - b.at[0] || a.point.row - b.point.row);
   const parent = located.map((_, i) => i);
   const root = (i: number): number => {

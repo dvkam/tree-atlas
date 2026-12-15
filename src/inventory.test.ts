@@ -323,6 +323,36 @@ describe("full inventory published catalogue", () => {
     catalogue.dispose();
   });
 
+  it("zooms into a badge whose records separate at the closest zoom, keeping every record", async () => {
+    // About 55 px apart at zoom 19: inside the 70 px cluster radius, beyond the 44 px badge width.
+    const rows: IndexRow[] = [
+      ["west", 16, 48.2, -1, 1, 2, 3, 0],
+      ["east", 16.000147, 48.2, -1, 1, 2, 3, 0],
+    ];
+    const fixture = serve({ ...index, rows });
+    const catalogue = await loadInventory(base, fixture.dataset);
+    const viewport: [number, number, number, number] = [15.999, 48.199, 16.001, 48.201];
+    const outer = catalogue.query({ ...query, viewport, zoom: maxMapZoom - 1 });
+    expect(outer.markers).toHaveLength(1);
+    expect(outer.markers[0]).toMatchObject({
+      kind: "cluster",
+      count: 2,
+      members: false,
+      zoom: maxMapZoom,
+    });
+    const closest = catalogue.query({ ...query, viewport, zoom: maxMapZoom });
+    expect(
+      closest.markers
+        .map((item) => (item.kind === "tree" ? item.tree.sourceId : "group"))
+        .toSorted(),
+    ).toEqual(["east", "west"]);
+    for (const result of [outer, closest])
+      expect(
+        result.markers.reduce((sum, item) => sum + (item.kind === "cluster" ? item.count : 1), 0),
+      ).toBe(2);
+    catalogue.dispose();
+  });
+
   it("returns no markers but the complete list when the view shows no part of the world", async () => {
     const fixture = serve();
     const catalogue = await loadInventory(base, fixture.dataset);
