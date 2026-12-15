@@ -125,7 +125,7 @@ export function App() {
         </a>
       </header>
       {manifest.isPending && (
-        <Notice title="Opening the atlas" tone="info" text="Loading the published catalogue…" />
+        <Notice title="Opening the atlas" tone="info" text="Loading the list of inventories…" />
       )}
       {manifest.isError && (
         <Notice
@@ -188,7 +188,7 @@ function Explorer({ manifest }: { manifest: Manifest }) {
       <Notice
         title="Opening the saved release"
         tone="info"
-        text="Loading the snapshot retained by this link…"
+        text="Loading the records as they were when this link was made…"
       />
     );
   // A saved release named under another inventory, e.g. a record link with a misspelt city.
@@ -530,7 +530,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
         if (place === undefined) {
           setLocationMessage({
             key: requestedFrom,
-            text: "You are outside the available inventory extents. Choose a location to explore its records.",
+            text: "You are outside the available inventory extents. Choose an inventory above to explore its records.",
           });
           return;
         }
@@ -552,7 +552,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
         navigate(next);
         setLocationMessage({
           key: JSON.stringify(viewParams(next)),
-          text: "Showing published records around your location. An absent record does not mean there is no tree.",
+          text: "Showing published records around your location.",
         });
       },
       () => {
@@ -719,7 +719,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
                 <Notice
                   title="Record not found in this release"
                   tone="recovery"
-                  text="The selected identifier does not belong to this published snapshot."
+                  text="This version of the records has no record with the ID in the link."
                   actions={[clearSelection]}
                 />
               )}
@@ -762,7 +762,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
               </div>
               <p className="small result-scope">
                 {activeGroup !== null
-                  ? "Grouped on the map: no closer zoom separates them"
+                  ? "Too close together for the map to separate"
                   : view.area === null
                     ? "Across this published inventory"
                     : "Inside your selected map area"}
@@ -986,6 +986,10 @@ function TreeList({
   );
 }
 
+function known(value: Tree["height"]): string | null {
+  return value.kind === "unknown" ? null : measurementLabel(value);
+}
+
 /** Programmatic focus after a pointer click is not :focus-visible; mark the map so its ring shows. */
 function returnFocus(target: HTMLElement | null) {
   if (target === null) return;
@@ -1010,6 +1014,27 @@ function TreeDetails({
 }) {
   const selection = treeKey(tree);
   const section = useRef<HTMLElement>(null);
+  // Only recorded values get a row; the rest are named once on one line.
+  const facts: [string, string | null][] = [
+    ["Height", known(tree.height)],
+    ["Crown diameter", known(tree.crown)],
+    ["Trunk circumference", known(tree.circumference)],
+    [
+      "Planted",
+      tree.plantingYear === null
+        ? null
+        : `${tree.plantingYear}${tree.plantingEstimated ? " (estimated)" : ""}`,
+    ],
+    ["Age", tree.age],
+    ["Observed", tree.observedAt],
+    [
+      "Status",
+      tree.status === "unknown" && tree.sourceStatus === undefined ? null : statusLabel(tree),
+    ],
+    ["Tag", tree.tag],
+  ];
+  const recorded = facts.filter((fact): fact is [string, string] => fact[1] !== null);
+  const missing = facts.filter(([, value]) => value === null).map(([label]) => label.toLowerCase());
   const returnTo = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const heading = document.getElementById(`detail-${selection}`);
@@ -1040,7 +1065,7 @@ function TreeDetails({
   return (
     <section ref={section} className="tree-detail" aria-label="Selected tree details">
       <div className="detail-heading">
-        <span className="eyebrow">INVENTORY RECORD</span>
+        <span className="eyebrow">Tree record</span>
         <button onClick={closeDetails} aria-label="Close tree details">
           <CloseIcon />
         </button>
@@ -1059,43 +1084,19 @@ function TreeDetails({
         </div>
       )}
       {treeLatin(tree) !== null && <p className="latin">{treeLatin(tree)}</p>}
-      <dl>
-        <div>
-          <dt>Height</dt>
-          <dd>{measurementLabel(tree.height)}</dd>
-        </div>
-        <div>
-          <dt>Crown diameter</dt>
-          <dd>{measurementLabel(tree.crown)}</dd>
-        </div>
-        <div>
-          <dt>Trunk circumference</dt>
-          <dd>{measurementLabel(tree.circumference)}</dd>
-        </div>
-        <div>
-          <dt>Planted</dt>
-          <dd>
-            {tree.plantingYear ?? "Not recorded"}
-            {tree.plantingEstimated ? " (estimated)" : ""}
-          </dd>
-        </div>
-        <div>
-          <dt>Age</dt>
-          <dd>{tree.age ?? "Not recorded"}</dd>
-        </div>
-        <div>
-          <dt>Observation</dt>
-          <dd>{tree.observedAt ?? "Not recorded"}</dd>
-        </div>
-        <div>
-          <dt>Status</dt>
-          <dd>{statusLabel(tree)}</dd>
-        </div>
-        <div>
-          <dt>Tag</dt>
-          <dd>{tree.tag ?? "Not recorded"}</dd>
-        </div>
-      </dl>
+      {recorded.length > 0 && (
+        <dl>
+          {recorded.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {missing.length > 0 && (
+        <p className="small not-recorded">Not recorded: {missing.join(", ")}.</p>
+      )}
       <p className="small">
         {tree.location ?? dataset.city} ·{" "}
         {tree.position === null
@@ -1105,9 +1106,8 @@ function TreeDetails({
       <p className="small">
         Source ID {tree.sourceId} ·{" "}
         {tree.idScope === "stable"
-          ? "Provider-stable identifier"
-          : "Identifier scoped to this release"}
-        . This link retains the source release.
+          ? "the publisher keeps this ID"
+          : "this ID holds for this version of the records only"}
       </p>
     </section>
   );
