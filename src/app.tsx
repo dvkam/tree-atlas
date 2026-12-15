@@ -72,7 +72,7 @@ function Notice({
   ];
   return (
     <div className="notice" data-tone={tone}>
-      <h2>{title}</h2>
+      <h2 tabIndex={-1}>{title}</h2>
       <p>{text}</p>
       {children}
       {buttons.length > 0 && (
@@ -142,7 +142,42 @@ export function App() {
   );
 }
 
+/**
+ * Back and Forward replace what is on screen. When the focused control went with it, focus the
+ * heading of what replaced it: an open record, a notice about the link, or the results.
+ */
+function useFocusAfterHistory() {
+  useEffect(() => {
+    let frame = 0;
+    function restore() {
+      cancelAnimationFrame(frame);
+      const started = performance.now();
+      const attempt = () => {
+        const active = document.activeElement;
+        const lost = active === null || active === document.body || !active.isConnected;
+        // The restored view renders over a few frames (and loads, after a city change).
+        if (!lost) {
+          if (performance.now() - started < 1000) frame = requestAnimationFrame(attempt);
+          return;
+        }
+        const target = document.querySelector<HTMLElement>(
+          ".tree-detail h2, main .notice h2, #results-heading",
+        );
+        if (target !== null) target.focus();
+        else if (performance.now() - started < 10_000) frame = requestAnimationFrame(attempt);
+      };
+      frame = requestAnimationFrame(attempt);
+    }
+    addEventListener("popstate", restore);
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("popstate", restore);
+    };
+  }, []);
+}
+
 function Explorer({ manifest }: { manifest: Manifest }) {
+  useFocusAfterHistory();
   const [view, navigate, invalid, canonical] = useView();
   const current = manifest.datasets.find((item) => item.id === view.city);
   const archived = view.release !== null && view.release !== current?.release;
