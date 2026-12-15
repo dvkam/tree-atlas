@@ -37,7 +37,7 @@ test("a group that no zoom separates lists exactly its records and keeps the are
   const box = await page.locator(".map").boundingBox();
   if (box === null) throw new Error("The map needs a size.");
   const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-  const nearest = await groups.evaluateAll(
+  const order = await groups.evaluateAll(
     (elements, point) =>
       elements
         .map((element, index) => {
@@ -50,18 +50,27 @@ test("a group that no zoom separates lists exactly its records and keeps the are
             ),
           };
         })
-        .toSorted((a, b) => a.distance - b.distance)[0]?.index ?? -1,
+        .toSorted((a, b) => a.distance - b.distance)
+        .map((item) => item.index),
     centre,
   );
-  const badge = groups.nth(nearest);
-  const count = Number((await badge.getAttribute("aria-label"))?.replace(/\D/gu, ""));
-  expect(count).toBeLessThan(areaTotal);
-  await badge.click();
-  await expect(heading(page)).toHaveText(`${count} records at this map spot`);
-  await expect(heading(page)).toBeFocused();
-  const listed = await rows(page).evaluateAll((items) => items.map((item) => item.id));
-  expect(listed).toHaveLength(Math.min(count, 30));
-  for (const id of shared) expect(listed).toContain(`record-${id}`);
+  // Each group lists exactly its own records; one of the groups nearest the centre holds the pair.
+  let count = 0;
+  for (const index of order) {
+    const badge = groups.nth(index);
+    count = Number((await badge.getAttribute("aria-label"))?.replace(/\D/gu, ""));
+    expect(count).toBeLessThan(areaTotal);
+    await badge.click();
+    await expect(heading(page)).toHaveText(`${count} records at this map spot`);
+    await expect(heading(page)).toBeFocused();
+    const listed = await rows(page).evaluateAll((items) => items.map((item) => item.id));
+    expect(listed).toHaveLength(Math.min(count, 30));
+    if (shared.every((id) => listed.includes(`record-${id}`))) break;
+    count = 0;
+    await page.getByRole("button", { name: "Show all results" }).click();
+    await expect(heading(page)).toHaveText(`${areaTotal} records`);
+  }
+  expect(count).toBeGreaterThanOrEqual(shared.length);
   expect(new URL(page.url()).searchParams.get("area")).toBe(area);
   if (count <= 30)
     await expect(page.getByRole("navigation", { name: "Results pages" })).toHaveCount(0);

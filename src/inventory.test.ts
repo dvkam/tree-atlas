@@ -283,14 +283,14 @@ describe("full inventory published catalogue", () => {
 
   it("shows records that do not overlap at the closest zoom as dots and groups only the rest", async () => {
     const rows: IndexRow[] = [
-      ["s1", 16.40007, 48.2, -1, 1, 2, 3, 0],
-      ["c1", 16.4, 48.2, -1, 1, 2, 3, 0],
-      ["c2", 16.4, 48.2, -1, 1, 2, 3, 0],
-      ["s2", 16.40014, 48.2, -1, 1, 2, 3, 0],
+      ["s1", 16.00014, 48.2, -1, 1, 2, 3, 0],
+      ["c1", 16, 48.2, -1, 1, 2, 3, 0],
+      ["c2", 16, 48.2, -1, 1, 2, 3, 0],
+      ["s2", 15.99986, 48.2, -1, 1, 2, 3, 0],
     ];
     const fixture = serve({ ...index, rows });
     const catalogue = await loadInventory(base, fixture.dataset);
-    const viewport: [number, number, number, number] = [16.399, 48.199, 16.401, 48.201];
+    const viewport: [number, number, number, number] = [15.999, 48.199, 16.001, 48.201];
     const view = catalogue.query({ ...query, viewport, zoom: maxMapZoom });
     expect(
       view.markers
@@ -310,11 +310,11 @@ describe("full inventory published catalogue", () => {
       group: { id: group.id, part: group.part ?? null },
     });
     expect(listed.items.map((item) => item.sourceId)).toEqual(["c1", "c2"]);
-    // One zoom level out the four records are one badge; listing it gives all four.
+    // One zoom level out the four records are one badge that zooming separates.
     const outer = catalogue.query({ ...query, viewport, zoom: maxMapZoom - 1 });
     const whole = outer.markers[0];
     if (whole?.kind !== "cluster") throw new Error("Expected one badge");
-    expect(whole).toMatchObject({ count: 4, members: true, part: null });
+    expect(whole).toMatchObject({ count: 4, members: false, part: null, zoom: maxMapZoom });
     expect(
       catalogue
         .query({ ...query, group: { id: whole.id, part: null } })

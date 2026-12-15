@@ -1,7 +1,7 @@
 import { maxMapZoom } from "./index-format.ts";
 
-/** A badge is 44 px wide; records closer than half of it would hide under the badge. */
-export const separationPixels = 22;
+/** A badge is 44 px wide. Records closer than that share one badge, so badges never overlap. */
+export const separationPixels = 44;
 export type LocatedRow = { row: number; lon: number; lat: number };
 export type MapPart = { rows: number[]; lon: number; lat: number };
 
