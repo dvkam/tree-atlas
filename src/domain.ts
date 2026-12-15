@@ -13,15 +13,38 @@ export const boundsSchema = z
 export type Position = z.infer<typeof positionSchema>;
 export type Bounds = z.infer<typeof boundsSchema>;
 
+export const observedAtSchema = z
+  .string()
+  .regex(
+    /^\d{4}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?)?$/u,
+    "Invalid observedAt format",
+  )
+  .refine((value) => {
+    const parts = value.split("-").map(Number);
+    const year = parts[0] ?? 0;
+    if (year < 1000 || year > 2200) return false;
+    if (parts.length < 3) return true;
+    const month = parts[1] ?? 0;
+    const day = parts[2] ?? 0;
+    const check = new Date(Date.UTC(year, month - 1, day));
+    return (
+      check.getUTCFullYear() === year &&
+      check.getUTCMonth() === month - 1 &&
+      check.getUTCDate() === day
+    );
+  }, "Implausible or invalid observedAt date");
+
 export const measurementSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("unknown") }),
   z.object({ kind: z.literal("value"), value: z.number().positive(), unit: z.enum(["m", "cm"]) }),
-  z.object({
-    kind: z.literal("range"),
-    min: z.number().nonnegative(),
-    max: z.number().positive(),
-    unit: z.enum(["m", "cm"]),
-  }),
+  z
+    .object({
+      kind: z.literal("range"),
+      min: z.number().nonnegative(),
+      max: z.number().positive(),
+      unit: z.enum(["m", "cm"]),
+    })
+    .refine(({ min, max }) => min <= max, "Measurement range min must not exceed max"),
   z.object({ kind: z.literal("over"), value: z.number().positive(), unit: z.enum(["m", "cm"]) }),
 ]);
 export type Measurement = z.infer<typeof measurementSchema>;
