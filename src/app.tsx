@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { MapRegion } from "./map-region.tsx";
 import { useQuery } from "@tanstack/react-query";
 import { loadDataset, loadManifest } from "./catalog.ts";
-import { measurementLabel, treeKey } from "./domain.ts";
+import { measurementLabel, statusLabel, treeKey } from "./domain.ts";
 import { inventoryAt } from "./local-inventory.ts";
 import type { Bounds, Dataset, Manifest, Tree } from "./domain.ts";
 import { createInventorySession } from "./inventory-client.ts";
@@ -1009,7 +1009,7 @@ function TreeDetails({
         </div>
         <div>
           <dt>Status</dt>
-          <dd>{tree.status === "unknown" ? "Not recorded" : tree.status}</dd>
+          <dd>{statusLabel(tree)}</dd>
         </div>
         <div>
           <dt>Tag</dt>
