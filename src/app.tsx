@@ -13,7 +13,7 @@ import type { Bounds, Dataset, Manifest, Tree } from "./domain.ts";
 import { createInventorySession } from "./inventory-client.ts";
 import type { InventoryClient } from "./inventory-client.ts";
 import type { InventoryQuery, MapGroup, Summary } from "./index-format.ts";
-import { treeDataset, useView } from "./navigation.ts";
+import { treeDataset, useView, viewParams } from "./navigation.ts";
 import type { InvalidLink, Navigate, ViewState } from "./navigation.ts";
 
 const dataBase = new URL("data/", document.baseURI).href;
@@ -353,7 +353,9 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
       selectedId !== null &&
       (session.client !== null || preview.client?.detail(selectedId) != null),
   });
-  const [locationMessage, setLocationMessage] = useState("");
+  const [locationMessage, setLocationMessage] = useState<{ key: string; text: string } | null>(
+    null,
+  );
   /** Moves focus to the results heading once the list that replaced the activator renders. */
   function focusResults() {
     requestAnimationFrame(() => document.getElementById("results-heading")?.focus());
@@ -396,25 +398,43 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
       canopy: view.canopy,
     });
   }
+  // A location answer applies only to the view it was requested from (issue #9).
+  const viewKey = JSON.stringify(viewParams(view));
+  const latestView = useRef(viewKey);
+  const locating = useRef(0);
+  useEffect(() => {
+    latestView.current = viewKey;
+  });
+  useEffect(
+    () => () => {
+      locating.current++;
+    },
+    [],
+  );
   function locate() {
+    const token = ++locating.current;
+    const requestedFrom = viewKey;
     if (!("geolocation" in navigator)) {
-      setLocationMessage("Your browser does not provide location access.");
+      setLocationMessage({ key: viewKey, text: "Your browser does not provide location access." });
       return;
     }
-    setLocationMessage("Finding your location…");
+    const stillWanted = () => token === locating.current && latestView.current === requestedFrom;
+    setLocationMessage({ key: viewKey, text: "Finding your location…" });
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
+        if (!stillWanted()) return;
         const position: [number, number] = [coords.longitude, coords.latitude];
         const place = inventoryAt(manifest.datasets, position);
         if (place === undefined) {
-          setLocationMessage(
-            "You are outside the available inventory extents. Choose a location to explore its records.",
-          );
+          setLocationMessage({
+            key: requestedFrom,
+            text: "You are outside the available inventory extents. Choose a location to explore its records.",
+          });
           return;
         }
         const latSpan = 0.0045;
         const lonSpan = latSpan / Math.cos((coords.latitude * Math.PI) / 180);
-        navigate({
+        const next: ViewState = {
           city: place.id,
           release: place.release,
           q: "",
@@ -426,18 +446,24 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
           ],
           tree: null,
           canopy: view.canopy,
+        };
+        navigate(next);
+        setLocationMessage({
+          key: JSON.stringify(viewParams(next)),
+          text: "Showing published records around your location. An absent record does not mean there is no tree.",
         });
-        setLocationMessage(
-          "Showing published records around your location. An absent record does not mean there is no tree.",
-        );
       },
-      () =>
-        setLocationMessage(
-          "Location was unavailable. You can explore the atlas without sharing it.",
-        ),
+      () => {
+        if (stillWanted())
+          setLocationMessage({
+            key: requestedFrom,
+            text: "Location was unavailable. You can explore the atlas without sharing it.",
+          });
+      },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
     );
   }
+  const locationText = locationMessage?.key === viewKey ? locationMessage.text : "";
   return (
     <main className="atlas" onPointerDownCapture={pressFromPointer}>
       <aside className="sidebar" aria-label="Search and tree records">
@@ -515,9 +541,9 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
           <button className="location-button" onClick={locate}>
             <span aria-hidden="true">⌖</span> Near me
           </button>
-          {locationMessage !== "" && (
+          {locationText !== "" && (
             <p className="small status" aria-live="polite">
-              {locationMessage}
+              {locationText}
             </p>
           )}
         </div>
