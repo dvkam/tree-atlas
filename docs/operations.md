@@ -10,6 +10,14 @@ Check each new release's `report.json`, `dataset.json` and `provenance.json`. Co
 
 Run `pnpm check`, then `pnpm build`, then `pnpm test:e2e`. Browser journeys use the production preview, so rebuild after source changes before running them. Inspect the map, a known source record and a search outside the initial viewport. Browser tests use Chromium and block external map tiles. They do not test the availability of OpenStreetMap or Copernicus.
 
+### Character sets
+
+Downloaders hash the response bytes as received, then decode them with `scripts/http-body.ts`. The decoder uses the charset in the `Content-Type` header or XML prolog, or an explicit per-source override. Without either it uses UTF-8. Invalid bytes, ISO-8859-1 bodies with bytes 0x80–0x9F, and single-byte labels on valid multi-byte UTF-8 stop the download. Do not read a response with `Response.text()` or `Buffer.toString()`: both replace bad bytes with U+FFFD before the checksum. Confirm a new override with accented sample bytes and note it beside the source definition. Rotterdam uses windows-1252. Turin declares ISO-8859-1 but sends UTF-8.
+
+### Re-normalise stored sources
+
+The 34 expansion downloaders store a normalised `atlas` object beside the raw publisher properties. A prepare-time adapter in `src/import-status.ts` can re-derive fields from the stored properties, so a mapping fix does not need a new download. Bordeaux status uses this path. Register each adapter's source in `scripts/source-settings.ts` with a new `normalization` revision. Preparation records the settings in the release `provenance.json` and in the release identity. `node --max-old-space-size=8192 scripts/prepare.ts --reuse-unchanged` then rebuilds only sources whose evidence or settings changed. Every other release stays byte-identical. Opening views (`view`) and distant-position notes (`outlierDistanceKm`) use the same settings.
+
 ## Failed preparation
 
 Preparation writes immutable assets one source at a time. It replaces the manifest only after every source succeeds. A failure may leave unreferenced release files. The previous manifest remains active. Fix the input or failure and rerun preparation. Identical files are accepted; changed bytes at an existing immutable path cause an error.
@@ -34,7 +42,7 @@ Review [north and east source findings](expansion-north.md) and each [source API
 
 The country picker exposes only entries in the final manifest. Compare its 44 entries and aggregate count with the prepared reports before deployment. Check text search while geometry is delayed, then exact area filtering after geometry loads.
 
-For a publication that only adds sources, `node --max-old-space-size=8192 scripts/prepare.ts --reuse-unchanged` can retain existing releases. Reuse requires identical source evidence, matching immutable metadata and a valid raw checksum. London is rebuilt unless it already uses the separate text-column encoding. Omit the flag when changing normalization for existing sources.
+For a publication that adds or refreshes some sources, `node --max-old-space-size=8192 scripts/prepare.ts --reuse-unchanged` retains the other releases. Reuse requires identical source evidence and preparation settings, matching immutable metadata and a valid raw checksum. All raw files must therefore be present. London is rebuilt unless it already uses the separate text-column encoding. When normalisation changes for an existing source, bump its revision in `scripts/source-settings.ts` rather than dropping the flag. A full rebuild would also re-encode older version 2 releases as new releases.
 
 The build checks the size of public assets against a 995 MB data budget, leaving room for application code below the GitHub Pages 1 GB site limit. Keep published snapshots. Move data hosting before exceeding that budget.
-The 27 October expansion uses 893.0 MB of public assets. A future full refresh will need a storage review before publication; the size check does not remove old releases to make room.
+The 27 October expansion used 893.0 MB of public assets. The 15 December corrections (Rotterdam, Bordeaux, Geneva, Belfast) add four releases and one provenance file; see [verification](verification.md) for the current total. A future full refresh will need a storage review before publication; the size check does not remove old releases to make room.

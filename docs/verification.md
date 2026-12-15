@@ -1,5 +1,16 @@
 # Verification
 
+## Data corrections — 15 December 2026
+
+Four new releases replace defective ones; the old releases stay published for saved links. The catalogue now holds **7,613,318 source records**, 7,613,045 with coordinates and 273 without.
+
+- **Rotterdam** `rotterdam-6a039527b63a309c`: downloaded again and decoded as windows-1252. 199,295 records (publisher: 578 removed, 315 added since 26 October). Zero records contain U+FFFD, down from 42,455. Search for `platanus × hispanica` returns 12,654 records.
+- **Bordeaux** `bordeaux-e67ded524023a45c`: same 84,718 IDs and positions. Status 78,666 existing, 4,930 removed (stumps), 1,122 unknown (900 dead, 28 planned, 194 living with a disappearance date), each with the publisher value in `sourceStatus`.
+- **Geneva** `geneva-663e5b8b85115d98`: only records 392600 and 390745 change. Their observation dates (years 0202 and 0224) become unknown with a note.
+- **Belfast** `belfast-50cd2dbb7797f8b5`: opens on the council district (53,618 of 56,521 records inside). The 28 rows about 500 km away keep their position, with notes.
+
+Checks: TypeScript, Oxlint and Oxfmt passed. **252 Vitest tests passed** across 22 files. A new catalogue scan finds no U+FFFD, mojibake or implausible observation date in any current release. The production build passed; public assets occupy 953.4 MB of the 995 MB budget. Releases of the other 40 inventories are byte-identical.
+
 ## Expanded release — 27 October 2026
 
 The expanded selection contains **44 inventories and 7,613,581 source records**. Of these, 7,613,308 have usable coordinates; 273 remain searchable without a map position. Five registered candidates remain blocked; Nottingham remains separately documented and unpublished. Source-specific checks cover the acquired interface, not every physical tree.
