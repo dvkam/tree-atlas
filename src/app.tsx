@@ -267,6 +267,7 @@ function useInventory(dataset: Dataset) {
   };
 }
 
+type Opener = { source: Activation; reveal: boolean };
 type ExplorerProps = {
   manifest: Manifest;
   dataset: Dataset;
@@ -403,15 +404,21 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
       focusResults();
     },
   };
-  const opener = useRef<{ id: string; source: Activation } | null>(null);
-  const takeOpener = useCallback((id: string): Activation | null => {
+  const opener = useRef<{ id: string; source: Activation; reveal: boolean } | null>(null);
+  const takeOpener = useCallback((id: string): Opener | null => {
     const selected = opener.current;
     opener.current = null;
-    return selected?.id === id ? selected.source : null;
+    return selected?.id === id ? selected : null;
   }, []);
   function openRecord(tree: Summary, source: Activation) {
     const id = summaryKey(tree);
-    opener.current = { id, source };
+    if (id === view.tree) {
+      // Already open: show it again without navigation or motion.
+      document.getElementById(`detail-${id}`)?.focus();
+      return;
+    }
+    // Only a pointer opening a closed panel animates; switching records stays immediate.
+    opener.current = { id, source, reveal: source.pointer && view.tree === null };
     update({ tree: id });
   }
   function changeCity(next: Dataset) {
@@ -901,7 +908,7 @@ function TreeDetails({
   dataset,
   close,
 }: {
-  takeOpener: (id: string) => Activation | null;
+  takeOpener: (id: string) => Opener | null;
   tree: Tree;
   dataset: Dataset;
   close: () => void;
@@ -913,10 +920,10 @@ function TreeDetails({
     const heading = document.getElementById(`detail-${selection}`);
     heading?.focus({ preventScroll: true });
     heading?.scrollIntoView({ block: "nearest", behavior: "instant" });
-    const source = takeOpener(selection);
-    if (section.current && source) {
-      returnTo.current = source.element;
-      revealFromTrigger(section.current, source);
+    const opened = takeOpener(selection);
+    if (section.current && opened) {
+      returnTo.current = opened.source.element;
+      if (opened.reveal) revealFromTrigger(section.current, opened.source);
     }
   }, [takeOpener, selection]);
   function closeDetails() {

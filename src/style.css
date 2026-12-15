@@ -877,35 +877,17 @@ h1 em {
 .tree-tooltip > span {
   display: block;
 }
-.leaflet-tooltip-left {
-  --reveal-x: 100%;
-  --reveal-y: 50%;
-}
-.leaflet-tooltip-right {
-  --reveal-x: 0%;
-  --reveal-y: 50%;
-}
-.leaflet-tooltip-top {
-  --reveal-x: 50%;
-  --reveal-y: 100%;
-}
-.leaflet-tooltip-bottom {
-  --reveal-x: 50%;
-  --reveal-y: 0%;
-}
 button {
   transform-origin: var(--press-x, 0px) var(--press-y, 0px);
 }
 .suggestions,
 .trigger-reveal,
-.tree-tooltip > span,
 details[open] > .source-notes-body {
   transform-origin: var(--reveal-x, 0%) var(--reveal-y, 0%);
 }
 @media (prefers-reduced-motion: no-preference) {
   .suggestions,
   .trigger-reveal,
-  .tree-tooltip > span,
   details[open] > .source-notes-body {
     animation: atlas-reveal var(--motion-reveal-duration) var(--motion-reveal-easing);
   }
