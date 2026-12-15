@@ -2,6 +2,7 @@
 
 use crate::normalize::normalize_text;
 use crate::release::{self, DatasetEntry, Loaded, Record};
+use crate::suggest::{LOCATION, SPECIES, TAG};
 use anyhow::{Context, Result, bail, ensure};
 use bytes::Bytes;
 use futures_util::SinkExt;
@@ -11,7 +12,7 @@ use std::time::Instant;
 use tokio_postgres::Client;
 
 pub const SCHEMA_SQL: &str = include_str!("../sql/schema.sql");
-pub const SCHEMA_VERSION: i32 = 3;
+pub const SCHEMA_VERSION: i32 = 5;
 
 #[derive(Debug, Clone, Default)]
 pub struct ImportOptions {
@@ -258,6 +259,11 @@ async fn copy_bytes(
     Ok(())
 }
 
+/// Per dictionary string: record fields that use it and their kinds (bits of src/suggest.ts).
+type Usage = Vec<(u32, u8)>;
+/// Every record's dictionary references, kept to count records per normalised value afterwards.
+type RecordRefs = Vec<[Option<u32>; 4]>;
+
 const CHUNK_BYTES: usize = 1 << 20;
 
 async fn import_release(
@@ -296,28 +302,47 @@ async fn import_release(
     let (sender, mut receiver) = tokio::sync::mpsc::channel::<Bytes>(8);
     let reader_dir = data_dir.to_path_buf();
     let reader_entry = entry.clone();
-    let reader = tokio::task::spawn_blocking(move || -> Result<(Loaded, Vec<u8>)> {
-        let mut buffer = String::with_capacity(CHUNK_BYTES + 4096);
-        let mut narrow = String::new();
-        let mut emit = |record: Record| -> Result<()> {
-            record_row(key, &record, &mut narrow);
-            detail_row(key, &record, &mut buffer)?;
-            if buffer.len() >= CHUNK_BYTES {
-                let chunk = Bytes::from(std::mem::take(&mut buffer));
+    let reader =
+        tokio::task::spawn_blocking(move || -> Result<(Loaded, Vec<u8>, Usage, RecordRefs)> {
+            let mut buffer = String::with_capacity(CHUNK_BYTES + 4096);
+            let mut narrow = String::new();
+            // Per dictionary string: record fields that use it and their kinds (src/suggest.ts).
+            let mut usage: Usage = Vec::new();
+            let mut record_refs: RecordRefs = Vec::new();
+            let mut emit = |record: Record| -> Result<()> {
+                record_refs.push(record.refs);
+                for (reference, kind) in record
+                    .refs
+                    .into_iter()
+                    .zip([TAG, SPECIES, SPECIES, LOCATION])
+                {
+                    if let Some(r) = reference {
+                        let r = r as usize;
+                        if usage.len() <= r {
+                            usage.resize(r + 1, (0, 0));
+                        }
+                        usage[r].0 += 1;
+                        usage[r].1 |= kind;
+                    }
+                }
+                record_row(key, &record, &mut narrow);
+                detail_row(key, &record, &mut buffer)?;
+                if buffer.len() >= CHUNK_BYTES {
+                    let chunk = Bytes::from(std::mem::take(&mut buffer));
+                    sender
+                        .blocking_send(chunk)
+                        .map_err(|_| anyhow::anyhow!("COPY stream closed"))?;
+                }
+                Ok(())
+            };
+            let loaded = release::stream_release(&reader_dir, &reader_entry, &mut emit)?;
+            if !buffer.is_empty() {
                 sender
-                    .blocking_send(chunk)
+                    .blocking_send(Bytes::from(buffer))
                     .map_err(|_| anyhow::anyhow!("COPY stream closed"))?;
             }
-            Ok(())
-        };
-        let loaded = release::stream_release(&reader_dir, &reader_entry, &mut emit)?;
-        if !buffer.is_empty() {
-            sender
-                .blocking_send(Bytes::from(buffer))
-                .map_err(|_| anyhow::anyhow!("COPY stream closed"))?;
-        }
-        Ok((loaded, narrow.into_bytes()))
-    });
+            Ok((loaded, narrow.into_bytes(), usage, record_refs))
+        });
 
     let sink = tx
         .copy_in(&format!(
@@ -338,7 +363,7 @@ async fn import_release(
         // The database error explains the failure better than the reader's closed channel.
         return Err(error.into());
     }
-    let (loaded, narrow) = loaded?;
+    let (loaded, narrow, usage, record_refs) = loaded?;
     sink.finish().await?;
     copy_bytes(
         &tx,
@@ -359,17 +384,47 @@ async fn import_release(
         );
     }
 
+    // Records per normalised value, each record counted once however many of its fields (or
+    // spellings) carry the value.
+    let normalized: Vec<String> = loaded
+        .dictionary
+        .iter()
+        .map(|v| normalize_text(v))
+        .collect();
+    let mut value_of = Vec::with_capacity(normalized.len());
+    let mut ids: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
+    for text in &normalized {
+        let next = ids.len();
+        value_of.push(*ids.entry(text.as_str()).or_insert(next));
+    }
+    let mut value_records = vec![0u32; ids.len()];
+    for refs in &record_refs {
+        let mut seen: [Option<usize>; 4] = [None; 4];
+        for (slot, reference) in refs.iter().enumerate() {
+            let Some(id) = reference.and_then(|r| value_of.get(r as usize).copied()) else {
+                continue;
+            };
+            if !seen[..slot].contains(&Some(id)) {
+                value_records[id] += 1;
+            }
+            seen[slot] = Some(id);
+        }
+    }
+    drop(record_refs);
     let mut buffer = String::new();
     for (ordinal, value) in loaded.dictionary.iter().enumerate() {
         let _ = write!(buffer, "{key}\t{ordinal}\t");
         escape_copy(value, &mut buffer);
         buffer.push('\t');
-        escape_copy(&normalize_text(value), &mut buffer);
-        buffer.push('\n');
+        escape_copy(&normalized[ordinal], &mut buffer);
+        let (uses, fields) = usage.get(ordinal).copied().unwrap_or((0, 0));
+        let records = value_records[value_of[ordinal]];
+        let _ = writeln!(buffer, "\t{uses}\t{fields}\t{records}");
     }
     copy_bytes(
         &tx,
-        "COPY atlas.dictionary (release_key, ordinal, value, normalized) FROM STDIN",
+        "COPY atlas.dictionary (release_key, ordinal, value, normalized, spelling_uses, fields,
+           value_records) FROM STDIN",
         buffer.into_bytes(),
     )
     .await?;

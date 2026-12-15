@@ -15,7 +15,7 @@
 //! queue. Requests that cannot be served in time get 503 with `Retry-After`.
 
 use crate::grid::GridParams;
-use crate::normalize::{like_pattern, normalize_text, utf16_len};
+use crate::normalize::{like_pattern, normalize_text};
 use crate::types::{
     Bounds, ClusterMembersRequest, ClusterMembersResponse, DetailResponse, Marker, QueryRequest,
     QueryResponse, SuggestResponse, UNMATCHABLE,
@@ -110,6 +110,9 @@ pub struct ReleaseData {
     pub dataset_meta: Value,
     pub values: Vec<String>,
     pub normalized: Vec<String>,
+    spelling_uses: Vec<u32>,
+    fields: Vec<u8>,
+    value_records: Vec<u32>,
     id_alphabet: Vec<char>,
     id_max_chars: usize,
 }
@@ -434,14 +437,26 @@ impl AtlasDb {
         let key: i32 = row.get(0);
         let words = session
             .query(
-                "SELECT value, normalized FROM atlas.dictionary WHERE release_key = $1 ORDER BY ordinal",
+                "SELECT value, normalized, spelling_uses, fields, value_records FROM atlas.dictionary
+                 WHERE release_key = $1 ORDER BY ordinal",
                 &[&key],
             )
             .await?;
         let alphabet: String = row.get(5);
         let mut id_alphabet: Vec<char> = alphabet.chars().collect();
         id_alphabet.sort_unstable();
-        let (values, normalized) = words.into_iter().map(|w| (w.get(0), w.get(1))).unzip();
+        let mut values = Vec::with_capacity(words.len());
+        let mut normalized = Vec::with_capacity(words.len());
+        let mut spelling_uses = Vec::with_capacity(words.len());
+        let mut fields = Vec::with_capacity(words.len());
+        let mut value_records = Vec::with_capacity(words.len());
+        for word in words {
+            values.push(word.get(0));
+            normalized.push(word.get(1));
+            spelling_uses.push(u32::try_from(word.get::<_, i32>(2)).unwrap_or(0));
+            fields.push(u8::try_from(word.get::<_, i16>(3)).unwrap_or(0));
+            value_records.push(u32::try_from(word.get::<_, i32>(4)).unwrap_or(0));
+        }
         Ok(ReleaseData {
             key,
             dataset: row.get(1),
@@ -451,6 +466,9 @@ impl AtlasDb {
             dataset_meta: row.get(4),
             values,
             normalized,
+            spelling_uses,
+            fields,
+            value_records,
             id_alphabet,
             id_max_chars: usize::try_from(row.get::<_, i32>(6)).unwrap_or(0),
         })
@@ -755,8 +773,7 @@ impl AtlasDb {
         })
     }
 
-    /// The first eight dictionary values containing the term, in index order (`suggest` in
-    /// src/inventory.ts).
+    /// Ranked suggestions for the term (`rankSuggestions` in src/suggest.ts).
     pub async fn suggest(
         &self,
         dataset: &str,
@@ -766,16 +783,17 @@ impl AtlasDb {
         let started = Instant::now();
         let rel = self.release(dataset, release).await?;
         let term = normalize_text(q);
-        let values = if term.contains(UNMATCHABLE) || utf16_len(&term) < 2 {
+        let values = if term.contains(UNMATCHABLE) {
             Vec::new()
         } else {
-            rel.normalized
-                .iter()
-                .zip(&rel.values)
-                .filter(|(n, _)| n.contains(term.as_str()))
-                .map(|(_, v)| v.clone())
-                .take(8)
-                .collect()
+            crate::suggest::rank(
+                &rel.values,
+                &rel.normalized,
+                &rel.spelling_uses,
+                &rel.fields,
+                &rel.value_records,
+                &term,
+            )
         };
         Ok(SuggestResponse {
             values,

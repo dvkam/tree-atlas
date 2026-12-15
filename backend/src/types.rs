@@ -160,7 +160,7 @@ pub struct SuggestRequest {
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SuggestResponse {
-    pub values: Vec<String>,
+    pub values: Vec<crate::suggest::Suggestion>,
     pub elapsed_ms: f64,
 }
 

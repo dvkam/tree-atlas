@@ -8,4 +8,5 @@ pub mod import;
 pub mod jsjson;
 pub mod normalize;
 pub mod release;
+pub mod suggest;
 pub mod types;

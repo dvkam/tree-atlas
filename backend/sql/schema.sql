@@ -1,4 +1,4 @@
--- Tree Atlas PostgreSQL schema (version 3), for PostgreSQL 19.
+-- Tree Atlas PostgreSQL schema (version 5), for PostgreSQL 19.
 --
 -- PostgreSQL holds immutable copies of the published static releases. One release is one
 -- partition of atlas.records, so a release can be retired by dropping its partition through
@@ -17,13 +17,13 @@ CREATE TABLE IF NOT EXISTS atlas.schema_version (
 
 DO $$
 BEGIN
-  IF EXISTS (SELECT 1 FROM atlas.schema_version WHERE version <> 3) THEN
-    RAISE EXCEPTION 'atlas schema version % is not 3; create a new database and re-import',
-      (SELECT min(version) FROM atlas.schema_version WHERE version <> 3);
+  IF EXISTS (SELECT 1 FROM atlas.schema_version WHERE version <> 5) THEN
+    RAISE EXCEPTION 'atlas schema version % is not 5; create a new database and re-import',
+      (SELECT min(version) FROM atlas.schema_version WHERE version <> 5);
   END IF;
 END $$;
 
-INSERT INTO atlas.schema_version (version) VALUES (3) ON CONFLICT DO NOTHING;
+INSERT INTO atlas.schema_version (version) VALUES (5) ON CONFLICT DO NOTHING;
 
 -- The published catalogue pointer, written only after every requested release validated.
 CREATE TABLE IF NOT EXISTS atlas.catalogue (
@@ -106,6 +106,13 @@ CREATE TABLE IF NOT EXISTS atlas.dictionary (
   ordinal integer NOT NULL CHECK (ordinal >= 0),
   value text NOT NULL,
   normalized text NOT NULL,
+  -- Suggestion statistics, as suggestionStats in src/suggest.ts. spelling_uses: record fields
+  -- that use this exact string (picks the spelling shown); fields: which kinds use it (1 tag,
+  -- 2 species, 4 location); value_records: records containing the string's normalised value in
+  -- any field, each record counted once (ranks the value; equal for all its spellings).
+  spelling_uses integer NOT NULL CHECK (spelling_uses >= 0),
+  fields smallint NOT NULL CHECK (fields BETWEEN 0 AND 7),
+  value_records integer NOT NULL CHECK (value_records >= 0),
   PRIMARY KEY (release_key, ordinal)
 );
 
