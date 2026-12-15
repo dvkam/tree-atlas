@@ -1096,13 +1096,14 @@ button.primary {
   }
 }
 /* Page-level notices (catalogue, link recovery) sit in a readable column. */
-body > #root > .notice,
+.page-notice,
 .recovery {
   margin: var(--space-6) auto;
   padding-inline: max(var(--space-5), env(safe-area-inset-left));
   max-width: 40rem;
 }
-body > #root > .notice {
+.page-notice .notice {
+  margin: 0;
   padding: var(--space-5);
 }
 .recovery .notice {

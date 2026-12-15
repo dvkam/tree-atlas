@@ -125,17 +125,21 @@ export function App() {
         </a>
       </header>
       {manifest.isPending && (
-        <Notice title="Opening the atlas" tone="info" text="Loading the list of inventories…" />
+        <main className="page-notice">
+          <Notice title="Opening the atlas" tone="info" text="Loading the list of inventories…" />
+        </main>
       )}
       {manifest.isError && (
-        <Notice
-          title="The catalogue could not load"
-          tone="error"
-          text={manifest.error.message}
-          retry={() => {
-            void manifest.refetch();
-          }}
-        />
+        <main className="page-notice">
+          <Notice
+            title="The catalogue could not load"
+            tone="error"
+            text={manifest.error.message}
+            retry={() => {
+              void manifest.refetch();
+            }}
+          />
+        </main>
       )}
       {manifest.data !== undefined && <Explorer manifest={manifest.data} />}
     </>
@@ -144,7 +148,8 @@ export function App() {
 
 /**
  * Back and Forward replace what is on screen. When the focused control went with it, focus the
- * heading of what replaced it: an open record, a notice about the link, or the results.
+ * heading of what replaced it: an open record, a notice about the link, or the results. Every
+ * notice, including a page-level one about a saved link, lives inside the page's `main`.
  */
 function useFocusAfterHistory() {
   useEffect(() => {
@@ -198,33 +203,39 @@ function Explorer({ manifest }: { manifest: Manifest }) {
     return <CityRecovery manifest={manifest} view={view} name={invalid.city} navigate={navigate} />;
   if (current === undefined)
     return (
-      <Notice
-        title="This inventory is unavailable"
-        tone="error"
-        text="Choose another location from the atlas home page."
-      />
+      <main className="page-notice">
+        <Notice
+          title="This inventory is unavailable"
+          tone="error"
+          text="Choose another location from the atlas home page."
+        />
+      </main>
     );
   if (invalid.release !== undefined)
     return (
-      <Notice
-        title="This saved release link is malformed"
-        tone="recovery"
-        text={`“${invalid.release}” is not a release identifier. We have not substituted newer records.`}
-        actions={[
-          {
-            label: "Open the current release",
-            handleAction: () => navigate({ ...view, release: current.release, tree: null }),
-          },
-        ]}
-      />
+      <main className="page-notice">
+        <Notice
+          title="This saved release link is malformed"
+          tone="recovery"
+          text={`“${invalid.release}” is not a release identifier. We have not substituted newer records.`}
+          actions={[
+            {
+              label: "Open the current release",
+              handleAction: () => navigate({ ...view, release: current.release, tree: null }),
+            },
+          ]}
+        />
+      </main>
     );
   if (archived && archive.isPending)
     return (
-      <Notice
-        title="Opening the saved release"
-        tone="info"
-        text="Loading the records as they were when this link was made…"
-      />
+      <main className="page-notice">
+        <Notice
+          title="Opening the saved release"
+          tone="info"
+          text="Loading the records as they were when this link was made…"
+        />
+      </main>
     );
   // A saved release named under another inventory, e.g. a record link with a misspelt city.
   const releaseOwner =
@@ -233,34 +244,36 @@ function Explorer({ manifest }: { manifest: Manifest }) {
       : manifest.datasets.find((item) => item.id === releaseDataset(view.release ?? ""));
   if (archived && archive.isError)
     return (
-      <Notice
-        title="This saved release is unavailable"
-        tone="recovery"
-        text={`${archive.error.message} We have not substituted newer records.`}
-        actions={[
-          ...(releaseOwner === undefined || releaseOwner.id === current.id
-            ? []
-            : [
-                {
-                  label: `Open it in ${releaseOwner.city}`,
-                  handleAction: () =>
-                    navigate({
-                      ...view,
-                      city: releaseOwner.id,
-                      area: null,
-                      tree:
-                        view.tree !== null && treeDataset(view.tree) === releaseOwner.id
-                          ? view.tree
-                          : null,
-                    }),
-                },
-              ]),
-          {
-            label: "Open the current release",
-            handleAction: () => navigate({ ...view, release: current.release, tree: null }),
-          },
-        ]}
-      />
+      <main className="page-notice">
+        <Notice
+          title="This saved release is unavailable"
+          tone="recovery"
+          text={`${archive.error.message} We have not substituted newer records.`}
+          actions={[
+            ...(releaseOwner === undefined || releaseOwner.id === current.id
+              ? []
+              : [
+                  {
+                    label: `Open it in ${releaseOwner.city}`,
+                    handleAction: () =>
+                      navigate({
+                        ...view,
+                        city: releaseOwner.id,
+                        area: null,
+                        tree:
+                          view.tree !== null && treeDataset(view.tree) === releaseOwner.id
+                            ? view.tree
+                            : null,
+                      }),
+                  },
+                ]),
+            {
+              label: "Open the current release",
+              handleAction: () => navigate({ ...view, release: current.release, tree: null }),
+            },
+          ]}
+        />
+      </main>
     );
   const dataset = archived && archive.data !== undefined ? archive.data : current;
   return (
