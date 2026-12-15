@@ -57,7 +57,7 @@ Independent reviews used the available model in separate review roles. They are 
 
 ## Final production comparison
 
-Three fresh browser contexts used the same Vienna → Geneva → London → Vienna sequence as the [previous report](cold-profile.md). The production bundle ran at 390 × 844, with 4× page CPU slowdown, 100 ms request delay and 500,000 bytes per second per response. Workers were not CPU-throttled. External map imagery was blocked. Preparation, tests and Git data processing had finished before these runs.
+Three fresh browser contexts used the same Vienna → Geneva → London → Vienna sequence as the [previous report](history/cold-profile.md). The production bundle ran at 390 × 844, with 4× page CPU slowdown, 100 ms request delay and 500,000 bytes per second per response. Workers were not CPU-throttled. External map imagery was blocked. Preparation, tests and Git data processing had finished before these runs.
 
 | London milestone       | Previous median | New median |     New range |
 | ---------------------- | --------------: | ---------: | ------------: |

@@ -1,5 +1,7 @@
 # Cold map profile
 
+> Historical record, 26–27 October 2026 (revision `63a438d`; Vienna, Geneva and London). The map no longer waits for the complete index; current client measurements are in [search performance](../search-performance.md).
+
 The complete search index blocks the first inventory map. Reduce that dependency before tuning React renders.
 
 ## Baseline

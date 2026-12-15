@@ -1,5 +1,7 @@
 # Mobile and six-inventory architecture
 
+> Historical record, 26 October 2026 (six-inventory release). The current design is in [architecture](../architecture.md).
+
 ## Work phases
 
 - Ground: complete. Acquisition publishes immutable descriptors, full search indexes and lazy detail shards. The UI terminates its worker on each inventory change. A new worker verifies, parses and indexes the selected inventory; only result pages and map clusters reach React.
