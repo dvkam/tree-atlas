@@ -39,7 +39,7 @@ const audited = [
   ["utrecht", 162653, 162653],
   ["cologne", 108071, 108071],
   ["antwerp", 135017, 135017],
-  ["rotterdam", 199558, 199558],
+  ["rotterdam", 199295, 199295],
   ["brussels", 4789, 4789],
   ["frankfurt", 163569, 163566],
   ["basel", 32435, 32435],
