@@ -59,7 +59,7 @@ function Notice({
   actions = noActions,
   children,
 }: {
-  title: string;
+  title: ReactNode;
   text: string;
   tone: "info" | "recovery" | "error";
   retry?: () => void;
@@ -801,7 +801,12 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
                   : view.area === null
                     ? "Across this published inventory"
                     : "Inside your selected map area"}
-                {view.q !== "" ? ` · “${view.q}”` : ""}
+                {view.q !== "" && (
+                  <>
+                    {" "}
+                    · “<bdi>{view.q}</bdi>”
+                  </>
+                )}
               </p>
               {activeGroup !== null && (
                 <button
@@ -826,11 +831,15 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
               ) : findings.data?.total === 0 ? (
                 <Notice
                   title={
-                    view.q !== ""
-                      ? `No records match “${view.q}”`
-                      : activeGroup === null && view.area !== null
-                        ? "No records in this area"
-                        : "No records"
+                    view.q !== "" ? (
+                      <>
+                        No records match “<bdi>{view.q}</bdi>”
+                      </>
+                    ) : activeGroup === null && view.area !== null ? (
+                      "No records in this area"
+                    ) : (
+                      "No records"
+                    )
                   }
                   tone="info"
                   text={`${

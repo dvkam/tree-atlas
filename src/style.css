@@ -128,6 +128,12 @@ summary:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
+/* Headings that receive focus after an action show the same ring as controls. */
+[tabindex="-1"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-s);
+}
 a {
   color: inherit;
   text-underline-offset: 3px;
@@ -535,7 +541,7 @@ h1 em {
   cursor: pointer;
   margin-top: var(--space-2);
   min-height: 44px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-action);
 }
 .source-footer summary::-webkit-details-marker {
