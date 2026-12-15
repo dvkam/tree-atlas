@@ -212,3 +212,42 @@ test("after a search on a 1440 × 900 desktop the first result row is in view", 
   // Counts that change use tabular figures.
   await expect(page.locator("#results-heading")).toHaveCSS("font-variant-numeric", "tabular-nums");
 });
+
+// The attribution is a licence obligation: the map key must never cover it, even with the longer
+// Copernicus credit wrapping on a narrow phone. Canopy tiles are stubbed, never fetched.
+const blankTile = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4/v37fwAJ5APz1ZxW8QAAAABJRU5ErkJggg==",
+  "base64",
+);
+for (const size of [
+  { width: 360, height: 740 },
+  { width: 390, height: 844 },
+  { width: 1440, height: 900 },
+])
+  test(`with canopy on, the map key leaves the attribution readable at ${size.width} px`, async ({
+    page,
+  }) => {
+    await page.route("https://mapserver.dataspace.copernicus.eu/**", (route) =>
+      route.fulfill({ status: 200, contentType: "image/png", body: blankTile }),
+    );
+    await page.setViewportSize(size);
+    await page.goto("/?city=porto&canopy=1");
+    await expect(page.getByRole("heading", { name: "71,634 records" })).toBeVisible();
+    const attribution = page.locator(".leaflet-control-attribution");
+    await expect(attribution).toContainText("Copernicus");
+    const key = page.locator(".map-key");
+    await expect(key.getByRole("checkbox")).toBeChecked();
+    const [a, k, map] = await Promise.all([
+      attribution.boundingBox(),
+      key.boundingBox(),
+      page.locator(".map").boundingBox(),
+    ]);
+    if (a === null || k === null || map === null)
+      throw new Error("Map, key and attribution need boxes.");
+    const overlap =
+      a.x < k.x + k.width && k.x < a.x + a.width && a.y < k.y + k.height && k.y < a.y + a.height;
+    expect(overlap).toBe(false);
+    // Both stay inside the map.
+    expect(a.y + a.height).toBeLessThanOrEqual(map.y + map.height + 0.5);
+    expect(k.y).toBeGreaterThanOrEqual(map.y);
+  });

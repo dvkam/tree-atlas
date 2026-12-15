@@ -119,8 +119,22 @@ export function TreeMap({
     basemap.addTo(map);
     const observer = new ResizeObserver(() => map.invalidateSize());
     observer.observe(host.current);
+    // The attribution is a licence obligation; it wraps on narrow maps (Copernicus credit), so the
+    // key and the messages above it are placed from its measured height, never over it.
+    const panel = host.current.parentElement;
+    const credit = map.attributionControl.getContainer();
+    const placement = new ResizeObserver(() => {
+      const height = credit?.getBoundingClientRect().height ?? 0;
+      const key = panel?.querySelector(".map-key")?.getBoundingClientRect().height ?? 0;
+      panel?.style.setProperty("--attribution-height", `${Math.ceil(height)}px`);
+      panel?.style.setProperty("--map-key-height", `${Math.ceil(key)}px`);
+    });
+    if (credit !== undefined) placement.observe(credit);
+    const keyElement = panel?.querySelector(".map-key");
+    if (keyElement) placement.observe(keyElement);
     return () => {
       observer.disconnect();
+      placement.disconnect();
       // Remove paths before their canvas renderer, so their final redraw is cancelled by map.remove().
       map.eachLayer((layer) => {
         if (layer instanceof L.Path) map.removeLayer(layer);

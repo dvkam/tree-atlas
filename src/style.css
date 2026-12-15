@@ -609,9 +609,17 @@ h1 em {
 .area-button span {
   padding-left: 10px;
 }
+/*
+ * The key sits above the map attribution, a licence obligation that wraps on narrow maps; map.tsx
+ * measures both into --attribution-height and --map-key-height. Messages sit above the key.
+ */
+.map-panel {
+  --map-key-bottom: calc(var(--attribution-height, 18px) + var(--space-2));
+  --map-message-bottom: calc(var(--map-key-bottom) + var(--map-key-height, 44px) + var(--space-2));
+}
 .map-key {
   position: absolute;
-  bottom: 27px;
+  bottom: var(--map-key-bottom);
   left: 20px;
   display: flex;
   flex-wrap: wrap;
@@ -797,9 +805,6 @@ h1 em {
     min-height: 290px;
     border-bottom: 1px solid var(--color-border);
   }
-  .map-key {
-    bottom: 25px;
-  }
   .area-button {
     top: 14px;
   }
@@ -900,7 +905,7 @@ h1 em {
 }
 .map-message {
   position: absolute;
-  bottom: 73px;
+  bottom: var(--map-message-bottom);
   left: 20px;
   right: 20px;
   z-index: var(--layer-map-hint);
@@ -935,7 +940,7 @@ h1 em {
 
 .map-loading {
   position: absolute;
-  bottom: 73px;
+  bottom: var(--map-message-bottom);
   left: 50%;
   translate: -50% 0;
   z-index: var(--layer-map-hint);
@@ -1122,7 +1127,7 @@ button.primary {
   position: absolute;
   left: var(--space-5);
   right: var(--space-5);
-  bottom: 96px;
+  bottom: var(--map-message-bottom);
   margin: 0 auto;
   z-index: var(--layer-map-controls);
   box-shadow: var(--shadow-1);
