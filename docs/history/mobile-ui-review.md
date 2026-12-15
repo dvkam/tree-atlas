@@ -1,6 +1,8 @@
 # Mobile interface review
 
-Reviewed with the Emil design-engineering and Pocock/Pstack architecture skills. The existing visual language is retained. City changes and map navigation are frequent actions, so they do not gain decorative transitions.
+> Historical record, 26 October 2026 (six-inventory release). The location grid it describes was later replaced by a country-grouped selector; current component rules are in [UI components](../ui-components.md).
+
+The existing visual language is retained. City changes and map navigation are frequent actions, so they do not gain decorative transitions.
 
 | Before                                                          | After                                                                                                        | Why                                                                                                       |
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |

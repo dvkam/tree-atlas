@@ -6,7 +6,7 @@ Reviewed 27 October 2026. The acquired snapshot contains 162,653 records. This i
 
 [Official catalogue or publisher](https://open.utrecht.nl/dataset/bomen/24462069-4993-4106-9e69-a52d5e56baac). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Attribution: Gemeente Utrecht.
 
-Current 2026 tree service: park/street trees and trees in wooded planting areas. Layer-qualified IDs preserve every source row.
+Current 2026 tree service: park/street trees and trees in wooded planting areas. Layer-qualified IDs preserve every source row. CC BY-SA 4.0 applies to this current service distribution; older downloads carried different terms. Keep the share-alike terms for adapted records.
 
 ## Interface
 

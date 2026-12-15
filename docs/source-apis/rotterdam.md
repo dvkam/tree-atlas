@@ -1,6 +1,6 @@
 # Rotterdam
 
-Reviewed 27 October 2026. The acquired snapshot contains 199,558 records. This is the published source inventory, not a census of every physical tree.
+Reviewed 27 October 2026; downloaded again on 15 December 2026. The current release `rotterdam-6a039527b63a309c` contains 199,295 records (26 October: 199,558). This is the published source inventory, not a census of every physical tree.
 
 ## Source and terms
 

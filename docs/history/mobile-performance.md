@@ -1,5 +1,7 @@
 # Mobile-like loading and switching measurements
 
+> Historical record, 26–27 October 2026 (six-inventory release, desktop Chromium emulation). Current client measurements are in [search performance](../search-performance.md).
+
 Lossless index compression reduced first-switch readiness by about 24% for Geneva and Porto in this setup. Vienna cold loading was essentially unchanged, and returning to Vienna remained about one second. Every source record remains searchable. The new inventories are measured separately below; they have no previous-version baseline.
 
 This is desktop Chromium emulation, not a physical-phone certification. The benchmark measures the production build with a 390 × 844 touch viewport, four-times slower page CPU, and a local server that delays responses by 100 ms and streams each response at 500,000 bytes/second (4 Mbps). The per-response limit is not a shared cellular bandwidth budget. Worker CPU is not throttled by this page-level CDP setting. The server does not add HTTP compression to JavaScript or CSS; inventory `.bin` assets are already gzip-compressed. Initial application transfer is therefore larger than on a host that compresses scripts, including GitHub Pages.

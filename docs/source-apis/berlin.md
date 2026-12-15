@@ -6,7 +6,7 @@ Reviewed 27 October 2026. The acquired snapshot contains 962,545 records. This i
 
 [Official catalogue or publisher](https://daten.berlin.de/datensaetze/baumbestand-berlin-wfs-48ad3a23). [Datenlizenz Deutschland — Zero 2.0](https://www.govdata.de/dl-de/zero-2-0). Attribution: Senatsverwaltung für Mobilität, Verkehr, Klimaschutz und Umwelt Berlin.
 
-All published street and park WFS tree records. The geographic service can omit inventory records without positions; private and separately managed trees are outside this source.
+All published street and park WFS tree records. The geographic service can omit inventory records without positions; private and separately managed trees are outside this source. The WFS has no per-record status field. Status `existing` for all 962,545 records is inferred from the layer name _Baumbestand_ (current stock), not read from the source.
 
 ## Interface
 

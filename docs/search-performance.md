@@ -45,19 +45,17 @@ Use `scripts/mobile-benchmark.mjs` for the production browser comparison. Keep f
 
 Browser tests run the production preview server. Run `pnpm build` before `pnpm test:e2e`; CI uses this order. The development watcher excludes raw acquisitions and immutable published data. Reload the page after replacing the manifest during local data preparation.
 
-## Review rounds
+## Design decisions
 
-The Pocock standards review found that automatically fetching details for each result page delayed complete text search and could multiply requests during rapid typing. Queries now perform no detail I/O. A browser regression rejects all detail downloads and verifies that repeated text searches still work.
+Fetching details automatically for each result page delayed complete text search and could multiply requests during rapid typing. Queries now perform no detail I/O. A browser regression rejects all detail downloads and verifies that repeated text searches still work.
 
-The separate specification review found that changing the query could briefly restore an early map detail after the exact index had checked it. Detail ownership now stays with the exact index after handoff. Area queries remain disabled until geometry resolves, so panning during the download does not queue obsolete searches. Version 2 releases emit the same readiness event.
+Changing the query could briefly restore an early map detail after the exact index had checked it. Detail ownership now stays with the exact index after handoff. Area queries remain disabled until geometry resolves, so panning during the download does not queue obsolete searches. Version 2 releases emit the same readiness event.
 
-The Pstack comparison favoured the split index over a new backend for this change: it removes the largest dependency from text search without introducing a service. The eventual coordinate transfer and worker memory remain costs. Rebuilding the search engine at geometry handoff also retains temporary buffers; further work should measure peak worker memory on representative phones before changing that path.
-
-Independent reviews used the available model in separate review roles. They are not claims of review by other model providers.
+The split index was chosen over a new backend for this change: it removes the largest dependency from text search without introducing a service. The eventual coordinate transfer and worker memory remain costs. Rebuilding the search engine at geometry handoff also retains temporary buffers; further work should measure peak worker memory on representative phones before changing that path.
 
 ## Final production comparison
 
-Three fresh browser contexts used the same Vienna → Geneva → London → Vienna sequence as the [previous report](cold-profile.md). The production bundle ran at 390 × 844, with 4× page CPU slowdown, 100 ms request delay and 500,000 bytes per second per response. Workers were not CPU-throttled. External map imagery was blocked. Preparation, tests and Git data processing had finished before these runs.
+Three fresh browser contexts used the same Vienna → Geneva → London → Vienna sequence as the [previous report](history/cold-profile.md). The production bundle ran at 390 × 844, with 4× page CPU slowdown, 100 ms request delay and 500,000 bytes per second per response. Workers were not CPU-throttled. External map imagery was blocked. Preparation, tests and Git data processing had finished before these runs.
 
 | London milestone       | Previous median | New median |     New range |
 | ---------------------- | --------------: | ---------: | ------------: |

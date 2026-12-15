@@ -1,4 +1,4 @@
-# warsaw
+# Warsaw — not published
 
 Reviewed 27 October 2026. Status: not published.
 
@@ -6,7 +6,7 @@ Reviewed 27 October 2026. Status: not published.
 
 The official page distinguishes Baza Zieleni field inventory from canopy mapping. The linked map failed to connect during this review. No complete licensed individual-tree export was verified. A WMS map alone does not meet the search and details contract.
 
-Do not infer a licence from public access. Add this location only after the missing source contract is verified. See [north expansion review](../expansion-north.md).
+Do not infer a licence from public access. Add this location only after the missing source contract is verified. The [source register](index.md#not-published) lists every withheld location. Issue #14 tracks the access and licence checks.
 
 ## Tested alternatives
 

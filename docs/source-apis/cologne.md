@@ -22,6 +22,8 @@ Example: Tilia; location text not supplied.
 
 Coordinates are stored as WGS84 longitude then latitude. Source IDs are release-scoped. Keep links tied to the published release. The acquisition retains unlocated records; they remain searchable and have no invented map point.
 
+Tree tags repeat, so the downloader fetches one complete response and assigns release row IDs. The downloader projects the UTM zone 32 coordinates to WGS84; a test pins the conversion to a known point.
+
 ## Refresh and checks
 
 Run `node scripts/download-expansion-north.mjs cologne --refresh`, then prepare and validate the catalogue. Review upstream terms and schema before publication. [Source conformance tests](../../tests/import-north.test.ts) cover fixed factual examples; they cannot prove that the upstream inventory is complete.

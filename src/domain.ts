@@ -16,12 +16,14 @@ export type Bounds = z.infer<typeof boundsSchema>;
 export const measurementSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("unknown") }),
   z.object({ kind: z.literal("value"), value: z.number().positive(), unit: z.enum(["m", "cm"]) }),
-  z.object({
-    kind: z.literal("range"),
-    min: z.number().nonnegative(),
-    max: z.number().positive(),
-    unit: z.enum(["m", "cm"]),
-  }),
+  z
+    .object({
+      kind: z.literal("range"),
+      min: z.number().nonnegative(),
+      max: z.number().positive(),
+      unit: z.enum(["m", "cm"]),
+    })
+    .refine(({ min, max }) => min <= max, "A range's minimum must not exceed its maximum"),
   z.object({ kind: z.literal("over"), value: z.number().positive(), unit: z.enum(["m", "cm"]) }),
 ]);
 export type Measurement = z.infer<typeof measurementSchema>;

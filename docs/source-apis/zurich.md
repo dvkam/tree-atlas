@@ -2,7 +2,7 @@
 
 ## Interfaces and coverage
 
-The [official catalogue](https://data.stadt-zuerich.ch/dataset/geo_baumkataster) describes the tree register. It includes municipal street trees, fruit trees and selected park or other managed trees. Some records lie on private land or outside the municipal boundary. Park coverage is expanding. It is not a census of all trees in Zürich.
+Reviewed 26 October 2026. The [official catalogue](https://data.stadt-zuerich.ch/dataset/geo_baumkataster) describes the tree register. It includes municipal street trees, fruit trees and selected park or other managed trees. Some records lie on private land or outside the municipal boundary. Park coverage is expanding. It is not a census of all trees in Zürich.
 
 | Interface | Official endpoint                                                                                 | Use in Tree Atlas             |
 | --------- | ------------------------------------------------------------------------------------------------- | ----------------------------- |
@@ -19,6 +19,7 @@ The downloader uses WFS 1.1.0, type `baumkataster_baumstandorte`, output `applic
 - `baumnamelat` and `baumnamedeu` supply names. `strasse` supplies the street. `pflanzjahr` supplies the planting year.
 - `status` contains categories such as fruit tree, park tree and street tree. It does not establish whether a tree is alive or felled.
 - Crown dimensions are estimated, incomplete and updated irregularly. CAD data can substitute an eight-metre default. Tree Atlas leaves exact crown diameter unknown and preserves an available estimate in a quality note.
+- Street-tree positions vary in accuracy with the survey method; private and park-tree positions can be less precise.
 
 ## Licence and implementation
 

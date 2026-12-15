@@ -6,4 +6,4 @@ The separate [open-data geoportal](https://geoportal-nottmcitycouncil.opendata.a
 
 If reuse is authorized, retain felled and proposed status. `CROWN_SPREAD_RADIUS` is a radius in metres, not a crown diameter. `HEIGHT_N` uses metres. The inspected layer does not expose a DBH field, despite a description that mentions diameter observations.
 
-See the [UK source review](../uk-source-review.md) for the licensing decision. Do not present this source as a working inventory view.
+Reviewed 26 October 2026. No Nottingham records are in the acquisition output or in any release, and the downloaders do not request this layer. Do not present this source as a working inventory view. Issue #14 tracks the permission check; the [source register](index.md#not-published) lists every withheld location.

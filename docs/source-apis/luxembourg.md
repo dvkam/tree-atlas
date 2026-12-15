@@ -1,4 +1,4 @@
-# luxembourg
+# Luxembourg City — not published
 
 Reviewed 27 October 2026. Status: not published.
 
@@ -6,7 +6,7 @@ Reviewed 27 October 2026. Status: not published.
 
 The official map exposes DYNDATA/SCENERY/FeatureServer/0. A sample query returned Latin names and WGS84 points. Service copyright and portal item licenseInfo are empty. The national open-data catalogue returned no matching city tree cadastre. Bulk redistribution permission remains unverified.
 
-Do not infer a licence from public access. Add this location only after the missing source contract is verified. See [north expansion review](../expansion-north.md).
+Do not infer a licence from public access. Add this location only after the missing source contract is verified. The [source register](index.md#not-published) lists every withheld location. Issue #14 tracks the access and licence checks.
 
 ## Tested alternatives
 

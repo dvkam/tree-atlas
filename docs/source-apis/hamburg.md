@@ -2,7 +2,7 @@
 
 ## Interfaces and coverage
 
-The [official FAQ](https://www.hamburg.de/politik-und-verwaltung/behoerden/bukea/themen/hamburgs-gruen/baeume/strassenbaeume-online/strassenbaeume-online-faq-274306) explains the street-tree inventory. The reviewed [Transparenzportal entry](https://suche.transparenz.hamburg.de/dataset/strassenbaumkataster-hamburg34) was dated 8 September 2026.
+Reviewed 26 October 2026. The [official FAQ](https://www.hamburg.de/politik-und-verwaltung/behoerden/bukea/themen/hamburgs-gruen/baeume/strassenbaeume-online/strassenbaeume-online-faq-274306) explains the street-tree inventory and directs downloads to the Transparenzportal. The reviewed [Transparenzportal entry](https://suche.transparenz.hamburg.de/dataset/strassenbaumkataster-hamburg34) was dated 8 September 2026.
 
 | Interface        | Official endpoint                                                                        | Use in Tree Atlas        |
 | ---------------- | ---------------------------------------------------------------------------------------- | ------------------------ |
@@ -12,7 +12,7 @@ The [official FAQ](https://www.hamburg.de/politik-und-verwaltung/behoerden/bukea
 
 The downloader uses WFS 2.0, type `de.hh.up:strassenbaumkataster`, `application/geo+json`, and `EPSG:4326`. It requests 10,000 records per page, using `STARTINDEX` and `SORTBY=baumid`. It checks the count before and after acquisition, rejects duplicate IDs and reconciles the OGC API count.
 
-The snapshot contains **229,876 records**. A single-point MultiPoint becomes a Point. Other geometry forms fail validation. Historic HPA links do not establish a second current layer to append. Coverage is street trees. It does not cover all park, forest or private trees. Updates can lag planting or removal.
+The snapshot contains **229,876 records**; the WFS hit count and the OGC API collection count both report this number. A single-point MultiPoint becomes a Point. Other geometry forms fail validation. Historic HPA links do not establish a second current layer to append. Coverage is street trees. It does not cover all park, forest or private trees. Updates can lag planting or removal.
 
 ## Field rules
 
