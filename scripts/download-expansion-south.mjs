@@ -2,20 +2,12 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile, mkdir, open, rename } from "node:fs/promises";
 import { inflateRawSync } from "node:zlib";
 import proj4 from "proj4";
+import { decodeBody, sha256Bytes } from "./http-body.ts";
 const root = new URL("../data/raw/", import.meta.url),
   out = new URL("../tests/fixtures/south-sources.json", import.meta.url);
-const hash = (b) => createHash("sha256").update(b).digest("hex");
-const selected = new Set(process.argv.slice(2));
-let previous = { sources: [], failures: [] },
+let sources = [],
+  failures = [],
   fixtures = {};
-if (selected.size) {
-  try {
-    previous = JSON.parse(await readFile(new URL("south-provenance.json", root)));
-    fixtures = JSON.parse(await readFile(out));
-  } catch {}
-}
-const sources = previous.sources.filter((x) => !selected.has(x.id)),
-  failures = previous.failures.filter((x) => !selected.has(x.id));
 const cc = "https://creativecommons.org/licenses/by/4.0/",
   odbl = "https://opendatacommons.org/licenses/odbl/1-0/",
   etalab = "https://www.etalab.gouv.fr/licence-ouverte-open-licence/";
@@ -33,7 +25,7 @@ const year = (v) => {
   const n = Number(String(v).slice(0, 4));
   return Number.isInteger(n) && n >= 1000 && n <= 2200 ? n : null;
 };
-function atlas(p, c, index) {
+export function atlas(p, c, index) {
   const value = (k) => text(p[k]);
   const id = value(c.id) ?? value("_featureId");
   if (!id) throw Error(`Missing source ID ${c.city} row ${index}`);
@@ -67,17 +59,31 @@ function atlas(p, c, index) {
   }
   return a;
 }
-async function request(url, requests, binary = false) {
+// Response bytes are hashed as received. Text is decoded strictly with the declared charset or an
+// explicit per-source override; `Buffer.toString("utf8")` would silently insert U+FFFD.
+async function request(url, requests, binary = false, charset) {
   let e;
   for (let n = 0; n < 3; n++) {
     try {
       const r = await fetch(url, { signal: AbortSignal.timeout(180000) });
       if (!r.ok) throw Error(`${r.status} ${url}`);
-      const b = Buffer.from(await r.arrayBuffer());
-      requests.push({ url, retrievedAt: new Date().toISOString(), sha256: hash(b) });
-      return binary ? b : JSON.parse(b.toString("utf8"));
+      const b = new Uint8Array(await r.arrayBuffer());
+      const body = binary
+        ? null
+        : decodeBody(b, {
+            contentType: r.headers.get("content-type"),
+            ...(charset ? { override: charset } : {}),
+          });
+      requests.push({
+        url,
+        retrievedAt: new Date().toISOString(),
+        sha256: sha256Bytes(b),
+        ...(body ? { charset: body.charset } : {}),
+      });
+      return binary ? Buffer.from(b) : JSON.parse(body.text);
     } catch (x) {
       e = x;
+      if (n < 2) await new Promise((resolve) => setTimeout(resolve, 2000 * (n + 1)));
     }
   }
   throw e;
@@ -179,7 +185,7 @@ async function persist() {
   );
   await writeFile(out, JSON.stringify(fixtures, null, 2));
 }
-const ods = [
+export const ods = [
   {
     city: "paris",
     host: "opendata.paris.fr",
@@ -322,7 +328,7 @@ async function arcSource(c) {
     req,
   );
 }
-const arc = [
+export const arc = [
   {
     city: "valencia",
     base: "https://geoportal.valencia.es/server/rest/services/OPENDATA/MedioAmbiente/MapServer/151",
@@ -360,7 +366,7 @@ const arc = [
     notes: ["PAP", "OCUPACAO"],
   },
 ];
-const statics = [
+export const statics = [
   {
     city: "florence",
     id: "ID",
@@ -500,7 +506,9 @@ async function turin() {
   const address =
     base +
     "?service=WFS&version=1.1.0&request=GetFeature&typeName=AlberatePt&srsName=EPSG:4326&outputFormat=application%2Fjson%3B%20subtype%3Dgeojson%3B%20charset%3DISO-8859-1";
-  const raw = await request(address, req);
+  // The service declares ISO-8859-1 for this output format but sends UTF-8 (checked 15 Dec 2026:
+  // valid multi-byte UTF-8 such as "è"); decoding by the header would create mojibake.
+  const raw = await request(address, req, false, "utf-8");
   const hitsDocument = await request(
     base +
       "?service=WFS&version=1.1.0&request=GetFeature&typeName=AlberatePt&resultType=hits&_=" +
@@ -512,7 +520,7 @@ async function turin() {
   if (!Number.isInteger(hitsCount)) throw Error("Turin hits count unavailable");
   const mismatch = hitsCount !== raw.features.length;
   if (mismatch) {
-    const second = await request(address + "&_=" + Date.now(), req);
+    const second = await request(address + "&_=" + Date.now(), req, false, "utf-8");
     const ids = new Set(raw.features.map((f) => f.properties.id_posto_pianta));
     if (
       second.features.length !== raw.features.length ||
@@ -603,7 +611,7 @@ function unzipJson(b) {
     if (!/\.geo?json$/i.test(name) && !name.endsWith(".json")) continue;
     const start = offset + 30 + b.readUInt16LE(offset + 26) + b.readUInt16LE(offset + 28),
       data = b.subarray(start, start + size);
-    return JSON.parse((method === 8 ? inflateRawSync(data) : data).toString("utf8"));
+    return JSON.parse(decodeBody(method === 8 ? inflateRawSync(data) : data).text);
   }
   throw Error("No JSON in archive");
 }
@@ -638,33 +646,47 @@ async function milan() {
     req,
   );
 }
-await mkdir(root, { recursive: true });
-const tasks = [
-  ...ods.map((c) => [c.city, () => odsSource(c)]),
-  ...statics.map((c) => [c.city, () => staticSource(c)]),
-  ...arc.map((c) => [c.city, () => arcSource(c)]),
-  ["barcelona", barcelona],
-  ["lyon", lyon],
-  ["turin", turin],
-  ["madrid", madrid],
-  ["milan", milan],
-];
-for (let i = 0; i < tasks.length; i += 3) {
-  await Promise.all(
-    tasks
-      .slice(i, i + 3)
-      .filter(([id]) => !selected.size || selected.has(id))
-      .map(async ([id, run]) => {
-        try {
-          await run();
-        } catch (e) {
-          failures.push({ id, reason: e.message });
-          console.log("BLOCKED", id, e.message);
-          await persist();
-        }
-      }),
-  );
-}
-await persist();
+if (import.meta.main) await main();
 
-if (failures.length > 0) process.exitCode = 1;
+async function main() {
+  const selected = new Set(process.argv.slice(2));
+  let previous = { sources: [], failures: [] };
+  if (selected.size) {
+    try {
+      previous = JSON.parse(await readFile(new URL("south-provenance.json", root)));
+      fixtures = JSON.parse(await readFile(out));
+    } catch {}
+  }
+  sources = previous.sources.filter((x) => !selected.has(x.id));
+  failures = previous.failures.filter((x) => !selected.has(x.id));
+  await mkdir(root, { recursive: true });
+  const tasks = [
+    ...ods.map((c) => [c.city, () => odsSource(c)]),
+    ...statics.map((c) => [c.city, () => staticSource(c)]),
+    ...arc.map((c) => [c.city, () => arcSource(c)]),
+    ["barcelona", barcelona],
+    ["lyon", lyon],
+    ["turin", turin],
+    ["madrid", madrid],
+    ["milan", milan],
+  ];
+  for (let i = 0; i < tasks.length; i += 3) {
+    await Promise.all(
+      tasks
+        .slice(i, i + 3)
+        .filter(([id]) => !selected.size || selected.has(id))
+        .map(async ([id, run]) => {
+          try {
+            await run();
+          } catch (e) {
+            failures.push({ id, reason: e.message });
+            console.log("BLOCKED", id, e.message);
+            await persist();
+          }
+        }),
+    );
+  }
+  await persist();
+
+  if (failures.length > 0) process.exitCode = 1;
+}

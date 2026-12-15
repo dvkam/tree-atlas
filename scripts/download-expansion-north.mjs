@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile, open, rename } from "node:fs/promises";
 import proj4 from "proj4";
+import { readBody } from "./http-body.ts";
 
 const raw = new URL("../data/raw/", import.meta.url);
-const hash = (value) => createHash("sha256").update(value).digest("hex");
 const text = (value) =>
   value == null || String(value).trim() === "" ? null : String(value).trim();
 const unknown = () => ({ kind: "unknown" });
@@ -31,23 +31,27 @@ const defaults = (id) => ({
   status: "unknown",
 });
 const requests = [];
-async function get(requestUrl, json = true) {
+// Fetches and validates one response. `charset` overrides the declared character set for
+// sources that declare none or the wrong one; the hash always covers the bytes received.
+async function get(requestUrl, json = true, charset) {
   let last;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const response = await fetch(requestUrl, { signal: AbortSignal.timeout(180000) });
       if (!response.ok) throw Error(`${response.status} ${requestUrl}`);
-      const body = await response.text();
-      const result = json ? JSON.parse(body) : body;
+      const body = await readBody(response, charset);
+      const result = json ? JSON.parse(body.text) : body.text;
       if (result.error) throw Error(JSON.stringify(result.error));
       requests.push({
         url: String(requestUrl),
-        sha256: hash(body),
+        sha256: body.sha256,
+        charset: body.charset,
         retrievedAt: new Date().toISOString(),
       });
       return result;
     } catch (error) {
       last = error;
+      if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 2000 * (attempt + 1)));
     }
   }
   throw last;
@@ -57,7 +61,7 @@ function url(base, params) {
   for (const [key, value] of Object.entries(params)) result.searchParams.set(key, String(value));
   return result.href;
 }
-function geometry(feature, projection) {
+export function geometry(feature, projection) {
   let g = feature.geometry;
   if (g?.type === "MultiPoint" && g.coordinates.length === 1)
     g = { type: "Point", coordinates: g.coordinates[0] };
@@ -126,7 +130,7 @@ async function* arc(base, layers) {
     if (JSON.stringify(ids) !== JSON.stringify(finalIds)) throw Error("ArcGIS ID set changed");
   }
 }
-async function* wfs(base, types, sort, format = "application/json") {
+async function* wfs(base, types, sort, format = "application/json", charset) {
   for (const type of types) {
     const common = { service: "WFS", version: "2.0.0", request: "GetFeature", typeNames: type };
     const hits = async () => {
@@ -148,6 +152,8 @@ async function* wfs(base, types, sort, format = "application/json") {
           srsName: "EPSG:4326",
           ...(sort ? { sortBy: sort } : {}),
         }),
+        true,
+        charset,
       );
       if (data.features.length !== Math.min(pageSize, count - offset))
         throw Error(`WFS incomplete page ${type} ${offset}: ${data.features.length}`);
@@ -237,7 +243,7 @@ async function* brussels() {
   }
   yield data.features;
 }
-const definitions = [
+export const definitions = [
   {
     id: "brussels",
     source: brussels,
@@ -262,6 +268,10 @@ const definitions = [
         ["ms:obs_bmn_alg", "ms:obs_bmn_bos", "ms:obs_bmn_depot"],
         "ID",
         "application/json; subtype=geojson",
+        // The GeoJSON declares no charset and is not UTF-8 (checked 15 Dec 2026). Bytes D7, C4,
+        // D6 and C8 are ×, Ä, Ö and È ("POPULUS × CANESCENS", "SPÄTHS ELS"); 91/92 are the
+        // windows-1252 quotes in "PTEROCAYRA STENOPTERA ‘FERN LEAF’", not ISO-8859-1 controls.
+        "windows-1252",
       ),
     url: "https://data.overheid.nl/dataset/6371060d-ebef-480f-939e-a07a678cf0b3",
     licence: "Public Domain Mark 1.0",
@@ -630,6 +640,33 @@ const definitions = [
     }),
   },
 ];
+/** Builds the normalised `atlas` record stored beside the publisher properties. */
+export function normalize(definition, id, properties, point) {
+  const atlas = { ...defaults(id), ...definition.map(properties) };
+  const sourceYear = [
+    "pflanzjahr",
+    "Pflanzjahr",
+    "aanlegjaar",
+    "AANLEGJAAR",
+    "PLANTJAAR",
+    "plantjaar",
+    "planting_year",
+    "annee_plantation",
+  ]
+    .map((field) => properties[field])
+    .find((value) => value !== null && value !== undefined && String(value).trim() !== "");
+  if (sourceYear !== undefined && year(sourceYear) === null)
+    atlas.qualityNotes = [
+      ...(atlas.qualityNotes ?? []),
+      `Source planting year: ${String(sourceYear)}. Outside the supported year range or not a valid year.`,
+    ];
+  if (definition.id === "frankfurt" && point === null)
+    atlas.qualityNotes = [
+      ...(atlas.qualityNotes ?? []),
+      "Source UTM coordinate is invalid: northing must be finite and within 0–10000000 metres. Position withheld; original values and record retained.",
+    ];
+  return atlas;
+}
 const blocked = [
   {
     id: "luxembourg",
@@ -662,138 +699,121 @@ const blocked = [
       "The official page distinguishes Baza Zieleni field inventory from canopy mapping. The linked map failed to connect during this review. No complete licensed individual-tree export was verified. A WMS map alone does not meet the search and details contract.",
   },
 ];
-await mkdir(raw, { recursive: true });
-let sources = [];
-try {
-  sources = JSON.parse(await readFile(new URL("north-provenance.json", raw), "utf8")).sources;
-} catch {}
-let fixtures = {};
-try {
-  fixtures = JSON.parse(
-    await readFile(new URL("../tests/fixtures/expansion-north.json", import.meta.url), "utf8"),
-  );
-} catch {}
-const refresh = process.argv.includes("--refresh");
-const requested = process.argv.slice(2).filter((value) => !value.startsWith("--"));
-for (const definition of definitions) {
-  if (requested.length && !requested.includes(definition.id)) continue;
-  if (sources.some((source) => source.id === definition.id) && !refresh) {
-    console.log(`Retaining acquired ${definition.id}`);
-    continue;
-  }
-  requests.length = 0;
-  const temporary = new URL(`${definition.id}-north-acquiring.json`, raw),
-    handle = await open(temporary, "w"),
-    digest = createHash("sha256");
-  let count = 0,
-    missing = 0,
-    bbox = [180, 90, -180, -90];
-  const ids = new Set(),
-    examples = [];
-  const emit = async (value) => {
-    digest.update(value);
-    await handle.writeFile(value);
-  };
-  try {
-    await emit('{"type":"FeatureCollection","features":[');
-    for await (const page of definition.source()) {
-      const output = [];
-      for (const feature of page) {
-        const id = text(feature.id);
-        if (id === null || ids.has(id)) throw Error(`${definition.id} missing/duplicate ID ${id}`);
-        ids.add(id);
-        if (definition.swapCoordinates && feature.geometry?.type === "Point")
-          feature.geometry.coordinates = [
-            feature.geometry.coordinates[1],
-            feature.geometry.coordinates[0],
-          ];
-        const point = geometry(feature, definition.projection);
-        if (point === null) missing++;
-        else {
-          const [x, y] = point.coordinates;
-          bbox = [
-            Math.min(bbox[0], x),
-            Math.min(bbox[1], y),
-            Math.max(bbox[2], x),
-            Math.max(bbox[3], y),
-          ];
-        }
-        const atlas = { ...defaults(id), ...definition.map(feature.properties) };
-        const sourceYear = [
-          "pflanzjahr",
-          "Pflanzjahr",
-          "aanlegjaar",
-          "AANLEGJAAR",
-          "PLANTJAAR",
-          "plantjaar",
-          "planting_year",
-          "annee_plantation",
-        ]
-          .map((field) => feature.properties[field])
-          .find((value) => value !== null && value !== undefined && String(value).trim() !== "");
-        if (sourceYear !== undefined && year(sourceYear) === null)
-          atlas.qualityNotes = [
-            ...(atlas.qualityNotes ?? []),
-            `Source planting year: ${String(sourceYear)}. Outside the supported year range or not a valid year.`,
-          ];
-        if (definition.id === "frankfurt" && point === null)
-          atlas.qualityNotes = [
-            ...(atlas.qualityNotes ?? []),
-            "Source UTM coordinate is invalid: northing must be finite and within 0–10000000 metres. Position withheld; original values and record retained.",
-          ];
-        const outputFeature = {
-          type: "Feature",
-          geometry: point,
-          properties: { ...feature.properties, atlas },
-        };
-        if (examples.length < 2) examples.push(outputFeature);
-        output.push(JSON.stringify(outputFeature));
-      }
-      await emit((count ? "," : "") + output.join(","));
-      count += page.length;
-      console.log(`${definition.id}: ${count}`);
-    }
-    await emit("]}");
-    await handle.close();
-    const sha256 = digest.digest("hex"),
-      file = `${definition.id}-${sha256.slice(0, 16)}.json`;
-    await rename(temporary, new URL(file, raw));
-    sources = sources.filter((source) => source.id !== definition.id);
-    sources.push({
-      id: definition.id,
-      scope: "full",
-      file,
-      sha256,
-      count,
-      bbox,
-      retrievedAt: new Date().toISOString(),
-      url: definition.url,
-      licence: definition.licence,
-      licenceUrl: definition.licenceUrl,
-      attribution: definition.attribution,
-      coverage: definition.coverage,
-      coordinateReferenceSystem: "EPSG:4326",
-      geometryAudit: { located: count - missing, unlocated: missing },
-      requests: [...requests],
-    });
-    fixtures[definition.id] = examples;
-    await writeFile(
-      new URL("north-provenance.json", raw),
-      JSON.stringify({ schemaVersion: 1, sources, blocked }, null, 2),
-    );
-    await writeFile(
-      new URL("../tests/fixtures/expansion-north.json", import.meta.url),
-      JSON.stringify(fixtures, null, 2),
-    );
-  } catch (error) {
-    process.exitCode = 1;
-    await handle.close().catch(() => {});
-    console.error(`${definition.id}: ${error.message}`);
-    await writeFile(new URL(`${definition.id}-failure.txt`, raw), String(error.stack));
-  }
-}
+if (import.meta.main) await main();
 
-await writeFile(
-  new URL("north-provenance.json", raw),
-  JSON.stringify({ schemaVersion: 1, sources, blocked }, null, 2),
-);
+async function main() {
+  await mkdir(raw, { recursive: true });
+  let sources = [];
+  try {
+    sources = JSON.parse(await readFile(new URL("north-provenance.json", raw), "utf8")).sources;
+  } catch {}
+  let fixtures = {};
+  try {
+    fixtures = JSON.parse(
+      await readFile(new URL("../tests/fixtures/expansion-north.json", import.meta.url), "utf8"),
+    );
+  } catch {}
+  const refresh = process.argv.includes("--refresh");
+  const requested = process.argv.slice(2).filter((value) => !value.startsWith("--"));
+  for (const definition of definitions) {
+    if (requested.length && !requested.includes(definition.id)) continue;
+    if (sources.some((source) => source.id === definition.id) && !refresh) {
+      console.log(`Retaining acquired ${definition.id}`);
+      continue;
+    }
+    requests.length = 0;
+    const temporary = new URL(`${definition.id}-north-acquiring.json`, raw),
+      handle = await open(temporary, "w"),
+      digest = createHash("sha256");
+    let count = 0,
+      missing = 0,
+      bbox = [180, 90, -180, -90];
+    const ids = new Set(),
+      examples = [];
+    const emit = async (value) => {
+      digest.update(value);
+      await handle.writeFile(value);
+    };
+    try {
+      await emit('{"type":"FeatureCollection","features":[');
+      for await (const page of definition.source()) {
+        const output = [];
+        for (const feature of page) {
+          const id = text(feature.id);
+          if (id === null || ids.has(id))
+            throw Error(`${definition.id} missing/duplicate ID ${id}`);
+          ids.add(id);
+          if (definition.swapCoordinates && feature.geometry?.type === "Point")
+            feature.geometry.coordinates = [
+              feature.geometry.coordinates[1],
+              feature.geometry.coordinates[0],
+            ];
+          const point = geometry(feature, definition.projection);
+          if (point === null) missing++;
+          else {
+            const [x, y] = point.coordinates;
+            bbox = [
+              Math.min(bbox[0], x),
+              Math.min(bbox[1], y),
+              Math.max(bbox[2], x),
+              Math.max(bbox[3], y),
+            ];
+          }
+          const atlas = normalize(definition, id, feature.properties, point);
+          const outputFeature = {
+            type: "Feature",
+            geometry: point,
+            properties: { ...feature.properties, atlas },
+          };
+          if (examples.length < 2) examples.push(outputFeature);
+          output.push(JSON.stringify(outputFeature));
+        }
+        await emit((count ? "," : "") + output.join(","));
+        count += page.length;
+        console.log(`${definition.id}: ${count}`);
+      }
+      await emit("]}");
+      await handle.close();
+      const sha256 = digest.digest("hex"),
+        file = `${definition.id}-${sha256.slice(0, 16)}.json`;
+      await rename(temporary, new URL(file, raw));
+      sources = sources.filter((source) => source.id !== definition.id);
+      sources.push({
+        id: definition.id,
+        scope: "full",
+        file,
+        sha256,
+        count,
+        bbox,
+        retrievedAt: new Date().toISOString(),
+        url: definition.url,
+        licence: definition.licence,
+        licenceUrl: definition.licenceUrl,
+        attribution: definition.attribution,
+        coverage: definition.coverage,
+        coordinateReferenceSystem: "EPSG:4326",
+        geometryAudit: { located: count - missing, unlocated: missing },
+        requests: [...requests],
+      });
+      fixtures[definition.id] = examples;
+      await writeFile(
+        new URL("north-provenance.json", raw),
+        JSON.stringify({ schemaVersion: 1, sources, blocked }, null, 2),
+      );
+      await writeFile(
+        new URL("../tests/fixtures/expansion-north.json", import.meta.url),
+        JSON.stringify(fixtures, null, 2),
+      );
+    } catch (error) {
+      process.exitCode = 1;
+      await handle.close().catch(() => {});
+      console.error(`${definition.id}: ${error.message}`);
+      await writeFile(new URL(`${definition.id}-failure.txt`, raw), String(error.stack));
+    }
+  }
+
+  await writeFile(
+    new URL("north-provenance.json", raw),
+    JSON.stringify({ schemaVersion: 1, sources, blocked }, null, 2),
+  );
+}

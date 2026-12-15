@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, rename, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
+import { readBody } from "./http-body.ts";
 
 // Whole-inventory acquisition. No study-window filters are applied.
 // Only a fully validated acquisition replaces the last-good raw manifest.
@@ -13,13 +14,15 @@ async function get(url, mode = "json") {
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(120_000) });
       if (!response.ok) throw new Error(`${response.status}: ${url}`);
-      const body = await response.text();
-      const parsed = mode === "text" ? body : JSON.parse(body);
+      // Hash the bytes received and decode them strictly (see scripts/http-body.ts).
+      const body = await readBody(response);
+      const parsed = mode === "text" ? body.text : JSON.parse(body.text);
       if (parsed?.error) throw new Error(`Source error: ${JSON.stringify(parsed.error)}`);
       requestLog.push({
         url: String(url),
         retrievedAt: new Date().toISOString(),
-        sha256: createHash("sha256").update(body).digest("hex"),
+        sha256: body.sha256,
+        charset: body.charset,
       });
       return parsed;
     } catch (error) {
