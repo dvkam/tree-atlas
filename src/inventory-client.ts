@@ -1,6 +1,7 @@
 import type { Dataset, Tree } from "./domain.ts";
 import type { InventoryQuery, InventoryResult } from "./index-format.ts";
 import type { Suggestion } from "./suggest.ts";
+import type { SearchProfile } from "./search-profile.ts";
 import { inventoryResponseSchema } from "./inventory-protocol.ts";
 import type { InventoryRequest, InventoryResponse } from "./inventory-protocol.ts";
 
@@ -8,6 +9,8 @@ export interface InventoryClient {
   query(query: InventoryQuery, signal?: AbortSignal): Promise<InventoryResult>;
   suggest(text: string, signal?: AbortSignal): Promise<Suggestion[]>;
   detail(sourceId: string, signal?: AbortSignal): Promise<Tree | null>;
+  /** What text search can match in this release; null when the worker did not say. */
+  readonly profile?: SearchProfile | null;
   dispose(): void;
   subscribeSpatial(listener: (error: string | null) => void): () => void;
 }
@@ -99,6 +102,7 @@ export async function createInventorySession(
     const ready = await call({ id: nextId++, kind: "init", base, dataset });
     if (ready.kind !== "ready") throw new Error("Inventory worker did not initialize.");
     return {
+      profile: ready.profile ?? null,
       subscribeSpatial(listener) {
         spatialListeners.add(listener);
         if (spatialStatus !== undefined) listener(spatialStatus.error);

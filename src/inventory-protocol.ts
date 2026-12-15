@@ -57,9 +57,18 @@ const resultSchema = z.object({
   elapsedMs: z.number().nonnegative(),
   spatialReady: z.boolean().optional(),
 });
+const fieldProfileSchema = z.object({
+  records: z.number().int().nonnegative(),
+  example: z.string().max(200).nullable(),
+});
+export const searchProfileSchema = z.object({
+  species: fieldProfileSchema,
+  location: fieldProfileSchema,
+  tag: fieldProfileSchema,
+});
 export const inventoryResponseSchema = z.discriminatedUnion("kind", [
   z.object({ id: requestId, kind: z.literal("spatial"), error: z.string().nullable() }),
-  z.object({ id: requestId, kind: z.literal("ready") }),
+  z.object({ id: requestId, kind: z.literal("ready"), profile: searchProfileSchema.optional() }),
   z.object({ id: requestId, kind: z.literal("result"), result: resultSchema }),
   z.object({
     id: requestId,

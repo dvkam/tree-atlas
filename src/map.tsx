@@ -19,6 +19,7 @@ type Props = {
   updating: boolean;
   selectedTree: Summary | null;
   canopy: boolean;
+  onCanopy: (canopy: boolean) => void;
   area: Bounds | null;
   onSelect: (tree: Summary, source: Activation) => void;
   /** Null bounds: the view shows no part of the world. */
@@ -40,6 +41,7 @@ export function TreeMap({
   updating,
   selectedTree,
   canopy,
+  onCanopy,
   area,
   onSelect,
   onArea,
@@ -117,8 +119,22 @@ export function TreeMap({
     basemap.addTo(map);
     const observer = new ResizeObserver(() => map.invalidateSize());
     observer.observe(host.current);
+    // The attribution is a licence obligation; it wraps on narrow maps (Copernicus credit), so the
+    // key and the messages above it are placed from its measured height, never over it.
+    const panel = host.current.parentElement;
+    const credit = map.attributionControl.getContainer();
+    const placement = new ResizeObserver(() => {
+      const height = credit?.getBoundingClientRect().height ?? 0;
+      const key = panel?.querySelector(".map-key")?.getBoundingClientRect().height ?? 0;
+      panel?.style.setProperty("--attribution-height", `${Math.ceil(height)}px`);
+      panel?.style.setProperty("--map-key-height", `${Math.ceil(key)}px`);
+    });
+    if (credit !== undefined) placement.observe(credit);
+    const keyElement = panel?.querySelector(".map-key");
+    if (keyElement) placement.observe(keyElement);
     return () => {
       observer.disconnect();
+      placement.disconnect();
       // Remove paths before their canvas renderer, so their final redraw is cancelled by map.remove().
       map.eachLayer((layer) => {
         if (layer instanceof L.Path) map.removeLayer(layer);
@@ -169,9 +185,11 @@ export function TreeMap({
     if (map === null) return;
     const layers = visibleLayers.current;
     const next = new Set<string>();
-    const compact = new Intl.NumberFormat("en", {
+    // "843", "4.1K", "46K", "1.1M": four characters at most, so the count fits its 44 px badge.
+    const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+    const compactWhole = new Intl.NumberFormat("en", {
       notation: "compact",
-      maximumFractionDigits: 1,
+      maximumFractionDigits: 0,
     });
     for (const item of markers) {
       // Cluster IDs are local to a filtered index. Include their rendered content and action.
@@ -181,7 +199,9 @@ export function TreeMap({
       if (item.kind === "cluster") {
         const label = document.createElement("span");
         label.className = "cluster-count";
-        label.textContent = compact.format(item.count);
+        label.textContent = (
+          item.count >= 10_000 && item.count < 1_000_000 ? compactWhole : compact
+        ).format(item.count);
         const name = item.members
           ? `${item.count.toLocaleString("en")} records too close to separate; list them`
           : `${item.count.toLocaleString("en")} records; zoom in`;
@@ -317,35 +337,41 @@ export function TreeMap({
       )}
       <div className="map-key">
         <span>
-          <i className="tree-dot" /> Inventory record
+          <i className="tree-dot" /> Tree record
         </span>
         <span>
-          <i className="coverage-line" /> Published extent
+          <i className="coverage-line" /> Record extent
         </span>
-        {canopy && (
-          <span>
-            <i className="canopy-swatch" /> Canopy · 2021
-          </span>
-        )}
+        <label>
+          <input
+            type="checkbox"
+            title="Copernicus Street Tree Layer 2021"
+            checked={canopy}
+            onChange={(event) => onCanopy(event.target.checked)}
+          />
+          <i className="canopy-swatch" /> Canopy
+        </label>
       </div>
       {loading && (
         <p className="map-loading">Opening {dataset.city}… You can still move the map.</p>
       )}
       {!loading && preview && (
-        <p className="cluster-hint">Unfiltered map · groups may extend beyond the view</p>
+        <p className="cluster-hint">The map is not filtered by your search yet</p>
       )}
       {!loading && !preview && aggregated && (
         <p className="cluster-hint">
           {markers.some((item) => item.kind === "cluster" && item.members)
-            ? "Records too close to separate are grouped · select a group to list them"
-            : "Grouped records · zoom in to explore"}
+            ? "Square badges hold records too close to separate. Select one to list them."
+            : "Round badges count nearby records. Zoom in to separate them."}
         </p>
       )}
       {earlyMapError && (
-        <div className="map-alert map-early-error">
+        <div className="map-early-error notice" data-tone="error">
           <h2>Early map data could not load</h2>
           <p>The map will show records when the complete inventory is ready.</p>
-          <button onClick={onRetryEarlyMap}>Try again</button>
+          <button className="primary" onClick={onRetryEarlyMap}>
+            Try again
+          </button>
         </div>
       )}
       {mapMessage !== "" && (

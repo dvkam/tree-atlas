@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { maxQueryLength } from "./navigation.ts";
 import { normalizeText } from "./normalize-text.ts";
+import { SearchIcon } from "./icons.tsx";
 import type { Dataset } from "./domain.ts";
 import type { InventoryClient } from "./inventory-client.ts";
 import type { Suggestion, SuggestionField } from "./suggest.ts";
@@ -24,6 +25,10 @@ export type InventorySearchProps = {
   datasets: readonly Dataset[];
   onSearch: (query: string) => void;
   onCity: (dataset: Dataset) => void;
+  /** What this inventory's search can match, or its progress while it opens. */
+  help: string;
+  /** True while `help` reports progress rather than describing the search. */
+  busy?: boolean;
 };
 
 function key(choice: Choice): string {
@@ -38,6 +43,8 @@ export function InventorySearch({
   datasets,
   onSearch,
   onCity,
+  help,
+  busy = false,
 }: InventorySearchProps) {
   const [draft, setDraft] = useState(query);
   const [previousQuery, setPreviousQuery] = useState(query);
@@ -187,7 +194,7 @@ export function InventorySearch({
             aria-controls={expanded ? "search-suggestions" : undefined}
             aria-activedescendant={activeId}
             aria-describedby="search-help"
-            placeholder="Species, street, tag or city…"
+            placeholder="Species, place, tag or city…"
             onBlur={(event) => {
               if (!root.current?.contains(event.relatedTarget)) setOpen(false);
             }}
@@ -237,7 +244,7 @@ export function InventorySearch({
             }}
           />
           <button type="submit" aria-label="Search">
-            ↗
+            <SearchIcon />
           </button>
         </div>
         {expanded && (
@@ -277,9 +284,11 @@ export function InventorySearch({
           </div>
         )}
       </div>
-      <p id="search-help" className="small">
-        Search recorded species, street labels or tree tags. Full address and landmark search is not
-        included.
+      <p
+        id="search-help"
+        className={busy ? "small search-help search-status" : "small search-help"}
+      >
+        {help}
       </p>
     </form>
   );

@@ -25,8 +25,11 @@ test("an unknown city names the value and offers the inventory picker", async ({
   await expect(page.getByRole("heading", { name: "2,676 records" })).toBeVisible();
   expect(param(page, "city")).toBe("porto");
   expect(param(page, "q")).toBe("Tilia");
+  // Back removes the focused row; focus goes to the restored notice, not the page.
+  await list(page).getByRole("button").first().focus();
   await page.goBack();
   await expect(notice).toBeVisible();
+  await expect(notice).toBeFocused();
   expect(param(page, "city")).toBe("notacity");
   await page.goForward();
   await expect(page.getByRole("heading", { name: "2,676 records" })).toBeVisible();
@@ -52,8 +55,10 @@ test("a malformed release is explicit and opens the current release on request",
   await expect(page.getByRole("heading", { name: "2,676 records" })).toBeVisible();
   expect(param(page, "release")).toMatch(/^porto-[a-f0-9]{16}$/u);
   expect(param(page, "q")).toBe("Tilia");
+  await list(page).getByRole("button").first().focus();
   await page.goBack();
   await expect(notice).toBeVisible();
+  await expect(notice).toBeFocused();
 });
 
 test("a release the host answers with its page is reported as unpublished", async ({ page }) => {
@@ -78,8 +83,12 @@ test("a record from another inventory can be opened there or cleared", async ({ 
   expect(param(page, "tree")).toBeNull();
   expect(param(page, "q")).toBe("Tilia");
   await expect(page.locator("#results-heading")).toBeFocused();
+  // The list stays when Back restores the notice, so a focused row keeps focus.
+  const row = list(page).getByRole("button").first();
+  await row.focus();
   await page.goBack();
   await expect(notice).toBeVisible();
+  await expect(row).toBeFocused();
   expect(param(page, "tree")).toBe("vienna:831570994");
   await page.getByRole("button", { name: "Open it in Vienna" }).click();
   await expect(page.getByRole("region", { name: "Selected tree details" })).toBeVisible();

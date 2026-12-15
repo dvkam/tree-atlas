@@ -1,9 +1,11 @@
 import { InventorySearch } from "./inventory-search.tsx";
+import { ChevronIcon, CloseIcon, LeafIcon, LocateIcon } from "./icons.tsx";
 import { activation, pressFromPointer, revealFromTrigger } from "./trigger-motion.ts";
 import type { Activation } from "./trigger-motion.ts";
 import { progressiveMapKey, useProgressiveMap } from "./use-progressive-map.ts";
 import { LocationPicker } from "./location-picker.tsx";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { MapRegion } from "./map-region.tsx";
 import { useQuery } from "@tanstack/react-query";
 import { loadDataset, loadManifest } from "./catalog.ts";
@@ -14,6 +16,8 @@ import { createInventorySession } from "./inventory-client.ts";
 import type { InventoryClient } from "./inventory-client.ts";
 import type { InventoryQuery, MapGroup, Summary } from "./index-format.ts";
 import { releaseDataset, treeDataset, useView, viewParams } from "./navigation.ts";
+import { normalizeText } from "./normalize-text.ts";
+import { searchHelp } from "./search-profile.ts";
 import type { InvalidLink, Navigate, ViewState } from "./navigation.ts";
 
 const dataBase = new URL("data/", document.baseURI).href;
@@ -43,31 +47,58 @@ function datasetKey(dataset: Dataset): string {
 
 type NoticeAction = { label: string; handleAction: () => void };
 const noActions: readonly NoticeAction[] = [];
+/**
+ * One notice style. `info` explains a state, `recovery` offers a way out of a link the atlas
+ * could not follow, `error` reports a failure. The first action (or Try again) is the primary one.
+ */
 function Notice({
   title,
   text,
+  tone,
   retry,
   actions = noActions,
+  children,
 }: {
-  title: string;
+  title: ReactNode;
   text: string;
+  tone: "info" | "recovery" | "error";
   retry?: () => void;
   actions?: readonly NoticeAction[];
+  children?: ReactNode;
 }) {
+  const buttons = [
+    ...(retry === undefined ? [] : [{ label: "Try again", handleAction: retry }]),
+    ...actions,
+  ];
   return (
-    <div className="notice">
-      <h2>{title}</h2>
+    <div className="notice" data-tone={tone}>
+      <h2 tabIndex={-1}>{title}</h2>
       <p>{text}</p>
-      {(retry !== undefined || actions.length > 0) && (
+      {children}
+      {buttons.length > 0 && (
         <div className="notice-actions">
-          {retry !== undefined && <button onClick={retry}>Try again</button>}
-          {actions.map((action) => (
-            <button key={action.label} onClick={action.handleAction}>
+          {buttons.map((action, index) => (
+            <button
+              key={action.label}
+              className={index === 0 ? "primary" : undefined}
+              onClick={action.handleAction}
+            >
               {action.label}
             </button>
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function Intro({ count }: { count: number }) {
+  return (
+    <div className="intro">
+      <h1>
+        Every city has <em>its own canopy.</em>
+      </h1>
+      <p className="lede">Public tree records from {count} European inventories.</p>
     </div>
   );
 }
@@ -94,23 +125,64 @@ export function App() {
         </a>
       </header>
       {manifest.isPending && (
-        <Notice title="Opening the atlas" text="Loading the published catalogue…" />
+        <main className="page-notice">
+          <Notice title="Opening the atlas" tone="info" text="Loading the list of inventories…" />
+        </main>
       )}
       {manifest.isError && (
-        <Notice
-          title="The catalogue could not load"
-          text={manifest.error.message}
-          retry={() => {
-            void manifest.refetch();
-          }}
-        />
+        <main className="page-notice">
+          <Notice
+            title="The catalogue could not load"
+            tone="error"
+            text={manifest.error.message}
+            retry={() => {
+              void manifest.refetch();
+            }}
+          />
+        </main>
       )}
       {manifest.data !== undefined && <Explorer manifest={manifest.data} />}
     </>
   );
 }
 
+/**
+ * Back and Forward replace what is on screen. When the focused control went with it, focus the
+ * heading of what replaced it: an open record, a notice about the link, or the results. Every
+ * notice, including a page-level one about a saved link, lives inside the page's `main`.
+ */
+function useFocusAfterHistory() {
+  useEffect(() => {
+    let frame = 0;
+    function restore() {
+      cancelAnimationFrame(frame);
+      const started = performance.now();
+      const attempt = () => {
+        const active = document.activeElement;
+        const lost = active === null || active === document.body || !active.isConnected;
+        // The restored view renders over a few frames (and loads, after a city change).
+        if (!lost) {
+          if (performance.now() - started < 1000) frame = requestAnimationFrame(attempt);
+          return;
+        }
+        const target = document.querySelector<HTMLElement>(
+          ".tree-detail h2, main .notice h2, #results-heading",
+        );
+        if (target !== null) target.focus();
+        else if (performance.now() - started < 10_000) frame = requestAnimationFrame(attempt);
+      };
+      frame = requestAnimationFrame(attempt);
+    }
+    addEventListener("popstate", restore);
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("popstate", restore);
+    };
+  }, []);
+}
+
 function Explorer({ manifest }: { manifest: Manifest }) {
+  useFocusAfterHistory();
   const [view, navigate, invalid, canonical] = useView();
   const current = manifest.datasets.find((item) => item.id === view.city);
   const archived = view.release !== null && view.release !== current?.release;
@@ -131,30 +203,39 @@ function Explorer({ manifest }: { manifest: Manifest }) {
     return <CityRecovery manifest={manifest} view={view} name={invalid.city} navigate={navigate} />;
   if (current === undefined)
     return (
-      <Notice
-        title="This inventory is unavailable"
-        text="Choose another location from the atlas home page."
-      />
+      <main className="page-notice">
+        <Notice
+          title="This inventory is unavailable"
+          tone="error"
+          text="Choose another location from the atlas home page."
+        />
+      </main>
     );
   if (invalid.release !== undefined)
     return (
-      <Notice
-        title="This saved release link is malformed"
-        text={`“${invalid.release}” is not a release identifier. We have not substituted newer records.`}
-        actions={[
-          {
-            label: "Open the current release",
-            handleAction: () => navigate({ ...view, release: current.release, tree: null }),
-          },
-        ]}
-      />
+      <main className="page-notice">
+        <Notice
+          title="This saved release link is malformed"
+          tone="recovery"
+          text={`“${invalid.release}” is not a release identifier. We have not substituted newer records.`}
+          actions={[
+            {
+              label: "Open the current release",
+              handleAction: () => navigate({ ...view, release: current.release, tree: null }),
+            },
+          ]}
+        />
+      </main>
     );
   if (archived && archive.isPending)
     return (
-      <Notice
-        title="Opening the saved release"
-        text="Loading the snapshot retained by this link…"
-      />
+      <main className="page-notice">
+        <Notice
+          title="Opening the saved release"
+          tone="info"
+          text="Loading the records as they were when this link was made…"
+        />
+      </main>
     );
   // A saved release named under another inventory, e.g. a record link with a misspelt city.
   const releaseOwner =
@@ -163,33 +244,36 @@ function Explorer({ manifest }: { manifest: Manifest }) {
       : manifest.datasets.find((item) => item.id === releaseDataset(view.release ?? ""));
   if (archived && archive.isError)
     return (
-      <Notice
-        title="This saved release is unavailable"
-        text={`${archive.error.message} We have not substituted newer records.`}
-        actions={[
-          ...(releaseOwner === undefined || releaseOwner.id === current.id
-            ? []
-            : [
-                {
-                  label: `Open it in ${releaseOwner.city}`,
-                  handleAction: () =>
-                    navigate({
-                      ...view,
-                      city: releaseOwner.id,
-                      area: null,
-                      tree:
-                        view.tree !== null && treeDataset(view.tree) === releaseOwner.id
-                          ? view.tree
-                          : null,
-                    }),
-                },
-              ]),
-          {
-            label: "Open the current release",
-            handleAction: () => navigate({ ...view, release: current.release, tree: null }),
-          },
-        ]}
-      />
+      <main className="page-notice">
+        <Notice
+          title="This saved release is unavailable"
+          tone="recovery"
+          text={`${archive.error.message} We have not substituted newer records.`}
+          actions={[
+            ...(releaseOwner === undefined || releaseOwner.id === current.id
+              ? []
+              : [
+                  {
+                    label: `Open it in ${releaseOwner.city}`,
+                    handleAction: () =>
+                      navigate({
+                        ...view,
+                        city: releaseOwner.id,
+                        area: null,
+                        tree:
+                          view.tree !== null && treeDataset(view.tree) === releaseOwner.id
+                            ? view.tree
+                            : null,
+                      }),
+                  },
+                ]),
+            {
+              label: "Open the current release",
+              handleAction: () => navigate({ ...view, release: current.release, tree: null }),
+            },
+          ]}
+        />
+      </main>
     );
   const dataset = archived && archive.data !== undefined ? archive.data : current;
   return (
@@ -233,16 +317,19 @@ function CityRecovery({
   }
   return (
     <main className="recovery">
+      <Intro count={manifest.datasets.length} />
       <Notice
         title={`We could not open the inventory “${name}”`}
+        tone="recovery"
         text={`This link names an inventory that is not in the atlas.${view.q === "" ? "" : ` Your search “${view.q}” is kept.`} Choose an inventory to continue.`}
         actions={
           owner === undefined
             ? []
             : [{ label: `Open ${owner.city}`, handleAction: () => open(owner) }]
         }
-      />
-      <LocationPicker datasets={manifest.datasets} selected={null} onChange={open} />
+      >
+        <LocationPicker datasets={manifest.datasets} selected={null} onChange={open} />
+      </Notice>
     </main>
   );
 }
@@ -491,7 +578,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
         if (place === undefined) {
           setLocationMessage({
             key: requestedFrom,
-            text: "You are outside the available inventory extents. Choose a location to explore its records.",
+            text: "You are outside the available inventory extents. Choose an inventory above to explore its records.",
           });
           return;
         }
@@ -513,7 +600,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
         navigate(next);
         setLocationMessage({
           key: JSON.stringify(viewParams(next)),
-          text: "Showing published records around your location. An absent record does not mean there is no tree.",
+          text: "Showing published records around your location.",
         });
       },
       () => {
@@ -527,6 +614,23 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
     );
   }
   const locationText = locationMessage?.key === viewKey ? locationMessage.text : "";
+  // Search progress takes the place of the help text under the field, so nothing below moves.
+  const searchNote =
+    findings.data === undefined &&
+    session.error === null &&
+    (session.client === null || view.area === null)
+      ? `Preparing complete search for ${number.format(dataset.count)} records in ${dataset.city}.`
+      : view.area !== null && findings.isPending && session.client !== null
+        ? "Preparing exact results for this area. No partial count is shown."
+        : findings.data?.spatialReady === false && session.spatialError === null
+          ? "All records are searchable. The map is not filtered by your search yet."
+          : null;
+  const helpText = searchHelp(
+    session.client?.profile,
+    dataset.city,
+    dataset.count,
+    new Set(manifest.datasets.map((item) => normalizeText(item.city))),
+  );
   // One polite live region for search state. Map movement keeps the text, so it is not re-read.
   const searchStatus =
     session.error !== null
@@ -550,39 +654,35 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
     <main className="atlas" onPointerDownCapture={pressFromPointer}>
       <aside className="sidebar" aria-label="Search and tree records">
         <output className="visually-hidden">{searchStatus}</output>
-        <div className="intro">
-          <p className="eyebrow">A CLOSER LOOK AT CITY TREES</p>
-          <h1>
-            Every city has
-            <br />
-            <em>its own canopy.</em>
-          </h1>
-          <p className="lede">
-            Explore public tree inventories across Europe. Choose a location, then zoom in to see
-            individual records.
-          </p>
-        </div>
-        <LocationPicker datasets={manifest.datasets} selected={dataset.id} onChange={changeCity} />
+        <Intro count={manifest.datasets.length} />
         {archived && (
-          <div className="archive-note">
-            <strong>You are viewing a saved release</strong>
-            <p>
-              This link retains its original coverage and records. A newer full inventory is
-              available.
-            </p>
-            <button onClick={() => changeCity(current)}>Open full inventory</button>
-          </div>
+          <Notice
+            title="You are viewing a saved release"
+            tone="info"
+            text="This link keeps the records as they were when it was made. A newer full inventory is available."
+            actions={[{ label: "Open full inventory", handleAction: () => changeCity(current) }]}
+          />
         )}
         {invalid.area !== undefined && (
           <Notice
             title="The map area in this link could not be read"
+            tone="recovery"
             text={`“${invalid.area}” is not a map area. Results cover the whole inventory.`}
-            actions={[{ label: "Clear area", handleAction: () => update({ area: null }) }]}
+            actions={[
+              {
+                label: "Clear area",
+                handleAction: () => {
+                  update({ area: null });
+                  focusResults();
+                },
+              },
+            ]}
           />
         )}
         {invalid.tree !== undefined && (
           <Notice
             title="The record in this link could not be read"
+            tone="recovery"
             text={`“${invalid.tree}” is not a tree record identifier.`}
             actions={[clearSelection]}
           />
@@ -590,6 +690,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
         {foreignTree !== null && (
           <Notice
             title={`This record belongs to ${foreignOwner?.city ?? "another inventory"}`}
+            tone="recovery"
             text={`The link selects a record from another inventory than ${dataset.city}.`}
             actions={[
               ...(foreignOwner === undefined
@@ -612,6 +713,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
             ]}
           />
         )}
+        <LocationPicker datasets={manifest.datasets} selected={dataset.id} onChange={changeCity} />
         <div className="search-section">
           <InventorySearch
             scope={session.key}
@@ -624,9 +726,11 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
               if (window.matchMedia("(pointer: coarse)").matches) focusResults();
             }}
             onCity={changeCity}
+            help={searchNote ?? helpText}
+            busy={searchNote !== null}
           />
           <button className="location-button" onClick={locate}>
-            <span aria-hidden="true">⌖</span> Near me
+            <LocateIcon /> Near me
           </button>
           {locationText !== "" && (
             <p className="small status" aria-live="polite">
@@ -634,193 +738,218 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
             </p>
           )}
         </div>
-        <div className="coverage-note">
-          <span className="eyebrow">
-            {dataset.city} · {archived ? "SAVED RELEASE" : "PUBLIC INVENTORY"}
-          </span>
-          <p>{dataset.coverage}</p>
-          {dataset.locatedCount !== undefined && dataset.locatedCount < dataset.count && (
-            <p className="small">
-              {number.format(dataset.count - dataset.locatedCount)} records have no recorded
-              position. They remain searchable in the list.
-            </p>
-          )}
-          <p className="small">
-            The dashed extent encloses published records. It is not a guarantee that every tree
-            inside it is recorded.
-          </p>
-        </div>
-        <div className="layer-control">
-          <label>
-            <input
-              type="checkbox"
-              checked={view.canopy}
-              onChange={(event) => update({ canopy: event.target.checked })}
-            />
-            <span>
-              Show canopy <small>Copernicus · reference year 2021</small>
-            </span>
-          </label>
-          {view.canopy && (
-            <p className="small">
-              A live image layer of tree-covered patches and rows. It has no species or
-              individual-tree details and is not pinned to the inventory release.
-            </p>
-          )}
-        </div>
         {session.error !== null && (
-          <Notice title="Records could not load" text={session.error} retry={session.retry} />
+          <Notice
+            title="Records could not load"
+            tone="error"
+            text={session.error}
+            retry={session.retry}
+          />
         )}
         {session.spatialError !== null && (
           <Notice
             title="Exact map search could not load"
+            tone="error"
             text={`${session.spatialError} Complete text search is still available.`}
             retry={session.retry}
           />
         )}
-        {findings.data?.spatialReady === false && session.spatialError === null && (
-          <p className="loading">
-            All records are searchable. Exact map filtering is still loading; the map shows
-            unfiltered trees.
-          </p>
-        )}
-        {view.area !== null && findings.isPending && session.client !== null && (
-          <p className="loading">
-            Preparing exact results for this area. No partial count is shown.
-          </p>
-        )}
-        {findings.data === undefined &&
-          session.error === null &&
-          (session.client === null || view.area === null) && (
-            <p className="loading">
-              Preparing complete search for {number.format(dataset.count)} records in {dataset.city}
-              .
-              {previewQuery.data !== undefined
-                ? " The map is ready to explore. Map markers are not yet filtered by your search."
-                : ""}
-            </p>
-          )}
-        {(session.client !== null || detail.data != null) && (
-          <>
-            {selectedId !== null && detail.isPending && (
-              <p className="loading">Loading selected tree details…</p>
-            )}
-            {view.tree !== null && detail.isError && (
-              <Notice
-                title="Details could not load"
-                text={detail.error.message}
-                retry={() => {
-                  void detail.refetch();
-                }}
-              />
-            )}
-            {selectedId !== null && detail.isSuccess && detail.data === null && (
-              <Notice
-                title="Record not found in this release"
-                text="The selected identifier does not belong to this published snapshot."
-                actions={[clearSelection]}
-              />
-            )}
-            {view.tree !== null && detail.data !== undefined && detail.data !== null && (
-              <TreeDetails
-                key={treeKey(detail.data)}
-                tree={detail.data}
-                dataset={dataset}
-                takeOpener={takeOpener}
-                close={() => update({ tree: null })}
-              />
-            )}
-            {findings.isError && (
-              <Notice
-                title="The search could not complete"
-                text={findings.error.message}
-                retry={() => {
-                  void findings.refetch();
-                }}
-              />
-            )}
-            <div className="results-heading">
-              <h2 id="results-heading" tabIndex={-1}>
-                {findings.data === undefined
-                  ? "Searching…"
-                  : `${recordCount(findings.data.total)}${activeGroup === null ? "" : " at this map spot"}`}
-              </h2>
-              {(view.q !== "" || view.area !== null) && (
+        {/* Reserves the list's room, so the footer never jumps into view as results arrive. */}
+        <div className="results">
+          {(session.client !== null || detail.data != null) && (
+            <>
+              {selectedId !== null && detail.isPending && (
+                <p className="loading">Loading selected tree details…</p>
+              )}
+              {view.tree !== null && detail.isError && (
+                <Notice
+                  title="Details could not load"
+                  tone="error"
+                  text={detail.error.message}
+                  retry={() => {
+                    void detail.refetch();
+                  }}
+                />
+              )}
+              {selectedId !== null && detail.isSuccess && detail.data === null && (
+                <Notice
+                  title="Record not found in this release"
+                  tone="recovery"
+                  text="This version of the records has no record with the ID in the link."
+                  actions={[clearSelection]}
+                />
+              )}
+              {view.tree !== null && detail.data !== undefined && detail.data !== null && (
+                <TreeDetails
+                  key={treeKey(detail.data)}
+                  tree={detail.data}
+                  dataset={dataset}
+                  takeOpener={takeOpener}
+                  close={() => update({ tree: null })}
+                />
+              )}
+              {findings.isError && (
+                <Notice
+                  title="The search could not complete"
+                  tone="error"
+                  text={findings.error.message}
+                  retry={() => {
+                    void findings.refetch();
+                  }}
+                />
+              )}
+              <div className="results-heading">
+                <h2 id="results-heading" tabIndex={-1}>
+                  {findings.data === undefined
+                    ? "Searching…"
+                    : `${recordCount(findings.data.total)}${activeGroup === null ? "" : " at this map spot"}`}
+                </h2>
+                {(view.q !== "" || view.area !== null) && (
+                  <button
+                    className="text-button"
+                    onClick={() => {
+                      update({ q: "", area: null, tree: null });
+                      focusResults();
+                    }}
+                  >
+                    Clear filters
+                  </button>
+                )}
+              </div>
+              <p className="small result-scope">
+                {activeGroup !== null
+                  ? "Too close together for the map to separate"
+                  : view.area === null
+                    ? "Across this published inventory"
+                    : "Inside your selected map area"}
+                {view.q !== "" && (
+                  <>
+                    {" "}
+                    · “<bdi>{view.q}</bdi>”
+                  </>
+                )}
+              </p>
+              {activeGroup !== null && (
                 <button
                   className="text-button"
                   onClick={() => {
-                    update({ q: "", area: null, tree: null });
+                    setGroup(null);
                     focusResults();
                   }}
                 >
-                  Clear filters
+                  Show all results
                 </button>
               )}
-            </div>
-            <p className="small result-scope">
-              {activeGroup !== null
-                ? "Grouped on the map: no closer zoom separates them"
-                : view.area === null
-                  ? "Across this published inventory"
-                  : "Inside your selected map area"}
-              {view.q !== "" ? ` · “${view.q}”` : ""}
-            </p>
-            {activeGroup !== null && (
-              <button
-                className="text-button"
-                onClick={() => {
-                  setGroup(null);
-                  focusResults();
-                }}
-              >
-                Show all results
-              </button>
-            )}
-            {outsideCoverage ? (
-              <Notice
-                title="Outside this inventory’s extent"
-                text="The selected area lies beyond the published records."
-                actions={[
-                  { label: "Clear area", handleAction: () => update({ area: null, tree: null }) },
-                ]}
-              />
-            ) : (
-              findings.data !== undefined && (
-                <TreeList
-                  trees={findings.data.items}
-                  total={findings.data.total}
-                  offset={findings.data.offset}
-                  selected={view.tree}
-                  onPage={(next) => {
-                    pageFocus.current = next;
-                    setPaging({ key: listKey, offset: next });
-                  }}
-                  onSelect={openRecord}
+              {outsideCoverage ? (
+                <Notice
+                  title="Outside this inventory’s extent"
+                  tone="info"
+                  text="The selected area lies beyond the published records."
+                  actions={[
+                    {
+                      label: "Clear area",
+                      handleAction: () => {
+                        update({ area: null, tree: null });
+                        focusResults();
+                      },
+                    },
+                  ]}
                 />
-              )
-            )}
-          </>
-        )}
+              ) : findings.data?.total === 0 ? (
+                <Notice
+                  title={
+                    view.q !== "" ? (
+                      <>
+                        No records match “<bdi>{view.q}</bdi>”
+                      </>
+                    ) : activeGroup === null && view.area !== null ? (
+                      "No records in this area"
+                    ) : (
+                      "No records"
+                    )
+                  }
+                  tone="info"
+                  text={`${
+                    view.q === ""
+                      ? ""
+                      : "Search looks in species, place names and tags, not addresses or landmarks. To explore a place, move the map and choose Search this area. "
+                  }A missing record does not mean there is no tree.`}
+                  actions={[
+                    ...(view.q === ""
+                      ? []
+                      : [
+                          {
+                            label: "Clear search",
+                            handleAction: () => {
+                              update({ q: "", tree: null });
+                              focusResults();
+                            },
+                          },
+                        ]),
+                    ...(view.area === null
+                      ? []
+                      : [
+                          {
+                            label: "Clear area",
+                            handleAction: () => {
+                              update({ area: null, tree: null });
+                              focusResults();
+                            },
+                          },
+                        ]),
+                  ]}
+                />
+              ) : (
+                findings.data !== undefined && (
+                  <TreeList
+                    trees={findings.data.items}
+                    total={findings.data.total}
+                    offset={findings.data.offset}
+                    selected={view.tree}
+                    onPage={(next) => {
+                      pageFocus.current = next;
+                      setPaging({ key: listKey, offset: next });
+                    }}
+                    onSelect={openRecord}
+                  />
+                )
+              )}
+            </>
+          )}
+        </div>
         <footer className="source-footer">
-          <p>
-            <a href={dataset.sourceUrl}>{dataset.attribution} ↗</a> ·{" "}
+          <h2>About the {dataset.city} records</h2>
+          <p>{dataset.coverage}</p>
+          {dataset.locatedCount !== undefined && dataset.locatedCount < dataset.count && (
+            <p>
+              {number.format(dataset.count - dataset.locatedCount)} records have no recorded
+              position. They are in the list but not on the map.
+            </p>
+          )}
+          <p className="source-links">
+            <a href={dataset.sourceUrl}>{dataset.attribution} ↗</a>
             <a href={dataset.licenseUrl}>{dataset.license}</a>
           </p>
-          <p>
-            Retrieved {new Date(dataset.fetchedAt).toLocaleDateString("en-GB")}. These are source
-            records, not a census of every tree.
-          </p>
           <details>
-            <summary>Release and source notes</summary>
+            <summary>Source notes</summary>
             <div className="source-notes-body">
               <p>
-                Release <code>{dataset.release}</code>. {number.format(dataset.count)} validated
-                records. Missing measurements stay unknown. Source records may describe different
-                survey dates.
+                {number.format(dataset.count)} records, retrieved{" "}
+                {new Date(dataset.fetchedAt).toLocaleDateString("en-GB")}. Version{" "}
+                <code>{dataset.release}</code>. Measurements the source does not give stay unknown,
+                and records may come from different survey dates.
               </p>
               <p>
-                Map tiles: OpenStreetMap. Canopy: Copernicus Land Monitoring Service. Opening these
-                layers sends map-area requests to their providers.
+                The dashed line on the map encloses the records. It does not mean every tree inside
+                it is recorded.
+              </p>
+              <p>
+                Canopy is the Copernicus Street Tree Layer 2021: tree-covered areas with no species
+                or individual trees, loaded live and not tied to this version of the records.
+              </p>
+              <p>
+                Map tiles come from OpenStreetMap and canopy from the Copernicus Land Monitoring
+                Service. Showing these layers sends map-area requests to them.
               </p>
             </div>
           </details>
@@ -848,6 +977,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
             updating={findings.data !== undefined ? findings.isFetching : previewQuery.isFetching}
             selectedTree={view.tree !== null ? (detail.data ?? null) : null}
             canopy={view.canopy}
+            onCanopy={(canopy) => update({ canopy })}
             area={view.area}
             onSelect={openRecord}
             onArea={(area) => update({ area, tree: null })}
@@ -884,13 +1014,6 @@ function TreeList({
   onSelect: (tree: Summary, source: Activation) => void;
   onPage: (offset: number) => void;
 }) {
-  if (total === 0)
-    return (
-      <p className="empty">
-        No matching source records. Try another term or clear the filters. This does not mean there
-        are no trees here.
-      </p>
-    );
   return (
     <>
       <ul className="tree-list" aria-label="Tree records">
@@ -904,7 +1027,7 @@ function TreeList({
               }
             >
               <span className="list-leaf" aria-hidden="true">
-                ⌁
+                <LeafIcon />
               </span>
               <span>
                 <strong>{treeTitle(tree)}</strong>
@@ -914,7 +1037,7 @@ function TreeList({
                   {tree.tag !== null ? ` · Tag ${tree.tag}` : ""}
                 </small>
               </span>
-              <span aria-hidden="true">↗</span>
+              <ChevronIcon />
             </button>
           </li>
         ))}
@@ -938,6 +1061,10 @@ function TreeList({
       )}
     </>
   );
+}
+
+function known(value: Tree["height"]): string | null {
+  return value.kind === "unknown" ? null : measurementLabel(value);
 }
 
 /** Programmatic focus after a pointer click is not :focus-visible; mark the map so its ring shows. */
@@ -964,11 +1091,39 @@ function TreeDetails({
 }) {
   const selection = treeKey(tree);
   const section = useRef<HTMLElement>(null);
+  // Only recorded values get a row; the rest are named once on one line.
+  const facts: [string, string | null][] = [
+    ["Height", known(tree.height)],
+    ["Crown diameter", known(tree.crown)],
+    ["Trunk circumference", known(tree.circumference)],
+    [
+      "Planted",
+      tree.plantingYear === null
+        ? null
+        : `${tree.plantingYear}${tree.plantingEstimated ? " (estimated)" : ""}`,
+    ],
+    ["Age", tree.age],
+    ["Observed", tree.observedAt],
+    [
+      "Status",
+      tree.status === "unknown" && tree.sourceStatus === undefined ? null : statusLabel(tree),
+    ],
+    ["Tag", tree.tag],
+  ];
+  const recorded = facts.filter((fact): fact is [string, string] => fact[1] !== null);
+  const missing = facts.filter(([, value]) => value === null).map(([label]) => label.toLowerCase());
   const returnTo = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const heading = document.getElementById(`detail-${selection}`);
     heading?.focus({ preventScroll: true });
-    heading?.scrollIntoView({ block: "nearest", behavior: "instant" });
+    // Bring the panel's heading and first facts into view, not just its top edge (phones).
+    const panel = section.current;
+    const scroller = panel?.closest(".sidebar")?.getBoundingClientRect();
+    const top = panel?.getBoundingClientRect().top ?? 0;
+    const viewTop = Math.max(0, scroller?.top ?? 0);
+    const viewBottom = Math.min(innerHeight, scroller?.bottom ?? innerHeight);
+    if (top < viewTop || top > viewTop + (viewBottom - viewTop) * 0.4)
+      panel?.scrollIntoView({ block: "start", behavior: "instant" });
     const opened = takeOpener(selection);
     if (section.current && opened) {
       returnTo.current = opened.source.element;
@@ -987,9 +1142,9 @@ function TreeDetails({
   return (
     <section ref={section} className="tree-detail" aria-label="Selected tree details">
       <div className="detail-heading">
-        <span className="eyebrow">INVENTORY RECORD</span>
+        <span className="eyebrow">Tree record</span>
         <button onClick={closeDetails} aria-label="Close tree details">
-          ×
+          <CloseIcon />
         </button>
       </div>
       <h2 id={`detail-${selection}`} tabIndex={-1}>
@@ -1006,43 +1161,19 @@ function TreeDetails({
         </div>
       )}
       {treeLatin(tree) !== null && <p className="latin">{treeLatin(tree)}</p>}
-      <dl>
-        <div>
-          <dt>Height</dt>
-          <dd>{measurementLabel(tree.height)}</dd>
-        </div>
-        <div>
-          <dt>Crown diameter</dt>
-          <dd>{measurementLabel(tree.crown)}</dd>
-        </div>
-        <div>
-          <dt>Trunk circumference</dt>
-          <dd>{measurementLabel(tree.circumference)}</dd>
-        </div>
-        <div>
-          <dt>Planted</dt>
-          <dd>
-            {tree.plantingYear ?? "Not recorded"}
-            {tree.plantingEstimated ? " (estimated)" : ""}
-          </dd>
-        </div>
-        <div>
-          <dt>Age</dt>
-          <dd>{tree.age ?? "Not recorded"}</dd>
-        </div>
-        <div>
-          <dt>Observation</dt>
-          <dd>{tree.observedAt ?? "Not recorded"}</dd>
-        </div>
-        <div>
-          <dt>Status</dt>
-          <dd>{statusLabel(tree)}</dd>
-        </div>
-        <div>
-          <dt>Tag</dt>
-          <dd>{tree.tag ?? "Not recorded"}</dd>
-        </div>
-      </dl>
+      {recorded.length > 0 && (
+        <dl>
+          {recorded.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {missing.length > 0 && (
+        <p className="small not-recorded">Not recorded: {missing.join(", ")}.</p>
+      )}
       <p className="small">
         {tree.location ?? dataset.city} ·{" "}
         {tree.position === null
@@ -1052,9 +1183,8 @@ function TreeDetails({
       <p className="small">
         Source ID {tree.sourceId} ·{" "}
         {tree.idScope === "stable"
-          ? "Provider-stable identifier"
-          : "Identifier scoped to this release"}
-        . This link retains the source release.
+          ? "the publisher keeps this ID"
+          : "this ID holds for this version of the records only"}
       </p>
     </section>
   );

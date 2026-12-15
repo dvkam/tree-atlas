@@ -42,10 +42,11 @@ export function MapRegion({
       key={attempt}
       fallback={
         <section className="map-panel map-failed" aria-label="Tree map" data-city={city}>
-          <div className="map-failure">
+          <div className="map-failure notice" data-tone="error">
             <h2>The map could not load</h2>
-            <p>Search and the record list still work.</p>
+            <p>Search and the record list still work without it.</p>
             <button
+              className="primary"
               onClick={() => {
                 setMapComponent(loadMap);
                 setAttempt((value) => value + 1);
