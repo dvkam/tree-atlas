@@ -80,7 +80,10 @@ pub struct QueryRequest {
     pub q: String,
     #[serde(default)]
     pub area: Option<Bounds>,
-    pub viewport: Bounds,
+    /// The visible map; null when it shows no part of the world (src/viewport.ts), which
+    /// gives no markers.
+    #[serde(default)]
+    pub viewport: Option<Bounds>,
     pub zoom: f64,
     #[serde(default)]
     pub offset: i64,
@@ -103,7 +106,10 @@ pub enum Marker {
         cell: String,
         position: [f64; 2],
         count: i64,
+        /// The zoom to try next (at most the closest map zoom, 19).
         zoom: i32,
+        /// True when no map zoom separates these records: list them with cluster-members.
+        members: bool,
     },
 }
 

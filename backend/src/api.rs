@@ -160,13 +160,13 @@ fn check_term(q: &str) -> Result<(), ApiError> {
 }
 
 fn check_map(
-    viewport: Bounds,
+    viewport: Option<Bounds>,
     area: Option<Bounds>,
     zoom: f64,
     offset: i64,
     limit: i64,
 ) -> Result<(), ApiError> {
-    if !valid_bounds(viewport) || area.is_some_and(|a| !valid_bounds(a)) {
+    if viewport.is_some_and(|v| !valid_bounds(v)) || area.is_some_and(|a| !valid_bounds(a)) {
         return Err(bad(
             "invalid_bounds",
             "Bounds must be [west, south, east, north] within the world.",
@@ -395,7 +395,7 @@ struct QueryParams {
     #[serde(default)]
     q: String,
     area: Option<String>,
-    viewport: String,
+    viewport: Option<String>,
     zoom: f64,
     #[serde(default)]
     offset: i64,
@@ -436,7 +436,7 @@ async fn query_get(
         release: p.release,
         q: p.q,
         area: p.area.as_deref().map(parse_bounds).transpose()?,
-        viewport: parse_bounds(&p.viewport)?,
+        viewport: p.viewport.as_deref().map(parse_bounds).transpose()?,
         zoom: p.zoom,
         offset: p.offset,
         limit: p.limit,
@@ -461,7 +461,13 @@ async fn cluster_members(
 ) -> Result<Response, ApiError> {
     check_release(&req.dataset, &req.release)?;
     check_term(&req.q)?;
-    check_map(req.viewport, req.area, req.zoom, req.offset, req.limit)?;
+    check_map(
+        Some(req.viewport),
+        req.area,
+        req.zoom,
+        req.offset,
+        req.limit,
+    )?;
     Ok(cached(&state.db.cluster_members(&req).await?, NO_STORE))
 }
 

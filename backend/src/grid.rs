@@ -1,6 +1,31 @@
 //! Camera-aware 60 CSS px touch-safe clustering grid (max 30x30 cells).
 //! Keeps every 44 px cluster badge inside its own cell and preserves exact singleton coordinates.
 
+/// The closest map zoom (`maxMapZoom` in src/index-format.ts). Records that a cluster still
+/// groups there are listed (cluster-members), not zoomed.
+pub const MAX_MAP_ZOOM: i32 = 19;
+/// Badge width in CSS pixels (`separationPixels` in src/map-groups.ts).
+pub const SEPARATION_PIXELS: f64 = 44.0;
+
+/// Web Mercator pixel position at `zoom`, as `pixels` in src/map-groups.ts.
+pub fn mercator_pixels(lon: f64, lat: f64, zoom: i32) -> (f64, f64) {
+    let size = 256.0 * 2f64.powi(zoom);
+    let sin = lat.to_radians().sin();
+    (
+        (lon + 180.0) / 360.0 * size,
+        (0.5 - ((1.0 + sin) / (1.0 - sin)).ln() / (4.0 * std::f64::consts::PI)) * size,
+    )
+}
+
+/// Whether no map zoom separates records spread over this box: at the closest zoom the box's
+/// diagonal is at most one badge width, so every pair is within `SEPARATION_PIXELS` and the
+/// closest-zoom partition of src/map-groups.ts draws them as one badge.
+pub fn inseparable(min_lon: f64, min_lat: f64, max_lon: f64, max_lat: f64) -> bool {
+    let (x0, y0) = mercator_pixels(min_lon, max_lat, MAX_MAP_ZOOM);
+    let (x1, y1) = mercator_pixels(max_lon, min_lat, MAX_MAP_ZOOM);
+    (x1 - x0).hypot(y1 - y0) <= SEPARATION_PIXELS
+}
+
 pub fn latitude_scale(viewport: [f64; 4]) -> f64 {
     let nearest = viewport[1]
         .max(-viewport[3])
@@ -75,7 +100,7 @@ impl GridParams {
         let dy = dx * latitude_scale(viewport);
         let cols = grid_divisions(e - w, dx);
         let rows = grid_divisions(n - s, dy);
-        let next_zoom = (zoom.floor() as i32 + 1).min(24);
+        let next_zoom = (zoom.floor() as i32 + 1).min(MAX_MAP_ZOOM);
         Self {
             w,
             s,
@@ -119,6 +144,22 @@ mod tests {
         assert_eq!(params.rows, 1);
         let pos = params.badge_of(0.0, 0.0, 0, 0);
         assert!(pos[0].is_finite() && pos[1].is_finite());
+    }
+
+    #[test]
+    fn coincident_records_are_inseparable() {
+        assert!(inseparable(-0.1, 51.5, -0.1, 51.5));
+        // About 30 px apart at zoom 19 (one pixel is about 0.19 m here).
+        assert!(inseparable(
+            -0.1,
+            51.5,
+            -0.1 + 30.0 * 360.0 / (256.0 * 2f64.powi(19)),
+            51.5
+        ));
+        assert!(!inseparable(-0.1, 51.5, -0.099, 51.5), "about 370 px apart");
+        // 40 px apart on each axis: 57 px diagonally, two dots at zoom 19.
+        let d = 40.0 * 360.0 / (256.0 * 2f64.powi(19));
+        assert!(!inseparable(-0.1, 51.5 - d / 1.6, -0.1 + d, 51.5));
     }
 
     /// A narrow single-cell viewport across the prime meridian (London, zoom 12): computing the

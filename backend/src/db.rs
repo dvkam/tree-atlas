@@ -661,10 +661,20 @@ impl AtlasDb {
         let term = normalize_text(&req.q);
         let selection = self.selection(&rel, &term, req.area, &geometry).await?;
 
-        let grid = GridParams::from_viewport(req.viewport, req.zoom);
-        let cells = grid.cols as usize * grid.rows as usize;
+        // A null viewport (no part of the world visible) has no markers; totals are unchanged.
+        let grid = req.viewport.map(|v| GridParams::from_viewport(v, req.zoom));
+        let cells = grid.map_or(0, |g| g.cols as usize * g.rows as usize);
         let mut counts = vec![0i64; cells];
         let mut sums = vec![(0.0f64, 0.0f64); cells];
+        let mut boxes = vec![
+            [
+                f64::INFINITY,
+                f64::INFINITY,
+                f64::NEG_INFINITY,
+                f64::NEG_INFINITY
+            ];
+            cells
+        ];
         let mut first = vec![0u32; cells];
         let mut located_total = 0i64;
         let mut viewport_total = 0i64;
@@ -674,9 +684,9 @@ impl AtlasDb {
                 return;
             }
             located_total += 1;
-            if !grid.inside(lon, lat) {
+            let Some(grid) = grid.filter(|g| g.inside(lon, lat)) else {
                 return;
-            }
+            };
             viewport_total += 1;
             let (gx, gy) = grid.cell_of(lon, lat);
             let cell = gx as usize * grid.rows as usize + gy as usize;
@@ -686,6 +696,8 @@ impl AtlasDb {
             counts[cell] += 1;
             sums[cell].0 += lon;
             sums[cell].1 += lat;
+            let b = &mut boxes[cell];
+            *b = [b[0].min(lon), b[1].min(lat), b[2].max(lon), b[3].max(lat)];
         });
         if let Selection::All(_) = selection {
             located_total = rel.expected_located;
@@ -702,27 +714,32 @@ impl AtlasDb {
 
         let mut markers = Vec::new();
         let mut map_aggregated = false;
-        for cell in 0..cells {
-            let count = counts[cell];
-            if count == 0 {
-                continue;
-            }
-            let gx = (cell / grid.rows as usize) as i32;
-            let gy = (cell % grid.rows as usize) as i32;
-            if count == 1 {
-                markers.push(Marker::Tree {
-                    tree: summary(&first[cell]),
-                });
-            } else {
-                map_aggregated = true;
-                let n = count as f64;
-                markers.push(Marker::Cluster {
-                    id: gy * 32 + gx + 1,
-                    cell: format!("{gx}:{gy}"),
-                    position: grid.badge_of(sums[cell].0 / n, sums[cell].1 / n, gx, gy),
-                    count,
-                    zoom: grid.next_zoom,
-                });
+        if let Some(grid) = grid {
+            for cell in 0..cells {
+                let count = counts[cell];
+                if count == 0 {
+                    continue;
+                }
+                let gx = (cell / grid.rows as usize) as i32;
+                let gy = (cell % grid.rows as usize) as i32;
+                if count == 1 {
+                    markers.push(Marker::Tree {
+                        tree: summary(&first[cell]),
+                    });
+                } else {
+                    map_aggregated = true;
+                    let n = count as f64;
+                    let [w, s, e, n_] = boxes[cell];
+                    markers.push(Marker::Cluster {
+                        id: gy * 32 + gx + 1,
+                        cell: format!("{gx}:{gy}"),
+                        position: grid.badge_of(sums[cell].0 / n, sums[cell].1 / n, gx, gy),
+                        count,
+                        zoom: grid.next_zoom,
+                        members: req.zoom.floor() as i32 >= crate::grid::MAX_MAP_ZOOM
+                            || crate::grid::inseparable(w, s, e, n_),
+                    });
+                }
             }
         }
 
