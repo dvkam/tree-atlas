@@ -5,6 +5,7 @@ import type { InventorySearchProps } from "../src/inventory-search.tsx";
 it("requires a city record for navigation and a text query for submission", () => {
   expectTypeOf<InventorySearchProps["onCity"]>().parameter(0).toEqualTypeOf<Dataset>();
   expectTypeOf<InventorySearchProps["onSearch"]>().parameter(0).toEqualTypeOf<string>();
+  expectTypeOf<InventorySearchProps["scope"]>().toEqualTypeOf<string>();
   expectTypeOf<{ client: { query: string } }>().not.toMatchTypeOf<
     Pick<InventorySearchProps, "client">
   >();
