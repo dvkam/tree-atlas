@@ -31,6 +31,9 @@ const folds: Readonly<Record<string, string>> = {
 const foldPattern = new RegExp(`[${Object.keys(folds).join("")}]`, "gu");
 
 export function normalizeText(text: string): string {
+  // Printable ASCII needs no decomposition or folding; `^` and `` ` `` are its only diacritics.
+  if (!/[^\x20-\x7e]/u.test(text))
+    return text.replace(/[\^`]/gu, "").toLowerCase().replace(/ {2,}/gu, " ").trim();
   return text
     .normalize("NFKD")
     .replace(/\p{Diacritic}/gu, "")
