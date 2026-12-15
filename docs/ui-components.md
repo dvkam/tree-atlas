@@ -36,6 +36,19 @@ Focus stays on the control used, or moves to the heading of the content that rep
 
 On the map, a tap within 22 px (touch, pen; a 44 px target) or a click within 6 px (mouse) opens the nearest tree dot. The selected tree is drawn above cluster badges.
 
+## Established behaviour
+
+These rules come from the earlier [mobile UI review](history/mobile-ui-review.md) and still hold:
+
+- Results stay visible while the viewport or page changes within the same inventory, release and filter; the next result replaces them.
+- Identical marker and cluster layers are reused rather than redrawn.
+- The selection highlight is its own overlay (pane), independent of markers and clusters.
+- While an inventory opens, the map names it and stays interactive.
+- Records without coordinates are listed with "Location not recorded" and never placed on the map.
+- The search input uses 16 px text, so iOS does not zoom on focus.
+- The inventory picker is a native select grouped by country, for all 44 entries.
+- Pending text search, pending geometry and failed geometry each have their own message.
+
 ## Color and motion
 
 Use semantic roles in component CSS. Current roles include `--color-action`, `--color-on-action`, `--color-surface`, `--color-input-background`, `--color-text-secondary`, `--color-option-active`, `--color-border` and `--color-focus`. Keep the keyboard outline visible when a field gains focus, including high zoom and narrow layouts. Specific cartographic colors in the Leaflet layer still identify inventory points, selection, extent and canopy.
