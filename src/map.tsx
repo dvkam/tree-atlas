@@ -6,6 +6,7 @@ import type { Bounds, Dataset } from "./domain.ts";
 import { maxMapZoom } from "./index-format.ts";
 import type { MapGroup, MapItem, Summary } from "./index-format.ts";
 import { normalizeViewport } from "./viewport.ts";
+import { hitRadius, mouseHitRadius, nearestDot } from "./map-hit.ts";
 
 import "leaflet/dist/leaflet.css";
 
@@ -50,6 +51,8 @@ export function TreeMap({
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const visibleLayers = useRef(new Map<string, L.Layer>());
+  // Tree dots are drawn without hit areas; the map finds the nearest one (see map-hit.ts).
+  const dotTrees = useRef(new Map<string, Summary>());
   const [canopyError, setCanopyError] = useState(false);
   const [basemapError, setBasemapError] = useState(false);
   const select = useEffectEvent(onSelect);
@@ -69,6 +72,37 @@ export function TreeMap({
     }).setView([48.207, 16.394], 15);
     mapRef.current = map;
     const layers = visibleLayers.current;
+    const dots = dotTrees.current;
+    // The selected tree is drawn above cluster badges (marker pane 600).
+    map.createPane("selection").style.zIndex = "650";
+    const coarse = window.matchMedia("(pointer: coarse)");
+    function dotAt(event: L.LeafletMouseEvent, radius: number): Summary | null {
+      const points: { x: number; y: number; item: Summary }[] = [];
+      for (const tree of dots.values()) {
+        if (tree.position === null) continue;
+        const at = map.latLngToContainerPoint([tree.position[1], tree.position[0]]);
+        points.push({ x: at.x, y: at.y, item: tree });
+      }
+      return nearestDot(points, event.containerPoint.x, event.containerPoint.y, radius);
+    }
+    map.on("click", (event: L.LeafletMouseEvent) => {
+      const tree = dotAt(event, hitRadius(event.originalEvent, coarse.matches));
+      if (tree !== null) select(tree, activation(map.getContainer(), event.originalEvent));
+    });
+    const tooltip = L.tooltip({ className: "tree-tooltip", direction: "top", offset: [0, -6] });
+    map.on("mousemove", (event: L.LeafletMouseEvent) => {
+      const tree = dotAt(event, mouseHitRadius);
+      map.getContainer().style.cursor = tree === null ? "" : "pointer";
+      if (tree === null || tree.position === null) {
+        tooltip.remove();
+        return;
+      }
+      const label = document.createElement("span");
+      label.textContent = tree.commonName ?? tree.scientificName ?? `Record ${tree.sourceId}`;
+      tooltip.setLatLng([tree.position[1], tree.position[0]]).setContent(label);
+      if (!map.hasLayer(tooltip)) tooltip.addTo(map);
+    });
+    map.on("mouseout", () => tooltip.remove());
     map.on("moveend", () => {
       setMapMessage("");
       reportViewport(viewportBounds(map), map.getZoom());
@@ -92,6 +126,7 @@ export function TreeMap({
       map.remove();
       mapRef.current = null;
       layers.clear();
+      dots.clear();
     };
   }, []);
 
@@ -184,13 +219,9 @@ export function TreeMap({
         fillColor: "#438a5e",
         fillOpacity: 0.8,
         weight: 1,
+        interactive: false,
       });
-      const label = document.createElement("span");
-      label.textContent = tree.commonName ?? tree.scientificName ?? `Record ${tree.sourceId}`;
-      marker.bindTooltip(label, { className: "tree-tooltip" });
-      marker.on("click", (event: L.LeafletMouseEvent) =>
-        select(tree, activation(map.getContainer(), event.originalEvent)),
-      );
+      dotTrees.current.set(key, tree);
       marker.addTo(map);
       layers.set(key, marker);
     }
@@ -198,6 +229,7 @@ export function TreeMap({
       if (!next.has(key)) {
         layer.remove();
         layers.delete(key);
+        dotTrees.current.delete(key);
       }
     }
   }, [markers, dataset.release]);
@@ -207,6 +239,8 @@ export function TreeMap({
     if (map === null || selectedTree === null || selectedTree.position === null) return undefined;
     const position: L.LatLngTuple = [selectedTree.position[1], selectedTree.position[0]];
     const marker = L.circleMarker(position, {
+      pane: "selection",
+      interactive: false,
       radius: 9,
       color: "#713e20",
       fillColor: "#efac60",

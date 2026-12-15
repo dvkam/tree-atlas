@@ -405,10 +405,13 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
     },
   };
   const opener = useRef<{ id: string; source: Activation; reveal: boolean } | null>(null);
+  // The panel may remount while its record stays open (exact details replace early ones), so the
+  // opener is kept until another record opens; only the first mount may animate.
   const takeOpener = useCallback((id: string): Opener | null => {
     const selected = opener.current;
-    opener.current = null;
-    return selected?.id === id ? selected : null;
+    if (selected?.id !== id) return null;
+    opener.current = { ...selected, reveal: false };
+    return selected;
   }, []);
   function openRecord(tree: Summary, source: Activation) {
     const id = summaryKey(tree);
@@ -917,7 +920,8 @@ function returnFocus(target: HTMLElement | null) {
     target.dataset["returnedFocus"] = "";
     target.addEventListener("blur", () => delete target.dataset["returnedFocus"], { once: true });
   }
-  target.focus();
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "nearest", behavior: "instant" });
 }
 
 function TreeDetails({
