@@ -81,6 +81,10 @@
 * {
   box-sizing: border-box;
 }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 body {
   margin: 0;
 }
@@ -91,8 +95,18 @@ select {
 }
 button,
 a,
-input {
+input,
+select,
+summary,
+label {
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+/* Long-pressing a control should not select its label. Content text stays selectable. */
+button,
+summary {
+  user-select: none;
+  -webkit-user-select: none;
 }
 button {
   cursor: pointer;
@@ -133,7 +147,7 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 28px;
-  padding: 0 32px;
+  padding: 0 max(32px, env(safe-area-inset-right)) 0 max(32px, env(safe-area-inset-left));
   background: var(--color-surface);
 }
 .brand {
@@ -143,6 +157,8 @@ button:disabled {
   text-decoration: none;
   display: flex;
   align-items: center;
+  min-height: 44px;
+  white-space: nowrap;
   gap: 12px;
   letter-spacing: -0.02em;
 }
@@ -184,6 +200,11 @@ button:disabled {
   padding-left: 28px;
 }
 .about-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
   margin-left: auto;
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
@@ -410,8 +431,9 @@ h1 em {
 .text-button {
   border: 0;
   background: none;
-  min-height: 32px;
-  padding: 3px;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  margin-right: calc(-1 * var(--space-2));
 }
 .result-scope {
   margin: 2px 0 10px;
@@ -488,8 +510,9 @@ h1 em {
   display: grid;
   place-items: center;
   padding: 0;
-  min-height: 32px;
-  min-width: 32px;
+  min-height: 44px;
+  min-width: 44px;
+  margin: -10px -12px -10px 0;
   background: transparent;
   border: 0;
 }
@@ -540,9 +563,40 @@ h1 em {
   margin-top: 7px;
 }
 .source-footer summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   cursor: pointer;
-  margin-top: 12px;
-  min-height: 32px;
+  margin-top: var(--space-2);
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--color-action);
+}
+.source-footer summary::-webkit-details-marker {
+  display: none;
+}
+.source-footer summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+.source-footer details[open] > summary::before {
+  transform: rotate(45deg);
+}
+.source-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+}
+.source-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--color-action);
 }
 .source-footer code {
   font-size: var(--text-caption);
@@ -652,9 +706,9 @@ h1 em {
   margin: 20px !important;
 }
 .leaflet-control-zoom a {
-  width: 36px !important;
-  height: 36px !important;
-  line-height: 36px !important;
+  width: 44px !important;
+  height: 44px !important;
+  line-height: 44px !important;
   font-size: var(--text-title) !important;
   background: var(--color-surface) !important;
   color: var(--color-action) !important;
@@ -734,7 +788,7 @@ h1 em {
 @media (max-width: 700px) {
   .masthead {
     height: 64px;
-    padding: 0 18px;
+    padding: 0 max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
     gap: 12px;
   }
   .pilot-badge {
@@ -756,7 +810,8 @@ h1 em {
   .sidebar {
     overflow: visible;
     border-right: 0;
-    padding: 25px 20px;
+    padding: 25px max(20px, env(safe-area-inset-right))
+      calc(25px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left));
   }
   .intro h1 br {
     display: none;

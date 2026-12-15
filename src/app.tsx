@@ -803,8 +803,8 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
           </>
         )}
         <footer className="source-footer">
-          <p>
-            <a href={dataset.sourceUrl}>{dataset.attribution} ↗</a> ·{" "}
+          <p className="source-links">
+            <a href={dataset.sourceUrl}>{dataset.attribution} ↗</a>
             <a href={dataset.licenseUrl}>{dataset.license}</a>
           </p>
           <p>
