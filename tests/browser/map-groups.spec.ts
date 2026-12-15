@@ -62,6 +62,8 @@ test("a group that no zoom separates lists exactly its records and keeps the are
   expect(listed).toHaveLength(Math.min(count, 30));
   for (const id of shared) expect(listed).toContain(`record-${id}`);
   expect(new URL(page.url()).searchParams.get("area")).toBe(area);
+  if (count <= 30)
+    await expect(page.getByRole("navigation", { name: "Results pages" })).toHaveCount(0);
   await rows(page).first().click();
   await expect(page.getByRole("region", { name: "Selected tree details" })).toBeVisible();
   await page.getByRole("button", { name: "Close tree details" }).click();

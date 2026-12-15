@@ -18,6 +18,22 @@ import type { InvalidLink, Navigate, ViewState } from "./navigation.ts";
 
 const dataBase = new URL("data/", document.baseURI).href;
 const number = new Intl.NumberFormat("en");
+const plural = new Intl.PluralRules("en");
+const pageSize = 30;
+/** "1 record", "2,676 records". */
+function recordCount(count: number): string {
+  return `${number.format(count)} ${plural.select(count) === "one" ? "record" : "records"}`;
+}
+function treeTitle(tree: Summary): string {
+  return tree.commonName ?? tree.scientificName ?? "Unidentified tree";
+}
+/** The scientific name, unless it is already the title. */
+function treeLatin(tree: Summary): string | null {
+  const title = treeTitle(tree);
+  return tree.scientificName !== null && tree.scientificName.toLowerCase() !== title.toLowerCase()
+    ? tree.scientificName
+    : null;
+}
 function summaryKey(tree: Summary): string {
   return `${tree.dataset}:${tree.sourceId}`;
 }
@@ -297,7 +313,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
     viewport,
     zoom,
     offset,
-    limit: 30,
+    limit: pageSize,
     group: activeGroup,
   };
   const findings = useQuery({
@@ -658,7 +674,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
               <h2 id="results-heading" tabIndex={-1}>
                 {findings.data === undefined
                   ? "Searching…"
-                  : `${number.format(findings.data.total)} records${activeGroup === null ? "" : " at this map spot"}`}
+                  : `${recordCount(findings.data.total)}${activeGroup === null ? "" : " at this map spot"}`}
               </h2>
               {(view.q !== "" || view.area !== null) && (
                 <button
@@ -816,10 +832,8 @@ function TreeList({
                 ⌁
               </span>
               <span>
-                <strong>{tree.commonName ?? tree.scientificName ?? "Unidentified tree"}</strong>
-                <small>
-                  {tree.scientificName !== tree.commonName ? tree.scientificName : tree.location}
-                </small>
+                <strong>{treeTitle(tree)}</strong>
+                {treeLatin(tree) !== null && <small>{treeLatin(tree)}</small>}
                 <small>
                   {tree.location ?? `Source record ${tree.sourceId}`}
                   {tree.tag !== null ? ` · Tag ${tree.tag}` : ""}
@@ -830,18 +844,23 @@ function TreeList({
           </li>
         ))}
       </ul>
-      <nav className="pagination" aria-label="Results pages">
-        <button disabled={offset === 0} onClick={() => onPage(Math.max(0, offset - 30))}>
-          Previous
-        </button>
-        <span>
-          {number.format(offset + 1)}–{number.format(Math.min(offset + trees.length, total))} of{" "}
-          {number.format(total)}
-        </span>
-        <button disabled={offset + trees.length >= total} onClick={() => onPage(offset + 30)}>
-          Next
-        </button>
-      </nav>
+      {total > pageSize && (
+        <nav className="pagination" aria-label="Results pages">
+          <button disabled={offset === 0} onClick={() => onPage(Math.max(0, offset - pageSize))}>
+            Previous
+          </button>
+          <span>
+            {number.format(offset + 1)}–{number.format(Math.min(offset + trees.length, total))} of{" "}
+            {number.format(total)}
+          </span>
+          <button
+            disabled={offset + trees.length >= total}
+            onClick={() => onPage(offset + pageSize)}
+          >
+            Next
+          </button>
+        </nav>
+      )}
     </>
   );
 }
@@ -886,7 +905,7 @@ function TreeDetails({
         </button>
       </div>
       <h2 id={`detail-${selection}`} tabIndex={-1}>
-        {tree.commonName ?? tree.scientificName ?? "Unidentified tree"}
+        {treeTitle(tree)}
       </h2>
       {tree.qualityNotes !== undefined && tree.qualityNotes.length > 0 && (
         <div className="source-quality">
@@ -898,7 +917,7 @@ function TreeDetails({
           </ul>
         </div>
       )}
-      {tree.scientificName !== null && <p className="latin">{tree.scientificName}</p>}
+      {treeLatin(tree) !== null && <p className="latin">{treeLatin(tree)}</p>}
       <dl>
         <div>
           <dt>Height</dt>
