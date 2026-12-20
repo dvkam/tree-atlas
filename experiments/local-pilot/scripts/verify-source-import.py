@@ -7,7 +7,7 @@ import subprocess
 
 PILOT = Path(__file__).resolve().parents[1]
 REPO = PILOT.parents[1]
-BASE = "8fb090145c0852a83dec1038fa663e7ba15e0de3"
+ORIGINAL_BASE = "8fb090145c0852a83dec1038fa663e7ba15e0de3"
 PREFIX = "experiments/local-pilot/"
 ALLOWED_ADDITIONS = {".eslintignore", ".prettierignore", ".github/workflows/verify-local-pilot.yml"}
 
@@ -16,10 +16,18 @@ def git(*args):
     return subprocess.check_output(["git", "-C", str(REPO), *args])
 
 
+def public_base():
+    commits = git("log", "--reverse", "--format=%H", "--", PREFIX).decode().splitlines()
+    if not commits:
+        return ORIGINAL_BASE
+    return git("rev-parse", f"{commits[0]}^").decode().strip()
+
+
 def verify(index=False):
-    diff_args = ["diff", "--cached"] if index else ["diff", BASE, "HEAD"]
+    base = public_base()
+    diff_args = ["diff", "--cached"] if index else ["diff", base, "HEAD"]
     if index:
-        diff_args.append(BASE)
+        diff_args.append(base)
     changes = git(*diff_args, "--name-status", "--no-renames").decode().splitlines()
     for row in changes:
         status, path = row.split("\t", 1)
@@ -57,7 +65,7 @@ def verify(index=False):
             if len(data) != entry["bytes"] or hashlib.sha256(data).hexdigest() != entry["sha256"]:
                 raise ValueError(f"Git blob differs from archived evidence hash: {entry['file']}")
             historical_count += 1
-    return {"passed": True, "target": "index" if index else "HEAD", "base": BASE,
+    return {"passed": True, "target": "index" if index else "HEAD", "base": base,
             "sourceFiles": len(objects), "sealedGitBlobsVerified": len(seal["files"]),
             "historicalGitBlobsVerified": historical_count,
             "existingPublicFilesChanged": 0, "symlinksOrBinariesCommitted": 0}
