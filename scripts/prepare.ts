@@ -9,7 +9,7 @@ import {
   datasetIdSchema,
   datasetSchema,
   manifestSchema,
-  treeSchema,
+  preparedTreeSchema,
 } from "../src/domain.ts";
 import { loadSourceTrees } from "./source-loader.ts";
 import { locationDefinition } from "../src/datasets.ts";
@@ -76,7 +76,7 @@ async function prepareSource(source: Source) {
     const distanceKm = Math.round(distanceToBoundsKm(view.bounds, tree.position) * 10) / 10;
     if (distanceKm <= limit) return tree;
     viewOutliers.push({ sourceId: tree.sourceId, position: tree.position, distanceKm });
-    return treeSchema.parse({
+    return preparedTreeSchema.parse({
       ...tree,
       qualityNotes: [
         ...(tree.qualityNotes ?? []),
