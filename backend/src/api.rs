@@ -155,7 +155,9 @@ fn etag_matches(if_none_match: &str, etag: &str) -> bool {
     })
 }
 
-/// Deterministic JSON response with strong `ETag` and `If-None-Match` (`304 Not Modified`).
+/// Deterministic JSON response with weak `ETag` (`W/"..."`) and `If-None-Match` (`304 Not Modified`).
+/// Uses a weak validator because `CompressionLayer` may serve different content-encoded bytes
+/// (`br`/`zstd`/`gzip`) for the same semantic JSON payload (RFC 9110 §8.8.3.3).
 fn cached_with_etag<T: serde::Serialize>(
     request_headers: &HeaderMap,
     value: &T,
@@ -169,7 +171,7 @@ fn cached_with_etag<T: serde::Serialize>(
         );
     };
     let digest = Sha256::digest(&body);
-    let etag = format!("\"{}\"", hex::encode(&digest[..16]));
+    let etag = format!("W/\"{}\"", hex::encode(&digest[..16]));
     let etag_header = HeaderValue::from_str(&etag).expect("hex ETag is valid ASCII");
     if request_headers
         .get_all(IF_NONE_MATCH)
@@ -693,10 +695,11 @@ mod tests {
 
     #[test]
     fn etag_matching_follows_rfc9110_weak_comparison() {
-        assert!(etag_matches("\"abc\"", "\"abc\""));
+        assert!(etag_matches("W/\"abc\"", "W/\"abc\""));
+        assert!(etag_matches("\"abc\"", "W/\"abc\""));
         assert!(etag_matches("W/\"abc\"", "\"abc\""));
-        assert!(etag_matches("\"other\", W/\"abc\"", "\"abc\""));
-        assert!(etag_matches("*", "\"abc\""));
-        assert!(!etag_matches("\"def\"", "\"abc\""));
+        assert!(etag_matches("\"other\", W/\"abc\"", "W/\"abc\""));
+        assert!(etag_matches("*", "W/\"abc\""));
+        assert!(!etag_matches("\"def\"", "W/\"abc\""));
     }
 }

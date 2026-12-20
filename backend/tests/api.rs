@@ -998,11 +998,12 @@ async fn manifest_and_release_support_etag_conditional_get() {
     let manifest = get(&router, "/api/v1/manifest").await;
     assert_eq!(manifest.status, StatusCode::OK);
     let etag = manifest.headers[ETAG].to_str().unwrap().to_owned();
-    assert!(etag.starts_with('"') && etag.ends_with('"'));
+    assert!(etag.starts_with("W/\"") && etag.ends_with('"'));
+    let strong_form = etag.strip_prefix("W/").unwrap().to_owned();
 
     for candidate in [
         etag.clone(),
-        format!("W/{etag}"),
+        strong_form,
         format!("\"other\", {etag}"),
         "*".to_owned(),
     ] {
