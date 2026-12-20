@@ -4,13 +4,13 @@ use crate::db::{ApiError, AtlasDb};
 use crate::normalize::utf16_len;
 use crate::startup::{Readiness, ReadinessFlag};
 use crate::types::{
-    Bounds, ClusterMembersRequest, DetailRequest, QueryRequest, SuggestRequest, default_limit,
-    valid_bounds, valid_identifier,
+    Bounds, ClusterMembersRequest, DetailRequest, QueryRequest, SuggestRequest,
+    default_include_markers, default_limit, valid_bounds, valid_identifier,
 };
-use axum::body::Bytes;
+use axum::body::{Body, Bytes};
 use axum::extract::{DefaultBodyLimit, FromRequest, Path, Query, Request, State};
-use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, RETRY_AFTER};
-use axum::http::{HeaderValue, Method, StatusCode};
+use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, ETAG, IF_NONE_MATCH, RETRY_AFTER};
+use axum::http::{HeaderMap, HeaderValue, Method, StatusCode};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{any, get};
@@ -18,12 +18,13 @@ use axum::{Json, Router};
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::json;
+use sha2::{Digest, Sha256};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 use tower_http::catch_panic::CatchPanicLayer;
-use tower_http::compression::CompressionLayer;
 use tower_http::compression::predicate::{DefaultPredicate, NotForContentType, Predicate};
+use tower_http::compression::{CompressionLayer, CompressionLevel};
 use tower_http::cors::{Any, CorsLayer};
 use tower_http::services::{ServeDir, ServeFile};
 use tower_http::trace::{DefaultOnResponse, TraceLayer};
@@ -142,6 +143,55 @@ fn cached<T: serde::Serialize>(value: &T, cache_control: &'static str) -> Respon
     response
 }
 
+fn etag_matches(if_none_match: &str, etag: &str) -> bool {
+    let trimmed = if_none_match.trim();
+    if trimmed == "*" {
+        return true;
+    }
+    let bare = etag.strip_prefix("W/").unwrap_or(etag);
+    trimmed.split(',').any(|candidate| {
+        let token = candidate.trim();
+        token.strip_prefix("W/").unwrap_or(token) == bare
+    })
+}
+
+/// Deterministic JSON response with strong `ETag` and `If-None-Match` (`304 Not Modified`).
+fn cached_with_etag<T: serde::Serialize>(
+    request_headers: &HeaderMap,
+    value: &T,
+    cache_control: &'static str,
+) -> Response {
+    let Ok(body) = serde_json::to_vec(value) else {
+        return error_body(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "internal_error",
+            "Failed to serialize response.",
+        );
+    };
+    let digest = Sha256::digest(&body);
+    let etag = format!("\"{}\"", hex::encode(&digest[..16]));
+    let etag_header = HeaderValue::from_str(&etag).expect("hex ETag is valid ASCII");
+    if request_headers
+        .get_all(IF_NONE_MATCH)
+        .iter()
+        .filter_map(|v| v.to_str().ok())
+        .any(|raw| etag_matches(raw, &etag))
+    {
+        let mut response = Response::new(Body::empty());
+        *response.status_mut() = StatusCode::NOT_MODIFIED;
+        let headers = response.headers_mut();
+        headers.insert(ETAG, etag_header);
+        headers.insert(CACHE_CONTROL, HeaderValue::from_static(cache_control));
+        return response;
+    }
+    let mut response = Response::new(Body::from(body));
+    let headers = response.headers_mut();
+    headers.insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
+    headers.insert(ETAG, etag_header);
+    headers.insert(CACHE_CONTROL, HeaderValue::from_static(cache_control));
+    response
+}
+
 fn check_release(dataset: &str, release: &str) -> Result<(), ApiError> {
     if valid_identifier(dataset) && valid_identifier(release) {
         Ok(())
@@ -237,7 +287,8 @@ pub fn build_router(state: AppState, http: &HttpSettings) -> Router {
             CorsLayer::new()
                 .allow_origin(Any)
                 .allow_methods([Method::GET, Method::POST])
-                .allow_headers([CONTENT_TYPE])
+                .allow_headers([CONTENT_TYPE, IF_NONE_MATCH])
+                .expose_headers([ETAG])
                 .max_age(Duration::from_secs(3600)),
         );
     let router = if http.compression {
@@ -249,6 +300,7 @@ pub fn build_router(state: AppState, http: &HttpSettings) -> Router {
                 .br(true)
                 .zstd(true)
                 .gzip(true)
+                .quality(CompressionLevel::Fastest)
                 .compress_when(predicate),
         )
     } else {
@@ -413,17 +465,22 @@ async fn stats(State(state): State<AppState>) -> Result<Response, ApiError> {
     Ok(cached(&state.db.stats_snapshot(), NO_STORE))
 }
 
-async fn manifest(State(state): State<AppState>) -> Result<Response, ApiError> {
-    Ok(cached(&state.db.manifest().await?, MANIFEST))
+async fn manifest(State(state): State<AppState>, headers: HeaderMap) -> Result<Response, ApiError> {
+    Ok(cached_with_etag(
+        &headers,
+        &state.db.manifest().await?,
+        MANIFEST,
+    ))
 }
 
 async fn dataset_release(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Path((dataset, release)): Path<(String, String)>,
 ) -> Result<Response, ApiError> {
     check_release(&dataset, &release)?;
     let rel = state.db.release(&dataset, &release).await?;
-    Ok(cached(&rel.dataset_meta, RELEASE))
+    Ok(cached_with_etag(&headers, &rel.dataset_meta, RELEASE))
 }
 
 async fn query_post(
@@ -447,6 +504,8 @@ struct QueryParams {
     offset: i64,
     #[serde(default = "default_limit")]
     limit: i64,
+    #[serde(default = "default_include_markers", rename = "includeMarkers")]
+    include_markers: bool,
 }
 
 fn parse_bounds(text: &str) -> Result<Bounds, ApiError> {
@@ -486,6 +545,7 @@ async fn query_get(
         zoom: p.zoom,
         offset: p.offset,
         limit: p.limit,
+        include_markers: p.include_markers,
     };
     run_query(&state, req, RELEASE).await
 }
@@ -629,5 +689,14 @@ mod tests {
             .unwrap();
         assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
         assert_eq!(response.headers()[CACHE_CONTROL], NO_STORE);
+    }
+
+    #[test]
+    fn etag_matching_follows_rfc9110_weak_comparison() {
+        assert!(etag_matches("\"abc\"", "\"abc\""));
+        assert!(etag_matches("W/\"abc\"", "\"abc\""));
+        assert!(etag_matches("\"other\", W/\"abc\"", "\"abc\""));
+        assert!(etag_matches("*", "\"abc\""));
+        assert!(!etag_matches("\"def\"", "\"abc\""));
     }
 }
