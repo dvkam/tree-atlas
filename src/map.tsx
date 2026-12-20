@@ -1,10 +1,10 @@
 import { activation } from "./trigger-motion.ts";
-import type { Activation } from "./trigger-motion.ts";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import L from "leaflet";
-import type { Bounds, Dataset } from "./domain.ts";
+import type { Bounds, Dataset, Position } from "./domain.ts";
 import { maxMapZoom } from "./index-format.ts";
 import type { MapGroup, MapItem, Summary } from "./index-format.ts";
+import { useAtlasController } from "./interaction-api.ts";
 import { normalizeViewport } from "./viewport.ts";
 import { hitRadius, mouseHitRadius, nearestDot } from "./map-hit.ts";
 
@@ -19,12 +19,10 @@ type Props = {
   updating: boolean;
   selectedTree: Summary | null;
   canopy: boolean;
-  onCanopy: (canopy: boolean) => void;
   area: Bounds | null;
-  onSelect: (tree: Summary, source: Activation) => void;
   /** Null bounds: the view shows no part of the world. */
   onViewport: (bounds: Bounds | null, zoom: number) => void;
-  onArea: (bounds: Bounds) => void;
+  onArea: (bounds: Bounds) => Promise<void> | void;
   /** Lists records that stay grouped at the closest zoom. */
   onGroup: (group: MapGroup) => void;
   /** The optional early map failed before the complete index took over. */
@@ -41,15 +39,14 @@ export function TreeMap({
   updating,
   selectedTree,
   canopy,
-  onCanopy,
   area,
-  onSelect,
   onArea,
   onViewport,
   onGroup,
   earlyMapError,
   onRetryEarlyMap,
 }: Props) {
+  const controller = useAtlasController();
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const visibleLayers = useRef(new Map<string, L.Layer>());
@@ -57,9 +54,15 @@ export function TreeMap({
   const dotTrees = useRef(new Map<string, Summary>());
   const [canopyError, setCanopyError] = useState(false);
   const [basemapError, setBasemapError] = useState(false);
-  const select = useEffectEvent(onSelect);
+  const [mapReady, setMapReady] = useState(false);
+  const [liveViewport, setLiveViewport] = useState<{ bounds: Bounds | null; zoom: number }>({
+    bounds: null,
+    zoom: 12,
+  });
   const reportViewport = useEffectEvent(onViewport);
   const listGroup = useEffectEvent(onGroup);
+  const applyArea = useEffectEvent(onArea);
+  const retryEarlyMap = useEffectEvent(onRetryEarlyMap);
   const [mapMessage, setMapMessage] = useState("");
   const areaKey = area?.join(",") ?? "";
 
@@ -68,11 +71,56 @@ export function TreeMap({
     const map = L.map(host.current, {
       preferCanvas: true,
       scrollWheelZoom: true,
-      zoomControl: true,
+      zoomControl: false,
       maxZoom: maxMapZoom,
       worldCopyJump: true,
     }).setView([48.207, 16.394], 15);
     mapRef.current = map;
+    setMapReady(true);
+
+    const ZoomControl = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd() {
+        const container = L.DomUtil.create("div", "leaflet-control-zoom leaflet-bar");
+        const zoomInButton = L.DomUtil.create("a", "leaflet-control-zoom-in", container);
+        zoomInButton.href = "#";
+        zoomInButton.title = "Zoom in";
+        zoomInButton.setAttribute("role", "button");
+        zoomInButton.setAttribute("aria-label", "Zoom in");
+        zoomInButton.innerHTML = '<span aria-hidden="true">+</span>';
+        const zoomOutButton = L.DomUtil.create("a", "leaflet-control-zoom-out", container);
+        zoomOutButton.href = "#";
+        zoomOutButton.title = "Zoom out";
+        zoomOutButton.setAttribute("role", "button");
+        zoomOutButton.setAttribute("aria-label", "Zoom out");
+        zoomOutButton.innerHTML = '<span aria-hidden="true">−</span>';
+        const updateDisabled = () => {
+          const atMin = map.getZoom() <= map.getMinZoom();
+          const atMax = map.getZoom() >= map.getMaxZoom();
+          zoomOutButton.classList.toggle("leaflet-disabled", atMin);
+          zoomOutButton.setAttribute("aria-disabled", String(atMin));
+          zoomInButton.classList.toggle("leaflet-disabled", atMax);
+          zoomInButton.setAttribute("aria-disabled", String(atMax));
+        };
+        updateDisabled();
+        map.on("zoomend zoomlevelschange", updateDisabled);
+        L.DomEvent.disableClickPropagation(container);
+        L.DomEvent.on(zoomInButton, "click", (event) => {
+          L.DomEvent.preventDefault(event);
+          if (zoomInButton.getAttribute("aria-disabled") === "true") return;
+          void controller.dispatch({ type: "map.zoomIn" }, { source: "human" });
+        });
+        L.DomEvent.on(zoomOutButton, "click", (event) => {
+          L.DomEvent.preventDefault(event);
+          if (zoomOutButton.getAttribute("aria-disabled") === "true") return;
+          void controller.dispatch({ type: "map.zoomOut" }, { source: "human" });
+        });
+        return container;
+      },
+    });
+    const zoomControl = new ZoomControl();
+    zoomControl.addTo(map);
+
     const layers = visibleLayers.current;
     const dots = dotTrees.current;
     // The selected tree is drawn above cluster badges (marker pane 600).
@@ -89,7 +137,12 @@ export function TreeMap({
     }
     map.on("click", (event: L.LeafletMouseEvent) => {
       const tree = dotAt(event, hitRadius(event.originalEvent, coarse.matches));
-      if (tree !== null) select(tree, activation(map.getContainer(), event.originalEvent));
+      if (tree !== null) {
+        void controller.dispatch(
+          { type: "tree.select", treeKey: `${tree.dataset}:${tree.sourceId}` },
+          { source: "human", activation: activation(map.getContainer(), event.originalEvent) },
+        );
+      }
     });
     const tooltip = L.tooltip({ className: "tree-tooltip", direction: "top", offset: [0, -6] });
     map.on("mousemove", (event: L.LeafletMouseEvent) => {
@@ -107,7 +160,10 @@ export function TreeMap({
     map.on("mouseout", () => tooltip.remove());
     map.on("moveend", () => {
       setMapMessage("");
-      reportViewport(viewportBounds(map), map.getZoom());
+      const bounds = viewportBounds(map);
+      const zoom = map.getZoom();
+      setLiveViewport({ bounds, zoom });
+      reportViewport(bounds, zoom);
     });
     const basemap = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution:
@@ -141,10 +197,11 @@ export function TreeMap({
       });
       map.remove();
       mapRef.current = null;
+      setMapReady(false);
       layers.clear();
       dots.clear();
     };
-  }, []);
+  }, [controller]);
 
   useEffect(() => {
     const parts =
@@ -217,16 +274,21 @@ export function TreeMap({
         }).addTo(map);
         marker.getElement()?.setAttribute("aria-label", name);
         marker.on("click", () => {
-          const position: L.LatLngTuple = [item.position[1], item.position[0]];
           if (item.members) {
-            // No zoom separates these records. List exactly them; keep the search area.
-            if (map.getZoom() < maxMapZoom) map.setView(position, maxMapZoom, { animate: false });
-            listGroup({ id: item.id, part: item.part ?? null });
+            void controller.dispatch(
+              { type: "group.open", group: { id: item.id, part: item.part ?? null } },
+              { source: "human" },
+            );
             return;
           }
-          map.setView(position, Math.min(maxMapZoom, Math.max(map.getZoom() + 1, item.zoom)), {
-            animate: false,
-          });
+          void controller.dispatch(
+            {
+              type: "map.zoomCluster",
+              position: item.position,
+              zoom: Math.min(maxMapZoom, Math.max(map.getZoom() + 1, item.zoom)),
+            },
+            { source: "human" },
+          );
         });
         layers.set(key, marker);
         continue;
@@ -252,7 +314,7 @@ export function TreeMap({
         dotTrees.current.delete(key);
       }
     }
-  }, [markers, dataset.release]);
+  }, [controller, markers, dataset.release]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -293,25 +355,170 @@ export function TreeMap({
     };
   }, [canopy]);
 
+  useEffect(() => {
+    controller.updateState((current) => ({
+      ...current,
+      map: {
+        ...current.map,
+        ready: mapReady,
+        earlyMapError,
+        preview,
+        aggregated,
+        viewport: liveViewport.bounds,
+        zoom: liveViewport.zoom,
+        area,
+        canSearchArea: mapReady && liveViewport.bounds !== null,
+        hasViewBounds: dataset.viewBounds !== undefined,
+        markerCount: markers.length,
+        markers: [...markers],
+      },
+    }));
+  }, [
+    aggregated,
+    area,
+    controller,
+    dataset.viewBounds,
+    earlyMapError,
+    liveViewport,
+    mapReady,
+    markers,
+    preview,
+  ]);
+
+  const handleZoomIn = useEffectEvent(() => {
+    const map = mapRef.current;
+    if (map === null) {
+      return { ok: false as const, code: "unavailable" as const, message: "Map is not ready." };
+    }
+    map.setZoom(Math.min(maxMapZoom, map.getZoom() + 1), { animate: false });
+    return { ok: true as const, waitForRender: true };
+  });
+
+  const handleZoomOut = useEffectEvent(() => {
+    const map = mapRef.current;
+    if (map === null) {
+      return { ok: false as const, code: "unavailable" as const, message: "Map is not ready." };
+    }
+    map.setZoom(Math.max(map.getMinZoom(), map.getZoom() - 1), { animate: false });
+    return { ok: true as const, waitForRender: true };
+  });
+
+  const handleSetViewport = useEffectEvent((bounds: Bounds, zoom?: number) => {
+    const map = mapRef.current;
+    if (map === null) {
+      return { ok: false as const, code: "unavailable" as const, message: "Map is not ready." };
+    }
+    const [w, s, e, n] = bounds;
+    if (zoom !== undefined) {
+      map.setView([(s + n) / 2, (w + e) / 2], Math.min(maxMapZoom, zoom), { animate: false });
+    } else {
+      map.fitBounds(
+        [
+          [s, w],
+          [n, e],
+        ],
+        { animate: false, padding: [0, 0] },
+      );
+    }
+    return { ok: true as const, waitForRender: true };
+  });
+
+  const handleSetCenterZoom = useEffectEvent((center: Position, zoom: number) => {
+    const map = mapRef.current;
+    if (map === null) {
+      return { ok: false as const, code: "unavailable" as const, message: "Map is not ready." };
+    }
+    map.setView([center[1], center[0]], Math.min(maxMapZoom, zoom), { animate: false });
+    return { ok: true as const, waitForRender: true };
+  });
+
+  const handleZoomCluster = useEffectEvent((position: Position, zoom: number) => {
+    const map = mapRef.current;
+    if (map === null) {
+      return { ok: false as const, code: "unavailable" as const, message: "Map is not ready." };
+    }
+    map.setView([position[1], position[0]], Math.min(maxMapZoom, zoom), { animate: false });
+    return { ok: true as const, waitForRender: true };
+  });
+
+  const handleOpenGroup = useEffectEvent((group: MapGroup) => {
+    const target = markers.find(
+      (item) =>
+        item.kind === "cluster" &&
+        item.members &&
+        item.id === group.id &&
+        (item.part ?? null) === group.part,
+    );
+    if (target === undefined || target.kind !== "cluster") {
+      return {
+        ok: false as const,
+        code: "not_found" as const,
+        message: `No rendered map group matches id=${group.id} part=${group.part ?? "null"}.`,
+      };
+    }
+    const map = mapRef.current;
+    if (map !== null && map.getZoom() < maxMapZoom) {
+      map.setView([target.position[1], target.position[0]], maxMapZoom, { animate: false });
+    }
+    listGroup(group);
+    return { ok: true as const, waitForRender: true };
+  });
+
+  const handleSearchThisArea = useEffectEvent(async () => {
+    const map = mapRef.current;
+    if (map === null) {
+      return { ok: false as const, code: "unavailable" as const, message: "Map is not ready." };
+    }
+    const bounds = viewportBounds(map);
+    if (bounds === null) {
+      setMapMessage("Move the map back over the world to search an area.");
+      return {
+        ok: false as const,
+        code: "unavailable" as const,
+        message: "Move the map back over the world to search an area.",
+      };
+    }
+    await applyArea(bounds);
+    return { ok: true as const, waitForRender: true };
+  });
+
   /** The opening view frames the city; distant source records lie outside it (issue #8). */
-  function showAllRecords() {
+  const handleShowAllRecords = useEffectEvent(() => {
+    const map = mapRef.current;
+    if (map === null) {
+      return { ok: false as const, code: "unavailable" as const, message: "Map is not ready." };
+    }
     const [w, s, e, n] = dataset.bounds;
-    mapRef.current?.fitBounds(
+    map.fitBounds(
       [
         [s, w],
         [n, e],
       ],
       { animate: false, padding: [25, 25] },
     );
-  }
+    return { ok: true as const, waitForRender: true };
+  });
 
-  function searchArea() {
-    const map = mapRef.current;
-    if (map === null) return;
-    const bounds = viewportBounds(map);
-    if (bounds === null) setMapMessage("Move the map back over the world to search an area.");
-    else onArea(bounds);
-  }
+  const handleRetryEarlyMap = useEffectEvent(() => {
+    retryEarlyMap();
+    return { ok: true as const, waitForRender: true };
+  });
+
+  useEffect(
+    () =>
+      controller.registerHandlers({
+        "map.zoomIn": () => handleZoomIn(),
+        "map.zoomOut": () => handleZoomOut(),
+        "map.setViewport": (action) => handleSetViewport(action.bounds, action.zoom),
+        "map.setCenterZoom": (action) => handleSetCenterZoom(action.center, action.zoom),
+        "map.zoomCluster": (action) => handleZoomCluster(action.position, action.zoom),
+        "group.open": (action) => handleOpenGroup(action.group),
+        "map.searchThisArea": () => handleSearchThisArea(),
+        "map.showAllRecords": () => handleShowAllRecords(),
+        "map.retryEarlyMap": () => handleRetryEarlyMap(),
+      }),
+    [controller],
+  );
 
   return (
     <section
@@ -327,11 +534,21 @@ export function TreeMap({
         className="map"
         aria-label="Interactive map. Use the result list for keyboard access to trees."
       />
-      <button className="area-button" onClick={searchArea}>
+      <button
+        className="area-button"
+        onClick={() => {
+          void controller.dispatch({ type: "map.searchThisArea" }, { source: "human" });
+        }}
+      >
         Search this area <span aria-hidden="true">↗</span>
       </button>
       {dataset.viewBounds !== undefined && (
-        <button className="extent-button" onClick={showAllRecords}>
+        <button
+          className="extent-button"
+          onClick={() => {
+            void controller.dispatch({ type: "map.showAllRecords" }, { source: "human" });
+          }}
+        >
           Show all records
         </button>
       )}
@@ -347,7 +564,12 @@ export function TreeMap({
             type="checkbox"
             title="Copernicus Street Tree Layer 2021"
             checked={canopy}
-            onChange={(event) => onCanopy(event.target.checked)}
+            onChange={(event) => {
+              void controller.dispatch(
+                { type: "canopy.set", enabled: event.target.checked },
+                { source: "human" },
+              );
+            }}
           />
           <i className="canopy-swatch" /> Canopy
         </label>
@@ -369,7 +591,12 @@ export function TreeMap({
         <div className="map-early-error notice" data-tone="error">
           <h2>Early map data could not load</h2>
           <p>The map will show records when the complete inventory is ready.</p>
-          <button className="primary" onClick={onRetryEarlyMap}>
+          <button
+            className="primary"
+            onClick={() => {
+              void controller.dispatch({ type: "map.retryEarlyMap" }, { source: "human" });
+            }}
+          >
             Try again
           </button>
         </div>

@@ -118,16 +118,15 @@ export function linkParams(raw: Record<string, unknown>): Record<string, string>
   return params;
 }
 
-export type Navigate = (view: ViewState, options?: { replace?: boolean }) => void;
+export type Navigate = (view: ViewState, options?: { replace?: boolean }) => Promise<void>;
 export function useView(): [ViewState, Navigate, InvalidLink, boolean] {
   const raw = useSearch({ strict: false });
   const navigate = useNavigate();
   const { view, invalid, canonical } = parseView(raw);
   return [
     view,
-    (next, options) => {
-      void navigate({ to: "/", search: viewParams(next), replace: options?.replace === true });
-    },
+    (next, options) =>
+      navigate({ to: "/", search: viewParams(next), replace: options?.replace === true }),
     invalid,
     canonical,
   ];
