@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
-import { releaseSchema } from "../src/domain.ts";
+import { preparedReleaseSchema } from "../src/domain.ts";
 import type { Bounds, DatasetId, Tree } from "../src/domain.ts";
 import { mapCatalogSchema } from "../src/progressive-map.ts";
 import type { MapNode } from "../src/progressive-map.ts";
@@ -38,7 +38,7 @@ export function packMap(dataset: DatasetId, release: string, trees: Tree[]) {
     if (items.length <= 512 || depth >= 20) {
       node.asset = store(
         `mapleaf-${index}.bin`,
-        releaseSchema.parse({ version: 1, dataset, release, trees: items }),
+        preparedReleaseSchema.parse({ version: 1, dataset, release, trees: items }),
         items.length,
       );
     } else {

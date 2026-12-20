@@ -63,6 +63,8 @@ export const treeSchema = z.object({
   plantingYear: z.number().int().min(1000).max(2200).nullable(),
   plantingEstimated: z.boolean(),
   age: z.string().nullable(),
+  // Legacy archived pilot releases (e.g. geneva-d4250459b8e3aba6) contain pre-normalised dates;
+  // new imports and release builds enforce observedAtSchema via preparedTreeSchema.
   observedAt: z.string().nullable(),
   status: z.enum(["existing", "removed", "unknown"]),
   /**
@@ -73,6 +75,9 @@ export const treeSchema = z.object({
   qualityNotes: z.array(z.string()).optional(),
 });
 export type Tree = z.infer<typeof treeSchema>;
+export const preparedTreeSchema = treeSchema.extend({
+  observedAt: observedAtSchema.nullable(),
+});
 /** Display text for a record's status that never hides a publisher status the enum lacks. */
 export function statusLabel(tree: Pick<Tree, "status" | "sourceStatus">): string {
   const normalised = tree.status === "unknown" ? "Not recorded" : tree.status;
@@ -122,6 +127,9 @@ export const releaseSchema = z.object({
   trees: z.array(treeSchema).min(1),
 });
 export type Release = z.infer<typeof releaseSchema>;
+export const preparedReleaseSchema = releaseSchema.extend({
+  trees: z.array(preparedTreeSchema).min(1),
+});
 
 export function contains(bounds: Bounds, [lon, lat]: Position): boolean {
   return lon >= bounds[0] && lon <= bounds[2] && lat >= bounds[1] && lat <= bounds[3];

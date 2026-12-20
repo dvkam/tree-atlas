@@ -1,7 +1,7 @@
 import { importUkTree } from "./import-uk.ts";
 import { importAdditionalTree } from "./import-additional.ts";
 import { z } from "zod";
-import { positionSchema, treeSchema } from "./domain.ts";
+import { positionSchema, preparedTreeSchema } from "./domain.ts";
 import { preparedAdapters } from "./import-status.ts";
 import type { DatasetId, Measurement, Tree } from "./domain.ts";
 
@@ -104,14 +104,18 @@ export function importInventory(dataset: DatasetId, raw: unknown): Tree[] {
     const { features } = collectionSchema.parse(raw);
     const ids = new Set<string>();
     return features.map(({ geometry, properties }) => {
-      const baked = treeSchema
+      const baked = preparedTreeSchema
         .omit({ dataset: true, position: true })
         .strict()
         .parse(properties["atlas"]);
       const atlas = preparedAdapters[dataset]?.(baked, properties) ?? baked;
       if (ids.has(atlas.sourceId)) throw new Error("Duplicate source identity");
       ids.add(atlas.sourceId);
-      return treeSchema.parse({ ...atlas, dataset, position: geometry?.coordinates ?? null });
+      return preparedTreeSchema.parse({
+        ...atlas,
+        dataset,
+        position: geometry?.coordinates ?? null,
+      });
     });
   }
   const input =
@@ -175,7 +179,7 @@ export function importInventory(dataset: DatasetId, raw: unknown): Tree[] {
     if (dataset === "amsterdam" || dataset === "hamburg" || dataset === "zurich")
       return importAdditionalTree(dataset, sourceId, p, position);
     if (dataset === "porto")
-      return treeSchema.parse({
+      return preparedTreeSchema.parse({
         dataset,
         sourceId,
         idScope: "release",
@@ -206,7 +210,7 @@ export function importInventory(dataset: DatasetId, raw: unknown): Tree[] {
           : []),
         ...(observed.note === null ? [] : [observed.note]),
       ];
-      return treeSchema.parse({
+      return preparedTreeSchema.parse({
         dataset,
         sourceId,
         idScope: conflict ? "release" : "stable",
@@ -228,7 +232,7 @@ export function importInventory(dataset: DatasetId, raw: unknown): Tree[] {
     }
     const species = text(p["GATTUNG_ART"]);
     const match = species === null ? null : /^(.*?)\s*\(([^()]+)\)$/u.exec(species);
-    return treeSchema.parse({
+    return preparedTreeSchema.parse({
       dataset,
       sourceId,
       idScope: "release",
