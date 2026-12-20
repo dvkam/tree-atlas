@@ -4,18 +4,20 @@ import { activation, pressFromPointer, revealFromTrigger } from "./trigger-motio
 import type { Activation } from "./trigger-motion.ts";
 import { progressiveMapKey, useProgressiveMap } from "./use-progressive-map.ts";
 import { LocationPicker } from "./location-picker.tsx";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { MapRegion } from "./map-region.tsx";
 import { useQuery } from "@tanstack/react-query";
 import { loadDataset, loadManifest } from "./catalog.ts";
 import { measurementLabel, statusLabel, treeKey } from "./domain.ts";
 import { inventoryAt } from "./local-inventory.ts";
-import type { Bounds, Dataset, Manifest, Tree } from "./domain.ts";
+import type { Bounds, Dataset, Manifest, Position, Tree } from "./domain.ts";
 import { createInventorySession } from "./inventory-client.ts";
 import type { InventoryClient } from "./inventory-client.ts";
 import type { InventoryQuery, MapGroup, Summary } from "./index-format.ts";
-import { releaseDataset, treeDataset, useView, viewParams } from "./navigation.ts";
+import { useAtlasController } from "./interaction-api.ts";
+import type { AtlasAction, AtlasHandlerOutcome, AtlasSnapshot } from "./interaction-api.ts";
+import { defaultCity, releaseDataset, treeDataset, useView, viewParams } from "./navigation.ts";
 import { normalizeText } from "./normalize-text.ts";
 import { searchHelp } from "./search-profile.ts";
 import type { InvalidLink, Navigate, ViewState } from "./navigation.ts";
@@ -45,7 +47,35 @@ function datasetKey(dataset: Dataset): string {
   return `${dataset.id}:${dataset.release}:${dataset.sha256}`;
 }
 
-type NoticeAction = { label: string; handleAction: () => void };
+function clearExplorerSnapshot(current: AtlasSnapshot): AtlasSnapshot {
+  return {
+    ...current,
+    archivedRelease: false,
+    activeCity: null,
+    activeRelease: null,
+    session: { ready: false, loading: false, error: null, spatialError: null },
+    search: { draft: "", open: false, highlightedKey: null, choices: [] },
+    results: { total: 0, offset: 0, limit: pageSize, loading: false, error: null, items: [] },
+    detail: { selectedKey: null, loading: false, error: null, tree: null },
+    group: { active: null, total: 0 },
+    map: {
+      ...current.map,
+      ready: false,
+      earlyMapError: false,
+      preview: false,
+      aggregated: false,
+      viewport: null,
+      area: null,
+      canSearchArea: false,
+      hasViewBounds: false,
+      markerCount: 0,
+      markers: [],
+    },
+    location: { busy: false, message: null },
+  };
+}
+
+type NoticeAction = { label: string; action: AtlasAction };
 const noActions: readonly NoticeAction[] = [];
 /**
  * One notice style. `info` explains a state, `recovery` offers a way out of a link the atlas
@@ -55,19 +85,20 @@ function Notice({
   title,
   text,
   tone,
-  retry,
+  retryAction,
   actions = noActions,
   children,
 }: {
   title: ReactNode;
   text: string;
   tone: "info" | "recovery" | "error";
-  retry?: () => void;
+  retryAction?: AtlasAction;
   actions?: readonly NoticeAction[];
   children?: ReactNode;
 }) {
+  const controller = useAtlasController();
   const buttons = [
-    ...(retry === undefined ? [] : [{ label: "Try again", handleAction: retry }]),
+    ...(retryAction === undefined ? [] : [{ label: "Try again", action: retryAction }]),
     ...actions,
   ];
   return (
@@ -77,13 +108,15 @@ function Notice({
       {children}
       {buttons.length > 0 && (
         <div className="notice-actions">
-          {buttons.map((action, index) => (
+          {buttons.map((button, index) => (
             <button
-              key={action.label}
+              key={button.label}
               className={index === 0 ? "primary" : undefined}
-              onClick={action.handleAction}
+              onClick={() => {
+                void controller.dispatch(button.action, { source: "human" });
+              }}
             >
-              {action.label}
+              {button.label}
             </button>
           ))}
         </div>
@@ -104,14 +137,84 @@ function Intro({ count }: { count: number }) {
 }
 
 export function App() {
+  const controller = useAtlasController();
+  const [resetToken, setResetToken] = useState(0);
   const manifest = useQuery({
     queryKey: ["manifest", dataBase],
     queryFn: ({ signal }) => loadManifest(dataBase, signal),
   });
+
+  const handleRetryCatalogue = useEffectEvent(async (): Promise<AtlasHandlerOutcome> => {
+    const result = await manifest.refetch();
+    if (result.isError) {
+      return {
+        ok: false,
+        code: "execution_failed",
+        message: result.error.message || "The catalogue could not load.",
+      };
+    }
+    return { ok: true, waitForRender: true };
+  });
+
+  const handleResetHomeFallback = useEffectEvent(() => {
+    window.location.assign(window.location.pathname);
+  });
+
+  useEffect(() => {
+    if (manifest.isPending) {
+      controller.updateState((current) => ({
+        ...clearExplorerSnapshot(current),
+        phase: "loading",
+        availableCities: [],
+      }));
+      return;
+    }
+    if (manifest.isError) {
+      controller.updateState((current) => ({
+        ...clearExplorerSnapshot(current),
+        phase: "error",
+        availableCities: [],
+      }));
+      return;
+    }
+    if (manifest.data !== undefined) {
+      const availableCities = manifest.data.datasets.map((dataset) => dataset.id);
+      controller.updateState((current) => ({
+        ...current,
+        availableCities,
+      }));
+    }
+  }, [controller, manifest.data, manifest.isError, manifest.isPending]);
+
+  useEffect(
+    () =>
+      controller.registerHandlers({
+        "app.resetHome": () => handleResetHomeFallback(),
+        ...(manifest.isError ? { "catalogue.retry": () => handleRetryCatalogue() } : {}),
+      }),
+    [controller, manifest.isError],
+  );
+
   return (
     <>
       <header className="masthead">
-        <a className="brand" href={window.location.pathname}>
+        <a
+          className="brand"
+          href={window.location.pathname}
+          onClick={(event) => {
+            if (
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey ||
+              event.button !== 0
+            ) {
+              return;
+            }
+            event.preventDefault();
+            void controller.dispatch({ type: "app.resetHome" }, { source: "human" });
+          }}
+        >
           <span className="brand-mark" aria-hidden="true">
             <i />
             <i />
@@ -135,13 +238,17 @@ export function App() {
             title="The catalogue could not load"
             tone="error"
             text={manifest.error.message}
-            retry={() => {
-              void manifest.refetch();
-            }}
+            retryAction={{ type: "catalogue.retry" }}
           />
         </main>
       )}
-      {manifest.data !== undefined && <Explorer manifest={manifest.data} />}
+      {manifest.data !== undefined && (
+        <Explorer
+          key={resetToken}
+          manifest={manifest.data}
+          onResetHome={() => setResetToken((value) => value + 1)}
+        />
+      )}
     </>
   );
 }
@@ -181,8 +288,9 @@ function useFocusAfterHistory() {
   }, []);
 }
 
-function Explorer({ manifest }: { manifest: Manifest }) {
+function Explorer({ manifest, onResetHome }: { manifest: Manifest; onResetHome: () => void }) {
   useFocusAfterHistory();
+  const controller = useAtlasController();
   const [view, navigate, invalid, canonical] = useView();
   const current = manifest.datasets.find((item) => item.id === view.city);
   const archived = view.release !== null && view.release !== current?.release;
@@ -197,8 +305,101 @@ function Explorer({ manifest }: { manifest: Manifest }) {
   const clean = Object.keys(invalid).length === 0;
   useEffect(() => {
     // `city=VIENNA` and similar spellings: rewrite the link to the value on screen.
-    if (!canonical && clean) navigate(view, { replace: true });
+    if (!canonical && clean) void navigate(view, { replace: true });
   });
+
+  // A saved release named under another inventory, e.g. a record link with a misspelt city.
+  const releaseOwner =
+    view.release === null
+      ? undefined
+      : manifest.datasets.find((item) => item.id === releaseDataset(view.release ?? ""));
+
+  const canOpenCurrentRelease =
+    current !== undefined &&
+    invalid.city === undefined &&
+    (invalid.release !== undefined || (archived && archive.isError));
+  const canOpenReleaseOwner =
+    current !== undefined &&
+    invalid.city === undefined &&
+    archived &&
+    archive.isError &&
+    releaseOwner !== undefined &&
+    releaseOwner.id !== current.id;
+
+  const handleResetHome = useEffectEvent(async (): Promise<AtlasHandlerOutcome> => {
+    await navigate({
+      city: defaultCity,
+      q: "",
+      area: null,
+      tree: null,
+      release: null,
+      canopy: false,
+    });
+    onResetHome();
+    return { ok: true, waitForRender: true };
+  });
+
+  const handleOpenCurrentRelease = useEffectEvent(async (): Promise<AtlasHandlerOutcome> => {
+    if (current === undefined) {
+      return {
+        ok: false,
+        code: "unavailable",
+        message: "No current release is available for this city.",
+      };
+    }
+    await navigate({ ...view, release: current.release, tree: null });
+    return { ok: true, waitForRender: true };
+  });
+
+  const handleOpenReleaseOwner = useEffectEvent(async (): Promise<AtlasHandlerOutcome> => {
+    if (releaseOwner === undefined || current === undefined || releaseOwner.id === current.id) {
+      return {
+        ok: false,
+        code: "unavailable",
+        message: "No owning city is available for this release.",
+      };
+    }
+    await navigate({
+      ...view,
+      city: releaseOwner.id,
+      area: null,
+      tree: view.tree !== null && treeDataset(view.tree) === releaseOwner.id ? view.tree : null,
+    });
+    return { ok: true, waitForRender: true };
+  });
+
+  useEffect(
+    () =>
+      controller.registerHandlers({
+        "app.resetHome": () => handleResetHome(),
+        ...(canOpenCurrentRelease
+          ? { "release.openCurrent": () => handleOpenCurrentRelease() }
+          : {}),
+        ...(canOpenReleaseOwner ? { "release.openOwner": () => handleOpenReleaseOwner() } : {}),
+      }),
+    [canOpenCurrentRelease, canOpenReleaseOwner, controller],
+  );
+
+  const nonReadyPhase =
+    invalid.city !== undefined || current === undefined
+      ? ("unavailable_city" as const)
+      : invalid.release !== undefined || (archived && archive.isError)
+        ? ("unavailable_release" as const)
+        : archived && archive.isPending
+          ? ("loading" as const)
+          : null;
+
+  useEffect(() => {
+    if (nonReadyPhase === null) return;
+    controller.updateState((state) => ({
+      ...clearExplorerSnapshot(state),
+      phase: nonReadyPhase,
+      availableCities: manifest.datasets.map((dataset) => dataset.id),
+      view,
+      invalidLink: invalid,
+    }));
+  }, [controller, invalid, manifest.datasets, nonReadyPhase, view]);
+
   if (invalid.city !== undefined)
     return <CityRecovery manifest={manifest} view={view} name={invalid.city} navigate={navigate} />;
   if (current === undefined)
@@ -218,12 +419,7 @@ function Explorer({ manifest }: { manifest: Manifest }) {
           title="This saved release link is malformed"
           tone="recovery"
           text={`“${invalid.release}” is not a release identifier. We have not substituted newer records.`}
-          actions={[
-            {
-              label: "Open the current release",
-              handleAction: () => navigate({ ...view, release: current.release, tree: null }),
-            },
-          ]}
+          actions={[{ label: "Open the current release", action: { type: "release.openCurrent" } }]}
         />
       </main>
     );
@@ -237,11 +433,6 @@ function Explorer({ manifest }: { manifest: Manifest }) {
         />
       </main>
     );
-  // A saved release named under another inventory, e.g. a record link with a misspelt city.
-  const releaseOwner =
-    view.release === null
-      ? undefined
-      : manifest.datasets.find((item) => item.id === releaseDataset(view.release ?? ""));
   if (archived && archive.isError)
     return (
       <main className="page-notice">
@@ -255,22 +446,10 @@ function Explorer({ manifest }: { manifest: Manifest }) {
               : [
                   {
                     label: `Open it in ${releaseOwner.city}`,
-                    handleAction: () =>
-                      navigate({
-                        ...view,
-                        city: releaseOwner.id,
-                        area: null,
-                        tree:
-                          view.tree !== null && treeDataset(view.tree) === releaseOwner.id
-                            ? view.tree
-                            : null,
-                      }),
+                    action: { type: "release.openOwner" } as const,
                   },
                 ]),
-            {
-              label: "Open the current release",
-              handleAction: () => navigate({ ...view, release: current.release, tree: null }),
-            },
+            { label: "Open the current release", action: { type: "release.openCurrent" } },
           ]}
         />
       </main>
@@ -300,21 +479,43 @@ function CityRecovery({
   name: string;
   navigate: Navigate;
 }) {
+  const controller = useAtlasController();
   const treeCity = view.tree === null ? null : treeDataset(view.tree);
   const owner = manifest.datasets.find((item) => item.id === treeCity);
-  function open(next: Dataset) {
-    const ownsTree = view.tree !== null && treeDataset(view.tree) === next.id;
-    // Keep a saved release that belongs to the chosen inventory; Explorer validates it and offers
-    // the current release only as an explicit recovery action.
-    const ownsRelease =
-      view.release !== null && (ownsTree || releaseDataset(view.release) === next.id);
-    navigate({
-      ...view,
-      city: next.id,
-      release: ownsRelease ? view.release : null,
-      tree: ownsTree ? view.tree : null,
-    });
-  }
+
+  const handleSelectCity = useEffectEvent(
+    async (cityId: Dataset["id"]): Promise<AtlasHandlerOutcome> => {
+      const next = manifest.datasets.find((item) => item.id === cityId);
+      if (next === undefined) {
+        return {
+          ok: false,
+          code: "not_found",
+          message: `Inventory "${cityId}" is not available.`,
+        };
+      }
+      const ownsTree = view.tree !== null && treeDataset(view.tree) === next.id;
+      // Keep a saved release that belongs to the chosen inventory; Explorer validates it and offers
+      // the current release only as an explicit recovery action.
+      const ownsRelease =
+        view.release !== null && (ownsTree || releaseDataset(view.release) === next.id);
+      await navigate({
+        ...view,
+        city: next.id,
+        release: ownsRelease ? view.release : null,
+        tree: ownsTree ? view.tree : null,
+      });
+      return { ok: true, waitForRender: true };
+    },
+  );
+
+  useEffect(
+    () =>
+      controller.registerHandlers({
+        "city.select": (action) => handleSelectCity(action.city),
+      }),
+    [controller],
+  );
+
   return (
     <main className="recovery">
       <Intro count={manifest.datasets.length} />
@@ -325,10 +526,15 @@ function CityRecovery({
         actions={
           owner === undefined
             ? []
-            : [{ label: `Open ${owner.city}`, handleAction: () => open(owner) }]
+            : [
+                {
+                  label: `Open ${owner.city}`,
+                  action: { type: "city.select", city: owner.id },
+                },
+              ]
         }
       >
-        <LocationPicker datasets={manifest.datasets} selected={null} onChange={open} />
+        <LocationPicker datasets={manifest.datasets} selected={null} />
       </Notice>
     </main>
   );
@@ -391,6 +597,7 @@ type ExplorerProps = {
   navigate: Navigate;
 };
 function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: ExplorerProps) {
+  const controller = useAtlasController();
   // The exact index replaces the early map once its first complete result arrives.
   const [handoff, setHandoff] = useState<string | null>(null);
   const preview = useProgressiveMap(dataBase, dataset, handoff !== progressiveMapKey(dataset));
@@ -487,6 +694,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
   const [locationMessage, setLocationMessage] = useState<{ key: string; text: string } | null>(
     null,
   );
+  const [locationBusy, setLocationBusy] = useState(false);
   /** Moves focus to the results heading once the list that replaced the activator renders. */
   function focusResults() {
     requestAnimationFrame(() => document.getElementById("results-heading")?.focus());
@@ -508,15 +716,12 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
       view.area[3] < dataset.bounds[1] ||
       view.area[1] > dataset.bounds[3]);
   const archived = dataset.release !== current.release;
-  function update(changes: Partial<ViewState>) {
-    navigate({ ...view, release: dataset.release, ...changes });
+  function update(changes: Partial<ViewState>): Promise<void> {
+    return navigate({ ...view, release: dataset.release, ...changes });
   }
   const clearSelection: NoticeAction = {
     label: "Clear selection",
-    handleAction: () => {
-      update({ tree: null });
-      focusResults();
-    },
+    action: { type: "detail.close" },
   };
   const opener = useRef<{ id: string; source: Activation; reveal: boolean } | null>(null);
   // The panel may remount while its record stays open (exact details replace early ones), so the
@@ -527,19 +732,8 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
     opener.current = { ...selected, reveal: false };
     return selected;
   }, []);
-  function openRecord(tree: Summary, source: Activation) {
-    const id = summaryKey(tree);
-    if (id === view.tree) {
-      // Already open: show it again without navigation or motion.
-      document.getElementById(`detail-${id}`)?.focus();
-      return;
-    }
-    // Only a pointer opening a closed panel animates; switching records stays immediate.
-    opener.current = { id, source, reveal: source.pointer && view.tree === null };
-    update({ tree: id });
-  }
-  function changeCity(next: Dataset) {
-    navigate({
+  function changeCity(next: Dataset): Promise<void> {
+    return navigate({
       city: next.id,
       release: next.release,
       q: "",
@@ -561,59 +755,415 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
     },
     [],
   );
-  function locate() {
-    const token = ++locating.current;
-    const requestedFrom = viewKey;
-    if (!("geolocation" in navigator)) {
-      setLocationMessage({ key: viewKey, text: "Your browser does not provide location access." });
-      return;
+
+  async function applyPosition(
+    position: Position,
+    requestedFrom: string,
+  ): Promise<AtlasHandlerOutcome> {
+    const place = inventoryAt(manifest.datasets, position);
+    if (place === undefined) {
+      const text =
+        "You are outside the available inventory extents. Choose an inventory above to explore its records.";
+      setLocationMessage({ key: requestedFrom, text });
+      return { ok: false, code: "not_found", message: text };
     }
-    const stillWanted = () => token === locating.current && latestView.current === requestedFrom;
-    setLocationMessage({ key: viewKey, text: "Finding your location…" });
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        if (!stillWanted()) return;
-        const position: [number, number] = [coords.longitude, coords.latitude];
-        const place = inventoryAt(manifest.datasets, position);
-        if (place === undefined) {
-          setLocationMessage({
-            key: requestedFrom,
-            text: "You are outside the available inventory extents. Choose an inventory above to explore its records.",
-          });
-          return;
-        }
-        const latSpan = 0.0045;
-        const lonSpan = latSpan / Math.cos((coords.latitude * Math.PI) / 180);
-        const next: ViewState = {
-          city: place.id,
-          release: place.release,
-          q: "",
-          area: [
-            coords.longitude - lonSpan,
-            coords.latitude - latSpan,
-            coords.longitude + lonSpan,
-            coords.latitude + latSpan,
-          ],
-          tree: null,
-          canopy: view.canopy,
-        };
-        navigate(next);
-        setLocationMessage({
-          key: JSON.stringify(viewParams(next)),
-          text: "Showing published records around your location.",
-        });
-      },
-      () => {
-        if (stillWanted())
-          setLocationMessage({
-            key: requestedFrom,
-            text: "Location was unavailable. You can explore the atlas without sharing it.",
-          });
-      },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
-    );
+    const latSpan = 0.0045;
+    const lonSpan = latSpan / Math.cos((position[1] * Math.PI) / 180);
+    const next: ViewState = {
+      city: place.id,
+      release: place.release,
+      q: "",
+      area: [
+        position[0] - lonSpan,
+        position[1] - latSpan,
+        position[0] + lonSpan,
+        position[1] + latSpan,
+      ],
+      tree: null,
+      canopy: view.canopy,
+    };
+    await navigate(next);
+    setLocationMessage({
+      key: JSON.stringify(viewParams(next)),
+      text: "Showing published records around your location.",
+    });
+    return { ok: true, waitForRender: true };
   }
+
+  const handleLocate = useEffectEvent(
+    async (explicitPosition?: Position): Promise<AtlasHandlerOutcome> => {
+      const token = ++locating.current;
+      const requestedFrom = viewKey;
+      if (explicitPosition !== undefined) {
+        return applyPosition(explicitPosition, requestedFrom);
+      }
+      if (!("geolocation" in navigator)) {
+        const text = "Your browser does not provide location access.";
+        setLocationMessage({ key: viewKey, text });
+        return { ok: false, code: "unavailable", message: text };
+      }
+      const stillWanted = () => token === locating.current && latestView.current === requestedFrom;
+      setLocationBusy(true);
+      setLocationMessage({ key: viewKey, text: "Finding your location…" });
+      return new Promise<AtlasHandlerOutcome>((resolve) => {
+        navigator.geolocation.getCurrentPosition(
+          ({ coords }) => {
+            if (token === locating.current) setLocationBusy(false);
+            if (!stillWanted()) {
+              resolve({
+                ok: false,
+                code: "unavailable",
+                message: "Location request was superseded.",
+              });
+              return;
+            }
+            void applyPosition([coords.longitude, coords.latitude], requestedFrom).then(resolve);
+          },
+          () => {
+            if (token === locating.current) setLocationBusy(false);
+            const text = "Location was unavailable. You can explore the atlas without sharing it.";
+            if (stillWanted()) setLocationMessage({ key: requestedFrom, text });
+            resolve({ ok: false, code: "unavailable", message: text });
+          },
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
+        );
+      });
+    },
+  );
+
+  const handleSelectCity = useEffectEvent(
+    async (cityId: Dataset["id"]): Promise<AtlasHandlerOutcome> => {
+      const next = manifest.datasets.find((item) => item.id === cityId);
+      if (next === undefined) {
+        return {
+          ok: false,
+          code: "not_found",
+          message: `Inventory "${cityId}" is not available.`,
+        };
+      }
+      await changeCity(next);
+      return { ok: true, waitForRender: true };
+    },
+  );
+
+  const handleOpenCurrentRelease = useEffectEvent(async (): Promise<AtlasHandlerOutcome> => {
+    if (!archived) {
+      return {
+        ok: false,
+        code: "unavailable",
+        message: "You are already viewing the current release.",
+      };
+    }
+    await changeCity(current);
+    return { ok: true, waitForRender: true };
+  });
+
+  const handleSetCanopy = useEffectEvent(async (enabled: boolean): Promise<AtlasHandlerOutcome> => {
+    await update({ canopy: enabled });
+    return { ok: true, waitForRender: true };
+  });
+
+  const handleRetrySession = useEffectEvent((): AtlasHandlerOutcome => {
+    session.retry();
+    return { ok: true, waitForRender: true };
+  });
+
+  const handleRetryResults = useEffectEvent(async (): Promise<AtlasHandlerOutcome> => {
+    const result = await findings.refetch();
+    if (result.isError) {
+      return {
+        ok: false,
+        code: "execution_failed",
+        message: result.error.message || "The search could not complete.",
+      };
+    }
+    return { ok: true, waitForRender: true };
+  });
+
+  const handleSetPage = useEffectEvent((nextOffset: number): AtlasHandlerOutcome => {
+    const total = findings.data?.total ?? 0;
+    if (total === 0 && nextOffset > 0) {
+      return {
+        ok: false,
+        code: "unavailable",
+        message: "No results are available to paginate.",
+      };
+    }
+    if (total > 0 && nextOffset >= total) {
+      return {
+        ok: false,
+        code: "not_found",
+        message: `Offset ${nextOffset} is past the end of ${total} results.`,
+      };
+    }
+    pageFocus.current = nextOffset;
+    setPaging({ key: listKey, offset: nextOffset });
+    return { ok: true, waitForRender: true };
+  });
+
+  const handleNextPage = useEffectEvent((): AtlasHandlerOutcome => {
+    const total = findings.data?.total ?? 0;
+    const shownCount = findings.data?.items.length ?? 0;
+    if (offset + shownCount >= total) {
+      return {
+        ok: false,
+        code: "unavailable",
+        message: "Already on the last page of results.",
+      };
+    }
+    const nextOffset = offset + pageSize;
+    pageFocus.current = nextOffset;
+    setPaging({ key: listKey, offset: nextOffset });
+    return { ok: true, waitForRender: true };
+  });
+
+  const handlePreviousPage = useEffectEvent((): AtlasHandlerOutcome => {
+    if (offset === 0) {
+      return {
+        ok: false,
+        code: "unavailable",
+        message: "Already on the first page of results.",
+      };
+    }
+    const nextOffset = Math.max(0, offset - pageSize);
+    pageFocus.current = nextOffset;
+    setPaging({ key: listKey, offset: nextOffset });
+    return { ok: true, waitForRender: true };
+  });
+
+  const handleClearFilters = useEffectEvent(async (): Promise<AtlasHandlerOutcome> => {
+    await update({ q: "", area: null, tree: null });
+    focusResults();
+    return { ok: true, waitForRender: true };
+  });
+
+  const handleClearSearch = useEffectEvent(async (): Promise<AtlasHandlerOutcome> => {
+    await update({ q: "", tree: null });
+    focusResults();
+    return { ok: true, waitForRender: true };
+  });
+
+  const handleClearArea = useEffectEvent(async (): Promise<AtlasHandlerOutcome> => {
+    await update({ area: null, tree: null });
+    focusResults();
+    return { ok: true, waitForRender: true };
+  });
+
+  const handleSelectTree = useEffectEvent(
+    async (id: string, source: Activation | undefined): Promise<AtlasHandlerOutcome> => {
+      const targetCity = treeDataset(id);
+      if (targetCity === null) {
+        return {
+          ok: false,
+          code: "invalid_action",
+          message: `"${id}" is not a valid dataset:sourceId tree key.`,
+        };
+      }
+      if (targetCity !== dataset.id) {
+        const owner = manifest.datasets.find((item) => item.id === targetCity);
+        if (owner === undefined) {
+          return {
+            ok: false,
+            code: "not_found",
+            message: `Inventory "${targetCity}" is not available.`,
+          };
+        }
+        await navigate({
+          city: owner.id,
+          release: owner.release,
+          q: "",
+          area: null,
+          tree: id,
+          canopy: view.canopy,
+        });
+        return { ok: true, waitForRender: true };
+      }
+      if (id === view.tree) {
+        // Already open: show it again without navigation or motion.
+        document.getElementById(`detail-${id}`)?.focus();
+        return { ok: true, waitForRender: true };
+      }
+      // Only a pointer opening a closed panel animates; switching records stays immediate.
+      opener.current =
+        source === undefined ? null : { id, source, reveal: source.pointer && view.tree === null };
+      await update({ tree: id });
+      return { ok: true, waitForRender: true };
+    },
+  );
+
+  const handleOpenForeignOwner = useEffectEvent(async (): Promise<AtlasHandlerOutcome> => {
+    if (foreignTree === null || foreignOwner === undefined) {
+      return {
+        ok: false,
+        code: "unavailable",
+        message: "No cross-city record is currently selected.",
+      };
+    }
+    await navigate({
+      city: foreignOwner.id,
+      release: null,
+      q: "",
+      area: null,
+      tree: foreignTree,
+      canopy: view.canopy,
+    });
+    return { ok: true, waitForRender: true };
+  });
+
+  const handleCloseDetail = useEffectEvent(async (): Promise<AtlasHandlerOutcome> => {
+    if (view.tree === null && invalid.tree === undefined) {
+      return {
+        ok: false,
+        code: "unavailable",
+        message: "No tree detail panel is currently open.",
+      };
+    }
+    await update({ tree: null });
+    focusResults();
+    return { ok: true, waitForRender: true };
+  });
+
+  const handleRetryDetail = useEffectEvent(async (): Promise<AtlasHandlerOutcome> => {
+    if (selectedId === null) {
+      return {
+        ok: false,
+        code: "unavailable",
+        message: "No tree is selected to retry.",
+      };
+    }
+    const result = await detail.refetch();
+    if (result.isError) {
+      return {
+        ok: false,
+        code: "execution_failed",
+        message: result.error.message || "Details could not load.",
+      };
+    }
+    return { ok: true, waitForRender: true };
+  });
+
+  const handleOpenGroup = useEffectEvent((next: MapGroup): AtlasHandlerOutcome => {
+    setGroup({ scope: scopeKey, group: next });
+    focusResults();
+    return { ok: true, waitForRender: true };
+  });
+
+  const handleCloseGroup = useEffectEvent((): AtlasHandlerOutcome => {
+    if (activeGroup === null) {
+      return {
+        ok: false,
+        code: "unavailable",
+        message: "No map group listing is currently open.",
+      };
+    }
+    setGroup(null);
+    focusResults();
+    return { ok: true, waitForRender: true };
+  });
+
+  const handleSetArea = useEffectEvent(
+    async (area: Bounds | null): Promise<AtlasHandlerOutcome> => {
+      await update({ area, tree: null });
+      return { ok: true, waitForRender: true };
+    },
+  );
+
+  useEffect(
+    () =>
+      controller.registerHandlers({
+        "city.select": (action) => handleSelectCity(action.city),
+        ...(archived ? { "release.openCurrent": () => handleOpenCurrentRelease() } : {}),
+        "location.nearMe": (action) => handleLocate(action.position),
+        "canopy.set": (action) => handleSetCanopy(action.enabled),
+        "session.retry": () => handleRetrySession(),
+        "results.retry": () => handleRetryResults(),
+        "results.setPage": (action) => handleSetPage(action.offset),
+        "results.nextPage": () => handleNextPage(),
+        "results.previousPage": () => handlePreviousPage(),
+        "filters.clear": () => handleClearFilters(),
+        "filters.clearSearch": () => handleClearSearch(),
+        "filters.clearArea": () => handleClearArea(),
+        "tree.select": (action, meta) => handleSelectTree(action.treeKey, meta.activation),
+        ...(foreignTree !== null && foreignOwner !== undefined
+          ? { "tree.openForeignOwner": () => handleOpenForeignOwner() }
+          : {}),
+        "detail.close": () => handleCloseDetail(),
+        "detail.retry": () => handleRetryDetail(),
+        "group.open": (action) => handleOpenGroup(action.group),
+        "group.close": () => handleCloseGroup(),
+        "map.setArea": (action) => handleSetArea(action.area),
+      }),
+    [archived, controller, foreignOwner, foreignTree],
+  );
+
   const locationText = locationMessage?.key === viewKey ? locationMessage.text : "";
+
+  useEffect(() => {
+    controller.updateState((currentState) => ({
+      ...currentState,
+      phase: "ready",
+      availableCities: manifest.datasets.map((item) => item.id),
+      view,
+      invalidLink: invalid,
+      archivedRelease: archived,
+      activeCity: dataset.id,
+      activeRelease: dataset.release,
+      session: {
+        ready: session.client !== null,
+        loading: session.client === null && session.error === null,
+        error: session.error,
+        spatialError: session.spatialError,
+      },
+      results: {
+        total: findings.data?.total ?? 0,
+        offset,
+        limit: pageSize,
+        loading: findings.isPending || findings.isFetching,
+        error: findings.isError ? findings.error.message : null,
+        items: findings.data?.items ?? [],
+      },
+      detail: {
+        selectedKey: view.tree,
+        loading: selectedId !== null && detail.isPending,
+        error: detail.isError ? detail.error.message : null,
+        tree: view.tree !== null ? (detail.data ?? null) : null,
+      },
+      group: {
+        active: activeGroup,
+        total: activeGroup === null ? 0 : (findings.data?.total ?? 0),
+      },
+      location: {
+        busy: locationBusy,
+        message: locationText === "" ? null : locationText,
+      },
+    }));
+  }, [
+    activeGroup,
+    archived,
+    controller,
+    dataset.id,
+    dataset.release,
+    detail.data,
+    detail.error,
+    detail.isError,
+    detail.isPending,
+    findings.data,
+    findings.error,
+    findings.isError,
+    findings.isFetching,
+    findings.isPending,
+    invalid,
+    locationBusy,
+    locationText,
+    manifest.datasets,
+    offset,
+    selectedId,
+    session.client,
+    session.error,
+    session.spatialError,
+    view,
+  ]);
+
   // Search progress takes the place of the help text under the field, so nothing below moves.
   const searchNote =
     findings.data === undefined &&
@@ -660,7 +1210,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
             title="You are viewing a saved release"
             tone="info"
             text="This link keeps the records as they were when it was made. A newer full inventory is available."
-            actions={[{ label: "Open full inventory", handleAction: () => changeCity(current) }]}
+            actions={[{ label: "Open full inventory", action: { type: "release.openCurrent" } }]}
           />
         )}
         {invalid.area !== undefined && (
@@ -668,15 +1218,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
             title="The map area in this link could not be read"
             tone="recovery"
             text={`“${invalid.area}” is not a map area. Results cover the whole inventory.`}
-            actions={[
-              {
-                label: "Clear area",
-                handleAction: () => {
-                  update({ area: null });
-                  focusResults();
-                },
-              },
-            ]}
+            actions={[{ label: "Clear area", action: { type: "filters.clearArea" } }]}
           />
         )}
         {invalid.tree !== undefined && (
@@ -698,22 +1240,14 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
                 : [
                     {
                       label: `Open it in ${foreignOwner.city}`,
-                      handleAction: () =>
-                        navigate({
-                          city: foreignOwner.id,
-                          release: null,
-                          q: "",
-                          area: null,
-                          tree: foreignTree,
-                          canopy: view.canopy,
-                        }),
+                      action: { type: "tree.openForeignOwner" } as const,
                     },
                   ]),
               clearSelection,
             ]}
           />
         )}
-        <LocationPicker datasets={manifest.datasets} selected={dataset.id} onChange={changeCity} />
+        <LocationPicker datasets={manifest.datasets} selected={dataset.id} />
         <div className="search-section">
           <InventorySearch
             scope={session.key}
@@ -721,15 +1255,22 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
             client={session.client}
             datasets={manifest.datasets}
             onSearch={(q) => {
-              update({ q, tree: null });
+              void update({ q, tree: null });
               // On touch screens the on-screen keyboard would cover the results it just filled.
               if (window.matchMedia("(pointer: coarse)").matches) focusResults();
             }}
-            onCity={changeCity}
+            onCity={(next) => {
+              void changeCity(next);
+            }}
             help={searchNote ?? helpText}
             busy={searchNote !== null}
           />
-          <button className="location-button" onClick={locate}>
+          <button
+            className="location-button"
+            onClick={() => {
+              void controller.dispatch({ type: "location.nearMe" }, { source: "human" });
+            }}
+          >
             <LocateIcon /> Near me
           </button>
           {locationText !== "" && (
@@ -743,7 +1284,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
             title="Records could not load"
             tone="error"
             text={session.error}
-            retry={session.retry}
+            retryAction={{ type: "session.retry" }}
           />
         )}
         {session.spatialError !== null && (
@@ -751,7 +1292,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
             title="Exact map search could not load"
             tone="error"
             text={`${session.spatialError} Complete text search is still available.`}
-            retry={session.retry}
+            retryAction={{ type: "session.retry" }}
           />
         )}
         {/* Reserves the list's room, so the footer never jumps into view as results arrive. */}
@@ -766,9 +1307,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
                   title="Details could not load"
                   tone="error"
                   text={detail.error.message}
-                  retry={() => {
-                    void detail.refetch();
-                  }}
+                  retryAction={{ type: "detail.retry" }}
                 />
               )}
               {selectedId !== null && detail.isSuccess && detail.data === null && (
@@ -793,9 +1332,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
                   title="The search could not complete"
                   tone="error"
                   text={findings.error.message}
-                  retry={() => {
-                    void findings.refetch();
-                  }}
+                  retryAction={{ type: "results.retry" }}
                 />
               )}
               <div className="results-heading">
@@ -808,8 +1345,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
                   <button
                     className="text-button"
                     onClick={() => {
-                      update({ q: "", area: null, tree: null });
-                      focusResults();
+                      void controller.dispatch({ type: "filters.clear" }, { source: "human" });
                     }}
                   >
                     Clear filters
@@ -833,8 +1369,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
                 <button
                   className="text-button"
                   onClick={() => {
-                    setGroup(null);
-                    focusResults();
+                    void controller.dispatch({ type: "group.close" }, { source: "human" });
                   }}
                 >
                   Show all results
@@ -845,15 +1380,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
                   title="Outside this inventory’s extent"
                   tone="info"
                   text="The selected area lies beyond the published records."
-                  actions={[
-                    {
-                      label: "Clear area",
-                      handleAction: () => {
-                        update({ area: null, tree: null });
-                        focusResults();
-                      },
-                    },
-                  ]}
+                  actions={[{ label: "Clear area", action: { type: "filters.clearArea" } }]}
                 />
               ) : findings.data?.total === 0 ? (
                 <Notice
@@ -880,23 +1407,12 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
                       : [
                           {
                             label: "Clear search",
-                            handleAction: () => {
-                              update({ q: "", tree: null });
-                              focusResults();
-                            },
+                            action: { type: "filters.clearSearch" } as const,
                           },
                         ]),
                     ...(view.area === null
                       ? []
-                      : [
-                          {
-                            label: "Clear area",
-                            handleAction: () => {
-                              update({ area: null, tree: null });
-                              focusResults();
-                            },
-                          },
-                        ]),
+                      : [{ label: "Clear area", action: { type: "filters.clearArea" } as const }]),
                   ]}
                 />
               ) : (
@@ -906,11 +1422,6 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
                     total={findings.data.total}
                     offset={findings.data.offset}
                     selected={view.tree}
-                    onPage={(next) => {
-                      pageFocus.current = next;
-                      setPaging({ key: listKey, offset: next });
-                    }}
-                    onSelect={openRecord}
                   />
                 )
               )}
@@ -977,9 +1488,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
             updating={findings.data !== undefined ? findings.isFetching : previewQuery.isFetching}
             selectedTree={view.tree !== null ? (detail.data ?? null) : null}
             canopy={view.canopy}
-            onCanopy={(canopy) => update({ canopy })}
             area={view.area}
-            onSelect={openRecord}
             onArea={(area) => update({ area, tree: null })}
             onViewport={(bounds, nextZoom) =>
               setCamera({ key: datasetKey(dataset), bounds, zoom: nextZoom })
@@ -1004,16 +1513,13 @@ function TreeList({
   total,
   offset,
   selected,
-  onSelect,
-  onPage,
 }: {
   trees: readonly Summary[];
   total: number;
   offset: number;
   selected: string | null;
-  onSelect: (tree: Summary, source: Activation) => void;
-  onPage: (offset: number) => void;
 }) {
+  const controller = useAtlasController();
   return (
     <>
       <ul className="tree-list" aria-label="Tree records">
@@ -1022,9 +1528,15 @@ function TreeList({
             <button
               id={`record-${summaryKey(tree)}`}
               aria-pressed={selected === summaryKey(tree)}
-              onClick={(event) =>
-                onSelect(tree, activation(event.currentTarget, event.nativeEvent))
-              }
+              onClick={(event) => {
+                void controller.dispatch(
+                  { type: "tree.select", treeKey: summaryKey(tree) },
+                  {
+                    source: "human",
+                    activation: activation(event.currentTarget, event.nativeEvent),
+                  },
+                );
+              }}
             >
               <span className="list-leaf" aria-hidden="true">
                 <LeafIcon />
@@ -1044,7 +1556,12 @@ function TreeList({
       </ul>
       {total > pageSize && (
         <nav className="pagination" aria-label="Results pages">
-          <button disabled={offset === 0} onClick={() => onPage(Math.max(0, offset - pageSize))}>
+          <button
+            disabled={offset === 0}
+            onClick={() => {
+              void controller.dispatch({ type: "results.previousPage" }, { source: "human" });
+            }}
+          >
             Previous
           </button>
           <span>
@@ -1053,7 +1570,9 @@ function TreeList({
           </span>
           <button
             disabled={offset + trees.length >= total}
-            onClick={() => onPage(offset + pageSize)}
+            onClick={() => {
+              void controller.dispatch({ type: "results.nextPage" }, { source: "human" });
+            }}
           >
             Next
           </button>
@@ -1087,8 +1606,9 @@ function TreeDetails({
   takeOpener: (id: string) => Opener | null;
   tree: Tree;
   dataset: Dataset;
-  close: () => void;
+  close: () => Promise<void>;
 }) {
+  const controller = useAtlasController();
   const selection = treeKey(tree);
   const section = useRef<HTMLElement>(null);
   // Only recorded values get a row; the rest are named once on one line.
@@ -1130,20 +1650,36 @@ function TreeDetails({
       if (opened.reveal) revealFromTrigger(section.current, opened.source);
     }
   }, [takeOpener, selection]);
-  function closeDetails() {
+
+  const handleClose = useEffectEvent(async (): Promise<AtlasHandlerOutcome> => {
     const trigger = returnTo.current?.isConnected
       ? returnTo.current
       : document.getElementById(`record-${selection}`);
     const target = trigger ?? document.getElementById("tree-search");
-    close();
+    await close();
     // After the panel is gone, so the activator is scrolled into view where it now sits.
     requestAnimationFrame(() => returnFocus(target));
-  }
+    return { ok: true, waitForRender: true };
+  });
+
+  useEffect(
+    () =>
+      controller.registerHandlers({
+        "detail.close": () => handleClose(),
+      }),
+    [controller],
+  );
+
   return (
     <section ref={section} className="tree-detail" aria-label="Selected tree details">
       <div className="detail-heading">
         <span className="eyebrow">Tree record</span>
-        <button onClick={closeDetails} aria-label="Close tree details">
+        <button
+          onClick={() => {
+            void controller.dispatch({ type: "detail.close" }, { source: "human" });
+          }}
+          aria-label="Close tree details"
+        >
           <CloseIcon />
         </button>
       </div>

@@ -1,0 +1,175 @@
+import { expect, test } from "@playwright/test";
+
+declare global {
+  interface Window {
+    atlasTestEvents?: { source: string; type: string | null }[];
+  }
+}
+
+let browserErrors: string[] = [];
+
+test.beforeEach(async ({ page }) => {
+  browserErrors = [];
+  page.on("pageerror", (error) => browserErrors.push(error.message));
+  await page.route("https://tile.openstreetmap.org/**", (route) => route.abort());
+  await page.route("https://mapserver.dataspace.copernicus.eu/**", (route) => route.abort());
+  await page.goto("/");
+  await expect(page.getByRole("list", { name: "Tree records" })).toBeVisible();
+});
+
+test.afterEach(() => {
+  expect(browserErrors).toEqual([]);
+});
+
+test("window.treeAtlas drives every core UI workflow and records human clicks", async ({
+  page,
+}) => {
+  const meta = await page.evaluate(() => {
+    const api = window.treeAtlas;
+    if (api === undefined) throw new Error("window.treeAtlas is missing");
+    return {
+      version: api.version,
+      descriptorCount: api.describe().length,
+      phase: api.getState().phase,
+      activeCity: api.getState().activeCity,
+      availableActions: api.getState().availableActions,
+    };
+  });
+
+  expect(meta.version).toBe("1.0.0");
+  expect(meta.descriptorCount).toBe(39);
+  expect(meta.phase).toBe("ready");
+  expect(meta.activeCity).toBe("vienna");
+  expect(meta.availableActions).toContain("search.submit");
+  expect(meta.availableActions).toContain("map.zoomIn");
+
+  // Machine-driven search draft + submit
+  const searchResult = await page.evaluate(async () => {
+    const api = window.treeAtlas;
+    if (api === undefined) throw new Error("window.treeAtlas is missing");
+    await api.actions.setSearchDraft("Acer");
+    const submitted = await api.actions.submitSearch();
+    await api.waitFor(
+      (s) => s.view.q === "Acer" && !s.results.loading && s.results.items.length > 0,
+    );
+    const first = api.getState().results.items[0];
+    if (first === undefined) throw new Error("Expected at least one search result");
+    return {
+      ok: submitted.ok,
+      q: api.getState().view.q,
+      firstKey: `${first.dataset}:${first.sourceId}`,
+    };
+  });
+  expect(searchResult.ok).toBe(true);
+  expect(searchResult.q).toBe("Acer");
+  await expect(page).toHaveURL(/q=Acer/u);
+
+  // Machine-driven tree selection + detail close
+  const detailCheck = await page.evaluate(async (key) => {
+    const api = window.treeAtlas;
+    if (api === undefined) throw new Error("window.treeAtlas is missing");
+    const selected = await api.actions.selectTree(key);
+    await api.waitFor((s) => s.detail.tree !== null);
+    const openKey = api.getState().detail.selectedKey;
+    const closed = await api.actions.closeDetail();
+    await api.waitFor((s) => s.detail.selectedKey === null);
+    return {
+      selectedOk: selected.ok,
+      openKey,
+      closedOk: closed.ok,
+      afterCloseKey: api.getState().detail.selectedKey,
+    };
+  }, searchResult.firstKey);
+  expect(detailCheck).toEqual({
+    selectedOk: true,
+    openKey: searchResult.firstKey,
+    closedOk: true,
+    afterCloseKey: null,
+  });
+
+  // Machine-driven pagination, canopy toggle, map zoom, area filter, and clear filters
+  const mapAndFilterCheck = await page.evaluate(async () => {
+    const api = window.treeAtlas;
+    if (api === undefined) throw new Error("window.treeAtlas is missing");
+    const next = await api.actions.nextResultsPage();
+    await api.waitFor((s) => s.results.offset === 30);
+    const prev = await api.actions.previousResultsPage();
+    await api.waitFor((s) => s.results.offset === 0);
+
+    const canopyOn = await api.actions.setCanopy(true);
+    const beforeZoom = api.getState().map.zoom;
+    const zoomedIn = await api.actions.zoomIn();
+    const afterZoom = api.getState().map.zoom;
+    const searchedArea = await api.actions.searchThisArea();
+    const areaApplied = api.getState().view.area !== null;
+    const cleared = await api.actions.clearFilters();
+    const afterClear = { q: api.getState().view.q, area: api.getState().view.area };
+
+    return {
+      nextOk: next.ok,
+      prevOk: prev.ok,
+      canopyOk: canopyOn.ok,
+      zoomedInOk: zoomedIn.ok,
+      zoomDelta: afterZoom - beforeZoom,
+      searchedAreaOk: searchedArea.ok,
+      areaApplied,
+      clearedOk: cleared.ok,
+      afterClear,
+    };
+  });
+  expect(mapAndFilterCheck).toMatchObject({
+    nextOk: true,
+    prevOk: true,
+    canopyOk: true,
+    zoomedInOk: true,
+    searchedAreaOk: true,
+    areaApplied: true,
+    clearedOk: true,
+    afterClear: { q: "", area: null },
+  });
+  expect(mapAndFilterCheck.zoomDelta).toBeGreaterThanOrEqual(1);
+
+  // Out-of-coverage location returns structured not_found error
+  const outOfCoverage = await page.evaluate(async () => {
+    const api = window.treeAtlas;
+    if (api === undefined) throw new Error("window.treeAtlas is missing");
+    const res = await api.actions.locateNearMe([0, 0]);
+    return res.ok ? { ok: true } : { ok: false, code: res.code };
+  });
+  expect(outOfCoverage).toEqual({ ok: false, code: "not_found" });
+
+  // Human UI click emits source: "human" through window.treeAtlas
+  await page.evaluate(() => {
+    const api = window.treeAtlas;
+    if (api === undefined) throw new Error("window.treeAtlas is missing");
+    const seen: { source: string; type: string | null }[] = [];
+    window.atlasTestEvents = seen;
+    api.subscribe((event) => {
+      if (event.kind === "action") {
+        seen.push({ source: event.source, type: event.result.action?.type ?? null });
+      }
+    });
+  });
+
+  await page.getByRole("checkbox", { name: /Canopy/i }).click();
+  await expect
+    .poll(() => page.evaluate(() => window.atlasTestEvents ?? []))
+    .toContainEqual({ source: "human", type: "canopy.set" });
+
+  // Home reset restores clean default Vienna view
+  const reset = await page.evaluate(async () => {
+    const api = window.treeAtlas;
+    if (api === undefined) throw new Error("window.treeAtlas is missing");
+    const res = await api.actions.resetHome();
+    await api.waitFor((s) => s.phase === "ready" && s.activeCity === "vienna" && !s.view.canopy);
+    return { ok: res.ok, view: api.getState().view };
+  });
+  expect(reset.ok).toBe(true);
+  expect(reset.view).toMatchObject({
+    city: "vienna",
+    q: "",
+    area: null,
+    tree: null,
+    canopy: false,
+  });
+});
