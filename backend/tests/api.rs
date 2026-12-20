@@ -2,11 +2,14 @@
 
 mod common;
 
-use axum::http::StatusCode;
-use axum::http::header::{CACHE_CONTROL, RETRY_AFTER};
+use axum::body::Body;
+use axum::http::header::{CACHE_CONTROL, ETAG, IF_NONE_MATCH, RETRY_AFTER};
+use axum::http::{Request, StatusCode};
 use common::{TestDb, expected, fixture_dir, get, post, post_raw};
+use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use std::time::{Duration, Instant};
+use tower::ServiceExt;
 use tree_atlas_backend::api::HttpSettings;
 use tree_atlas_backend::db::Settings;
 use tree_atlas_backend::release::{self, Record};
@@ -894,6 +897,181 @@ async fn a_mismatched_schema_is_reported_and_not_served() {
     assert_eq!(
         get(&router, "/api/health").await.json["status"],
         "schema_mismatch"
+    );
+    db.drop_database().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn query_omits_markers_when_include_markers_is_false() {
+    let Some(db) = setup().await else { return };
+    let router = db.router();
+    let manifest = get(&router, "/api/v1/manifest").await;
+    let brussels = manifest.json["datasets"][3]["release"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+
+    let full = post(
+        &router,
+        "/api/v1/query",
+        &json!({
+            "dataset": "brussels",
+            "release": brussels,
+            "q": "",
+            "viewport": WORLD,
+            "zoom": 10,
+            "offset": 0,
+            "limit": 10
+        }),
+    )
+    .await;
+    let slim = post(
+        &router,
+        "/api/v1/query",
+        &json!({
+            "dataset": "brussels",
+            "release": brussels,
+            "q": "",
+            "viewport": WORLD,
+            "zoom": 10,
+            "offset": 0,
+            "limit": 10,
+            "includeMarkers": false
+        }),
+    )
+    .await;
+    assert_eq!(full.status, StatusCode::OK);
+    assert_eq!(slim.status, StatusCode::OK);
+    assert!(full.json.get("markers").and_then(Value::as_array).is_some());
+    assert!(slim.json.get("markers").is_none());
+    for field in [
+        "dataset",
+        "release",
+        "total",
+        "locatedTotal",
+        "viewportLocatedTotal",
+        "mapAggregated",
+        "spatialReady",
+        "items",
+    ] {
+        assert_eq!(slim.json[field], full.json[field], "field {field}");
+    }
+    let full_bytes = serde_json::to_vec(&full.json).unwrap().len();
+    let slim_bytes = serde_json::to_vec(&slim.json).unwrap().len();
+    assert!(
+        slim_bytes < full_bytes,
+        "expected slim ({slim_bytes}) < full ({full_bytes})"
+    );
+
+    let slim_get = get(
+        &router,
+        &format!(
+            "/api/v1/query?dataset=brussels&release={brussels}&viewport=-180,-90,180,90&zoom=10&offset=0&limit=10&includeMarkers=false"
+        ),
+    )
+    .await;
+    assert_eq!(slim_get.status, StatusCode::OK);
+    assert!(slim_get.json.get("markers").is_none());
+    assert_eq!(slim_get.json["items"], full.json["items"]);
+    assert_eq!(slim_get.json["mapAggregated"], full.json["mapAggregated"]);
+
+    let bad = post(
+        &router,
+        "/api/v1/query",
+        &json!({
+            "dataset": "brussels",
+            "release": brussels,
+            "viewport": WORLD,
+            "zoom": 10,
+            "includeMarkers": "false"
+        }),
+    )
+    .await;
+    assert_eq!(bad.status, StatusCode::BAD_REQUEST);
+    db.drop_database().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn manifest_and_release_support_etag_conditional_get() {
+    let Some(db) = setup().await else { return };
+    let router = db.router();
+    let manifest = get(&router, "/api/v1/manifest").await;
+    assert_eq!(manifest.status, StatusCode::OK);
+    let etag = manifest.headers[ETAG].to_str().unwrap().to_owned();
+    assert!(etag.starts_with("W/\"") && etag.ends_with('"'));
+    let strong_form = etag.strip_prefix("W/").unwrap().to_owned();
+
+    for candidate in [
+        etag.clone(),
+        strong_form,
+        format!("\"other\", {etag}"),
+        "*".to_owned(),
+    ] {
+        let response = router
+            .clone()
+            .oneshot(
+                Request::get("/api/v1/manifest")
+                    .header(IF_NONE_MATCH, candidate)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::NOT_MODIFIED);
+        assert_eq!(response.headers()[ETAG], etag.as_str());
+        assert_eq!(
+            response.headers()[CACHE_CONTROL],
+            "public, max-age=60, must-revalidate"
+        );
+        let bytes = response.into_body().collect().await.unwrap().to_bytes();
+        assert!(bytes.is_empty());
+    }
+
+    let miss = router
+        .clone()
+        .oneshot(
+            Request::get("/api/v1/manifest")
+                .header(IF_NONE_MATCH, "\"stale-etag\"")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(miss.status(), StatusCode::OK);
+    assert_eq!(miss.headers()[ETAG], etag.as_str());
+
+    let porto = manifest.json["datasets"][2]["release"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let release_path = format!("/api/v1/datasets/porto/{porto}");
+    let rel = get(&router, &release_path).await;
+    assert_eq!(rel.status, StatusCode::OK);
+    let rel_etag = rel.headers[ETAG].to_str().unwrap().to_owned();
+    let rel_304 = router
+        .clone()
+        .oneshot(
+            Request::get(&release_path)
+                .header(IF_NONE_MATCH, rel_etag.as_str())
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(rel_304.status(), StatusCode::NOT_MODIFIED);
+    assert_eq!(rel_304.headers()[ETAG], rel_etag.as_str());
+    assert_eq!(
+        rel_304.headers()[CACHE_CONTROL],
+        "public, max-age=86400, stale-while-revalidate=3600"
+    );
+    assert!(
+        rel_304
+            .into_body()
+            .collect()
+            .await
+            .unwrap()
+            .to_bytes()
+            .is_empty()
     );
     db.drop_database().await;
 }
