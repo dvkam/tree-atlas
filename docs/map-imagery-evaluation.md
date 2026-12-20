@@ -40,7 +40,7 @@ At Vienna centre (48.208174, 16.373819; z11 tile 1117/710 and z15 tile 17874/113
 |   11 |         104,881 bytes |              40,046 bytes |
 |   15 |         125,577 bytes |              40,799 bytes |
 
-Vector tiles are sharper, styleable, and can overzoom, but they are not inherently lighter on first load. The map is lazy and the rest of the atlas remains usable without it, so the bundle cost is contained; it still needs physical-device measurement before adoption.
+Vector tiles are sharper, styleable, and can overzoom, but they are not inherently lighter on first load. The map is lazy and the rest of the atlas remains usable without it, so the bundle cost is contained; it still needs physical-device measurement before adoption. No in-app MapLibre prototype was built for this evaluation, so rendering frame rate, memory, interaction latency, and visual fit remain unmeasured rather than being inferred from library claims.
 
 ### PMTiles hosting footprint
 
@@ -164,6 +164,7 @@ Illustrative monthly cost, assuming one Dynamic Map load per session, shows why 
 - [Google Maps URLs](https://developers.google.com/maps/documentation/urls/get-started)
 - [Google Maps Platform global terms](https://cloud.google.com/maps-platform/terms), [EEA terms](https://cloud.google.com/terms/maps-platform/eea), and [EEA service-specific terms](https://cloud.google.com/terms/maps-platform/eea/maps-service-terms)
 - [OpenFreeMap](https://openfreemap.org/) and [terms](https://openfreemap.org/tos/)
+- [MapLibre GL JS](https://maplibre.org/) and [Protomaps basemap downloads](https://docs.protomaps.com/basemaps/downloads)
 - [Cloudflare R2 pricing](https://developers.cloudflare.com/r2/pricing/)
 - [Panoramax API](https://api.panoramax.xyz/api) and [federated catalogue/license documentation](https://docs.panoramax.fr/federated-catalog/)
 - [Mapillary API documentation](https://www.mapillary.com/developer/api-documentation/)
