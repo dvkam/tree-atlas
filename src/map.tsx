@@ -442,18 +442,23 @@ export function TreeMap({
   });
 
   const handleOpenGroup = useEffectEvent((group: MapGroup) => {
+    const target = markers.find(
+      (item) =>
+        item.kind === "cluster" &&
+        item.members &&
+        item.id === group.id &&
+        (item.part ?? null) === group.part,
+    );
+    if (target === undefined || target.kind !== "cluster") {
+      return {
+        ok: false as const,
+        code: "not_found" as const,
+        message: `No rendered map group matches id=${group.id} part=${group.part ?? "null"}.`,
+      };
+    }
     const map = mapRef.current;
     if (map !== null && map.getZoom() < maxMapZoom) {
-      const target = markers.find(
-        (item) =>
-          item.kind === "cluster" &&
-          item.members &&
-          item.id === group.id &&
-          (item.part ?? null) === group.part,
-      );
-      if (target !== undefined && target.kind === "cluster") {
-        map.setView([target.position[1], target.position[0]], maxMapZoom, { animate: false });
-      }
+      map.setView([target.position[1], target.position[0]], maxMapZoom, { animate: false });
     }
     listGroup(group);
     return { ok: true as const, waitForRender: true };

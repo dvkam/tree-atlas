@@ -138,6 +138,21 @@ test("window.treeAtlas drives every core UI workflow and records human clicks", 
   });
   expect(outOfCoverage).toEqual({ ok: false, code: "not_found" });
 
+  // Nonexistent or stale map group returns structured not_found error without mutating group state
+  const missingGroup = await page.evaluate(async () => {
+    const api = window.treeAtlas;
+    if (api === undefined) throw new Error("window.treeAtlas is missing");
+    const res = await api.actions.openGroup({ id: 999_999, part: null });
+    return {
+      result: res.ok ? { ok: true } : { ok: false, code: res.code },
+      activeGroup: api.getState().group.active,
+    };
+  });
+  expect(missingGroup).toEqual({
+    result: { ok: false, code: "not_found" },
+    activeGroup: null,
+  });
+
   // Human UI click emits source: "human" through window.treeAtlas
   await page.evaluate(() => {
     const api = window.treeAtlas;

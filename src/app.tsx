@@ -1042,12 +1042,6 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
     return { ok: true, waitForRender: true };
   });
 
-  const handleOpenGroup = useEffectEvent((next: MapGroup): AtlasHandlerOutcome => {
-    setGroup({ scope: scopeKey, group: next });
-    focusResults();
-    return { ok: true, waitForRender: true };
-  });
-
   const handleCloseGroup = useEffectEvent((): AtlasHandlerOutcome => {
     if (activeGroup === null) {
       return {
@@ -1089,7 +1083,6 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
           : {}),
         "detail.close": () => handleCloseDetail(),
         "detail.retry": () => handleRetryDetail(),
-        "group.open": (action) => handleOpenGroup(action.group),
         "group.close": () => handleCloseGroup(),
         "map.setArea": (action) => handleSetArea(action.area),
       }),
