@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "publishedAt": "2026-10-27T00:00:00.000Z",
+  "provenance": "provenance/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json",
+  "datasets": [
+    {
+      "id": "vienna",
+      "city": "Vienna",
+      "country": "Testland",
+      "center": [16.38, 48.22],
+      "bounds": [16.18, 48.11, 16.58, 48.33],
+      "release": "vienna-3aa558bd6909f55b",
+      "file": "releases/vienna-3aa558bd6909f55b/vienna.json",
+      "sha256": "d13746edd35ca11913ea62f3c60a777bb94a13244c2c534cab5107e83f23cf00",
+      "count": 180,
+      "locatedCount": 180,
+      "fetchedAt": "2026-10-26T00:00:00.000Z",
+      "sourceUrl": "https://example.test/vienna",
+      "attribution": "Synthetic vienna fixture",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "coverage": "Synthetic test records, not a real inventory.",
+      "scope": "full"
+    },
+    {
+      "id": "geneva",
+      "city": "Geneva",
+      "country": "Testland",
+      "center": [6.13, 46.245],
+      "bounds": [5.95, 46.12, 6.31, 46.37],
+      "map": {
+        "file": "releases/geneva-43546e7592433679/map.bin",
+        "sha256": "4a23bdf6394f6ad754b046f0ccd032d8f4a55f419fc0a0c693dd409c1ef68dcb"
+      },
+      "release": "geneva-43546e7592433679",
+      "file": "releases/geneva-43546e7592433679/geneva.json",
+      "sha256": "0b268617189b0e09132f837e439dd1fdc97fcfb56256908462869e501637d092",
+      "count": 150,
+      "locatedCount": 150,
+      "fetchedAt": "2026-10-26T00:00:00.000Z",
+      "sourceUrl": "https://example.test/geneva",
+      "attribution": "Synthetic geneva fixture",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "coverage": "Synthetic test records, not a real inventory.",
+      "scope": "full"
+    },
+    {
+      "id": "porto",
+      "city": "Porto",
+      "country": "Testland",
+      "center": [-8.625, 41.165],
+      "bounds": [-8.7, 41.14, -8.55, 41.19],
+      "release": "porto-b920a71fcdc2fdf1",
+      "file": "releases/porto-b920a71fcdc2fdf1/porto.json",
+      "sha256": "d0630f7fb10fe8b525e52b3c77e8378a114dfeac1f28ca340b77005e5c370dee",
+      "count": 260,
+      "locatedCount": 260,
+      "fetchedAt": "2026-10-26T00:00:00.000Z",
+      "sourceUrl": "https://example.test/porto",
+      "attribution": "Synthetic porto fixture",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "coverage": "Synthetic test records, not a real inventory.",
+      "scope": "full"
+    },
+    {
+      "id": "brussels",
+      "city": "Brussels",
+      "country": "Testland",
+      "center": [4.36, 50.84],
+      "bounds": [4.24, 50.76, 4.48, 50.92],
+      "map": {
+        "file": "releases/brussels-d9e4df26c41131d4/map.bin",
+        "sha256": "196f03c05007ccfd1588241befb7734c7e88ae616be010b443aa9d484d4dd037"
+      },
+      "release": "brussels-d9e4df26c41131d4",
+      "file": "releases/brussels-d9e4df26c41131d4/brussels.json",
+      "sha256": "4713dbf0e5bb701d69c93f35a2bf550c4afc16c11dd622eb54a03659c4b164a1",
+      "count": 1100,
+      "locatedCount": 1075,
+      "fetchedAt": "2026-10-26T00:00:00.000Z",
+      "sourceUrl": "https://example.test/brussels",
+      "attribution": "Synthetic brussels fixture",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "coverage": "Synthetic test records, not a real inventory.",
+      "scope": "full"
+    }
+  ]
+}

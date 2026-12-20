@@ -1,0 +1,14 @@
+{
+  "id": "brussels",
+  "file": "brussels-0000000000000000.json",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "count": 1100,
+  "bbox": [4.24, 50.76, 4.48, 50.92],
+  "retrievedAt": "2026-10-26T00:00:00.000Z",
+  "url": "https://example.test/brussels",
+  "licence": "CC0 1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "Synthetic brussels fixture",
+  "coverage": "Synthetic test records, not a real inventory.",
+  "scope": "full"
+}

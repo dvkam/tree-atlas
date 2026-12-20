@@ -1,15 +1,22 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile, open, rename } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { decodeBody, readBody } from "./http-body.ts";
 const root = fileURLToPath(new URL("../data/raw/", import.meta.url));
-const hash = (x) => createHash("sha256").update(x).digest("hex");
 const requests = [];
+// Hash the bytes received and decode them strictly; Response.text() would replace
+// undecodable bytes with U+FFFD before the checksum is taken.
 async function get(url, json = true) {
   const r = await fetch(url, { signal: AbortSignal.timeout(180000) });
   if (!r.ok) throw Error(`${r.status} ${url}`);
-  const t = await r.text();
-  requests.push({ url, sha256: hash(t), retrievedAt: new Date().toISOString() });
-  const v = json ? JSON.parse(t) : t;
+  const body = await readBody(r);
+  requests.push({
+    url,
+    sha256: body.sha256,
+    charset: body.charset,
+    retrievedAt: new Date().toISOString(),
+  });
+  const v = json ? JSON.parse(body.text) : body.text;
   if (v.error) throw Error(JSON.stringify(v.error));
   return v;
 }
@@ -182,10 +189,12 @@ const londonUrl =
   "https://data.london.gov.uk/download/2r45m/e62a6a1f-390d-4193-ae32-3aabd9846f36/Borough_tree_list_2025Nov.csv";
 let londonText;
 try {
-  londonText = await readFile(root + "london-original.csv", "utf8");
+  const cached = decodeBody(await readFile(root + "london-original.csv"));
+  londonText = cached.text;
   requests.push({
     url: londonUrl,
-    sha256: hash(londonText),
+    sha256: cached.sha256,
+    charset: cached.charset,
     retrievedAt: new Date().toISOString(),
   });
 } catch {

@@ -1,0 +1,121 @@
+# Source register
+
+One page per source: official interface, acquisition checks, field meanings and units, identity rules, reuse terms and known limits. The browser reads immutable Tree Atlas releases; it never calls these upstream services. Counts describe acquired source records, not physical trees.
+
+The table below matches the [manifest](../../public/data/manifest.json) published on 15 December 2026. A unit test fails if a count or licence here drifts from it. Exact attribution strings are in [NOTICE](../../NOTICE).
+
+## Published inventories
+
+44 inventories in 11 countries, **7,613,318 records**: 7,613,045 with a position and 273 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
+
+| Inventory                                            | Country        |   Records | Without position | Licence                                                  | Retrieved  | Current release                       |
+| ---------------------------------------------------- | -------------- | --------: | ---------------: | -------------------------------------------------------- | ---------- | ------------------------------------- |
+| [Vienna](vienna.md)                                  | Austria        |   233,102 |                0 | CC BY 4.0                                                | 2026-10-26 | `vienna-2925984ab1dd6276`             |
+| [Antwerp](antwerp.md)                                | Belgium        |   135,017 |                0 | Gratis Open Data Licentie Vlaanderen v1.0                | 2026-10-26 | `antwerp-731afa9f745f2fc7`            |
+| [Brussels remarkable trees](brussels.md)             | Belgium        |     4,789 |                0 | Publisher information-reuse terms (attribution required) | 2026-10-26 | `brussels-b79c097eeb2858a8`           |
+| [Ghent](ghent.md)                                    | Belgium        |    68,240 |                0 | Modellicentie Gratis Hergebruik                          | 2026-10-26 | `ghent-05f2236164f3f745`              |
+| [Liège](liege.md)                                    | Belgium        |    28,473 |                0 | CC BY 4.0                                                | 2026-10-26 | `liege-3248e2d5896ad1db`              |
+| [Bordeaux Métropole](bordeaux.md)                    | France         |    84,718 |                0 | Licence Ouverte                                          | 2026-10-26 | `bordeaux-e67ded524023a45c`           |
+| [Lyon Métropole](lyon.md)                            | France         |   112,425 |                0 | Licence Ouverte                                          | 2026-10-26 | `lyon-8319810b2dca26ba`               |
+| [Montpellier](montpellier.md)                        | France         |    60,882 |                0 | ODbL 1.0                                                 | 2026-10-26 | `montpellier-2c22345854081d69`        |
+| [Nantes](nantes.md)                                  | France         |   124,583 |                0 | Licence Ouverte                                          | 2026-10-26 | `nantes-291e4746892a17f3`             |
+| [Paris](paris.md)                                    | France         |   220,112 |                0 | Open Database License (ODbL)                             | 2026-10-26 | `paris-13cda4e16741ed2f`              |
+| [Rennes](rennes.md)                                  | France         |   192,000 |                0 | Licence ODbL 1.0                                         | 2026-10-26 | `rennes-a80321e4cfab58e2`             |
+| [Strasbourg](strasbourg.md)                          | France         |    83,399 |                1 | Licence Ouverte v2.0 (Etalab)                            | 2026-10-26 | `strasbourg-2bca6a7cf5380727`         |
+| [Toulouse](toulouse.md)                              | France         |   124,214 |                0 | Licence Ouverte v2.0 (Etalab)                            | 2026-10-26 | `toulouse-274c431bab064d0b`           |
+| [Berlin](berlin.md)                                  | Germany        |   962,545 |                0 | Datenlizenz Deutschland — Zero 2.0                       | 2026-10-26 | `berlin-941581530feccafb`             |
+| [Cologne](cologne.md)                                | Germany        |   108,071 |                0 | Datenlizenz Deutschland — Zero 2.0                       | 2026-10-26 | `cologne-1568b96b8b8b7b00`            |
+| [Frankfurt](frankfurt.md)                            | Germany        |   163,569 |                3 | Datenlizenz Deutschland — Namensnennung 2.0              | 2026-10-27 | `frankfurt-101a04e5457168ec`          |
+| [Hamburg](hamburg.md)                                | Germany        |   229,876 |                0 | Datenlizenz Deutschland — Namensnennung 2.0              | 2026-10-26 | `hamburg-1f7ef54a6439fefb`            |
+| [Leipzig](leipzig.md)                                | Germany        |   187,989 |                0 | Datenlizenz Deutschland — Namensnennung 2.0              | 2026-10-26 | `leipzig-cb8ac9aa628ea1e7`            |
+| [Rostock](rostock.md)                                | Germany        |    70,590 |                0 | CC0 1.0                                                  | 2026-10-26 | `rostock-f0e060805c21535a`            |
+| [Bologna](bologna.md)                                | Italy          |    87,285 |                0 | CC BY 4.0                                                | 2026-10-26 | `bologna-5dc92bf5233c95ac`            |
+| [Florence](florence.md)                              | Italy          |    82,269 |                0 | CC BY 4.0                                                | 2026-10-26 | `florence-47ebe6da106bc6ce`           |
+| [Milan](milan.md)                                    | Italy          |   247,779 |                0 | CC BY 4.0                                                | 2026-10-26 | `milan-6af52df30bb51e47`              |
+| [Turin](turin.md)                                    | Italy          |   105,476 |                0 | CC BY 4.0                                                | 2026-10-26 | `turin-5d51413a6cacbca1`              |
+| [Luxembourg remarkable trees](luxembourgnational.md) | Luxembourg     |       238 |                0 | CC0 1.0                                                  | 2026-10-26 | `luxembourgnational-bb25f2eb9611f7ab` |
+| [Amsterdam](amsterdam.md)                            | Netherlands    |   326,518 |               24 | Public data — Amsterdam published terms                  | 2026-10-26 | `amsterdam-4385e89d7cd9ab11`          |
+| [Arnhem](arnhem.md)                                  | Netherlands    |    47,423 |                0 | CC BY 4.0                                                | 2026-10-26 | `arnhem-8c88ace1a83bb94d`             |
+| [Delft](delft.md)                                    | Netherlands    |    36,763 |                0 | CC BY 4.0                                                | 2026-10-26 | `delft-c4d2485981bc345f`              |
+| [Eindhoven](eindhoven.md)                            | Netherlands    |   128,034 |                0 | Public domain                                            | 2026-10-26 | `eindhoven-4d5c74beb56bedb3`          |
+| [Rotterdam](rotterdam.md)                            | Netherlands    |   199,295 |                0 | Public Domain Mark 1.0                                   | 2026-12-15 | `rotterdam-6a039527b63a309c`          |
+| [Utrecht](utrecht.md)                                | Netherlands    |   162,653 |                0 | CC BY-SA 4.0                                             | 2026-10-26 | `utrecht-cf0b5e7e62814f02`            |
+| [Cascais](cascais.md)                                | Portugal       |    37,944 |                0 | Creative Commons Attribution (version not stated)        | 2026-10-26 | `cascais-3862d056075d460e`            |
+| [Lisbon](lisbon.md)                                  | Portugal       |    80,957 |                0 | CC0                                                      | 2026-10-26 | `lisbon-98fd8de08edbd175`             |
+| [Porto](porto.md)                                    | Portugal       |    71,634 |                0 | CC0 1.0                                                  | 2026-10-26 | `porto-6be0471b6c303ac2`              |
+| [Barcelona](barcelona.md)                            | Spain          |   222,476 |                0 | CC BY 4.0                                                | 2026-10-26 | `barcelona-827f75c8127a8478`          |
+| [Madrid](madrid.md)                                  | Spain          |   799,110 |                0 | CC BY 4.0                                                | 2026-10-26 | `madrid-a6c3adb89d4d037e`             |
+| [Valencia](valencia.md)                              | Spain          |   157,649 |                0 | CC BY 4.0                                                | 2026-10-26 | `valencia-03ff89a4e5877bc5`           |
+| [Basel-Stadt](basel.md)                              | Switzerland    |    32,435 |                0 | CC BY 4.0 + OpenStreetMap                                | 2026-10-26 | `basel-1a1c54215dc317c6`              |
+| [Bern](bern.md)                                      | Switzerland    |    23,984 |                0 | Open use                                                 | 2026-10-26 | `bern-c3e05d85f1483695`               |
+| [Geneva](geneva.md)                                  | Switzerland    |   240,827 |                0 | SITG A — Accès libre                                     | 2026-10-26 | `geneva-663e5b8b85115d98`             |
+| [Zürich](zurich.md)                                  | Switzerland    |    81,142 |                0 | CC0 1.0                                                  | 2026-10-26 | `zurich-d13ddfe9777cc198`             |
+| [Belfast](belfast.md)                                | United Kingdom |    56,521 |                0 | Open Government Licence v3.0                             | 2026-10-26 | `belfast-50cd2dbb7797f8b5`            |
+| [Camden](camden.md)                                  | United Kingdom |    28,128 |              245 | Open Government Licence v3.0                             | 2026-10-26 | `camden-d53cf4a979a41bd9`             |
+| [Edinburgh](edinburgh.md)                            | United Kingdom |    50,400 |                0 | Open Government Licence v3.0                             | 2026-10-26 | `edinburgh-b920f1d895a04bc5`          |
+| [London](london.md)                                  | United Kingdom | 1,111,784 |                0 | Open Government Licence v3.0                             | 2026-10-26 | `london-316fa121a19059da`             |
+
+## Not published
+
+Six registered locations are withheld. Public visibility of a service does not establish permission to redistribute its data. A unit test fails if any of these IDs appears in the manifest or in `public/data/releases`. Issue #14 tracks the checks; [source research](../source-research.md) has the wider survey.
+
+| Location                         | Reviewed   | Last known blocker                                                                                                                                                      |
+| -------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Nottingham](nottingham.md)      | 2026-10-26 | The council's mapping terms permit viewing but prohibit copying and redistribution. The OGL default of the separate open-data geoportal does not cover this layer.      |
+| [Luxembourg City](luxembourg.md) | 2026-10-27 | A FeatureServer sample returned names and points, but service copyright and portal licence fields are empty. No city cadastre in the national open-data catalogue.      |
+| [Gdańsk](gdansk.md)              | 2026-10-27 | The CKAN record links a WFS, but its licence fields are empty and the WFS and REST requests failed or timed out. Both a working full export and reuse terms are needed. |
+| [Wrocław](wroclaw.md)            | 2026-10-27 | MapServer layer 3 returned 104,012 records in a count query. Service copyright is empty; portal permissions for other resources do not cover this layer.                |
+| [Poznań](poznan.md)              | 2026-10-27 | The 3D model offers area-based exports only. No complete, repeatable individual-tree export with redistribution terms was verified. LiDAR trees are not an inventory.   |
+| [Warsaw](warsaw.md)              | 2026-10-27 | The linked Baza Zieleni map failed to connect. No complete licensed individual-tree export was verified; a WMS alone cannot support search and details.                 |
+
+The five blockers other than Nottingham are also recorded in the provenance file's `blocked` list. Nottingham is never requested by a downloader.
+
+## Acquisition groups
+
+`pnpm data:download` runs all five downloaders and writes the combined `data/raw/provenance.json` only when every registered location is acquired or explicitly blocked. Each script can also run alone; see [operations](../operations.md).
+
+| Script                         | Sources                                                                                                                                                          | Notes                                                                                      |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `download-sources.mjs`         | Vienna, Geneva, Porto                                                                                                                                            | Writes `data/raw/original-provenance.json`; does not assemble the combined file on its own |
+| `download-new-sources.mjs`     | Amsterdam, Hamburg, Zürich                                                                                                                                       |                                                                                            |
+| `download-uk-sources.mjs`      | London, Camden, Edinburgh, Belfast                                                                                                                               | Needs `--max-old-space-size=6144`; keeps a London CSV cache                                |
+| `download-expansion-south.mjs` | Basel, Bologna, Strasbourg, Bordeaux, Rennes, Cascais, Toulouse, Montpellier, Bern, Valencia, Barcelona, Lyon, Lisbon, Turin, Madrid, Paris, Florence, Milan     | Takes one source ID to refresh a single source                                             |
+| `download-expansion-north.mjs` | Liège, Eindhoven, Arnhem, Leipzig, Berlin, Rostock, Luxembourg remarkable trees, Nantes, Ghent, Delft, Utrecht, Cologne, Antwerp, Rotterdam, Brussels, Frankfurt | Also records the five blockers; `<id> --refresh` refreshes one source                      |
+
+## Reuse terms that need care
+
+NOTICE carries each inventory's exact attribution and licence. Beyond that:
+
+- **Geneva**: SITG conditions require the source, the extraction date and the processing to be stated; see [Geneva](geneva.md#licence-and-implementation).
+- **Amsterdam**: published as "openbaar, tenzij anders aangegeven"; not a standard licence and not CC0.
+- **Brussels**: custom publisher terms with attribution; only factual fields are used, no photographs or narrative text.
+- **Basel-Stadt**: CC BY 4.0; the linked OpenStreetMap waiver allows import into OSM. These records are not an OSM extract.
+- **Utrecht**: CC BY-SA 4.0 for the current service distribution; share-alike applies to adapted records.
+- **Paris, Rennes, Montpellier**: ODbL 1.0, a share-alike database licence.
+- **Hamburg, Leipzig, Frankfurt** (DL-DE-BY 2.0) and the CC BY 4.0 sources: attribution and an indication of changes. Releases reduce source fields and keep measurement meanings; provenance records each transformation.
+- **Cascais**: Creative Commons Attribution with no version stated.
+
+No upstream photographs, narrative descriptions, staff details or personal contact fields are published. Raw responses stay outside Git.
+
+## Rules for every source
+
+- Acquire the complete published collection without geographic filtering. A full release must account for every acquired row and fails if its bounds would exclude one.
+- Check what the interface allows: before/after counts, complete object-ID sets, strictly increasing keys, unique IDs. Equal counts catch truncation and many paging errors; they cannot prove that no same-count edit happened during the download.
+- Hash the response bytes as received and decode them with a verified charset ([operations](../operations.md#character-sets)).
+- Keep rows without a position: searchable, never placed on the map, never given an invented coordinate. Keep distant positions with a quality note rather than moving them.
+- IDs are dataset-qualified. Where the source does not document a permanent identifier, IDs are release-scoped and links carry the release.
+- Unknown stays unknown: ranges stay ranges, classes stay classes, age is not a planting year, diameter is not circumference, and zero dimensions are not measured zeros.
+- Retrieval, publication, source-modification, observation and planting dates are separate facts.
+- Do not deduplicate across publishers or by proximity. London excludes rows whose maintainer is exactly `LB Camden` because Camden is published separately; that is the only cross-source partition.
+- A failed acquisition must not replace the last published manifest. A new download produces a new acquisition; it cannot recreate an upstream snapshot the publisher no longer serves.
+
+## Disclosed limits
+
+- Turin: 105,476 unique IDs in two full exports; the WFS hit count reports 105,439.
+- Frankfurt: three rows have malformed UTM northings and are published without a position.
+- Amsterdam: 30 rows sit near 3.31° E, 47.98° N in France. Belfast: 28 rows share a position off County Kerry. Both keep their positions with notes; the map opens on the city.
+- Nantes includes empty planting sites. Brussels and the Luxembourg national collection contain selected remarkable trees only. Edinburgh and Camden rows can describe groups of trees.
+- Berlin's `existing` status is inferred from the layer name, not from a record field.
+- Valencia record 4844209 carries publisher-side double-encoded text, kept verbatim.
+
+The Copernicus canopy overlay is a separate live service with no individual-tree records; see [Copernicus](../copernicus.md).

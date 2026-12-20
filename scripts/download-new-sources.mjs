@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, rename, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
+import { readBody } from "./http-body.ts";
 
 const root = fileURLToPath(new URL("../data/raw/", import.meta.url));
 const hash = (body) => createHash("sha256").update(body).digest("hex");
@@ -20,10 +21,15 @@ async function get(address, text = false) {
     try {
       const response = await fetch(address, { signal: AbortSignal.timeout(180_000) });
       assert(response.ok, `${response.status}: ${address}`);
-      const body = await response.text();
-      const parsed = text ? body : JSON.parse(body);
+      const decoded = await readBody(response);
+      const parsed = text ? decoded.text : JSON.parse(decoded.text);
       assert(!parsed?.error, `Source error: ${address}`);
-      requests.push({ url: address, retrievedAt: new Date().toISOString(), sha256: hash(body) });
+      requests.push({
+        url: address,
+        retrievedAt: new Date().toISOString(),
+        sha256: decoded.sha256,
+        charset: decoded.charset,
+      });
       return { body: parsed, headers: response.headers };
     } catch (error) {
       failure = error;

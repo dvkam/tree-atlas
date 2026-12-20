@@ -146,7 +146,9 @@ it("keeps partial-cell aggregates visible while retaining the full-cell count", 
   const { dataset, requests } = fixture([tree, other]);
   const map = await openProgressiveMap(base, dataset, new AbortController().signal);
   const markers = await map.query([16.39, 48.19, 16.41, 48.21], 0, new AbortController().signal);
-  expect(markers).toEqual([{ kind: "cluster", id: 0, position: [16.41, 48.2], count: 2, zoom: 2 }]);
+  expect(markers).toEqual([
+    { kind: "cluster", id: 0, position: [16.41, 48.2], count: 2, zoom: 2, members: false },
+  ]);
   expect(requests).toEqual(["map.bin"]);
   map.dispose();
 });

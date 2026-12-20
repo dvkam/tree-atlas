@@ -9,10 +9,17 @@ import {
   datasetIdSchema,
   datasetSchema,
   manifestSchema,
+  treeSchema,
 } from "../src/domain.ts";
 import { loadSourceTrees } from "./source-loader.ts";
 import { locationDefinition } from "../src/datasets.ts";
 import { packInventory } from "./pack.ts";
+import {
+  distanceToBoundsKm,
+  legacyViewBounds,
+  preparationEvidence,
+  sourceSettings,
+} from "./source-settings.ts";
 
 const sourceSchema = z.looseObject({
   id: datasetIdSchema,
@@ -37,17 +44,49 @@ const provenance = z
 if (new Set(provenance.sources.map((source) => source.id)).size !== provenance.sources.length)
   throw new Error("Missing or repeated dataset");
 const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
-async function prepareSource(source: z.infer<typeof sourceSchema>) {
+type Source = z.infer<typeof sourceSchema>;
+/** Acquisition evidence plus any prepare-time settings that shaped this release. */
+const evidenceFor = (source: Source) => ({ ...source, ...preparationEvidence(source.id) });
+async function prepareSource(source: Source) {
+  const evidence = evidenceFor(source);
   const imported = await loadSourceTrees(source.id, resolve(rawRoot, source.file), source.sha256);
   if (imported.length !== source.count) throw new Error(`Count mismatch: ${source.id}`);
-  const trees = imported
+  const retained = imported
     .filter((tree) => tree.position === null || contains(source.bbox, tree.position))
     .sort((a, b) => (a.sourceId < b.sourceId ? -1 : a.sourceId > b.sourceId ? 1 : 0));
-  if (source.scope === "full" && trees.length !== imported.length)
+  if (source.scope === "full" && retained.length !== imported.length)
     throw new Error("Full inventory must not discard records outside its declared bounds");
+  // The opening view is a camera hint; `bounds` keeps every published position. Positions far
+  // outside the view stay published and searchable, with a note and a report row.
+  const settings = sourceSettings[source.id];
+  const view = settings?.view;
+  const viewBounds = view?.bounds ?? legacyViewBounds[source.id];
+  if (
+    viewBounds !== undefined &&
+    (viewBounds[0] >= source.bbox[2] ||
+      viewBounds[2] <= source.bbox[0] ||
+      viewBounds[1] >= source.bbox[3] ||
+      viewBounds[3] <= source.bbox[1])
+  )
+    throw new Error(`Opening view does not overlap the source extent: ${source.id}`);
+  const limit = settings?.outlierDistanceKm;
+  const viewOutliers: { sourceId: string; position: [number, number]; distanceKm: number }[] = [];
+  const trees = retained.map((tree) => {
+    if (view === undefined || limit === undefined || tree.position === null) return tree;
+    const distanceKm = Math.round(distanceToBoundsKm(view.bounds, tree.position) * 10) / 10;
+    if (distanceKm <= limit) return tree;
+    viewOutliers.push({ sourceId: tree.sourceId, position: tree.position, distanceKm });
+    return treeSchema.parse({
+      ...tree,
+      qualityNotes: [
+        ...(tree.qualityNotes ?? []),
+        `Source position lies ${distanceKm} km outside the opening view of this inventory (more than ${limit} km). It is published unchanged and included in the full extent; the location may be wrong in the source.`,
+      ],
+    });
+  });
   // Immutable identity includes the evidence and metadata, not only tree rows.
   const identity = createHash("sha256").update(
-    JSON.stringify({ normalizationVersion: 2, storageVersion: 6, source }),
+    JSON.stringify({ normalizationVersion: 2, storageVersion: 6, source: evidence }),
   );
   for (const tree of trees) identity.update(JSON.stringify(tree));
   const release = `${source.id}-${identity.digest("hex").slice(0, 16)}`;
@@ -60,7 +99,7 @@ async function prepareSource(source: z.infer<typeof sourceSchema>) {
     country,
     center: [(w + e) / 2, (s + n) / 2],
     bounds: source.bbox,
-    ...(source.id === "amsterdam" ? { viewBounds: [4.7, 52.25, 5.1, 52.45] } : {}),
+    ...(viewBounds === undefined ? {} : { viewBounds }),
     release,
     file: `releases/${release}/${source.id}.json`,
     sha256: hash(bytes),
@@ -79,7 +118,7 @@ async function prepareSource(source: z.infer<typeof sourceSchema>) {
     dataset,
     bytes,
     files,
-    sourceProvenance: JSON.stringify(source),
+    sourceProvenance: JSON.stringify(evidence),
     report: {
       dataset: source.id,
       release,
@@ -88,6 +127,39 @@ async function prepareSource(source: z.infer<typeof sourceSchema>) {
       excludedByCoverage: imported.length - trees.length,
       rejected: 0,
       unlocated: trees.filter((tree) => tree.position === null).length,
+      status: Object.fromEntries(
+        ["existing", "removed", "unknown"].map((status) => [
+          status,
+          trees.filter((tree) => tree.status === status).length,
+        ]),
+      ),
+      ...(trees.some((tree) => tree.sourceStatus !== undefined)
+        ? {
+            sourceStatus: trees.reduce<Record<string, Record<string, number>>>((counts, tree) => {
+              const key = tree.sourceStatus ?? "(none)";
+              const byStatus = (counts[key] ??= {});
+              byStatus[tree.status] = (byStatus[tree.status] ?? 0) + 1;
+              return counts;
+            }, {}),
+          }
+        : {}),
+      unknownObservationDates: trees.filter(
+        (tree) =>
+          tree.observedAt === null &&
+          tree.qualityNotes?.some((note) => note.startsWith("Source observation date")) === true,
+      ).length,
+      ...(view === undefined
+        ? {}
+        : {
+            view: {
+              ...view,
+              located: trees.filter((tree) => tree.position !== null).length,
+              locatedInside: trees.filter(
+                (tree) => tree.position !== null && contains(view.bounds, tree.position),
+              ).length,
+            },
+            viewOutliers,
+          }),
       rawSha256: source.sha256,
       indexBytes: files.find((f) => f.name === "text.bin" || f.name === "index.bin")?.bytes.length,
       geometryBytes: files.find((f) => f.name === "geometry.bin")?.bytes.length,
@@ -138,7 +210,7 @@ for (const source of provenance.sources) {
     const evidence: unknown = JSON.parse(
       await readFile(resolve(directory, "provenance.json"), "utf8"),
     );
-    if (JSON.stringify(evidence) === JSON.stringify(source)) {
+    if (JSON.stringify(evidence) === JSON.stringify(evidenceFor(source))) {
       const descriptorBytes = await readFile(resolve(output, existing.file));
       if (
         hash(descriptorBytes) !== existing.sha256 ||
@@ -148,7 +220,7 @@ for (const source of provenance.sources) {
       const descriptor = z
         .object({
           version: z.number().int(),
-          index: z.object({ encoding: z.string() }).optional(),
+          index: z.object({ encoding: z.string().optional() }).optional(),
         })
         .parse(JSON.parse(descriptorBytes.toString("utf8")));
       if (source.id !== "london" || descriptor.index?.encoding === "text-columns-v1") {

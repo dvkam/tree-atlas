@@ -44,7 +44,7 @@ export const measurementSchema = z.discriminatedUnion("kind", [
       max: z.number().positive(),
       unit: z.enum(["m", "cm"]),
     })
-    .refine(({ min, max }) => min <= max, "Measurement range min must not exceed max"),
+    .refine(({ min, max }) => min <= max, "A range's minimum must not exceed its maximum"),
   z.object({ kind: z.literal("over"), value: z.number().positive(), unit: z.enum(["m", "cm"]) }),
 ]);
 export type Measurement = z.infer<typeof measurementSchema>;
@@ -65,9 +65,22 @@ export const treeSchema = z.object({
   age: z.string().nullable(),
   observedAt: z.string().nullable(),
   status: z.enum(["existing", "removed", "unknown"]),
+  /**
+   * The publisher's verbatim status where the source supplies one, e.g. Bordeaux `MORT`.
+   * Optional so older releases stay valid; older clients strip it and still show `status`.
+   */
+  sourceStatus: z.string().min(1).optional(),
   qualityNotes: z.array(z.string()).optional(),
 });
 export type Tree = z.infer<typeof treeSchema>;
+/** Display text for a record's status that never hides a publisher status the enum lacks. */
+export function statusLabel(tree: Pick<Tree, "status" | "sourceStatus">): string {
+  const normalised = tree.status === "unknown" ? "Not recorded" : tree.status;
+  if (tree.sourceStatus === undefined) return normalised;
+  return tree.status === "unknown"
+    ? `Publisher status: ${tree.sourceStatus}`
+    : `${normalised} (publisher status: ${tree.sourceStatus})`;
+}
 export const datasetSchema = z.object({
   id: datasetIdSchema,
   city: z.string(),

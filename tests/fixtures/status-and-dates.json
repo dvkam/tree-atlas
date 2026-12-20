@@ -1,0 +1,623 @@
+{
+  "_source": "Verbatim rows from the 26 October 2026 acquisitions: bordeaux-44335a107f7ca94a.json (GeoJSON features with the atlas object baked at download) and geneva-f4781380cc93ad05.json (ArcGIS JSON features).",
+  "bordeaux": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [-0.5222952, 44.8485669],
+        "type": "Point"
+      },
+      "properties": {
+        "geo_point_2d": {
+          "lon": -0.5222952,
+          "lat": 44.8485669
+        },
+        "gid": 229750,
+        "insee": "33119",
+        "nom": "Cenon",
+        "nom_francais": "Charme commun",
+        "hauteur": null,
+        "statut": "VIVANT",
+        "date_plantation": null,
+        "cdate": "2026-03-03T12:34:40+00:00",
+        "mdate": "2026-03-03T12:34:41+00:00",
+        "station": "Centre La ré d'eau",
+        "carre": null,
+        "fruitier": false,
+        "cepee": false,
+        "diametre_couronne": null,
+        "diametre_souche": null,
+        "vigueur": null,
+        "numero": "0",
+        "site": null,
+        "unite": "Secteur 2",
+        "espece": "Carpinus betulus",
+        "famille": "Betulaceae",
+        "classe": "Feuillu",
+        "stock_carbone": null,
+        "date_disparition": null,
+        "cause_disparition": null,
+        "age_approximatif": null,
+        "statut_patrimonial": null,
+        "typologie_espace": null,
+        "typologie_environ": null,
+        "duree_de_maintien": null,
+        "circonference_tronc": null,
+        "diametre_tronc": null,
+        "stade_developpement": null,
+        "couverture_sol": null,
+        "distribut_spatiale": null,
+        "nature_sol": null,
+        "forme": null,
+        "dimension_plantation": null,
+        "geom_o": null,
+        "geom_err": null,
+        "atlas": {
+          "sourceId": "229750",
+          "tag": "229750",
+          "scientificName": "Carpinus betulus",
+          "commonName": "Charme commun",
+          "location": "Centre La ré d'eau · Cenon",
+          "height": {
+            "kind": "unknown"
+          },
+          "crown": {
+            "kind": "unknown"
+          },
+          "circumference": {
+            "kind": "unknown"
+          },
+          "plantingYear": null,
+          "plantingEstimated": false,
+          "age": null,
+          "observedAt": null,
+          "status": "unknown",
+          "idScope": "release",
+          "qualityNotes": ["statut: VIVANT."]
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [-0.5437714, 44.8195454],
+        "type": "Point"
+      },
+      "properties": {
+        "geo_point_2d": {
+          "lon": -0.5437714,
+          "lat": 44.8195454
+        },
+        "gid": 2009,
+        "insee": "33063",
+        "nom": "Bordeaux",
+        "nom_francais": "Platane commun",
+        "hauteur": 9,
+        "statut": "VIVANT",
+        "date_plantation": null,
+        "cdate": "2006-12-30T23:00:00+00:00",
+        "mdate": "2026-02-21T03:57:05+00:00",
+        "station": "Jean Jacques Bosc (boulevard)",
+        "carre": null,
+        "fruitier": false,
+        "cepee": false,
+        "diametre_couronne": 7,
+        "diametre_souche": 97,
+        "vigueur": "MOYENNE",
+        "numero": "113",
+        "site": null,
+        "unite": "Bordeaux Sud-Nansouty Saint Genès",
+        "espece": "Platanus x hispanica",
+        "famille": "Platanaceae",
+        "classe": "Feuillu",
+        "stock_carbone": 11611.97,
+        "date_disparition": "2017-11-23",
+        "cause_disparition": "PROJET",
+        "age_approximatif": null,
+        "statut_patrimonial": null,
+        "typologie_espace": "ESPACE_DACCOMPAGNEMENT_DE_VOIRIE",
+        "typologie_environ": "TROTTOIR_DOMAINE_PIETONNIER",
+        "duree_de_maintien": "16_20_ANS",
+        "circonference_tronc": 210,
+        "diametre_tronc": 67,
+        "stade_developpement": "ADULTE",
+        "couverture_sol": "AUTRE_REVETEMENT_NON_DRAINANT",
+        "distribut_spatiale": "ALIGNEMENT_SIMPLE",
+        "nature_sol": null,
+        "forme": "MIXTE_ISSU_D_UNE_CONVERSION",
+        "dimension_plantation": null,
+        "geom_o": null,
+        "geom_err": null,
+        "atlas": {
+          "sourceId": "2009",
+          "tag": "2009",
+          "scientificName": "Platanus x hispanica",
+          "commonName": "Platane commun",
+          "location": "Jean Jacques Bosc (boulevard) · Bordeaux",
+          "height": {
+            "kind": "unknown"
+          },
+          "crown": {
+            "kind": "unknown"
+          },
+          "circumference": {
+            "kind": "unknown"
+          },
+          "plantingYear": null,
+          "plantingEstimated": false,
+          "age": null,
+          "observedAt": null,
+          "status": "unknown",
+          "idScope": "release",
+          "qualityNotes": [
+            "hauteur: 9.",
+            "diametre_couronne: 7.",
+            "circonference_tronc: 210.",
+            "statut: VIVANT.",
+            "date_disparition: 2017-11-23."
+          ]
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [-0.5685345, 44.8595998],
+        "type": "Point"
+      },
+      "properties": {
+        "geo_point_2d": {
+          "lon": -0.5685345,
+          "lat": 44.8595998
+        },
+        "gid": 5123,
+        "insee": "33063",
+        "nom": "Bordeaux",
+        "nom_francais": "Platane commun",
+        "hauteur": 9,
+        "statut": "SOUCHE",
+        "date_plantation": null,
+        "cdate": "2010-07-21T22:00:00+00:00",
+        "mdate": "2026-02-21T03:57:03+00:00",
+        "station": "du Médoc (cours)",
+        "carre": null,
+        "fruitier": false,
+        "cepee": false,
+        "diametre_couronne": null,
+        "diametre_souche": null,
+        "vigueur": "ELEVEE",
+        "numero": "96",
+        "site": null,
+        "unite": "Grand Parc-Chartrons",
+        "espece": "Platanus x hispanica",
+        "famille": "Platanaceae",
+        "classe": "Feuillu",
+        "stock_carbone": 9013.49,
+        "date_disparition": "2019-11-15",
+        "cause_disparition": "ETAT_PHYTOSANITAIRE",
+        "age_approximatif": null,
+        "statut_patrimonial": null,
+        "typologie_espace": "ESPACE_DACCOMPAGNEMENT_DE_VOIRIE",
+        "typologie_environ": null,
+        "duree_de_maintien": null,
+        "circonference_tronc": 188,
+        "diametre_tronc": 60,
+        "stade_developpement": null,
+        "couverture_sol": null,
+        "distribut_spatiale": null,
+        "nature_sol": null,
+        "forme": null,
+        "dimension_plantation": null,
+        "geom_o": null,
+        "geom_err": null,
+        "atlas": {
+          "sourceId": "5123",
+          "tag": "5123",
+          "scientificName": "Platanus x hispanica",
+          "commonName": "Platane commun",
+          "location": "du Médoc (cours) · Bordeaux",
+          "height": {
+            "kind": "unknown"
+          },
+          "crown": {
+            "kind": "unknown"
+          },
+          "circumference": {
+            "kind": "unknown"
+          },
+          "plantingYear": null,
+          "plantingEstimated": false,
+          "age": null,
+          "observedAt": null,
+          "status": "unknown",
+          "idScope": "release",
+          "qualityNotes": [
+            "hauteur: 9.",
+            "circonference_tronc: 188.",
+            "statut: SOUCHE.",
+            "date_disparition: 2019-11-15."
+          ]
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [-0.5881476, 44.8549801],
+        "type": "Point"
+      },
+      "properties": {
+        "geo_point_2d": {
+          "lon": -0.5881476,
+          "lat": 44.8549801
+        },
+        "gid": 25996,
+        "insee": "33063",
+        "nom": "Bordeaux",
+        "nom_francais": "Marronnier d'Inde",
+        "hauteur": 14,
+        "statut": "SOUCHE",
+        "date_plantation": null,
+        "cdate": "2011-10-26T22:00:00+00:00",
+        "mdate": "2026-02-21T03:57:04+00:00",
+        "station": "PR_Espaces centraux",
+        "carre": null,
+        "fruitier": false,
+        "cepee": false,
+        "diametre_couronne": null,
+        "diametre_souche": null,
+        "vigueur": null,
+        "numero": "92",
+        "site": "Parc Rivière",
+        "unite": "Grand Parc-Chartrons",
+        "espece": "Aesculus hippocastanum",
+        "famille": "Sapindaceae",
+        "classe": "Feuillu",
+        "stock_carbone": 1600.15,
+        "date_disparition": null,
+        "cause_disparition": null,
+        "age_approximatif": null,
+        "statut_patrimonial": null,
+        "typologie_espace": "PARC_JARDIN_ET_SQUARE",
+        "typologie_environ": null,
+        "duree_de_maintien": null,
+        "circonference_tronc": 79,
+        "diametre_tronc": 25,
+        "stade_developpement": null,
+        "couverture_sol": null,
+        "distribut_spatiale": null,
+        "nature_sol": null,
+        "forme": null,
+        "dimension_plantation": null,
+        "geom_o": null,
+        "geom_err": null,
+        "atlas": {
+          "sourceId": "25996",
+          "tag": "25996",
+          "scientificName": "Aesculus hippocastanum",
+          "commonName": "Marronnier d'Inde",
+          "location": "PR_Espaces centraux · Bordeaux",
+          "height": {
+            "kind": "unknown"
+          },
+          "crown": {
+            "kind": "unknown"
+          },
+          "circumference": {
+            "kind": "unknown"
+          },
+          "plantingYear": null,
+          "plantingEstimated": false,
+          "age": null,
+          "observedAt": null,
+          "status": "unknown",
+          "idScope": "release",
+          "qualityNotes": ["hauteur: 14.", "circonference_tronc: 79.", "statut: SOUCHE."]
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [-0.5740957, 44.8729134],
+        "type": "Point"
+      },
+      "properties": {
+        "geo_point_2d": {
+          "lon": -0.5740957,
+          "lat": 44.8729134
+        },
+        "gid": 8422,
+        "insee": "33063",
+        "nom": "Bordeaux",
+        "nom_francais": "Erable argenté 'Laciniatum'",
+        "hauteur": 19,
+        "statut": "MORT",
+        "date_plantation": null,
+        "cdate": "2010-09-14T22:00:00+00:00",
+        "mdate": "2026-10-21T09:35:15+00:00",
+        "station": "Ex Ecole Elémentaire Lac 1 (Jean Monnet)",
+        "carre": null,
+        "fruitier": false,
+        "cepee": false,
+        "diametre_couronne": null,
+        "diametre_souche": null,
+        "vigueur": "FAIBLE",
+        "numero": "13",
+        "site": null,
+        "unite": "Bastide-Bordeaux Maritime",
+        "espece": "Acer saccharinum 'Laciniatum'",
+        "famille": "Sapindaceae",
+        "classe": "Feuillu",
+        "stock_carbone": 3719.57,
+        "date_disparition": "2026-10-21",
+        "cause_disparition": "ACCIDENT",
+        "age_approximatif": null,
+        "statut_patrimonial": null,
+        "typologie_espace": "AUTRE_DONT_PROPRIETE_PRIVEE_DE_LA_VILLE",
+        "typologie_environ": "COURS_DECOLE",
+        "duree_de_maintien": "A_REMPLACER",
+        "circonference_tronc": 107,
+        "diametre_tronc": 34,
+        "stade_developpement": "ADULTE",
+        "couverture_sol": "PELOUSE",
+        "distribut_spatiale": null,
+        "nature_sol": null,
+        "forme": "ARCHITECTURE_SUR_TETE_DE_CHAT",
+        "dimension_plantation": null,
+        "geom_o": null,
+        "geom_err": null,
+        "atlas": {
+          "sourceId": "8422",
+          "tag": "8422",
+          "scientificName": "Acer saccharinum 'Laciniatum'",
+          "commonName": "Erable argenté 'Laciniatum'",
+          "location": "Ex Ecole Elémentaire Lac 1 (Jean Monnet) · Bordeaux",
+          "height": {
+            "kind": "unknown"
+          },
+          "crown": {
+            "kind": "unknown"
+          },
+          "circumference": {
+            "kind": "unknown"
+          },
+          "plantingYear": null,
+          "plantingEstimated": false,
+          "age": null,
+          "observedAt": null,
+          "status": "unknown",
+          "idScope": "release",
+          "qualityNotes": [
+            "hauteur: 19.",
+            "circonference_tronc: 107.",
+            "statut: MORT.",
+            "date_disparition: 2026-10-21."
+          ]
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [-0.570231, 44.877239],
+        "type": "Point"
+      },
+      "properties": {
+        "geo_point_2d": {
+          "lon": -0.570231,
+          "lat": 44.877239
+        },
+        "gid": 43929,
+        "insee": "33063",
+        "nom": "Bordeaux",
+        "nom_francais": "Erable champêtre",
+        "hauteur": 5,
+        "statut": "MORT",
+        "date_plantation": "2017-02-01",
+        "cdate": "2022-09-29T22:00:00+00:00",
+        "mdate": "2026-02-21T03:57:10+00:00",
+        "station": "des Lendemains (rue)",
+        "carre": null,
+        "fruitier": false,
+        "cepee": false,
+        "diametre_couronne": null,
+        "diametre_souche": null,
+        "vigueur": null,
+        "numero": "2",
+        "site": null,
+        "unite": "Bastide-Bordeaux Maritime",
+        "espece": "Acer campestre",
+        "famille": "Sapindaceae",
+        "classe": "Feuillu",
+        "stock_carbone": 71.64,
+        "date_disparition": null,
+        "cause_disparition": null,
+        "age_approximatif": 9,
+        "statut_patrimonial": null,
+        "typologie_espace": "ESPACE_DACCOMPAGNEMENT_DE_VOIRIE",
+        "typologie_environ": "TROTTOIR_DOMAINE_PIETONNIER",
+        "duree_de_maintien": null,
+        "circonference_tronc": 25,
+        "diametre_tronc": 8,
+        "stade_developpement": null,
+        "couverture_sol": "PELOUSE",
+        "distribut_spatiale": null,
+        "nature_sol": null,
+        "forme": null,
+        "dimension_plantation": "16_18",
+        "geom_o": null,
+        "geom_err": null,
+        "atlas": {
+          "sourceId": "43929",
+          "tag": "43929",
+          "scientificName": "Acer campestre",
+          "commonName": "Erable champêtre",
+          "location": "des Lendemains (rue) · Bordeaux",
+          "height": {
+            "kind": "unknown"
+          },
+          "crown": {
+            "kind": "unknown"
+          },
+          "circumference": {
+            "kind": "unknown"
+          },
+          "plantingYear": 2017,
+          "plantingEstimated": false,
+          "age": null,
+          "observedAt": null,
+          "status": "unknown",
+          "idScope": "release",
+          "qualityNotes": ["hauteur: 5.", "circonference_tronc: 25.", "statut: MORT."]
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [-0.5662747, 44.8660145],
+        "type": "Point"
+      },
+      "properties": {
+        "geo_point_2d": {
+          "lon": -0.5662747,
+          "lat": 44.8660145
+        },
+        "gid": 234184,
+        "insee": "33063",
+        "nom": "Bordeaux",
+        "nom_francais": "Orme 'Frontier'",
+        "hauteur": 5,
+        "statut": "PROJET",
+        "date_plantation": null,
+        "cdate": "2026-06-07T21:03:23+00:00",
+        "mdate": "2026-06-23T08:24:33+00:00",
+        "station": "Jean Hameau (rue)",
+        "carre": null,
+        "fruitier": false,
+        "cepee": false,
+        "diametre_couronne": null,
+        "diametre_souche": null,
+        "vigueur": null,
+        "numero": "11",
+        "site": null,
+        "unite": "Bastide-Bordeaux Maritime",
+        "espece": "Ulmus 'Frontier'",
+        "famille": "Ulmaceae",
+        "classe": "Feuillu",
+        "stock_carbone": 26.36,
+        "date_disparition": null,
+        "cause_disparition": null,
+        "age_approximatif": null,
+        "statut_patrimonial": null,
+        "typologie_espace": "ESPACE_DACCOMPAGNEMENT_DE_VOIRIE",
+        "typologie_environ": "TROTTOIR_DOMAINE_PIETONNIER",
+        "duree_de_maintien": null,
+        "circonference_tronc": 16,
+        "diametre_tronc": 5,
+        "stade_developpement": null,
+        "couverture_sol": null,
+        "distribut_spatiale": null,
+        "nature_sol": "TERRE_VEGETALE_AMENDEMENT",
+        "forme": null,
+        "dimension_plantation": null,
+        "geom_o": null,
+        "geom_err": null,
+        "atlas": {
+          "sourceId": "234184",
+          "tag": "234184",
+          "scientificName": "Ulmus 'Frontier'",
+          "commonName": "Orme 'Frontier'",
+          "location": "Jean Hameau (rue) · Bordeaux",
+          "height": {
+            "kind": "unknown"
+          },
+          "crown": {
+            "kind": "unknown"
+          },
+          "circumference": {
+            "kind": "unknown"
+          },
+          "plantingYear": null,
+          "plantingEstimated": false,
+          "age": null,
+          "observedAt": null,
+          "status": "unknown",
+          "idScope": "release",
+          "qualityNotes": ["hauteur: 5.", "circonference_tronc: 16.", "statut: PROJET."]
+        }
+      }
+    }
+  ],
+  "geneva": {
+    "spatialReference": {
+      "wkid": 4326
+    },
+    "features": [
+      {
+        "attributes": {
+          "OBJECTID": 221878,
+          "ID_ARBRE": 392600,
+          "NO_INVENTAIRE": "SEVE_392600",
+          "NOM_COMPLET": "Sequoia sempervirens",
+          "HAUTEUR_TOTALE": 4,
+          "DIAMETRE_COURONNE": 3,
+          "CIRCONFERENCE_1M": 30,
+          "DATE_PLANTATION": 1731024000000,
+          "DATE_PLANTATION_ESTIMEE": null,
+          "DATE_OBSERVATION": -55765843200000,
+          "SOUCHE": "Non",
+          "STATUT": "Relevé",
+          "SITUATION": "Parc, square, espace vert"
+        },
+        "geometry": {
+          "x": 6.136970404793975,
+          "y": 46.21201362173618
+        }
+      },
+      {
+        "attributes": {
+          "OBJECTID": 223358,
+          "ID_ARBRE": 390745,
+          "NO_INVENTAIRE": "SEVE_390745",
+          "NOM_COMPLET": "Koelreuteria paniculata",
+          "HAUTEUR_TOTALE": 5,
+          "DIAMETRE_COURONNE": 2,
+          "CIRCONFERENCE_1M": 19,
+          "DATE_PLANTATION": 1712707200000,
+          "DATE_PLANTATION_ESTIMEE": null,
+          "DATE_OBSERVATION": -55089763200000,
+          "SOUCHE": "Non",
+          "STATUT": "Relevé",
+          "SITUATION": "Bords de voie"
+        },
+        "geometry": {
+          "x": 6.138580224625771,
+          "y": 46.19747935806516
+        }
+      },
+      {
+        "attributes": {
+          "OBJECTID": 576,
+          "ID_ARBRE": 214933,
+          "NO_INVENTAIRE": "CARO_214933",
+          "NOM_COMPLET": "Pinus nigra",
+          "HAUTEUR_TOTALE": 15,
+          "DIAMETRE_COURONNE": 10,
+          "CIRCONFERENCE_1M": 183,
+          "DATE_PLANTATION": 631152000000,
+          "DATE_PLANTATION_ESTIMEE": 1,
+          "DATE_OBSERVATION": 1749600000000,
+          "SOUCHE": "Non",
+          "STATUT": "Relevé",
+          "SITUATION": "Bords de voie"
+        },
+        "geometry": {
+          "x": 6.128820091326579,
+          "y": 46.184733145914656
+        }
+      }
+    ]
+  }
+}

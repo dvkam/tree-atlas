@@ -2,9 +2,11 @@ import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { beforeAll, afterAll, afterEach, describe, expect, it } from "vitest";
+import { beforeAll, afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import Supercluster from "supercluster";
 import { loadInventory } from "./inventory.ts";
 import type { Dataset, Tree } from "./domain.ts";
+import { maxMapZoom } from "./index-format.ts";
 import type { CompactIndex, IndexDescriptor, InventoryQuery, IndexRow } from "./index-format.ts";
 
 const base = "https://inventory.test/data/";
@@ -118,6 +120,14 @@ describe("full inventory published catalogue", () => {
     catalogue.dispose();
   });
 
+  it("folds the index and the query with the same locale-independent normaliser", async () => {
+    const fixture = serve();
+    const catalogue = await loadInventory(base, fixture.dataset);
+    for (const text of ["ausserhalb", "AUSSERHALB", "Außerhalb", "auẞerhalb", "  außerhalb "])
+      expect(catalogue.query({ ...query, q: text }).total).toBe(3);
+    catalogue.dispose();
+  });
+
   it("matches exact area membership, including boundary points, without limiting the search to a result page", async () => {
     const fixture = serve();
     const catalogue = await loadInventory(base, fixture.dataset);
@@ -130,7 +140,7 @@ describe("full inventory published catalogue", () => {
     expect(result.total).toBe(2);
     expect(result.items.map((item) => item.sourceId)).toEqual(["three"]);
     expect(catalogue.query({ ...query, q: "ACER" }).total).toBe(3);
-    expect(catalogue.suggest("außer")).toEqual(["Außerhalb"]);
+    expect(catalogue.suggest("außer")).toEqual([{ text: "Außerhalb", field: "location" }]);
     expect(catalogue.query({ ...query, q: "unknown species" }).total).toBe(0);
     catalogue.dispose();
     expect(() => catalogue.query(query)).toThrow("aborted");
@@ -166,7 +176,33 @@ describe("full inventory published catalogue", () => {
     catalogue.dispose();
   });
 
-  it("retains coincident trees as a counted cluster even at maximum map zoom", async () => {
+  it("reuses recent filters and their clusters when a visitor returns to a previous search", async () => {
+    const load = vi.spyOn(Supercluster.prototype, "load");
+    try {
+      const fixture = serve();
+      const catalogue = await loadInventory(base, fixture.dataset);
+      const builds = () => load.mock.calls.length;
+      catalogue.query(query);
+      catalogue.query({ ...query, q: "three" });
+      catalogue.query({ ...query, zoom: 3, offset: 1 });
+      expect(builds()).toBe(2);
+      catalogue.query({ ...query, q: "one" });
+      catalogue.query({ ...query, q: "two" });
+      expect(builds()).toBe(4);
+      // Three filters are kept. "" was used again after "three", so "three" was evicted.
+      expect(catalogue.query(query).total).toBe(3);
+      expect(builds()).toBe(4);
+      expect(catalogue.query({ ...query, q: "three" }).total).toBe(1);
+      expect(builds()).toBe(5);
+      expect(catalogue.query({ ...query, q: "two" }).total).toBe(1);
+      expect(builds()).toBe(5);
+      catalogue.dispose();
+    } finally {
+      load.mockRestore();
+    }
+  });
+
+  it("lists every coincident tree of a group that no map zoom separates, page by page", async () => {
     const rows: IndexRow[] = Array.from({ length: 1500 }, (_, i) => [
       String(i),
       16.4,
@@ -181,9 +217,148 @@ describe("full inventory published catalogue", () => {
     const catalogue = await loadInventory(base, fixture.dataset);
     const result = catalogue.query({ ...query, zoom: 22 });
     expect(result.markers).toHaveLength(1);
-    expect(result.markers[0]).toMatchObject({ kind: "cluster", count: 1500, zoom: 20 });
+    expect(result.markers[0]).toMatchObject({
+      kind: "cluster",
+      count: 1500,
+      zoom: maxMapZoom,
+      members: true,
+    });
     expect(result.mapAggregated).toBe(true);
     expect(result.total).toBe(1500);
+    const marker = result.markers[0];
+    if (marker?.kind !== "cluster") throw new Error("Expected a group");
+    const listed: string[] = [];
+    for (let offset = 0; offset < 1500; offset += 100) {
+      const page = catalogue.query({
+        ...query,
+        zoom: 22,
+        group: { id: marker.id, part: null },
+        offset,
+        limit: 100,
+      });
+      expect(page.total).toBe(1500);
+      listed.push(...page.items.map((item) => item.sourceId));
+    }
+    expect(listed).toEqual(rows.map((row) => row[0]));
+    catalogue.dispose();
+  });
+
+  it("lists only the group's members, not neighbours in the same viewport or other matches", async () => {
+    const rows: IndexRow[] = [
+      ["a1", 16.4, 48.2, -1, 1, 2, 3, 0],
+      ["a2", 16.4, 48.2, -1, 1, 2, 3, 0],
+      ["a3", 16.4, 48.2, 0, 1, 2, 3, 0],
+      ["neighbour-east", 16.401, 48.2, -1, 1, 2, 3, 0],
+      ["neighbour-north", 16.4, 48.2008, 0, 1, 2, 3, 0],
+      ["b1", 16.402, 48.2005, 0, 1, 2, 3, 0],
+      ["b2", 16.402, 48.2005, 0, 1, 2, 3, 0],
+    ];
+    const fixture = serve({ ...index, rows });
+    const catalogue = await loadInventory(base, fixture.dataset);
+    const viewport: [number, number, number, number] = [16.398, 48.199, 16.404, 48.202];
+    const view = catalogue.query({ ...query, viewport, zoom: maxMapZoom });
+    const groups = view.markers.filter((item) => item.kind === "cluster");
+    expect(groups.map((item) => item.members)).toEqual([true, true]);
+    expect(view.markers.filter((item) => item.kind === "tree")).toHaveLength(2);
+    const membersOf = (text: string, id: number) =>
+      catalogue
+        .query({ ...query, q: text, viewport, zoom: maxMapZoom, group: { id, part: null } })
+        .items.map((item) => item.sourceId);
+    const lists = groups.map((item) => (item.kind === "cluster" ? membersOf("", item.id) : []));
+    expect(lists.toSorted((a, b) => (a[0] ?? "").localeCompare(b[0] ?? ""))).toEqual([
+      ["a1", "a2", "a3"],
+      ["b1", "b2"],
+    ]);
+    // A text filter changes membership: the tagged trees form their own groups.
+    const tagged = catalogue.query({ ...query, q: "12", viewport, zoom: maxMapZoom });
+    expect(tagged.total).toBe(4);
+    const taggedGroup = tagged.markers.find((item) => item.kind === "cluster");
+    if (taggedGroup?.kind !== "cluster") throw new Error("Expected a tagged group");
+    expect(membersOf("12", taggedGroup.id)).toEqual(["b1", "b2"]);
+    expect(() => catalogue.query({ ...query, group: { id: 987654, part: null } })).toThrow(
+      "no longer available",
+    );
+    catalogue.dispose();
+  });
+
+  it("shows records that do not overlap at the closest zoom as dots and groups only the rest", async () => {
+    const rows: IndexRow[] = [
+      ["s1", 16.00014, 48.2, -1, 1, 2, 3, 0],
+      ["c1", 16, 48.2, -1, 1, 2, 3, 0],
+      ["c2", 16, 48.2, -1, 1, 2, 3, 0],
+      ["s2", 15.99986, 48.2, -1, 1, 2, 3, 0],
+    ];
+    const fixture = serve({ ...index, rows });
+    const catalogue = await loadInventory(base, fixture.dataset);
+    const viewport: [number, number, number, number] = [15.999, 48.199, 16.001, 48.201];
+    const view = catalogue.query({ ...query, viewport, zoom: maxMapZoom });
+    expect(
+      view.markers
+        .filter((item) => item.kind === "tree")
+        .map((item) => item.tree.sourceId)
+        .toSorted(),
+    ).toEqual(["s1", "s2"]);
+    const groups = view.markers.filter((item) => item.kind === "cluster");
+    expect(groups).toHaveLength(1);
+    const group = groups[0];
+    if (group?.kind !== "cluster") throw new Error("Expected one group");
+    expect(group).toMatchObject({ count: 2, members: true, part: 1 });
+    const listed = catalogue.query({
+      ...query,
+      viewport,
+      zoom: maxMapZoom,
+      group: { id: group.id, part: group.part ?? null },
+    });
+    expect(listed.items.map((item) => item.sourceId)).toEqual(["c1", "c2"]);
+    // One zoom level out the four records are one badge that zooming separates.
+    const outer = catalogue.query({ ...query, viewport, zoom: maxMapZoom - 1 });
+    const whole = outer.markers[0];
+    if (whole?.kind !== "cluster") throw new Error("Expected one badge");
+    expect(whole).toMatchObject({ count: 4, members: false, part: null, zoom: maxMapZoom });
+    expect(
+      catalogue
+        .query({ ...query, group: { id: whole.id, part: null } })
+        .items.map((item) => item.sourceId),
+    ).toEqual(["s1", "c1", "c2", "s2"]);
+    catalogue.dispose();
+  });
+
+  it("zooms into a badge whose records separate at the closest zoom, keeping every record", async () => {
+    // About 55 px apart at zoom 19: inside the 70 px cluster radius, beyond the 44 px badge width.
+    const rows: IndexRow[] = [
+      ["west", 16, 48.2, -1, 1, 2, 3, 0],
+      ["east", 16.000147, 48.2, -1, 1, 2, 3, 0],
+    ];
+    const fixture = serve({ ...index, rows });
+    const catalogue = await loadInventory(base, fixture.dataset);
+    const viewport: [number, number, number, number] = [15.999, 48.199, 16.001, 48.201];
+    const outer = catalogue.query({ ...query, viewport, zoom: maxMapZoom - 1 });
+    expect(outer.markers).toHaveLength(1);
+    expect(outer.markers[0]).toMatchObject({
+      kind: "cluster",
+      count: 2,
+      members: false,
+      zoom: maxMapZoom,
+    });
+    const closest = catalogue.query({ ...query, viewport, zoom: maxMapZoom });
+    expect(
+      closest.markers
+        .map((item) => (item.kind === "tree" ? item.tree.sourceId : "group"))
+        .toSorted(),
+    ).toEqual(["east", "west"]);
+    for (const result of [outer, closest])
+      expect(
+        result.markers.reduce((sum, item) => sum + (item.kind === "cluster" ? item.count : 1), 0),
+      ).toBe(2);
+    catalogue.dispose();
+  });
+
+  it("returns no markers but the complete list when the view shows no part of the world", async () => {
+    const fixture = serve();
+    const catalogue = await loadInventory(base, fixture.dataset);
+    const result = catalogue.query({ ...query, viewport: null });
+    expect(result.markers).toEqual([]);
+    expect(result.total).toBe(3);
     catalogue.dispose();
   });
 

@@ -297,3 +297,82 @@ test("reuses unchanged releases only with matching source and immutable metadata
   await expect(prepare(f.cwd, ["--reuse-unchanged"])).rejects.toThrow(/Raw checksum mismatch/u);
   expect((await manifest(f.cwd)).datasets).toEqual(before.datasets);
 });
+
+test("opens Belfast on its council district while distant source positions stay published", async () => {
+  const f = await fixture();
+  // Verbatim rows 1, 19008 and 54122 of the 26 October 2026 Belfast CSV acquisition.
+  const rows = [
+    ["1", "StreetTree", "Tilla cordata 'Green Spire'", [-5.929743, 54.607214]],
+    ["19008", "StreetTree", "Field maple", [-6.300917, 54.878317]],
+    ["54122", "N/A", "NULL", [-10.863421, 51.218565]],
+  ] as const;
+  const bytes = JSON.stringify({
+    type: "FeatureCollection",
+    features: rows.map(([row, type, specie, coordinates]) => ({
+      type: "Feature",
+      properties: { TreeType: type, Specie: specie, TreeTag: "NULL", source_row: row },
+      geometry: { type: "Point", coordinates },
+    })),
+  });
+  const sha256 = digest(bytes);
+  await writeFile(resolve(f.rawRoot, `belfast-${sha256}.json`), bytes);
+  const template = f.sources[0];
+  if (template === undefined) throw new Error("Missing fixture source");
+  f.sources.push({
+    ...template,
+    id: "belfast",
+    file: `belfast-${sha256}.json`,
+    sha256,
+    count: rows.length,
+    bbox: [-10.863421, 51.218565, -5.929743, 54.878317],
+    scope: "full",
+  });
+  await f.save();
+  await prepare(f.cwd);
+  const belfast = (await manifest(f.cwd)).datasets.find((d) => d.id === "belfast");
+  if (belfast === undefined) throw new Error("Belfast fixture missing");
+  const directory = resolve(f.cwd, "public/data/releases", belfast.release);
+  const dataset = z
+    .object({ bounds: z.array(z.number()), viewBounds: z.array(z.number()) })
+    .parse(JSON.parse(await readFile(resolve(directory, "dataset.json"), "utf8")));
+  expect(dataset.bounds).toEqual([-10.863421, 51.218565, -5.929743, 54.878317]);
+  expect(dataset.viewBounds).toEqual([-6.0601801, 54.5305618, -5.8073559, 54.6649674]);
+  const report = z
+    .object({
+      view: z.object({ located: z.number(), locatedInside: z.number(), basis: z.string() }),
+      viewOutliers: z.array(
+        z.object({ sourceId: z.string(), position: z.array(z.number()), distanceKm: z.number() }),
+      ),
+    })
+    .parse(JSON.parse(await readFile(resolve(directory, "report.json"), "utf8")));
+  expect(report.view).toMatchObject({ located: 3, locatedInside: 1 });
+  expect(report.view.basis).toContain("relation 19414244");
+  expect(report.viewOutliers).toEqual([
+    { sourceId: "54122", position: [-10.863421, 51.218565], distanceKm: 489.2 },
+  ]);
+  const evidence = z
+    .object({ preparation: z.object({ normalization: z.string() }) })
+    .parse(JSON.parse(await readFile(resolve(directory, "provenance.json"), "utf8")));
+  expect(evidence.preparation.normalization).toContain("opening view");
+  const descriptor = indexDescriptorSchema.parse(
+    JSON.parse(await readFile(resolve(f.cwd, "public/data", belfast.file), "utf8")),
+  );
+  const trees = [];
+  for (const shard of descriptor.details)
+    trees.push(
+      ...releaseSchema.parse(
+        JSON.parse(
+          gunzipSync(await readFile(resolve(f.cwd, "public/data", shard.file))).toString("utf8"),
+        ),
+      ).trees,
+    );
+  expect(trees.map((tree) => [tree.sourceId, tree.position])).toEqual(
+    rows.map(([row, , , position]) => [row, position]),
+  );
+  expect(trees.find((tree) => tree.sourceId === "54122")?.qualityNotes?.at(-1)).toContain(
+    "lies 489.2 km outside the opening view",
+  );
+  expect(trees.find((tree) => tree.sourceId === "19008")?.qualityNotes ?? []).not.toContainEqual(
+    expect.stringContaining("opening view"),
+  );
+});

@@ -10,7 +10,7 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { App } from "./app.tsx";
-import { parseView, viewParams } from "./navigation.ts";
+import { linkParams } from "./navigation.ts";
 import "./style.css";
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -41,17 +41,15 @@ const rootRoute = createRootRoute({ component: Outlet });
 const route = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  validateSearch: (raw: Record<string, unknown>) => viewParams(parseView(raw)),
+  // Keep the link's text: the explorer explains invalid values instead of dropping them.
+  validateSearch: (raw: Record<string, unknown>) => linkParams(raw),
   component: App,
 });
 const router = createRouter({
   routeTree: rootRoute.addChildren([route]),
   basepath: window.location.pathname,
   parseSearch: (raw) => Object.fromEntries(new URLSearchParams(raw)),
-  stringifySearch: (raw) => {
-    const params = new URLSearchParams(viewParams(parseView(raw))).toString();
-    return `?${params}`;
-  },
+  stringifySearch: (raw) => `?${new URLSearchParams(linkParams(raw)).toString()}`,
 });
 declare module "@tanstack/react-router" {
   interface Register {

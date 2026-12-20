@@ -1,0 +1,19 @@
+{
+  "id": "porto",
+  "city": "Porto",
+  "country": "Testland",
+  "center": [-8.625, 41.165],
+  "bounds": [-8.7, 41.14, -8.55, 41.19],
+  "release": "porto-b920a71fcdc2fdf1",
+  "file": "releases/porto-b920a71fcdc2fdf1/porto.json",
+  "sha256": "d0630f7fb10fe8b525e52b3c77e8378a114dfeac1f28ca340b77005e5c370dee",
+  "count": 260,
+  "locatedCount": 260,
+  "fetchedAt": "2026-10-26T00:00:00.000Z",
+  "sourceUrl": "https://example.test/porto",
+  "attribution": "Synthetic porto fixture",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "coverage": "Synthetic test records, not a real inventory.",
+  "scope": "full"
+}

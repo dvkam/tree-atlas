@@ -1,0 +1,79 @@
+# Single-host setup for the Tree Atlas API: PostgreSQL, a one-shot import job and the server.
+# The public site still runs from static files on GitHub Pages; nothing here replaces it.
+#
+#   export POSTGRES_PASSWORD=...                                # required, there is no default
+#   docker compose up -d db
+#   docker compose --profile import run --rm import             # imports public/data (read-only)
+#   docker compose up -d api                                    # http://127.0.0.1:8080/api/health
+#
+# Not verified in this repository's CI: no Docker is available where it was written.
+name: tree-atlas
+
+# Connection settings for both binaries, passed as separate variables so that any password works
+# (a password inside a URL would need percent-encoding for @ : / % # and spaces).
+x-database: &database
+  PGHOST: db
+  PGPORT: "5432"
+  PGUSER: tree_atlas
+  PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+  PGDATABASE: tree_atlas
+
+services:
+  db:
+    image: postgres:19.0-trixie@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tree_atlas
+      POSTGRES_DB: tree_atlas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    # PostgreSQL 18+ images keep data under /var/lib/postgresql/<major>/docker.
+    volumes:
+      - pgdata:/var/lib/postgresql
+    # Not published: only the import job and the API reach it, on the compose network. For
+    # administration publish it on loopback only, e.g. "127.0.0.1:5432:5432".
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "tree_atlas", "-d", "tree_atlas"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # One-shot: applies the schema (idempotent) and imports every dataset in the manifest from a
+  # read-only mount of the repository's public/data. Add --include-archived to serve saved links
+  # to archived releases (roughly doubles the database).
+  import:
+    build: .
+    image: tree-atlas-backend:local
+    profiles: [import]
+    entrypoint: ["tree-atlas-import"]
+    command: ["--init-schema", "--data-dir", "/data", "--all"]
+    environment:
+      <<: *database
+    volumes:
+      - ./public/data:/data:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: .
+    image: tree-atlas-backend:local
+    restart: unless-stopped
+    environment:
+      <<: *database
+      BIND_ADDR: 0.0.0.0:8080
+      LOG_FORMAT: json
+      # Caddy (Caddyfile.example) compresses; avoid doing it twice.
+      COMPRESSION: "false"
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "tree-atlas-server", "--healthcheck", "--bind-addr", "127.0.0.1:8080"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  pgdata:
