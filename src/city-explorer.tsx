@@ -229,6 +229,11 @@ export function CityExplorer(props: ExplorerProps & { dataBase: string }) {
             retryAction={{ type: "session.retry" }}
           />
         )}
+        {import.meta.env.VITE_INVENTORY_API === "1" && session.fallback && (
+          <output className="source-fallback">
+            Online search is unavailable. Using the published files for this version.
+          </output>
+        )}
         {session.spatialError !== null && (
           <Notice
             title="Exact map search could not load"

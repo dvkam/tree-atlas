@@ -13,7 +13,12 @@ function datasetKey(dataset: Dataset): string {
   return `${dataset.id}:${dataset.release}:${dataset.sha256}`;
 }
 
+// An API cluster token is valid only for the client that issued it.
+const apiBuild = import.meta.env.VITE_INVENTORY_API === "1";
+let nextClient = 0;
 type SessionState = {
+  identity?: number;
+  fallback?: boolean;
   scope: { key: string };
   client: InventoryClient | null;
   error: string | null;
@@ -32,10 +37,18 @@ function useInventorySession(dataBase: string, dataset: Dataset) {
     void createInventorySession(dataBase, dataset, signal)
       .then((client) => {
         if (signal.aborted) return;
-        const ready = { scope, client, error: null };
+        const ready = { scope, client, error: null, identity: apiBuild ? ++nextClient : 0 };
         setState(ready);
+        let fallback = false;
+        if (apiBuild)
+          client.subscribeFallback?.(() => {
+            if (signal.aborted) return;
+            fallback = true;
+            // The local worker has its own geometry lifecycle and unrelated cluster IDs.
+            setState({ ...ready, fallback });
+          });
         client.subscribeSpatial((spatialError) => {
-          if (!signal.aborted) setState({ ...ready, spatialError });
+          if (!signal.aborted) setState({ ...ready, fallback, spatialError });
         });
       })
       .catch((error: unknown) => {
@@ -51,7 +64,10 @@ function useInventorySession(dataBase: string, dataset: Dataset) {
   }, [dataBase, dataset, scope]);
   const current = state?.scope === scope ? state : null;
   return {
-    key: scope.key,
+    key: apiBuild
+      ? JSON.stringify([scope.key, current?.identity, current?.fallback === true])
+      : scope.key,
+    fallback: apiBuild && current?.fallback === true,
     client: current?.client ?? null,
     error: current?.error ?? null,
     spatialRevision: current?.spatialError === undefined ? 0 : 1,
@@ -88,7 +104,7 @@ export function useInventory(dataBase: string, dataset: Dataset, view: ViewState
   // Search starts at once; it never waits for the optional early map (issue #5).
   const session = useInventorySession(dataBase, dataset);
   const { findings, activeGroup, offset, openGroup } = useResults(
-    releaseKey,
+    apiBuild ? session.key : releaseKey,
     session,
     view,
     viewport,
@@ -108,7 +124,7 @@ export function useInventory(dataBase: string, dataset: Dataset, view: ViewState
     handoff === preview.key ||
     (findings.data !== undefined && findings.data.spatialReady !== false);
   const detail = useQuery({
-    queryKey: ["inventory-detail", releaseKey, view.tree, exactDetails],
+    queryKey: ["inventory-detail", apiBuild ? session.key : releaseKey, view.tree, exactDetails],
     queryFn: ({ signal }) => {
       if (selectedId === null) return null;
       if (exactDetails && session.client !== null) return session.client.detail(selectedId, signal);

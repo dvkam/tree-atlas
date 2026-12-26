@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "node scripts/check-data-budget.mjs && tsc --noEmit && vite build",
+    "build:api": "node scripts/check-data-budget.mjs && tsc --noEmit && node scripts/build-api.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings",

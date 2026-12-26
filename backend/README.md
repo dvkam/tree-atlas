@@ -2,7 +2,7 @@
 
 An HTTP API that answers the same questions as the browser's search engine (`src/inventory.ts`): search, suggestions, record details and map markers, for every published release. It imports the immutable releases in `public/data` into PostgreSQL 19 and serves them with Rust.
 
-**The public site does not use this service.** [tree-atlas](https://dvkam.github.io/tree-atlas/) still runs entirely from static files on GitHub Pages. A frontend client and a hosting decision are separate, later changes; see [ADR 0002](../docs/adr/0002-rust-postgresql-backend.md).
+**The public site does not use this service.** [tree-atlas](https://dvkam.github.io/tree-atlas/) still runs entirely from static files on GitHub Pages. The API build is opt-in and requires same-origin hosting; see [ADR 0002](../docs/adr/0002-rust-postgresql-backend.md).
 
 ## Contents
 
@@ -11,7 +11,7 @@ An HTTP API that answers the same questions as the browser's search engine (`src
 - [Test](#test)
 - [Configuration](#configuration)
 - [API](#api)
-- [What a frontend client will need](#what-a-frontend-client-will-need)
+- [Optional API frontend](#optional-api-frontend)
 - [Limits, timeouts and overload](#limits-timeouts-and-overload)
 - [How a search is answered](#how-a-search-is-answered)
 - [Measured performance](#measured-performance)
@@ -280,14 +280,11 @@ The query body plus `"cell": "0:3"` from a cluster marker: `{ "total": 15, "item
 
 `{ "dataset", "release", "sourceId" }` → `{ "tree": { …the full record… }, "elapsedMs": 0.6 }`; `tree` is `null` for an unknown ID. In the `GET` form, percent-encode the ID.
 
-## What a frontend client will need
+## Optional API frontend
 
-The site does not call the service yet. A client (a later pull request) maps the worker protocol onto the API as follows; the last item is not built.
+Run `pnpm build:api` in the repository root, then set `STATIC_DIR` to the absolute path of `dist` when starting the server. Serve the app and `/api/v1/` on the same origin. Keep the static catalogue and releases available. The ordinary `pnpm build` uses the static worker by default.
 
-- **Search, pages, details:** `/api/v1/query`, `/api/v1/suggest` and `/api/v1/detail` return what the worker returns (suggestions as `{text, field}`), so the existing result and detail views can be fed unchanged. Send the viewport through `normalizeViewport` (`src/viewport.ts`) first; a `null` viewport is accepted.
-- **Map:** markers are the service's grid, not Supercluster. A badge with `members: true` is listed with `/api/v1/cluster-members` and its `cell` (see [Map groups](#post-apiv1cluster-members)); otherwise it zooms to `zoom`.
-- **Failures:** 503 with `Retry-After` and 504 are temporary; the client should show a degraded-mode notice rather than switch engines silently.
-- **Search profile (follow-up, not built):** the worker now describes its inventory once when it opens (`searchProfile` in `src/search-profile.ts`), so the search help can name the fields the release fills and show examples that exist in it. For each of `species`, `location` and `tag` it computes `records` (records with a tag; with a scientific or common name; with a location) and `example` (one recorded value or `null`; always `null` for tags). A species example must look like a Latin binomial whose genus is shared by another species value; a location example must be a plain place name (no codes, composite labels, ALL CAPS or joined words); both are 3 to 28 characters without U+FFFD, and the most used spelling wins, preferring values used by only one kind of field. The service already stores everything this needs (per-string `spelling_uses` and `fields` in `atlas.dictionary`, and the references per record), so a `GET /api/v1/datasets/{dataset}/{release}/profile` endpoint is a small addition. It was not built here because the example rules are presentation heuristics built on several JavaScript regular expressions, and it should arrive with a differential test against `session.profile`.
+The API build generates `data/profiles-v1/<release>.json` from the worker for search help. The browser checks the release, counts and record hash before using the service. It sends search terms, viewport, pages and selections to this host, omits unchanged markers on later pages, and resolves grid groups through the members endpoint. When the release is missing or the service fails, a notice appears and the same release opens locally. Switching engines clears the old group because grid cells and worker clusters have different identifiers. Reload to try the service again.
 
 ## Limits, timeouts and overload
 
