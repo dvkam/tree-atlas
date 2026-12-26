@@ -393,3 +393,21 @@ test("opens Belfast on its council district while distant source positions stay 
     expect.stringContaining("opening view"),
   );
 });
+
+test("failed quality publication cannot change the active manifest", async () => {
+  const f = await fixture();
+  await prepare(f.cwd);
+  const current = await manifest(f.cwd);
+  const release = current.datasets[0]?.release;
+  if (!release) throw new Error("Missing test release");
+  const path = resolve(f.cwd, "public/data/quality-v1", release + ".json");
+  const original = await readFile(path, "utf8");
+  expect(JSON.parse(original)).toMatchObject({ release, records: current.datasets[0]?.count });
+  const old = await readFile(resolve(f.cwd, "public/data/manifest.json"), "utf8");
+  await writeFile(path, "{}");
+  await expect(prepare(f.cwd, ["--reuse-unchanged"])).rejects.toThrow(
+    /invalid_type|Invalid input/u,
+  );
+  await expect(prepare(f.cwd)).rejects.toThrow(/Immutable release collision/u);
+  expect(await readFile(resolve(f.cwd, "public/data/manifest.json"), "utf8")).toBe(old);
+});
