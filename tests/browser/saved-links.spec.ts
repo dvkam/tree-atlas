@@ -213,3 +213,36 @@ test("a saved release of another inventory can be opened with its record", async
   expect(param(page, "city")).toBe("rotterdam");
   expect(param(page, "release")).toBe(savedRelease);
 });
+
+test("an omitted registered city can still reopen its pinned tree but never a substitute", async ({
+  page,
+}) => {
+  await page.goto("/?city=nottingham");
+  await list(page).getByRole("button").first().click();
+  await expect(page.locator(".tree-detail")).toBeVisible();
+  const url = page.url();
+  const key = param(page, "tree");
+  expect(key).toMatch(/^nottingham:/u);
+  const release = param(page, "release");
+  expect(release).toMatch(/^nottingham-/u);
+  await page.route("**/data/manifest.json", async (route) => {
+    const response = await route.fetch();
+    const manifest = (await response.json()) as { datasets: { id: string }[] };
+    manifest.datasets = manifest.datasets.filter((d) => d.id !== "nottingham");
+    await route.fulfill({ json: manifest });
+  });
+  await page.reload();
+  await expect(page.getByText(/Nottingham is missing from the current catalogue/u)).toBeVisible();
+  await expect(page.locator(".tree-detail")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open full inventory" })).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate(() => window.treeAtlas?.getState().detail.tree?.sourceId))
+    .toBe(key?.slice("nottingham:".length));
+  expect(page.url()).toBe(url);
+  expect(await page.evaluate(() => window.treeAtlas?.getState().archivedRelease)).toBe(true);
+  await page.goto("/?city=nottingham");
+  await expect(page.getByText("This inventory is unavailable")).toBeVisible();
+  await page.goto("/?city=nottingham&release=porto-ac49bc8ef867a843");
+  await expect(page.getByText("This inventory is unavailable")).toBeVisible();
+  await expect(page.locator(".tree-detail")).toHaveCount(0);
+});

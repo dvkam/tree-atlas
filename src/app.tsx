@@ -319,8 +319,11 @@ function Explorer({ manifest, onResetHome }: { manifest: Manifest; onResetHome: 
     [canOpenCurrentRelease, canOpenReleaseOwner, controller],
   );
 
+  // A rollback can temporarily omit a registered city while its pinned archive remains.
+  // Never pick a replacement inventory or infer a release from an unpinned link.
+  const missingCity = current === undefined && (!archived || archive.isError);
   const nonReadyPhase =
-    invalid.city !== undefined || current === undefined
+    invalid.city !== undefined || missingCity
       ? ("unavailable_city" as const)
       : invalid.release !== undefined || (archived && archive.isError)
         ? ("unavailable_release" as const)
@@ -341,7 +344,8 @@ function Explorer({ manifest, onResetHome }: { manifest: Manifest; onResetHome: 
 
   if (invalid.city !== undefined)
     return <CityRecovery manifest={manifest} view={view} name={invalid.city} navigate={navigate} />;
-  if (current === undefined)
+  const dataset = archived ? archive.data : current;
+  if (missingCity)
     return (
       <main className="page-notice">
         <Notice
@@ -351,7 +355,7 @@ function Explorer({ manifest, onResetHome }: { manifest: Manifest; onResetHome: 
         />
       </main>
     );
-  if (invalid.release !== undefined)
+  if (invalid.release !== undefined && current !== undefined)
     return (
       <main className="page-notice">
         <Notice
@@ -372,7 +376,7 @@ function Explorer({ manifest, onResetHome }: { manifest: Manifest; onResetHome: 
         />
       </main>
     );
-  if (archived && archive.isError)
+  if (archived && archive.isError && current !== undefined)
     return (
       <main className="page-notice">
         <Notice
@@ -393,7 +397,7 @@ function Explorer({ manifest, onResetHome }: { manifest: Manifest; onResetHome: 
         />
       </main>
     );
-  const dataset = archived && archive.data !== undefined ? archive.data : current;
+  if (dataset === undefined) return null;
   return (
     <CityExplorer
       dataBase={dataBase}

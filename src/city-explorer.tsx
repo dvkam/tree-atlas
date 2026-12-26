@@ -30,7 +30,7 @@ function useExplorerSnapshot(
   { session, findings, detail, activeGroup, offset, selectedId }: ReturnType<typeof useInventory>,
 ) {
   const controller = useAtlasController();
-  const archived = dataset.release !== current.release;
+  const archived = dataset.release !== current?.release;
   useEffect(() => {
     controller.updateState((currentState) => ({
       ...currentState,
@@ -161,7 +161,14 @@ export function CityExplorer(props: ExplorerProps & { dataBase: string }) {
       <aside className="sidebar" aria-label="Search and tree records">
         <output className="visually-hidden">{searchStatus}</output>
         <Intro count={manifest.datasets.length} />
-        {archived && (
+        {archived && props.current === undefined && (
+          <Notice
+            title="You are viewing a saved release"
+            tone="info"
+            text={`${dataset.city} is missing from the current catalogue. This link opens the original records.`}
+          />
+        )}
+        {archived && props.current !== undefined && (
           <Notice
             title="You are viewing a saved release"
             tone="info"

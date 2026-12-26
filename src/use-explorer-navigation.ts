@@ -21,7 +21,7 @@ function returnFocus(target: HTMLElement | null) {
 export type ExplorerProps = {
   manifest: Manifest;
   dataset: Dataset;
-  current: Dataset;
+  current: Dataset | undefined;
   view: ViewState;
   invalid: InvalidLink;
   navigate: Navigate;
@@ -38,7 +38,7 @@ export function useExplorerNavigation(
   const foreignTree = ownerId !== dataset.id ? view.tree : null;
   const foreignOwner =
     foreignTree === null ? undefined : manifest.datasets.find((item) => item.id === ownerId);
-  const archived = dataset.release !== current.release;
+  const archived = dataset.release !== current?.release;
   function update(changes: Partial<ViewState>): Promise<void> {
     return navigate({ ...view, release: dataset.release, ...changes });
   }
@@ -77,6 +77,12 @@ export function useExplorerNavigation(
   );
 
   const handleOpenCurrentRelease = useEffectEvent(async (): Promise<AtlasHandlerOutcome> => {
+    if (current === undefined)
+      return {
+        ok: false,
+        code: "unavailable",
+        message: "This inventory is absent from the current catalogue.",
+      };
     if (!archived) {
       return {
         ok: false,
@@ -181,7 +187,9 @@ export function useExplorerNavigation(
     () =>
       controller.registerHandlers({
         "city.select": (action) => handleSelectCity(action.city),
-        ...(archived ? { "release.openCurrent": () => handleOpenCurrentRelease() } : {}),
+        ...(archived && current !== undefined
+          ? { "release.openCurrent": () => handleOpenCurrentRelease() }
+          : {}),
         "canopy.set": (action) => handleUpdate({ canopy: action.enabled }),
         "filters.clear": () => handleUpdate({ q: "", area: null, tree: null }, true),
         "filters.clearSearch": () => handleUpdate({ q: "", tree: null }, true),
@@ -193,7 +201,7 @@ export function useExplorerNavigation(
         "detail.close": () => handleCloseDetail(),
         "map.setArea": (action) => handleUpdate({ area: action.area, tree: null }),
       }),
-    [archived, controller, foreignOwner, foreignTree],
+    [archived, controller, current, foreignOwner, foreignTree],
   );
 
   return { archived, foreignTree, foreignOwner, update, changeCity, takeOrigin };
