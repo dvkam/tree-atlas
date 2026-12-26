@@ -66,9 +66,22 @@ describe("verified immutable asset storage", () => {
     await expect(readVerifiedAsset(url, "0".repeat(64), signal())).rejects.toThrow("integrity");
     expect(saved.size).toBe(0);
   });
+  it("returns verified assets above 8 MiB without persisting them", async () => {
+    const saved = storage();
+    const oversized = new Uint8Array(8 * 1024 * 1024 + 1);
+    const expected = createHash("sha256").update(oversized).digest("hex");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(oversized)),
+    );
+    const loaded = await readVerifiedAsset(url, expected, signal());
+    expect(loaded.byteLength).toBe(oversized.byteLength);
+    await waitForAssetCache();
+    expect(saved.size).toBe(0);
+  });
   it("bounds retained bytes and entries while retaining the newest fetched assets", async () => {
     const saved = storage();
-    const large = new Uint8Array(7 * 1024 * 1024);
+    const large = new Uint8Array(8 * 1024 * 1024);
     const largeHash = createHash("sha256").update(large).digest("hex");
     vi.stubGlobal(
       "fetch",
@@ -156,7 +169,7 @@ it("limits pending buffer bytes and drops cancelled queued writes", async () => 
       keys: async () => [],
     }),
   });
-  const large = new Uint8Array(7 * 1024 * 1024);
+  const large = new Uint8Array(8 * 1024 * 1024);
   const largeHash = createHash("sha256").update(large).digest("hex");
   vi.stubGlobal(
     "fetch",
@@ -166,7 +179,11 @@ it("limits pending buffer bytes and drops cancelled queued writes", async () => 
   try {
     await readVerifiedAsset(new URL(`${url.href}?large=1`), largeHash, signal());
     await readVerifiedAsset(new URL(`${url.href}?large=2`), largeHash, controller.signal);
-    await readVerifiedAsset(new URL(`${url.href}?large=3`), largeHash, signal());
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(bytes)),
+    );
+    await readVerifiedAsset(new URL(`${url.href}?small=3`), hash, signal());
     controller.abort();
     expect(put).toHaveBeenCalledTimes(1);
   } finally {

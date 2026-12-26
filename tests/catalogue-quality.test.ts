@@ -4,9 +4,8 @@ import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
-import { datasetSchema, manifestSchema } from "../src/domain.ts";
+import { datasetSchema, manifestSchema, observedAtSchema } from "../src/domain.ts";
 import type { DatasetId } from "../src/domain.ts";
-import { OBSERVATION_YEARS } from "../src/import.ts";
 import { loadInventory } from "../src/inventory.ts";
 import type { InventoryQuery } from "../src/index-format.ts";
 import { sourceSettings } from "../scripts/source-settings.ts";
@@ -66,13 +65,7 @@ async function scan(release: string): Promise<Findings & { fetchedAt: string }> 
       findings.utf8AsLatin1.push(match[1] ?? "");
     for (const match of text.matchAll(/"observedAt":"([^"]*)"/gu)) {
       const value = match[1] ?? "";
-      const year = Number(value.slice(0, 4));
-      if (
-        !/^\d{4}-\d{2}-\d{2}$/u.test(value) ||
-        year < OBSERVATION_YEARS.min ||
-        year > OBSERVATION_YEARS.max ||
-        value > limit
-      )
+      if (!observedAtSchema.safeParse(value).success || value > limit)
         findings.badDates.push(value);
     }
   }

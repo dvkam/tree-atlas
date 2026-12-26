@@ -54,7 +54,10 @@ async function fixture() {
     geneva: {
       spatialReference: { wkid: 4326 },
       features: [
-        { attributes: { OBJECTID: 20, ID_ARBRE: 7 }, geometry: { x: 1, y: 1 } },
+        {
+          attributes: { OBJECTID: 20, ID_ARBRE: 7, DATE_OBSERVATION: Date.UTC(2026, 9, 26) },
+          geometry: { x: 1, y: 1 },
+        },
         { attributes: { OBJECTID: 21, ID_ARBRE: 7 }, geometry: { x: 1.1, y: 1.1 } },
       ],
     },
@@ -189,6 +192,20 @@ test("identical inputs are repeatable, while changed acquisition metadata create
     expect(stored.release).toBe(dataset.release);
     expect(stored.fetchedAt).toBe("2026-10-27T00:00:00.000Z");
   }
+});
+
+test("accepts observations on the retrieval day and rejects later dates before publication", async () => {
+  const f = await fixture();
+  await prepare(f.cwd);
+  const before = await manifest(f.cwd);
+  const source = f.sources.find((item) => item.id === "geneva");
+  if (source === undefined) throw new Error("Missing Geneva fixture");
+  source.retrievedAt = "2026-10-25T23:59:59.999Z";
+  await f.save();
+  await expect(prepare(f.cwd, ["--reuse-unchanged"])).rejects.toThrow(
+    "Observation after retrieval: geneva:7:object:20 (2026-10-26 > 2026-10-25)",
+  );
+  expect(await manifest(f.cwd)).toEqual(before);
 });
 
 test("full-source publication retains every record beyond the original study window", async () => {

@@ -1,9 +1,10 @@
 import { importUkTree } from "./import-uk.ts";
 import { importAdditionalTree } from "./import-additional.ts";
 import { z } from "zod";
-import { positionSchema, preparedTreeSchema } from "./domain.ts";
+import { OBSERVATION_YEARS, positionSchema, preparedTreeSchema } from "./domain.ts";
 import { preparedAdapters } from "./import-status.ts";
 import type { DatasetId, Measurement, Tree } from "./domain.ts";
+export { OBSERVATION_YEARS };
 
 const collectionSchema = z.object({
   type: z.literal("FeatureCollection"),
@@ -65,8 +66,6 @@ function epoch(value: unknown): Date | null {
   if (!Number.isFinite(date.getTime())) throw new Error("Invalid source date");
   return date;
 }
-/** Observation dates outside this year range are treated as source errors, not surveys. */
-export const OBSERVATION_YEARS = { min: 1900, max: 2100 } as const;
 /**
  * Converts an epoch-millisecond observation date to `YYYY-MM-DD`. An implausible year is
  * never corrected (0202 is not assumed to mean 2002): the date stays unknown and the original
