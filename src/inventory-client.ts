@@ -5,18 +5,54 @@ import type { SearchProfile } from "./search-profile.ts";
 import { inventoryResponseSchema } from "./inventory-protocol.ts";
 import type { InventoryRequest, InventoryResponse } from "./inventory-protocol.ts";
 
+declare global {
+  interface ImportMetaEnv {
+    readonly VITE_INVENTORY_API?: string;
+  }
+}
+
 export interface InventoryClient {
   query(query: InventoryQuery, signal?: AbortSignal): Promise<InventoryResult>;
   suggest(text: string, signal?: AbortSignal): Promise<Suggestion[]>;
   detail(sourceId: string, signal?: AbortSignal): Promise<Tree | null>;
   /** What text search can match in this release; null when the worker did not say. */
   readonly profile?: SearchProfile | null;
+  /** Fires once on a switch to local search, also for a late subscriber. */
+  subscribeFallback?(listener: () => void): () => void;
   dispose(): void;
   subscribeSpatial(listener: (error: string | null) => void): () => void;
 }
 
+// Keep the entire optional client out of the default static build.
+export const createInventorySession =
+  import.meta.env.VITE_INVENTORY_API === "1"
+    ? async (base: string, dataset: Dataset, signal?: AbortSignal): Promise<InventoryClient> => {
+        signal?.throwIfAborted();
+        try {
+          const { openApiInventory } = await import("./inventory-api.ts");
+          return await openApiInventory(
+            base,
+            dataset,
+            (lifetime) => createWorkerSession(base, dataset, lifetime),
+            signal,
+          );
+        } catch {
+          // This also covers a missing client chunk or an archived release absent from the API.
+          signal?.throwIfAborted();
+          const worker = await createWorkerSession(base, dataset, signal);
+          return {
+            ...worker,
+            subscribeFallback(listener) {
+              listener();
+              return () => {};
+            },
+          };
+        }
+      }
+    : createWorkerSession;
+
 /** Each active city owns one worker; disposing it releases the index and cancels pending requests. */
-export async function createInventorySession(
+async function createWorkerSession(
   base: string,
   dataset: Dataset,
   signal?: AbortSignal,

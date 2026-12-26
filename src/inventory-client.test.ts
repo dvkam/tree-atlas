@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createInventorySession } from "./inventory-client.ts";
 import type { Dataset } from "./domain.ts";
 import type { InventoryQuery } from "./index-format.ts";
 
@@ -51,16 +50,47 @@ const query: InventoryQuery = {
 };
 const result = { total: 1, items: [], markers: [], mapAggregated: false, elapsedMs: 1 };
 
-async function open() {
+async function open(mode?: string) {
+  vi.stubEnv("VITE_INVENTORY_API", mode);
+  vi.resetModules();
   vi.stubGlobal("Worker", FakeWorker);
+  const { createInventorySession } = await import("./inventory-client.ts");
   const client = await createInventorySession("https://inventory.test/", dataset);
   const worker = FakeWorker.last;
   if (worker === null) throw new Error("No worker");
   return { client, worker };
 }
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 describe("inventory client", () => {
+  it("keeps static sessions free of service requests unless explicitly enabled", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>();
+    vi.stubGlobal("fetch", fetch);
+    for (const mode of [undefined, "0", "true"]) {
+      const { client } = await open(mode);
+      expect(client).not.toHaveProperty("subscribeFallback");
+      client.dispose();
+    }
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("uses a pinned static worker when the opt-in service lacks an archived release", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response(null, { status: 404 }));
+    vi.stubGlobal("fetch", fetch);
+    const { client, worker } = await open("1");
+    expect(fetch.mock.calls.map(([url]) => (url instanceof URL ? url.href : null))).toContain(
+      "https://inventory.test/api/v1/datasets/vienna/r2",
+    );
+    expect(worker.sent[0]).toMatchObject({ kind: "init", dataset });
+    const switched = vi.fn<() => void>();
+    client.subscribeFallback?.(switched);
+    expect(switched).toHaveBeenCalledTimes(1);
+    client.dispose();
+  });
+
   it("withdraws an aborted request from the worker and ignores its late reply", async () => {
     const { client, worker } = await open();
     const controller = new AbortController();

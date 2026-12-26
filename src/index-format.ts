@@ -69,7 +69,7 @@ export type MapItem =
       zoom: number;
       /** True when no map zoom separates the records; the engine lists them by `id`. */
       members: boolean;
-      /** At the closest zoom: the lowest row of the overlapping records shown by this badge. */
+      /** Worker: first overlapping row. API: opaque token for the grid that owns this badge. */
       part?: number | null | undefined;
     };
 /** A map group to list: a cluster, or one overlapping part of it at the closest zoom. */
