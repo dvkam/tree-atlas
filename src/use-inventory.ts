@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import type { Bounds, Dataset } from "./domain.ts";
 import { useAtlasController } from "./interaction-api.ts";
 import type { AtlasHandlerOutcome } from "./interaction-api.ts";
@@ -13,49 +13,49 @@ function datasetKey(dataset: Dataset): string {
   return `${dataset.id}:${dataset.release}:${dataset.sha256}`;
 }
 
-type SessionState = { key: string; client: InventoryClient | null; error: string | null };
+type SessionState = {
+  scope: { key: string };
+  client: InventoryClient | null;
+  error: string | null;
+  /** Undefined until the worker reports success (null) or failure (message). */
+  spatialError?: string | null;
+};
+
 function useInventorySession(dataBase: string, dataset: Dataset) {
   const [attempt, setAttempt] = useState(0);
-  const key = `${datasetKey(dataset)}:${attempt}`;
+  // A → B → A may reuse cached results for A, never the disposed worker or its spatial status.
+  const scope = useMemo(() => ({ key: `${datasetKey(dataset)}:${attempt}` }), [dataset, attempt]);
   const [state, setState] = useState<SessionState | null>(null);
-  const [spatial, setSpatial] = useState<{ key: string; error: string | null } | null>(null);
   useEffect(() => {
     const controller = new AbortController();
-    let active = true;
-    let client: InventoryClient | null = null;
-    void createInventorySession(dataBase, dataset, controller.signal)
-      .then((created) => {
-        if (!active) {
-          created.dispose();
-          return;
-        }
-        client = created;
-        setState({ key, client: created, error: null });
-        created.subscribeSpatial((error) => {
-          if (active) setSpatial({ key, error });
+    const { signal } = controller;
+    void createInventorySession(dataBase, dataset, signal)
+      .then((client) => {
+        if (signal.aborted) return;
+        const ready = { scope, client, error: null };
+        setState(ready);
+        client.subscribeSpatial((spatialError) => {
+          if (!signal.aborted) setState({ ...ready, spatialError });
         });
       })
       .catch((error: unknown) => {
-        if (active)
+        if (!signal.aborted)
           setState({
-            key,
+            scope,
             client: null,
             error: error instanceof Error ? error.message : "The inventory could not load.",
           });
       });
-    return () => {
-      active = false;
-      controller.abort();
-      client?.dispose();
-    };
-  }, [dataBase, dataset, key]);
-  const current = state?.key === key ? state : null;
+    // The client abort handler disposes the worker, pending requests and spatial listeners.
+    return () => controller.abort();
+  }, [dataBase, dataset, scope]);
+  const current = state?.scope === scope ? state : null;
   return {
-    key,
+    key: scope.key,
     client: current?.client ?? null,
     error: current?.error ?? null,
-    spatialRevision: spatial?.key === key ? 1 : 0,
-    spatialError: spatial?.key === key ? spatial.error : null,
+    spatialRevision: current?.spatialError === undefined ? 0 : 1,
+    spatialError: current?.spatialError ?? null,
     retry: () => setAttempt((value) => value + 1),
   };
 }
