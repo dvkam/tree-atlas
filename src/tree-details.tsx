@@ -4,7 +4,7 @@ import { measurementLabel, statusLabel, treeKey } from "./domain.ts";
 import { measurementQuality } from "./measurement-quality.ts";
 import type { Dimension } from "./measurement-quality.ts";
 import { CloseIcon } from "./icons.tsx";
-import { useAtlasController } from "./interaction-api.ts";
+import { nearbyImagery, useAtlasController } from "./interaction-api.ts";
 import { treeLatin, treeTitle } from "./record-format.ts";
 import { revealFromTrigger } from "./trigger-motion.ts";
 import type { Activation } from "./trigger-motion.ts";
@@ -118,6 +118,22 @@ export function TreeDetails({
           ? "the publisher keeps this ID"
           : "this ID holds for this version of the records only"}
       </p>
+      {tree.position !== null && (
+        <div className="source-links">
+          <a
+            href={nearbyImagery(tree.position)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-describedby="imagery-disclosure"
+          >
+            Nearby Street View on Google Maps ↗
+          </a>
+          <p id="imagery-disclosure" className="small">
+            Opens a new tab and sends these coordinates to Google. A panorama may be unavailable or
+            show a different tree.
+          </p>
+        </div>
+      )}
     </section>
   );
 }
