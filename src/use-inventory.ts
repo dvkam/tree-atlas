@@ -127,8 +127,9 @@ export function useInventory(dataBase: string, dataset: Dataset, view: ViewState
   const exactDetails =
     handoff === preview.key ||
     (findings.data !== undefined && findings.data.spatialReady !== false);
+  const detailScope = apiBuild ? session.key : releaseKey;
   const detail = useQuery({
-    queryKey: ["inventory-detail", apiBuild ? session.key : releaseKey, view.tree, exactDetails],
+    queryKey: ["inventory-detail", detailScope, view.tree, exactDetails],
     queryFn: ({ signal }) => {
       if (selectedId === null) return null;
       if (exactDetails && session.client !== null) return session.client.detail(selectedId, signal);
@@ -140,7 +141,7 @@ export function useInventory(dataBase: string, dataset: Dataset, view: ViewState
     // selected sheet mounted while it runs, without caching a preview as an exact result.
     placeholderData: (record, previous) =>
       exactDetails &&
-      previous?.queryKey[1] === releaseKey &&
+      previous?.queryKey[1] === detailScope &&
       previous.queryKey[2] === view.tree &&
       previous.queryKey[3] === false &&
       record != null
