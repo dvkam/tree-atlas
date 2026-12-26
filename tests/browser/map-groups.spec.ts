@@ -21,6 +21,43 @@ test.afterEach(() => {
 const heading = (page: Page) => page.locator("#results-heading");
 const rows = (page: Page) => page.getByRole("list", { name: "Tree records" }).getByRole("button");
 
+test("Enter and Space list the records in a focused group", async ({ page }) => {
+  await page.goto(`/?city=vienna&area=${area}`);
+  const map = page.getByRole("region", { name: "Tree map" });
+  await expect(map).toHaveAttribute("data-filter-ready", "true");
+  const badge = map.getByRole("button", { name: /records too close to separate/u }).first();
+  for (const key of ["Enter", "Space"]) {
+    await badge.focus();
+    await page.keyboard.press(key);
+    await expect(heading(page)).toHaveText(/records at this map spot/u);
+    await expect(heading(page)).toBeFocused();
+    await page.getByRole("button", { name: "Show all results" }).press("Enter");
+    await expect(heading(page)).toHaveText(/^\d+ records$/u);
+  }
+});
+
+test("keyboard zoom works on map badges and controls, keeping focus on the map", async ({
+  page,
+}) => {
+  await page.goto("/?city=porto");
+  const map = page.getByRole("region", { name: "Tree map" });
+  await expect(map).toHaveAttribute("data-filter-ready", "true");
+  await expect(map).toHaveAttribute("aria-busy", "false");
+  const zoom = () => page.evaluate(() => window.treeAtlas?.getState().map.zoom ?? 0);
+  const start = await zoom();
+  const badge = map.getByRole("button", { name: /records; zoom in/u }).first();
+  await badge.press("Enter");
+  await expect.poll(zoom).toBeGreaterThan(start);
+  await settle(page);
+  await expect(page.locator(".map")).toBeFocused();
+  await expect(page.locator(".map")).toHaveCSS("outline-width", "2px");
+  const zoomed = await zoom();
+  const out = map.getByRole("button", { name: "Zoom out" });
+  await out.press("Space");
+  await expect.poll(zoom).toBe(zoomed - 1);
+  await expect(out).toBeFocused();
+});
+
 test("a group that no zoom separates lists exactly its records and keeps the area", async ({
   page,
 }) => {
