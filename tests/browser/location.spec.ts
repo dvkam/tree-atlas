@@ -124,3 +124,41 @@ test("a location answer after a search, or a newer request, is ignored", async (
   await expect.poll(() => param(page, "city")).toBe("vienna");
   expect(param(page, "area")).not.toBeNull();
 });
+
+test("returning through history does not reactivate an abandoned location request", async ({
+  page,
+}) => {
+  await delayLocation(page);
+  await page.goto("/?city=porto");
+  const results = page.getByRole("heading", { name: "71,634 records" });
+  await expect(results).toBeVisible();
+  const request = page.evaluate(async () => (await window.treeAtlas?.actions.locateNearMe())?.ok);
+  await expect.poll(() => pending(page)).toBe(1);
+  const field = page.getByRole("combobox", { name: "Find a tree or place" });
+  await field.fill("Tilia");
+  await field.press("Enter");
+  await expect(page.getByRole("heading", { name: "2,676 records" })).toBeVisible();
+  await page.goBack();
+  await expect(results).toBeVisible();
+  await answer(page);
+  expect(await request).toBe(false);
+  await expect(page.getByText("Finding your location…")).toHaveCount(0);
+  expect(param(page, "city")).toBe("porto");
+  expect(param(page, "area")).toBeNull();
+});
+
+test("an explicit location supersedes browser location and clears its busy state", async ({
+  page,
+}) => {
+  await delayLocation(page);
+  await page.goto("/?city=porto");
+  await nearMe(page).click();
+  await expect.poll(() => pending(page)).toBe(1);
+  await page.evaluate(async () => {
+    await window.treeAtlas?.actions.locateNearMe([0, 0]);
+  });
+  await expect(page.getByText(/outside the available inventory extents/u)).toBeVisible();
+  await answer(page);
+  expect(await page.evaluate(() => window.treeAtlas?.getState().location.busy)).toBe(false);
+  expect(param(page, "city")).toBe("porto");
+});

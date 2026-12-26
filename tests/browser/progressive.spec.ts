@@ -346,3 +346,32 @@ test("complete London text search does not depend on detail downloads", async ({
     releaseGeometry();
   }
 });
+
+test("a quick return to a release does not expose a disposed search worker", async ({ page }) => {
+  await page.goto("/?city=porto");
+  const results = page.getByRole("heading", { name: "71,634 records" });
+  await expect(results).toBeVisible();
+  // Hold both replacement workers before they can report ready, even with cached inventory bytes.
+  const gate = Promise.withResolvers<void>();
+  let workers = 0;
+  await page.context().route(/\/inventory\.worker-[^/]+\.js$/u, async (route) => {
+    workers++;
+    await gate.promise;
+    await route.continue().catch(() => undefined);
+  });
+  try {
+    await chooseInventory(page, "geneva", "Geneva");
+    await expect.poll(() => workers).toBe(1);
+    await chooseInventory(page, "porto", "Porto");
+    await expect.poll(() => workers).toBe(2);
+    expect(await page.evaluate(() => window.treeAtlas?.getState().session)).toMatchObject({
+      ready: false,
+      loading: true,
+      error: null,
+    });
+    await expect(page.getByRole("list", { name: "Tree records" })).toHaveCount(0);
+  } finally {
+    gate.resolve();
+  }
+  await expect(results).toBeVisible();
+});
