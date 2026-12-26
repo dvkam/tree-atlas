@@ -29,6 +29,7 @@ test("the two Helsinki records at K-49811 keep separate keys and diameter classe
 test("Nottingham labels a planting pit as a site and flags an extraordinary reported height", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/?city=nottingham&tree=nottingham%3A100723");
   const details = page.getByRole("region", { name: "Selected tree details" });
   await expect(details).toContainText("Potential Planting Pit");
@@ -40,6 +41,8 @@ test("Nottingham labels a planting pit as a site and flags an extraordinary repo
   expect(selected.ok).toBe(true);
   await expect(details).toContainText("84222 m (suspect source value)");
   await expect(details).toContainText("55 cm (estimated)");
+  const diameter = details.locator("dt", { hasText: "Trunk diameter at breast height" });
+  expect(await diameter.evaluate((el) => el.clientWidth)).toBeGreaterThanOrEqual(110);
 });
 
 test("Copenhagen matches folded district names and keeps the selected UUID on reload", async ({
