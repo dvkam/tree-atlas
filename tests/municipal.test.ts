@@ -187,3 +187,22 @@ it("stops at a changed grant or a truncated WFS download", async () => {
     await rm(root, { recursive: true, force: true });
   }
 });
+
+it("does not display Finnish identification placeholders as species", () => {
+  for (const placeholder of ["Määrittelemättä", "TunnistamatonHAVU", "TunnistamatonLEHTI"]) {
+    const a = helsinki(
+      { ...finnish, suku: placeholder, suomenknimi: placeholder, laji: "sp." },
+      2026,
+    ).properties.atlas;
+    expect(a.commonName).toBeNull();
+    expect(a.scientificName).toBeNull();
+    expect(a.qualityNotes?.join(" ")).toContain(placeholder);
+  }
+  const b = helsinki(
+    { ...finnish, suku: "Hippopha¿", laji: "rhamnoides", suomenknimi: "TYRNI" },
+    2026,
+  ).properties.atlas;
+  expect(b.commonName).toBe("TYRNI");
+  expect(b.scientificName).toBeNull();
+  expect(b.qualityNotes?.join(" ")).toContain("Hippopha¿ rhamnoides");
+});

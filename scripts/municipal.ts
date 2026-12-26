@@ -112,14 +112,23 @@ export function helsinki(row: unknown, year: number) {
   const r = finnish.parse(row);
   const [north, east] = point(r.geom);
   const notes: string[] = [];
+  const unspecified = ["Määrittelemättä", "TunnistamatonHAVU", "TunnistamatonLEHTI"].includes(
+    r.suku,
+  );
+  const unnamed = r.suomenknimi === "Ei 2012 Viljelykasvien nimistössä";
+  const damaged = r.suku.includes("¿");
+  if (unspecified) notes.push(`Species unidentified in the register (“${r.suku}”).`);
+  if (unnamed) notes.push(`No Finnish name supplied (“${r.suomenknimi}”).`);
+  if (damaged)
+    notes.push(`Publisher scientific name has a damaged character (“${r.suku} ${r.laji}”).`);
   return feature(
     "helsinki",
     gk25.forward<Position>([east, north]),
     {
       ...defaults(r.id),
       tag: text(r.tunnus),
-      commonName: text(r.suomenknimi),
-      scientificName: joined([r.suku, r.laji], " "),
+      commonName: unspecified || unnamed ? null : text(r.suomenknimi),
+      scientificName: unspecified || damaged ? null : text([r.suku, r.laji].join(" ")),
       location: joined([r.kadunnimi, r.puistonnimi]),
       plantingYear: planted(r.istutusvuosi, year, notes),
       ...(r.kokoluokka
