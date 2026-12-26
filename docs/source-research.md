@@ -2,6 +2,8 @@
 
 The [December rechecks](#26-december-2026-rechecks) update selected findings from the October 2026 survey below. Check the current distribution and terms again before publishing a new inventory. The [source register](source-apis/index.md) has the 47 candidate inventories, counts and attribution. This file covers prospects outside that register and the five withheld locations.
 
+See the dated [European capital register](expansion/europe.md) and [Asia and Americas survey](expansion/world.md) for updated access tests, native names, scope and remaining decisions. Earlier findings below are retained for comparison.
+
 ## What counts as an inventory
 
 Municipal APIs, spreadsheets and file downloads can all supply tree records. A basemap, public viewer or register of permits can identify a research lead. Publication requires an identifiable distribution, permission covering the intended use, a complete or explicitly bounded acquisition, source-scoped IDs, verified axes and coordinate system, and clear meanings for dates, dimensions and unit of record. Retain rows with missing positions in search. Keep original-language names. Record the limits of groups, avenues, stumps, planting sites and historic surveys.
