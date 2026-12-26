@@ -36,81 +36,18 @@ Focus stays on the control used, or moves to the heading of the content that rep
 
 On the map, a tap within 22 px (touch, pen; a 44 px target) or a click within 6 px (mouse) opens the nearest tree dot. The selected tree is drawn above cluster badges.
 
-## Established behaviour
-
-These rules come from the earlier [mobile UI review](history/mobile-ui-review.md) and still hold:
-
-- Results stay visible while the viewport or page changes within the same inventory, release and filter; the next result replaces them.
-- Identical marker and cluster layers are reused rather than redrawn.
-- The selection highlight is its own overlay (pane), independent of markers and clusters.
-- While an inventory opens, the map names it and stays interactive.
-- Records without coordinates are listed with "Location not recorded" and never placed on the map.
-- The search input and the picker use 16 px text, so iOS does not zoom on focus.
-- The inventory picker is a native select grouped by country, for all 44 entries.
-- Pending text search, pending geometry and failed geometry each have their own message.
-
 ## Search help
 
-The worker describes its release once when it opens (`searchProfile`): how many records fill the species, place and tag fields, one Latin name and one plain place name that occur in it. Placeholders (`Indéterminé`, `Sorte nicht bekannt`), codes, composite labels and ALL-CAPS names are never examples, and inventory names are skipped. The help line lists only fields that at least 5 % of records fill, gives up to two examples and ends with "Addresses and landmarks are not searched." The empty result explains how to explore a place instead (move the map, Search this area). Do not hard-code examples.
+Choose examples from the actual inventory. The [field profile](../src/search-profile.ts) owns the selection rules. The [catalogue checks](../tests/search-profile.test.ts) verify that examples find records. Avoid promising an address search when the publisher only supplies site categories or tags.
 
 ## Visual system
 
-All values are custom properties on `:root` in `src/style.css`. Component CSS uses them; cartographic colours in the Leaflet layer (dots, selection, extent, canopy) stay literal.
-
-**Type scale.** Six steps with matching line heights. 12 px is for uppercase labels only; body text and captions start at 13 px. Counts that change (`#results-heading`, pagination, badges) use tabular figures.
-
-| Step             | Size / line height | Use                                                     |
-| ---------------- | ------------------ | ------------------------------------------------------- |
-| `--text-label`   | 12 / 16 px         | Uppercase labels (`.eyebrow`, masthead badge), 0.08em   |
-| `--text-caption` | 13 / 18 px         | Help, scope lines, row details, map key, footer, badges |
-| `--text-body`    | 14 / 20 px         | Body text, buttons, row titles, notices                 |
-| `--text-control` | 16 / 24 px         | Inputs, select, results count, notice titles            |
-| `--text-title`   | 20 / 26 px         | Serif title, record heading                             |
-| `--text-display` | 26 / 32 px         | Brand                                                   |
-
-**Spacing.** `--space-1` to `--space-6`: 4, 8, 12, 16, 24, 32 px.
-
-**Colour roles and contrast.** Ratios are against the lightest and darkest surface each role sits on.
-
-| Role                                     | Value             | Contrast                                |
-| ---------------------------------------- | ----------------- | --------------------------------------- |
-| `--color-text`                           | `#253d32`         | 9.9–11.6:1                              |
-| `--color-text-secondary`                 | `#5a665d`         | 5.1–6.0:1                               |
-| `--color-text-label` (uppercase labels)  | `#7a5d2e`         | 5.2–6.1:1                               |
-| `--color-text-accent` (title emphasis)   | `#4a7049`         | 4.8–5.6:1                               |
-| `--color-action` / `--color-on-action`   | `#234b3a` / white | 9.7:1 on surface; white on action 9.8:1 |
-| `--color-error` (error notice titles)    | `#a3402a`         | 5.6:1 on `--color-surface-error`        |
-| `--color-field-border`                   | `#7f8f81`         | 3.4:1 (input, select)                   |
-| `--color-focus` (2 px ring, 2 px offset) | `#a85a2a`         | 4.3–5.0:1                               |
-
-Surfaces: `--color-paper` (page), `--color-surface` (sidebar, controls), `--color-surface-muted` (record, info notice), `--color-surface-warning` (recovery notice), `--color-surface-error`, `--color-surface-selected` (selected row), `--color-surface-hover` (hover and press). Borders: `--color-border` (dividers), `--color-border-strong` (buttons, cards), `--color-warning-border`, `--color-error-border`.
-
-**Radius, shadow, layers.** Controls `--radius-m` (10 px) sit inside cards with `--radius-l` (14 px); rows and small marks use `--radius-s` (6 px). Floating map controls use `--shadow-1`, the suggestion popup `--shadow-2`. Layers: `--layer-sidebar` 2, `--layer-map-hint` 450, `--layer-map-controls` 500, `--layer-suggestions` 800; Leaflet's panes stay inside the isolated map.
-
-**Notices.** One card: 16 px padding, `--radius-l`, a tone surface and border, a 16 px title (error titles in `--color-error`), 14 px secondary text, then actions with the first one filled. The map-failure panel and the early-map error use the same card inside the map.
-
-**Map badges.** A round badge counts nearby records and zooms in. A square badge with a list mark holds records that no zoom separates and lists them. Its accessible name says so ("N records too close to separate; list them"). Counts are four characters at most (843, 4.1K, 46K, 1.1M).
-
-**Targets and contrast.** Every control is at least 44 × 44 px, including zoom buttons, the record close button, text buttons, the source-notes summary, footer and About links and checkbox labels. Inline links inside the map attribution sentence are the only exception. Controls use `touch-action: manipulation`, do not select their label on long press, and hover styles live in `@media (hover: hover) and (pointer: fine)`. Text is at least 4.5:1 over its composited background; field borders and the focus ring at least 3:1.
+Use [the CSS tokens](../src/style.css) for typography, colour, spacing and layers. The [visual checks](../tests/browser/visual-floor.spec.ts) measure contrast over composited backgrounds, type scale, target sizes and phone layout. Preserve a visible difference between a cluster that zooms and a group that opens a list.
 
 ## Motion
 
-| What                  | Property             | Duration and easing | When                                                             |
-| --------------------- | -------------------- | ------------------- | ---------------------------------------------------------------- |
-| Button press          | `scale` 0.97, fill   | 120 ms `--ease-out` | Pointer press, touch included; rows and options only change fill |
-| Suggestions popup     | opacity, scale 0.985 | 160 ms `--ease-out` | On open, from the field's edge                                   |
-| Record panel          | opacity, scale 0.985 | 160 ms `--ease-out` | Only when a pointer opens a closed panel                         |
-| Source notes          | opacity, scale 0.985 | 160 ms `--ease-out` | On open                                                          |
-| Leaflet zoom and fade | transform, opacity   | Leaflet's 250 ms    | Map zoom                                                         |
-
-`--ease-out` is `cubic-bezier(0.23, 1, 0.32, 1)`. Anchor a custom popup to the opening control: the suggestions list measures the available space and opens from the edge that meets its field, choosing the side where its list fits. An inline record panel scales from the nearest point on its border to the activator. Press feedback scales from the pointer position, with the `scale` property so centred map buttons keep their `translate`. Keyboard activation, switching records while one is open, reselecting the open record, map tooltips, direct links and badge counts stay immediate. With reduced motion, animations and transitions are off and press feedback is the fill change only. Leave native selects to the operating system.
+Motion should identify which control opened a panel. Keep keyboard activation immediate and respect reduced motion. The [trigger helper](../src/trigger-motion.ts) and [motion checks](../tests/browser/motion.spec.ts) cover origins and timing.
 
 ## Checks
 
-- `pnpm test` and `pnpm typecheck` both check call sites and the negative assertions in `tests/component-contract.test-d.ts` (Vitest type tests run `tsc`). Removing the required city handler or widening it to an arbitrary value breaks the contract.
-- `pnpm lint` applies the search component's JSX accessibility rules, including required and supported ARIA properties. A valid property can still refer to the wrong DOM node.
-- The browser interaction checks verify the active descendant, callback intent, stable focus, outside dismissal, popup origin, motion rules, focus after each action and after Back and Forward (`history-focus.spec.ts`), the status region, dot hit distances and recovery from invalid links. Run the production build before the browser tests.
-- `visual-floor.spec.ts` measures, on a 1440 × 900 desktop and a 390 × 844 phone, every visible text node's contrast over its composited background, the field borders and focus ring, every control's box, every text size against the named scale, the search field at 360 × 740 and the first result row after a search at 1440 × 900.
-- `src/search-profile.test.ts` checks example choice and help wording; `tests/search-profile.test.ts` checks that the examples of three published releases find records.
-
-[Search component](../src/inventory-search.tsx) · [Search help](../src/search-profile.ts) · [Motion helper](../src/trigger-motion.ts) · [Application call sites](../src/app.tsx) · [Tokens](../src/style.css) · [Browser tests](../tests/browser/search-interaction.spec.ts) · [Visual floor tests](../tests/browser/visual-floor.spec.ts)
+See the [component type contracts](../tests/component-contract.test-d.ts), [search interactions](../tests/browser/search-interaction.spec.ts), [history focus](../tests/browser/history-focus.spec.ts) and [announcements](../tests/browser/live-status.spec.ts). A valid ARIA attribute can still point at the wrong node. Verify the spoken result on a phone.

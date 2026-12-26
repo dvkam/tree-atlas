@@ -145,14 +145,18 @@ function walk(directory: string, accept: (name: string) => boolean): string[] {
 }
 
 describe("documentation links", () => {
-  const markdown = ["README.md", ...walk("docs", (name) => name.endsWith(".md"))];
+  const markdown = [
+    "README.md",
+    "backend/README.md",
+    ...walk("docs", (name) => name.endsWith(".md")),
+  ];
 
   it("finds the documents it is meant to check", () => {
     expect(markdown).toContain("docs/source-apis/index.md");
-    expect(markdown.length).toBeGreaterThan(60);
+    expect(markdown).toContain("docs/architecture.md");
   });
 
-  it("resolves every relative link and heading anchor in README and docs", () => {
+  it("resolves every relative link and heading anchor in both READMEs and docs", () => {
     expect(brokenLinks(markdown, repository)).toEqual([]);
   });
 

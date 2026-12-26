@@ -86,6 +86,11 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 2
+      # The first parent of GitHub's PR merge commit is the target branch.
+      - name: Keep published release and provenance files immutable
+        run: |
+          git diff --exit-code --name-status --no-renames --diff-filter=a HEAD^1 HEAD -- public/data/releases/ public/data/provenance/
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
