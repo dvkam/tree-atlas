@@ -111,3 +111,33 @@ describe("complete text columns", () => {
     expect(() => decodeTextColumns(bytes.subarray(0, bytes.length - 1))).toThrow("payload length");
   });
 });
+
+it("checks signed reference planes, including the shard, in both binary formats", () => {
+  const full = encodeIndexColumns(index);
+  const text = encodeTextColumns({
+    ...index,
+    rows: index.rows.map((row) => [row[0], null, null, row[3], row[4], row[5], row[6], row[7]]),
+  });
+  for (const [bytes, decode] of [
+    [full, decodeIndexColumns],
+    [text, decodeTextColumns],
+  ] as const) {
+    const count = index.rows.length;
+    const start = bytes.length - 20 * count;
+    for (let column = 0; column < 5; column++) {
+      const corrupt = bytes.slice();
+      for (let lane = 0; lane < 4; lane++)
+        corrupt[start + (4 * column + lane) * count] = lane === 0 && column < 4 ? 254 : 255;
+      expect(() => decode(corrupt)).toThrow("Invalid text column reference");
+    }
+  }
+});
+
+it("preserves high bytes of signed integer planes through the full int32 range", () => {
+  const wide: CompactIndex = {
+    ...index,
+    rows: [["wide", null, null, 0x7fffffff, 0x01000000, 0x00010000, 0x00000100, 0x7fffffff]],
+  };
+  expect(decodeTextColumns(encodeTextColumns(wide))).toEqual(wide);
+  expect(decodeIndexColumns(encodeIndexColumns(wide))).toEqual(wide);
+});

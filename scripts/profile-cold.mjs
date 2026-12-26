@@ -58,8 +58,8 @@ await instrument("inventory.ts", (source) => {
   );
   s = replace(
     s,
-    "const ids = index.rows.map((row) => normalizeText(row[0]));",
-    'const ids = timed("search-identifiers", () => index.rows.map((row) => normalizeText(row[0])));',
+    "const ids = normalizedIds(index.ids);",
+    'const ids = timed("search-identifiers", () => normalizedIds(index.ids));',
     "ids",
   );
   s = replace(
@@ -70,20 +70,32 @@ await instrument("inventory.ts", (source) => {
   );
   s = replace(
     s,
-    "const rows = validateIndex(\n      index,\n      descriptor,\n      split ? { ...dataset, locatedCount: 0 } : dataset,\n    );",
-    'const rows = timed("index-identity", () => validateIndex(index, descriptor, split ? { ...dataset, locatedCount: 0 } : dataset));',
+    "validateIndex(index, descriptor, dataset)",
+    'timed("index-identity", () => validateIndex(index, descriptor, dataset))',
     "identity",
   );
   s = replace(
     s,
-    "decodeIndexColumns(unpacked)",
-    'timed("columns-decode-and-schema", () => decodeIndexColumns(unpacked))',
+    "suggestionStats(normalized, index)",
+    'timed("search-suggestions", () => suggestionStats(normalized, index))',
+    "suggestions",
+  );
+  s = replace(
+    s,
+    "decodeCoordinates(decoded, count)",
+    'timed("geometry-decode", () => decodeCoordinates(decoded, count))',
+    "geometry",
+  );
+  s = replace(
+    s,
+    "decodeColumns(unpacked, false)",
+    'timed("columns-decode-and-schema", () => decodeColumns(unpacked, false))',
     "decode",
   );
   s = replace(
     s,
-    "decodeTextColumns(unpacked)",
-    'timed("text-columns-decode", () => decodeTextColumns(unpacked))',
+    "decodeColumns(unpacked, true)",
+    'timed("text-columns-decode", () => decodeColumns(unpacked, true))',
     "text decode",
   );
   s = replace(

@@ -1,3 +1,4 @@
+import type { InventoryColumns } from "./index-codec.ts";
 import type { IndexRow } from "./index-format.ts";
 
 export type SuggestionField = "species" | "location" | "tag";
@@ -22,10 +23,25 @@ export type SuggestionStats = {
   records: Uint32Array;
 };
 
-export function suggestionStats(
-  normalized: readonly string[],
-  rows: readonly IndexRow[],
-): SuggestionStats {
+export type SearchRows = readonly IndexRow[] | InventoryColumns;
+export function forEachRecord(
+  rows: SearchRows,
+  visit: (tag: number, scientific: number, common: number, location: number) => void,
+) {
+  if ("ids" in rows) {
+    for (let i = 0; i < rows.ids.length; i++)
+      visit(
+        rows.tag[i] ?? -1,
+        rows.scientific[i] ?? -1,
+        rows.common[i] ?? -1,
+        rows.location[i] ?? -1,
+      );
+  } else {
+    for (const row of rows) visit(row[3], row[4], row[5], row[6]);
+  }
+}
+
+export function suggestionStats(normalized: readonly string[], rows: SearchRows): SuggestionStats {
   const value = new Int32Array(normalized.length);
   const ids = new Map<string, number>();
   for (const [index, text] of normalized.entries()) {
@@ -39,25 +55,25 @@ export function suggestionStats(
   const spelling = new Uint32Array(normalized.length);
   const fields = new Uint8Array(normalized.length);
   const records = new Uint32Array(ids.size);
-  const seen: number[] = [];
-  for (const row of rows) {
-    seen.length = 0;
-    const references: readonly [number, number][] = [
-      [row[3], TAG],
-      [row[4], SPECIES],
-      [row[5], SPECIES],
-      [row[6], LOCATION],
-    ];
-    for (const [reference, field] of references) {
-      if (reference < 0) continue;
-      spelling[reference] = (spelling[reference] ?? 0) + 1;
-      fields[reference] = (fields[reference] ?? 0) | field;
-      const id = value[reference] ?? -1;
-      if (id < 0 || seen.includes(id)) continue;
-      seen.push(id);
-      records[id] = (records[id] ?? 0) + 1;
-    }
+  // Count each normalized value once per record without allocating per-field pairs.
+  const seen = new Uint32Array(ids.size);
+  let record = 0;
+  function add(reference: number, field: number) {
+    if (reference < 0) return;
+    spelling[reference] = (spelling[reference] ?? 0) + 1;
+    fields[reference] = (fields[reference] ?? 0) | field;
+    const id = value[reference];
+    if (id === undefined || seen[id] === record) return;
+    seen[id] = record;
+    records[id] = (records[id] ?? 0) + 1;
   }
+  forEachRecord(rows, (tag, scientific, common, location) => {
+    record++;
+    add(tag, TAG);
+    add(scientific, SPECIES);
+    add(common, SPECIES);
+    add(location, LOCATION);
+  });
   return { value, spelling, fields, records };
 }
 

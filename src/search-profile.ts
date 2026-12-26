@@ -1,5 +1,5 @@
-import type { IndexRow } from "./index-format.ts";
-import { fieldBits } from "./suggest.ts";
+import type { SearchRows } from "./suggest.ts";
+import { fieldBits, forEachRecord } from "./suggest.ts";
 import { normalizeText } from "./normalize-text.ts";
 import type { SuggestionField, SuggestionStats } from "./suggest.ts";
 
@@ -56,17 +56,17 @@ function example(
 /** One pass over the rows and one over the dictionary; computed once per session. */
 export function searchProfile(
   strings: readonly string[],
-  rows: readonly IndexRow[],
+  rows: SearchRows,
   stats: SuggestionStats,
 ): SearchProfile {
   let tag = 0;
   let species = 0;
   let location = 0;
-  for (const row of rows) {
-    if (row[3] >= 0) tag++;
-    if (row[4] >= 0 || row[5] >= 0) species++;
-    if (row[6] >= 0) location++;
-  }
+  forEachRecord(rows, (label, scientific, common, place) => {
+    if (label >= 0) tag++;
+    if (scientific >= 0 || common >= 0) species++;
+    if (place >= 0) location++;
+  });
   // How many species values share each first word: a real genus is shared, a placeholder is not.
   const genera = new Map<string, number>();
   for (const [index, text] of strings.entries()) {
