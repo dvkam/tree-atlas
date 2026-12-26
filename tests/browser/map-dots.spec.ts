@@ -97,3 +97,26 @@ test("a mouse click within 6 px opens a dot, shows its name and draws the select
   await expect(map).toBeFocused();
   await expect(map).toHaveCSS("outline-style", "solid");
 });
+
+test("the API and pointer show the same tree tooltip without opening a record", async ({
+  page,
+}) => {
+  await openMap(page);
+  const tooltip = page.locator(".tree-tooltip");
+  const point = await centre(page);
+  await page.mouse.move(point.x, point.y);
+  await expect(tooltip).toBeVisible();
+  const name = await tooltip.innerText();
+  expect(await page.evaluate(() => window.treeAtlas?.getState().map.hoveredTreeKey)).toBe(tree.id);
+  await page.mouse.move(1, 1);
+  await expect(tooltip).toHaveCount(0);
+  await page.evaluate(async (id) => {
+    await window.treeAtlas?.actions.hoverTree(id);
+  }, tree.id);
+  await expect(tooltip).toHaveText(name);
+  await page.evaluate(async () => {
+    await window.treeAtlas?.actions.hoverTree(null);
+  });
+  await expect(tooltip).toHaveCount(0);
+  expect(selected(page)).toBeNull();
+});
