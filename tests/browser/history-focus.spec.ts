@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { chooseInventory } from "./location.ts";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://tile.openstreetmap.org/**", (route) => route.abort());
@@ -35,7 +36,7 @@ test("Back and Forward leave focus on what replaced the content, never on the pa
   await page.goBack();
   await page.goBack();
   await expect(page.getByRole("heading", { name: "71,634 records" })).toBeVisible();
-  await page.getByRole("combobox", { name: "Inventory location" }).selectOption("vienna");
+  await chooseInventory(page, "vienna", "Vienna");
   await expect(page.getByRole("heading", { name: "233,102 records" })).toBeVisible();
   await page.getByRole("list", { name: "Tree records" }).getByRole("button").first().click();
   await expect(details).toBeVisible();

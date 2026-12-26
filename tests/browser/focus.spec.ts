@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { chooseInventory } from "./location.ts";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://tile.openstreetmap.org/**", (route) => route.abort());
@@ -30,8 +31,7 @@ test("focus stays on the control used or moves to the results that replaced it",
   await expect(page.getByRole("heading", { name: "71,634 records" })).toBeFocused();
 
   const picker = page.getByRole("combobox", { name: "Inventory location" });
-  await picker.focus();
-  await picker.selectOption("geneva");
+  await chooseInventory(page, "geneva", "Geneva");
   await expect(page.getByRole("heading", { name: "240,827 records" })).toBeVisible();
   await expect(picker).toBeFocused();
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { loadDataset, loadManifest } from "./catalog.ts";
+import { cityDirectory } from "./city-directory.ts";
 import { CityExplorer } from "./city-explorer.tsx";
 import type { Dataset, Manifest } from "./domain.ts";
 import { projectUrl, useAtlasController } from "./interaction-api.ts";
@@ -21,7 +22,7 @@ function clearExplorerSnapshot(current: AtlasSnapshot): AtlasSnapshot {
     sourceNotesOpen: false,
     links: { project: projectUrl },
     session: { ready: false, loading: false, error: null, spatialError: null },
-    search: { draft: "", open: false, highlightedKey: null, choices: [] },
+    search: { draft: "", open: false, highlightedKey: null, cityMatches: 0, choices: [] },
     results: { total: 0, offset: 0, limit: pageSize, loading: false, error: null, items: [] },
     detail: { selectedKey: null, loading: false, error: null, tree: null },
     group: { active: null, total: 0 },
@@ -473,7 +474,7 @@ function CityRecovery({
               ]
         }
       >
-        <LocationPicker datasets={manifest.datasets} selected={null} />
+        <LocationPicker directory={cityDirectory(manifest.datasets)} selected={null} />
       </Notice>
     </main>
   );

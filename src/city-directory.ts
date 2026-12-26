@@ -1,0 +1,119 @@
+import { normalizeText } from "./normalize-text.ts";
+
+// Only the manifest supplies choices. These names help visitors find those inventories without
+// changing their labels, IDs, release metadata or the publisher's record-level search index.
+const cityNames = new Map([
+  ["antwerp", ["Antwerpen", "Anvers"]],
+  ["basel", ["Bâle", "Basilea"]],
+  ["bern", ["Berne"]],
+  ["brussels", ["Bruxelles", "Brussel"]],
+  ["cologne", ["Köln", "Koeln"]],
+  ["copenhagen", ["Copenhagen", "København", "Koebenhavn"]],
+  ["florence", ["Firenze"]],
+  ["geneva", ["Genève", "Genf", "Ginevra"]],
+  ["ghent", ["Gent", "Gand"]],
+  ["helsinki", ["Helsinki", "Helsingfors"]],
+  ["liege", ["Luik", "Lüttich"]],
+  ["lisbon", ["Lisboa"]],
+  ["luxembourgnational", ["Lëtzebuerg"]],
+  ["milan", ["Milano"]],
+  ["turin", ["Torino"]],
+  ["vienna", ["Wien"]],
+  ["warsaw", ["Warszawa"]],
+  ["zurich", ["Zuerich"]],
+]);
+const countryNames = new Map([
+  ["Austria", ["Österreich", "Oesterreich"]],
+  ["Belgium", ["België", "Belgique", "Belgien"]],
+  ["Denmark", ["Danmark"]],
+  ["Finland", ["Suomi"]],
+  ["Germany", ["Deutschland"]],
+  ["Italy", ["Italia"]],
+  ["Luxembourg", ["Lëtzebuerg"]],
+  ["Netherlands", ["Nederland"]],
+  ["Poland", ["Polska"]],
+  ["Spain", ["España"]],
+  ["Switzerland", ["Schweiz", "Suisse", "Svizzera"]],
+  ["United Kingdom", ["UK"]],
+]);
+
+type Location = { id: string; city: string; country: string };
+const collator = new Intl.Collator("en", { sensitivity: "base", numeric: true });
+
+/** The full browse list and the shortcuts share an order, including for namesakes. */
+export function cityDirectory<T extends Location>(datasets: readonly T[]) {
+  const ordered = datasets.toSorted(
+    (a, b) =>
+      collator.compare(a.city, b.city) ||
+      collator.compare(a.country, b.country) ||
+      a.id.localeCompare(b.id, "en"),
+  );
+  const cities = ordered.map((dataset, index) => {
+    const { id, city, country } = dataset;
+    const sameName = (other: T | undefined) => other?.city === city && other.country === country;
+    const duplicate = sameName(ordered[index - 1]) || sameName(ordered[index + 1]);
+    const spellings = [city, ...(cityNames.get(id) ?? [])];
+    return {
+      dataset,
+      label: duplicate ? city + " (" + id + ")" : city,
+      spellings: spellings.map((name) => name.normalize("NFC").toLowerCase()),
+      names: spellings.map(normalizeText),
+      countries: [country, ...(countryNames.get(country) ?? [])].map(normalizeText),
+    };
+  });
+  const groups = Map.groupBy(cities, (item) => item.dataset.country);
+  const countries = [...groups.keys()].sort(collator.compare);
+  return { cities, groups, countries };
+}
+
+export type CityDirectory<T extends Location> = ReturnType<typeof cityDirectory<T>>;
+
+// A broad country query must leave room for actual trees and the raw submit choice.
+export const cityShortcutLimit = 3;
+
+function matchRank(
+  { names, spellings, countries }: CityDirectory<Location>["cities"][number],
+  exact: string,
+  term: string,
+  words: string[],
+) {
+  // Accent folding can merge distinct names (e.g. Japanese dakuten). Prefer exact spellings.
+  if (spellings.includes(exact)) return 0;
+  if (names.includes(term)) return 1;
+  if (names.some((name) => name.startsWith(term))) return 2;
+  if (names.some((name) => name.includes(term))) return 3;
+  if (
+    words.every(
+      (word) =>
+        names.some((name) => name.includes(word)) || countries.some((name) => name.includes(word)),
+    )
+  )
+    return 4;
+  return -1;
+}
+
+export function cityShortcuts<T extends Location>(directory: CityDirectory<T>, text: string) {
+  const exact = text.trim().normalize("NFC").toLowerCase();
+  const term = normalizeText(text.replaceAll(",", " "));
+  type Entry = CityDirectory<T>["cities"][number];
+  const buckets: Entry[][] = [[], [], [], [], []];
+  let total = 0;
+  if (term.length >= 2) {
+    const words = term.split(" ");
+    for (const entry of directory.cities) {
+      const bucket = buckets[matchRank(entry, exact, term, words)];
+      if (bucket === undefined) continue;
+      total++;
+      if (bucket.length < cityShortcutLimit) bucket.push(entry);
+    }
+  }
+  const matches = buckets
+    .flat()
+    .slice(0, cityShortcutLimit)
+    .map(({ dataset, label, names }) => {
+      const aliasIndex = names.findIndex((name) => name.includes(term));
+      const alias = cityNames.get(dataset.id)?.[aliasIndex - 1];
+      return { dataset, label: alias ? label + " (" + alias + ")" : label };
+    });
+  return { total, matches };
+}
