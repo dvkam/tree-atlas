@@ -673,10 +673,13 @@ impl AtlasDb {
         let value = self
             .cache
             .try_get_with(CacheKey::Term(rel.key, term.to_owned()), async {
-                let community = term.strip_prefix("community: ").filter(|_|rel.release=="lacounty-d95bbc8e9486b331");
-                let matches=match community {
-                    Some(label)=>WordMatches::Sparse(community_refs(&rel.normalized,label)),
-                    None=>matching_words(&rel.normalized,term),
+                let community = term
+                    .strip_prefix("community: ")
+                    .filter(|_| rel.release == "lacounty-d95bbc8e9486b331");
+                let matches = match community {
+                    // Unicode normalization strips the middle dot separating street and label.
+                    Some(label) => WordMatches::Sparse(community_refs(&rel.values, &label.to_uppercase())),
+                    None => matching_words(&rel.normalized, term),
                 };
                 let ids = community.is_none() && rel.ids_may_contain(term);
                 if !ids && matches!(&matches, WordMatches::Sparse(words) if words.is_empty()) {
@@ -689,7 +692,9 @@ impl AtlasDb {
                     let mut conditions = Vec::new();
                     let (kind, words): (&str, &(dyn ToSql + Sync)) = match &matches {
                         WordMatches::Sparse(indices) => {
-                            if community.is_some() {conditions.push("location_ref = ANY($1)");} else if !indices.is_empty() {
+                            if community.is_some() {
+                                conditions.push("location_ref = ANY($1)");
+                            } else if !indices.is_empty() {
                                 conditions.push(
                                     "tag_ref = ANY($1) OR scientific_ref = ANY($1) OR common_ref = ANY($1) \
                                      OR location_ref = ANY($1)",
@@ -1115,14 +1120,14 @@ mod search_tests {
     #[test]
     fn exact_county_label_ignores_street_and_other_communities() {
         let dictionary = [
-            "whittier",
-            "whittier · west whittier",
-            "first st · whittier",
-            "main st",
+            "WHITTIER",
+            "WHITTIER · WEST WHITTIER",
+            "FIRST ST · WHITTIER",
+            "MAIN ST",
         ]
         .map(String::from);
-        assert_eq!(community_refs(&dictionary, "whittier"), [2, 0]);
-        assert!(community_refs(&dictionary, "main st").is_empty());
-        assert!(community_refs(&dictionary, "ittier").is_empty());
+        assert_eq!(community_refs(&dictionary, "WHITTIER"), [2, 0]);
+        assert!(community_refs(&dictionary, "MAIN ST").is_empty());
+        assert!(community_refs(&dictionary, "ITTIER").is_empty());
     }
 }
