@@ -1,8 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import type { Bounds, Dataset } from "./domain.ts";
 import { useAtlasController } from "./interaction-api.ts";
 import type { AtlasHandlerOutcome } from "./interaction-api.ts";
+import { retireInventory } from "./inventory-cache.ts";
 import { createInventorySession } from "./inventory-client.ts";
 import type { InventoryClient } from "./inventory-client.ts";
 import type { ViewState } from "./navigation.ts";
@@ -107,6 +108,13 @@ export function useInventory(dataBase: string, dataset: Dataset, view: ViewState
   });
   // Search starts at once; it never waits for the optional early map (issue #5).
   const session = useInventorySession(dataBase, dataset);
+  const cache = useQueryClient();
+  const sessionKey = session.key;
+  useEffect(() => {
+    if (!apiBuild) return;
+    // Wait until query observers have moved to their new keys.
+    return () => queueMicrotask(() => retireInventory(cache, sessionKey));
+  }, [cache, sessionKey]);
   const { findings, activeGroup, offset, openGroup } = useResults(
     apiBuild ? session.key : releaseKey,
     session,
