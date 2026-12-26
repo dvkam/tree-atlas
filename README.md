@@ -37,6 +37,8 @@ The inventories come from 13 countries; the interface is in English and source n
 
 Luxembourg City, Gdańsk, Wrocław, Poznań and Warsaw remain unpublished. [Nottingham](docs/source-apis/nottingham.md) uses the separate openly licensed council inventory. The restricted map service is excluded.
 
+The [European capital register](docs/expansion/europe.md) tracks 44 core capitals and seven additional cases. The [Asia and Americas survey](docs/expansion/world.md) records publisher access, licensing and language checks. Only inventories with a release appear in the picker.
+
 Exact attribution and licence for every inventory are in [NOTICE](NOTICE). The [manifest](public/data/manifest.json) points to immutable provenance with requests, licences, transformations and limitations.
 
 The Copernicus overlay is a live image service, separate from the pinned inventory snapshots. It shows tree-covered patches and rows with reference year 2021, not current individual trees or species. Official vector download requires a Copernicus account. The optional local vector importer has fixture tests but has **not** been validated with the official Vienna file or connected to the map. See [Copernicus](docs/copernicus.md).
