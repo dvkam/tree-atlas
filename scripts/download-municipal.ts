@@ -132,7 +132,10 @@ function hits(text: string) {
   if (!Number.isSafeInteger(n) || n < 1) throw Error("Missing WFS count");
   return n;
 }
-export function auditMunicipal(features: MunicipalFeature[]) {
+export type MunicipalRecord = Omit<MunicipalFeature, "geometry"> & {
+  geometry: MunicipalFeature["geometry"] | null;
+};
+export function auditMunicipal(features: MunicipalRecord[]) {
   if (!features.length) throw Error("Empty inventory");
   const tags = new Map<string, number>(),
     ids = new Set<string>();
@@ -141,13 +144,13 @@ export function auditMunicipal(features: MunicipalFeature[]) {
     properties: {
       atlas: { sourceId, tag },
     },
-    geometry: {
-      coordinates: [x, y],
-    },
+    geometry,
   } of features) {
     if (ids.has(sourceId)) throw Error("Duplicate source identity");
     ids.add(sourceId);
     if (tag !== null) tags.set(tag, (tags.get(tag) ?? 0) + 1);
+    if (geometry === null) continue;
+    const [x, y] = geometry.coordinates;
     bbox[0] = Math.min(bbox[0], x);
     bbox[1] = Math.min(bbox[1], y);
     bbox[2] = Math.max(bbox[2], x);
@@ -161,6 +164,7 @@ export function auditMunicipal(features: MunicipalFeature[]) {
         "Other records share this tag. Use the source ID within this release.",
       );
   }
+  if (bbox[0] > bbox[2]) throw Error("No mapped positions");
   return bbox;
 }
 
