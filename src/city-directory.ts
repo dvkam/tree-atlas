@@ -13,10 +13,12 @@ const cityNames = new Map([
   ["geneva", ["Genève", "Genf", "Ginevra"]],
   ["ghent", ["Gent", "Gand"]],
   ["helsinki", ["Helsinki", "Helsingfors"]],
+  ["lacounty", ["LA County", "Los Angeles County"]],
   ["liege", ["Luik", "Lüttich"]],
   ["lisbon", ["Lisboa"]],
   ["luxembourgnational", ["Lëtzebuerg"]],
   ["milan", ["Milano"]],
+  ["nyc", ["NYC", "New York"]],
   ["quebec", ["Québec", "Ville de Québec"]],
   ["riga", ["Rīga"]],
   ["tokyo", ["東京", "東京都", "Tōkyō", "Tokio"]],
@@ -85,7 +87,7 @@ function matchRank(
   term: string,
   words: string[],
 ) {
-  // Accent folding can merge distinct names (e.g. Japanese dakuten). Prefer exact spellings.
+  // Accent folding can merge distinct names (e.g. an accented city name). Prefer exact spellings.
   if (spellings.includes(exact)) return 0;
   if (names.includes(term)) return 1;
   if (names.some((name) => name.startsWith(term))) return 2;

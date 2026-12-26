@@ -1,6 +1,6 @@
 # Tree Atlas
 
-Explore **52 public tree inventories across Europe, Asia and North America**, with **8,109,666 source records** and an optional **Copernicus 2021 tree-cover overlay**. Choose a country and inventory in the location picker. These records describe what each publisher supplies, not every physical tree in those places.
+Explore **54 public tree inventories across Europe, Asia and North America**, with **9,437,753 source records** and an optional **Copernicus 2021 tree-cover overlay**. Choose a country and inventory in the location picker. These records describe what each publisher supplies, not every physical tree in those places.
 
 [Open Tree Atlas](https://dvkam.github.io/tree-atlas/)
 
