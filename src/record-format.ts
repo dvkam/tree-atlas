@@ -13,6 +13,10 @@ export function treeTitle(tree: Summary): string {
     (tree.dataset === "nottingham" ||
     tree.dataset === "boston" ||
     tree.dataset === "lacounty" ||
+    tree.dataset === "buenosaires" ||
+    tree.dataset === "cambridge" ||
+    tree.dataset === "sanfrancisco" ||
+    tree.dataset === "vancouver" ||
     tree.dataset === "nyc"
       ? "Inventory record"
       : "Unidentified tree")

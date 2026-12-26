@@ -61,6 +61,11 @@ export const locations = [
   { id: "wuhan", city: "Wuhan old tree study", country: "China" },
   { id: "nyc", city: "New York City", country: "United States" },
   { id: "lacounty", city: "Los Angeles County (unincorporated)", country: "United States" },
+  { id: "buenosaires", city: "Buenos Aires (2017–18)", country: "Argentina" },
+  { id: "bucaramanga", city: "Bucaramanga (2017 captures)", country: "Colombia" },
+  { id: "cambridge", city: "Cambridge, MA", country: "United States" },
+  { id: "sanfrancisco", city: "San Francisco", country: "United States" },
+  { id: "vancouver", city: "Vancouver", country: "Canada" },
 ] as const;
 export const datasetIdSchema = z.enum(locations.map((location) => location.id));
 export type DatasetId = z.infer<typeof datasetIdSchema>;

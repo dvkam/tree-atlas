@@ -1,11 +1,12 @@
 import { createHash } from "node:crypto";
 import { mkdir, open, rename, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { setTimeout as pause } from "node:timers/promises";
 import { z } from "zod";
 import type { Bounds, DatasetId, Tree } from "../src/domain.ts";
 import { readBody } from "./http-body.ts";
 
-type Metadata = {
+export type Metadata = {
   id: DatasetId;
   url: string;
   attribution: string;
@@ -39,6 +40,10 @@ export type SocrataInventory = {
   metadata: Metadata;
   view: string;
   key: string;
+  /** Socrata sorts text IDs lexicographically, including numeric-looking strings. */
+  textKey?: boolean;
+  positionField?: string;
+  allowUnlocated?: boolean;
   fields: string;
   checkTerms?: (get: (url: string) => Promise<string>) => Promise<void>;
   validateView: (view: unknown) => void;
@@ -46,8 +51,15 @@ export type SocrataInventory = {
 };
 
 async function download(url: string) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(180000) });
-  if (!response.ok) throw Error(`HTTP ${response.status} for ${url}`);
+  const request = () => fetch(url, { signal: AbortSignal.timeout(180000) });
+  let response = await request();
+  // Read-only Socrata queries can receive HTTP 425 (Too Early) on a fresh connection.
+  if (response.status === 425) {
+    await response.body?.cancel();
+    await pause(2000);
+    response = await request();
+  }
+  if (response.status !== 200) throw Error(`HTTP ${response.status} for ${url}`);
   const body = await readBody(response);
   return { ...body, retrievedAt: new Date().toISOString() };
 }
@@ -85,23 +97,27 @@ export async function acquireInventory(
     source.validateView(info);
     return revision.parse(info);
   };
+  const geometryField = source.positionField ?? "location";
   const countRows = async (suffix = "") => {
     const result = await json(
-      resource + `$select=count(*),count(distinct%20${key}),count(location)` + suffix,
+      resource + `$select=count(*),count(distinct%20${key}),count(${geometryField})` + suffix,
     );
     const [stats] = z.tuple([z.record(z.string(), positive)]).parse(result);
     const count = stats["count"];
-    if (!count || count !== stats["count_location"] || count !== stats["count_distinct_" + key])
+    const positions = stats["count_" + geometryField];
+    if (!count || count !== stats["count_distinct_" + key])
       throw Error("Incomplete or repeated IDs");
-    return count;
+    if (!positions || positions > count || (!source.allowUnlocated && positions !== count))
+      throw Error("Unexpected position count");
+    return { count, positions };
   };
   await source.checkTerms?.(get);
   const initial = await readRevision();
-  const total = await countRows();
+  const { count: total, positions } = await countRows();
   const asOf = timestamp().slice(0, 10);
   const bbox: Bounds = [180, 90, -180, -90];
   const hash = createHash("sha256");
-  let previous = 0;
+  let previous: string | number | undefined;
   let located = 0;
   await mkdir(root, { recursive: true });
   const temp = resolve(root, `${id}-${process.pid}.tmp`);
@@ -119,8 +135,9 @@ export async function acquireInventory(
       if (rows.length !== Math.min(limit, total - offset)) throw Error(`Incomplete ${id} page`);
       const features = rows.map((row) => {
         const { position, ...atlas } = source.parse(row, asOf);
-        const current = positive.parse(atlas.sourceId);
-        if (current <= previous) throw Error(`Unordered or duplicate ${id} ID`);
+        const current = source.textKey ? atlas.sourceId : positive.parse(atlas.sourceId);
+        if (!current || (previous !== undefined && current <= previous))
+          throw Error(`Unordered or duplicate ${id} ID`);
         previous = current;
         if (position) {
           const [x, y] = position;
@@ -137,12 +154,14 @@ export async function acquireInventory(
     }
     await append("]}");
     await fileHandle.close();
+    const final = await countRows("&$limit=1");
     if (
-      !located ||
-      total !== (await countRows("&$limit=1")) ||
+      positions !== located ||
+      positions !== final.positions ||
+      total !== final.count ||
       JSON.stringify(initial) !== JSON.stringify(await readRevision("?metadata=true"))
     )
-      throw Error(`Empty extent or changed ${id} view`);
+      throw Error(`Inconsistent geometry or changed ${id} view`);
     const sha256 = hash.digest("hex");
     const file = id + "-" + sha256.slice(0, 16) + ".json";
     await rename(temp, resolve(root, file));
