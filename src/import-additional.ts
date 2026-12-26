@@ -1,4 +1,4 @@
-import { treeSchema } from "./domain.ts";
+import { preparedTreeSchema } from "./domain.ts";
 import type { Measurement, Position, Tree } from "./domain.ts";
 
 function text(value: unknown): string | null {
@@ -73,7 +73,7 @@ export function importAdditionalTree(
     const diameter = text(p["stamdiameterklasse"]);
     if (diameter !== null)
       notes.push(`Source trunk diameter class (not circumference): ${diameter}`);
-    return treeSchema.parse({
+    return preparedTreeSchema.parse({
       ...common,
       scientificName: text(p["soortnaam"]),
       commonName: text(p["soortnaamTop"]),
@@ -92,7 +92,7 @@ export function importAdditionalTree(
       if (label !== null && label !== `${String(p[field])} ${unit}`)
         notes.push(`Source ${field}: ${label}`);
     }
-    return treeSchema.parse({
+    return preparedTreeSchema.parse({
       ...common,
       tag: text(p["baumnummer"]),
       scientificName: text(p["sorte_latein"]) ?? text(p["art_latein"]) ?? text(p["gattung_latein"]),
@@ -109,7 +109,7 @@ export function importAdditionalTree(
     notes.push(
       `Source crown diameter: approximately ${crown} m. Zürich describes crown sizes as estimated, incomplete and irregularly updated; this is not an exact measurement.`,
     );
-  return treeSchema.parse({
+  return preparedTreeSchema.parse({
     ...common,
     tag: text(p["baumnummer"]),
     scientificName: text(p["baumnamelat"]),

@@ -13,6 +13,13 @@ export const boundsSchema = z
 export type Position = z.infer<typeof positionSchema>;
 export type Bounds = z.infer<typeof boundsSchema>;
 
+/** Observation dates outside this year range are treated as source errors, not surveys. */
+export const OBSERVATION_YEARS = { min: 1900, max: 2100 } as const;
+export const observedAtSchema = z.iso.date("Invalid observedAt date").refine((value) => {
+  const year = Number(value.slice(0, 4));
+  return year >= OBSERVATION_YEARS.min && year <= OBSERVATION_YEARS.max;
+}, "Implausible observedAt year");
+
 export const measurementSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("unknown") }),
   z.object({ kind: z.literal("value"), value: z.number().positive(), unit: z.enum(["m", "cm"]) }),
@@ -42,6 +49,8 @@ export const treeSchema = z.object({
   plantingYear: z.number().int().min(1000).max(2200).nullable(),
   plantingEstimated: z.boolean(),
   age: z.string().nullable(),
+  // Legacy archived pilot releases (e.g. geneva-d4250459b8e3aba6) contain pre-normalised dates;
+  // new imports and release builds enforce observedAtSchema via preparedTreeSchema.
   observedAt: z.string().nullable(),
   status: z.enum(["existing", "removed", "unknown"]),
   /**
@@ -52,6 +61,9 @@ export const treeSchema = z.object({
   qualityNotes: z.array(z.string()).optional(),
 });
 export type Tree = z.infer<typeof treeSchema>;
+export const preparedTreeSchema = treeSchema.extend({
+  observedAt: observedAtSchema.nullable(),
+});
 /** Display text for a record's status that never hides a publisher status the enum lacks. */
 export function statusLabel(tree: Pick<Tree, "status" | "sourceStatus">): string {
   const normalised = tree.status === "unknown" ? "Not recorded" : tree.status;
@@ -101,6 +113,9 @@ export const releaseSchema = z.object({
   trees: z.array(treeSchema).min(1),
 });
 export type Release = z.infer<typeof releaseSchema>;
+export const preparedReleaseSchema = releaseSchema.extend({
+  trees: z.array(preparedTreeSchema).min(1),
+});
 
 export function contains(bounds: Bounds, [lon, lat]: Position): boolean {
   return lon >= bounds[0] && lon <= bounds[2] && lat >= bounds[1] && lat <= bounds[3];

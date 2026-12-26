@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { packMap } from "./map-pack.ts";
 import { encodeTextColumns } from "../src/index-codec.ts";
-import { releaseSchema } from "../src/domain.ts";
+import { preparedReleaseSchema } from "../src/domain.ts";
 import type { DatasetId, Tree } from "../src/domain.ts";
 import { compactIndexSchema, indexDescriptorSchema } from "../src/index-format.ts";
 import type { IndexRow } from "../src/index-format.ts";
@@ -48,7 +48,7 @@ export function packInventory(dataset: DatasetId, release: string, trees: Tree[]
   const details = [];
   for (let offset = 0; offset < trees.length; offset += DETAIL_PAGE_SIZE) {
     const slice = trees.slice(offset, offset + DETAIL_PAGE_SIZE);
-    const shard = releaseSchema.parse({ version: 1, dataset, release, trees: slice });
+    const shard = preparedReleaseSchema.parse({ version: 1, dataset, release, trees: slice });
     details.push(asset(`detail-${Math.floor(offset / DETAIL_PAGE_SIZE)}.bin`, shard, slice.length));
   }
   const textRows: IndexRow[] = rows.map((row) => [
