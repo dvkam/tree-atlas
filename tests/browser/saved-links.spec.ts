@@ -21,8 +21,10 @@ test("an unknown city names the value and offers the inventory picker", async ({
   await expect(page.getByText("Your search “Tilia” is kept.", { exact: false })).toBeVisible();
   await expect(list(page)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: /records$/u })).toHaveCount(0);
-  await page.getByRole("combobox", { name: "Inventory location" }).selectOption("porto");
-  await expect(page.getByRole("heading", { name: "2,676 records" })).toBeVisible();
+  const picker = page.getByRole("combobox", { name: "Inventory location" });
+  await picker.focus();
+  await picker.selectOption("porto");
+  await expect(page.getByRole("heading", { name: "2,676 records" })).toBeFocused();
   expect(param(page, "city")).toBe("porto");
   expect(param(page, "q")).toBe("Tilia");
   // Back removes the focused row; focus goes to the restored notice, not the page.
@@ -34,6 +36,40 @@ test("an unknown city names the value and offers the inventory picker", async ({
   await page.goForward();
   await expect(page.getByRole("heading", { name: "2,676 records" })).toBeVisible();
 });
+
+for (const moveFocus of [false, true])
+  test(
+    moveFocus
+      ? "a delayed archive respects a new focus choice"
+      : "focus waits for the saved release when recovery needs another download",
+    async ({ page }) => {
+      const release = "porto-ac49bc8ef867a843";
+      await page.clock.install();
+      const loading = Promise.withResolvers<void>();
+      await page.route(`**/${release}/dataset.json`, async (route) => {
+        await loading.promise;
+        await route.continue();
+      });
+      const project = page.getByRole("link", { name: /About this project/u });
+      try {
+        await page.goto(`/?city=prto&release=${release}`);
+        const picker = page.getByRole("combobox", { name: "Inventory location" });
+        await picker.focus();
+        await picker.selectOption("porto");
+        await expect(
+          page.getByRole("heading", { name: "Opening the saved release" }),
+        ).toBeVisible();
+        if (moveFocus) await project.focus();
+        // A slow archive may take longer than the old ten-second focus deadline.
+        await page.clock.fastForward(15_000);
+      } finally {
+        loading.resolve();
+      }
+      const saved = page.getByRole("heading", { name: "You are viewing a saved release" });
+      await expect(saved).toBeVisible();
+      await expect(moveFocus ? project : saved).toBeFocused();
+    },
+  );
 
 test("a differently cased city opens that inventory and corrects the link", async ({ page }) => {
   await page.goto("/?city=PORTO");
@@ -51,14 +87,24 @@ test("a malformed release is explicit and opens the current release on request",
     page.getByText("“bad!!release” is not a release identifier.", { exact: false }),
   ).toBeVisible();
   await expect(list(page)).toHaveCount(0);
-  await page.getByRole("button", { name: "Open the current release" }).click();
-  await expect(page.getByRole("heading", { name: "2,676 records" })).toBeVisible();
+  await page.getByRole("button", { name: "Open the current release" }).press("Enter");
+  await expect(page.getByRole("heading", { name: "2,676 records" })).toBeFocused();
   expect(param(page, "release")).toMatch(/^porto-[a-f0-9]{16}$/u);
   expect(param(page, "q")).toBe("Tilia");
   await list(page).getByRole("button").first().focus();
   await page.goBack();
   await expect(notice).toBeVisible();
   await expect(notice).toBeFocused();
+});
+
+test("leaving an archived release focuses its replacement on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/?city=porto&release=porto-ac49bc8ef867a843");
+  await expect(page.locator("#results-heading")).toHaveText("2,328 records");
+  await page.getByRole("button", { name: "Open full inventory" }).press("Space");
+  const heading = page.getByRole("heading", { name: "71,634 records" });
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport();
 });
 
 test("a release the host answers with its page is reported as unpublished", async ({ page }) => {
