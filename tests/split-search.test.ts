@@ -161,3 +161,19 @@ it("rechecks cached early details against exact geometry", async () => {
   expect(session.query(query).total).toBe(2);
   session.dispose();
 });
+
+it("leaves all text results pending if the located count fails after a detail load", async () => {
+  const { dataset, release } = fixture();
+  const session = await loadInventory(base, { ...dataset, locatedCount: 1 });
+  expect((await session.detail("outside"))?.position).toEqual([0.2, 51.7]);
+  release();
+  await expect(session.spatialReady).rejects.toThrow("Geometry count");
+  expect(session.hasGeometry?.()).toBe(false);
+  const result = session.query(query);
+  expect(result.markers).toEqual([]);
+  expect(result.items.map((item) => [item.position, item.positionPending])).toEqual([
+    [null, true],
+    [null, true],
+  ]);
+  session.dispose();
+});

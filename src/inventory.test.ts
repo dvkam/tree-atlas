@@ -128,6 +128,40 @@ describe("full inventory published catalogue", () => {
     catalogue.dispose();
   });
 
+  it("searches substrings of decimal IDs without discarding zeros or rounding long IDs", async () => {
+    const ids = ["0", "0001", "001", "1", "100", "900719925474099312345"];
+    const rows = ids.map((id): IndexRow => [id, 16.4, 48.2, -1, 1, 2, 3, 0]);
+    const fixture = serve({ ...index, rows });
+    const catalogue = await loadInventory(base, fixture.dataset);
+    const search = (q: string) =>
+      catalogue.query({ ...query, q }).items.map((item) => item.sourceId);
+    expect(search(" ００１ ")).toEqual(["0001", "001"]);
+    expect(search("1")).toEqual(ids.slice(1));
+    expect(search("099312")).toEqual(["900719925474099312345"]);
+    expect(search("Acer")).toEqual(ids);
+    for (const id of ids) expect((await catalogue.detail(id))?.sourceId).toBe(id);
+    expect(await catalogue.detail("00001")).toBeNull();
+    expect(await catalogue.detail("900719925474099312344")).toBeNull();
+    catalogue.dispose();
+  });
+
+  it("preserves publisher order and raw identity even when IDs normalize to the same spelling", async () => {
+    const unusual = ["Å-42", "__proto__", "A\u030A-42", "constructor", "🌳", "000", "ß\u0000ß"];
+    for (const ids of [unusual, unusual.toSorted()]) {
+      const rows = ids.map((id): IndexRow => [id, 16.4, 48.2, -1, 1, 2, 3, 0]);
+      const fixture = serve({ ...index, rows });
+      const catalogue = await loadInventory(base, fixture.dataset);
+      const search = (q: string) =>
+        catalogue.query({ ...query, q }).items.map((item) => item.sourceId);
+      expect(search("")).toEqual(ids);
+      expect(search("a-42")).toEqual(ids.filter((id) => id.endsWith("-42")));
+      expect(search("ss\u0000ss")).toEqual(["ß\u0000ß"]);
+      for (const id of ids) expect((await catalogue.detail(id))?.sourceId).toBe(id);
+      expect(await catalogue.detail("a-42")).toBeNull();
+      catalogue.dispose();
+    }
+  });
+
   it("matches exact area membership, including boundary points, without limiting the search to a result page", async () => {
     const fixture = serve();
     const catalogue = await loadInventory(base, fixture.dataset);
@@ -388,6 +422,56 @@ describe("full inventory published catalogue", () => {
       ],
     });
     await expect(loadInventory(base, duplicates.dataset)).rejects.toThrow("duplicate");
+  });
+
+  it("rejects nonadjacent duplicate IDs in an unsorted index", async () => {
+    const rows = ["z", "__proto__", "a", "__proto__"].map((id): IndexRow => [
+      id,
+      null,
+      null,
+      -1,
+      1,
+      2,
+      3,
+      0,
+    ]);
+    const fixture = serve({ ...index, rows });
+    await expect(loadInventory(base, fixture.dataset)).rejects.toThrow("duplicate");
+  });
+
+  it("rejects out-of-range JSON references before narrowing them to signed columns", async () => {
+    // Wrapping 2^32 to zero would silently refer to a real dictionary value or shard.
+    for (const field of [3, 4, 5, 6, 7] as const) {
+      const row: IndexRow = ["one", 16.4, 48.2, 0, 1, 2, 3, 0];
+      row[field] = 2 ** 32;
+      const fixture = serve({ ...index, rows: [row] });
+      await expect(loadInventory(base, fixture.dataset)).rejects.toThrow("storage range");
+    }
+  });
+
+  it("checks located counts, catalogue bounds, shard references and per-shard totals", async () => {
+    const fixture = serve();
+    await expect(loadInventory(base, { ...fixture.dataset, locatedCount: 2 })).rejects.toThrow(
+      "catalogue",
+    );
+    await expect(
+      loadInventory(base, { ...fixture.dataset, bounds: [15, 47, 16.5, 49] }),
+    ).rejects.toThrow("bounds");
+    const detail = fixture.descriptor.details[0];
+    if (!detail) throw new Error("Missing test shard.");
+    const descriptor = JSON.stringify({
+      ...fixture.descriptor,
+      details: [
+        { ...detail, count: 2 },
+        { ...detail, file: "releases/r2/detail1.bin", count: 1 },
+      ],
+    });
+    server.use(http.get(`${base}${fixture.dataset.file}`, () => new HttpResponse(descriptor)));
+    await expect(
+      loadInventory(base, { ...fixture.dataset, sha256: hash(descriptor) }),
+    ).rejects.toThrow("shard counts");
+    const wrongShard = serve({ ...index, rows: [["one", 16.4, 48.2, 0, 1, 2, 3, 1]] });
+    await expect(loadInventory(base, wrongShard.dataset)).rejects.toThrow("index record");
   });
 
   it("checks detail shard integrity independently and keeps search available after a detail failure", async () => {

@@ -1,4 +1,5 @@
-import { decodeIndexColumns, decodeTextColumns } from "./index-codec.ts";
+import type { InventoryColumns } from "./index-codec.ts";
+import { decodeColumns, decodeCoordinates, inventoryColumns, inventoryRow } from "./index-codec.ts";
 import { readVerifiedAsset } from "./verified-asset.ts";
 import Supercluster from "supercluster";
 import type { PointFeature } from "supercluster";
@@ -51,13 +52,13 @@ async function verifiedJson(
   return JSON.parse(text);
 }
 
-function dictionary(index: CompactIndex, value: number): string | null {
+function dictionary(index: InventoryColumns, value: number): string | null {
   if (value === -1) return null;
   const text = index.strings[value];
   if (text === undefined) throw new Error("Invalid inventory dictionary reference.");
   return text;
 }
-function summary(index: CompactIndex, row: IndexRow): Summary {
+function summary(index: InventoryColumns, row: IndexRow): Summary {
   return {
     dataset: index.dataset,
     sourceId: row[0],
@@ -68,33 +69,75 @@ function summary(index: CompactIndex, row: IndexRow): Summary {
     location: dictionary(index, row[6]),
   };
 }
-function validateIndex(
-  index: CompactIndex,
-  descriptor: IndexDescriptor,
-  dataset: Dataset,
-): Map<string, IndexRow> {
+/** Strict source order proves uniqueness and lets detail lookups reuse the ID column.
+ * Older or unsorted inputs still need a full duplicate check, in their original order. */
+function sourceLookup(ids: readonly string[]) {
+  if (!ids.every((id, i) => i === 0 || id > (ids[i - 1] ?? ""))) {
+    const positions = new Map<string, number>();
+    ids.forEach((id, i) => {
+      if (positions.has(id)) throw new Error("Invalid or duplicate inventory index record.");
+      positions.set(id, i);
+    });
+    return (id: string) => positions.get(id);
+  }
+  return (id: string) => {
+    let low = 0;
+    let high = ids.length;
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      const candidate = ids[mid];
+      if (candidate === undefined) return undefined;
+      if (candidate === id) return mid;
+      if (candidate < id) low = mid + 1;
+      else high = mid;
+    }
+    return undefined;
+  };
+}
+
+/** Both decoders already checked that coordinates are paired and within world bounds. */
+function validatePositions(coordinates: Float64Array | null, bounds: Bounds) {
+  if (coordinates === null) return 0;
+  let located = 0;
+  for (let i = 0; i < coordinates.length; i += 2) {
+    const lon = coordinates[i];
+    const lat = coordinates[i + 1];
+    if (lon === undefined || lat === undefined) throw new Error("Invalid geometry length.");
+    if (Number.isNaN(lon)) continue;
+    if (!contains(bounds, [lon, lat])) throw new Error("Geometry lies outside catalogue bounds.");
+    located++;
+  }
+  return located;
+}
+
+function validateIndex(index: InventoryColumns, descriptor: IndexDescriptor, dataset: Dataset) {
   if (
     index.dataset !== dataset.id ||
     index.release !== dataset.release ||
-    index.rows.length !== dataset.count ||
+    index.ids.length !== dataset.count ||
     descriptor.index.count !== dataset.count ||
-    (dataset.locatedCount !== undefined &&
-      index.rows.filter((row) => row[1] !== null).length !== dataset.locatedCount) ||
     descriptor.details.reduce((sum, asset) => sum + asset.count, 0) !== dataset.count
   )
     throw new Error("Index does not match the catalogue.");
-  const rows = new Map<string, IndexRow>();
+  const expected = descriptor.version === 3 ? 0 : dataset.locatedCount;
+  const located = validatePositions(index.coordinates, dataset.bounds);
+  if (expected !== undefined && located !== expected)
+    throw new Error("Index does not match the catalogue.");
   const counts = descriptor.details.map(() => 0);
-  for (const row of index.rows) {
+  const size = index.strings.length;
+  for (let i = 0; i < index.ids.length; i++) {
+    const shard = index.shard[i] ?? -1;
+    const count = counts[shard];
+    if (count === undefined) throw new Error("Invalid or duplicate inventory index record.");
+    counts[shard] = count + 1;
+    // The decoders check the lower bound (-1 means absent). The dictionary is dense.
     if (
-      rows.has(row[0]) ||
-      (row[1] !== null && row[2] !== null && !contains(dataset.bounds, [row[1], row[2]])) ||
-      descriptor.details[row[7]] === undefined
+      (index.tag[i] ?? size) >= size ||
+      (index.scientific[i] ?? size) >= size ||
+      (index.common[i] ?? size) >= size ||
+      (index.location[i] ?? size) >= size
     )
-      throw new Error("Invalid or duplicate inventory index record.");
-    for (const reference of [row[3], row[4], row[5], row[6]]) dictionary(index, reference);
-    counts[row[7]] = (counts[row[7]] ?? 0) + 1;
-    rows.set(row[0], row);
+      throw new Error("Invalid inventory dictionary reference.");
   }
   if (descriptor.details.some((asset, i) => asset.count !== counts[i]))
     throw new Error("Detail shard counts do not match the index.");
@@ -104,7 +147,7 @@ function validateIndex(
     ...descriptor.details.map((asset) => asset.file),
   ];
   if (new Set(files).size !== files.length) throw new Error("Duplicate inventory asset path.");
-  return rows;
+  return sourceLookup(index.ids);
 }
 
 function compactLegacy(trees: Tree[], dataset: Dataset): CompactIndex {
@@ -155,17 +198,22 @@ export const filterCacheEntries = 3;
 /** Bounds retained cluster points; the newest filter is always kept, whatever its size. */
 export const filterCachePoints = 1_400_000;
 
+// Decimal IDs already have their normalized spelling. Keep the original text, including zeros.
+function normalizedIds(ids: readonly string[]) {
+  return ids.every((id) => /^\d+$/u.test(id)) ? null : ids.map(normalizeText);
+}
+
 type Engine = InventorySession & { invalidateSpatial(): void; profile: SearchProfile };
 function engine(
-  index: CompactIndex,
+  index: InventoryColumns,
   readDetail: (sourceId: string) => Promise<Tree | null>,
   controller: AbortController,
   detach: () => void,
 ): Engine {
   const normalized = index.strings.map(normalizeText);
-  const ids = index.rows.map((row) => normalizeText(row[0]));
-  const stats = suggestionStats(normalized, index.rows);
-  const profile = searchProfile(index.strings, index.rows, stats);
+  const ids = normalizedIds(index.ids);
+  const stats = suggestionStats(normalized, index);
+  const profile = searchProfile(index.strings, index, stats);
   const cache = new Map<string, Filtered>();
   function open() {
     controller.signal.throwIfAborted();
@@ -184,36 +232,44 @@ function engine(
       for (let i = 0; i < normalized.length; i++)
         if (normalized[i]?.includes(term) === true) textMatch[i] = 1;
     const matches = (reference: number) => reference >= 0 && textMatch[reference] === 1;
-    const selected: number[] = [];
-    for (let i = 0; i < index.rows.length; i++) {
-      const row = index.rows[i];
-      if (!row) continue;
-      if (
-        area !== null &&
-        (row[1] === null || row[2] === null || !contains(area, [row[1], row[2]]))
-      )
-        continue;
-      if (
-        term !== "" &&
-        !matches(row[4]) &&
-        !matches(row[5]) &&
-        !matches(row[6]) &&
-        !matches(row[3]) &&
-        ids[i]?.includes(term) !== true
-      )
-        continue;
-      selected.push(i);
+    const searchIds = ids ?? (/^\d+$/u.test(term) ? index.ids : null);
+    const selected = new Uint32Array(index.ids.length);
+    let count = 0;
+    if (term === "" && area === null) {
+      for (let i = 0; i < selected.length; i++) selected[i] = i;
+      count = selected.length;
+    } else {
+      for (let i = 0; i < index.ids.length; i++) {
+        if (area !== null) {
+          const lon = index.coordinates?.[i * 2];
+          const lat = index.coordinates?.[i * 2 + 1];
+          if (lon === undefined || lat === undefined || !contains(area, [lon, lat])) continue;
+        }
+        if (
+          term !== "" &&
+          !matches(index.scientific[i] ?? -1) &&
+          !matches(index.common[i] ?? -1) &&
+          !matches(index.location[i] ?? -1) &&
+          !matches(index.tag[i] ?? -1) &&
+          !searchIds?.[i]?.includes(term)
+        )
+          continue;
+        selected[count++] = i;
+      }
     }
-    const rows = Uint32Array.from(selected);
+    const rows = count === selected.length ? selected : selected.slice(0, count);
     const points: PointFeature<PointProperties>[] = [];
-    for (const i of rows) {
-      const row = index.rows[i];
-      if (row && row[1] !== null && row[2] !== null)
-        points.push({
-          type: "Feature",
-          geometry: { type: "Point", coordinates: [row[1], row[2]] },
-          properties: { row: i },
-        });
+    if (index.coordinates !== null) {
+      for (const i of rows) {
+        const lon = index.coordinates[i * 2];
+        const lat = index.coordinates[i * 2 + 1];
+        if (lon !== undefined && lat !== undefined && !Number.isNaN(lon))
+          points.push({
+            type: "Feature",
+            geometry: { type: "Point", coordinates: [lon, lat] },
+            properties: { row: i },
+          });
+      }
     }
     const clusters = new Supercluster<PointProperties, ClusterProperties>(clusterOptions);
     clusters.load(points);
@@ -273,9 +329,7 @@ function engine(
       let budget = 1000 - features.length;
       const markers: MapItem[] = [];
       const tree = (i: number): MapItem => {
-        const row = index.rows[i];
-        if (!row) throw new Error("Invalid cluster record.");
-        return { kind: "tree", tree: summary(index, row) };
+        return { kind: "tree", tree: summary(index, inventoryRow(index, i)) };
       };
       for (const feature of features) {
         if (!("cluster" in feature.properties)) {
@@ -327,8 +381,7 @@ function engine(
       }
       const items: Summary[] = [];
       for (const i of filtered.subarray(query.offset, query.offset + query.limit)) {
-        const row = index.rows[i];
-        if (row) items.push(summary(index, row));
+        items.push(summary(index, inventoryRow(index, i)));
       }
       return {
         total: filtered.length,
@@ -391,7 +444,7 @@ export async function loadInventory(
         trees.set(tree.sourceId, tree);
       }
       return engine(
-        compactLegacy(release.trees, dataset),
+        inventoryColumns(compactLegacy(release.trees, dataset)),
         (id) => Promise.resolve(trees.get(id) ?? null),
         controller,
         detach,
@@ -415,22 +468,19 @@ export async function loadInventory(
     controller.signal.throwIfAborted();
     const index =
       selectedIndex.encoding === "text-columns-v1"
-        ? decodeTextColumns(unpacked)
+        ? decodeColumns(unpacked, true)
         : selectedIndex.encoding === "columns-v1"
-          ? decodeIndexColumns(unpacked)
-          : compactIndexSchema.parse(JSON.parse(new TextDecoder().decode(unpacked)));
-    const rows = validateIndex(
-      index,
-      descriptor,
-      split ? { ...dataset, locatedCount: 0 } : dataset,
-    );
-    if (
-      split &&
-      (selectedIndex.count !== dataset.count ||
-        descriptor.geometry?.count !== dataset.count ||
-        index.rows.some((row) => row[1] !== null || row[2] !== null))
-    )
+          ? decodeColumns(unpacked, false)
+          : inventoryColumns(
+              compactIndexSchema.parse(JSON.parse(new TextDecoder().decode(unpacked))),
+            );
+    const locate = validateIndex(index, descriptor, dataset);
+    if (split && descriptor.geometry?.count !== dataset.count)
       throw new Error("Invalid complete text index.");
+    function byId(id: string) {
+      const i = locate(id);
+      return i === undefined ? undefined : inventoryRow(index, i);
+    }
     let geometryReady = !split;
     const cache = new Map<number, Map<string, Tree>>();
     const pending = new Map<number, Promise<Map<string, Tree>>>();
@@ -448,7 +498,7 @@ export async function loadInventory(
         throw new Error("Detail shard does not match the catalogue.");
       const trees = new Map<string, Tree>();
       for (const tree of release.trees) {
-        const row = rows.get(tree.sourceId);
+        const row = byId(tree.sourceId);
         if (!row || row[7] !== shard || tree.dataset !== dataset.id || trees.has(tree.sourceId))
           throw new Error("Detail record does not match its index.");
         const expected = summary(index, row);
@@ -473,7 +523,7 @@ export async function loadInventory(
       return trees;
     }
     const readDetail = async (id: string): Promise<Tree | null> => {
-      const row = rows.get(id);
+      const row = byId(id);
       if (!row) return null;
       const shard = row[7];
       const cached = cache.get(shard);
@@ -516,54 +566,26 @@ export async function loadInventory(
         ).arrayBuffer(),
       );
       controller.signal.throwIfAborted();
-      if (decoded.length !== index.rows.length * 16) throw new Error("Invalid geometry length.");
-      const value = new DataView(new ArrayBuffer(8));
-      const count = index.rows.length;
-      const coordinates = new Float64Array(count * 2);
-      let located = 0;
-      for (let i = 0; i < count; i++) {
-        for (let column = 0; column < 2; column++) {
-          for (let lane = 0; lane < 8; lane++)
-            value.setUint8(lane, decoded[column * count * 8 + lane * count + i] ?? 0);
-          const coordinate = value.getFloat64(0, true);
-          coordinates[i * 2 + column] = coordinate;
-        }
-        const lon = coordinates[i * 2];
-        const lat = coordinates[i * 2 + 1];
-        if (lon === undefined || lat === undefined || Number.isNaN(lon) !== Number.isNaN(lat))
-          throw new Error("Invalid geometry coordinates.");
-        if (!Number.isNaN(lon)) {
-          if (
-            !Number.isFinite(lon) ||
-            !Number.isFinite(lat) ||
-            !contains(dataset.bounds, [lon, lat])
-          )
-            throw new Error("Geometry lies outside catalogue bounds.");
-          located++;
-        }
-      }
+      const count = index.ids.length;
+      const coordinates = decodeCoordinates(decoded, count);
+      const located = validatePositions(coordinates, dataset.bounds);
       if (dataset.locatedCount !== undefined && located !== dataset.locatedCount)
         throw new Error("Geometry count does not match catalogue.");
-      const earlyDetails = new Map<string, Tree>();
+      // Check just the cached detail shards before publishing any positions.
       for (const shard of cache.values())
-        for (const [id, tree] of shard) earlyDetails.set(id, tree);
-      for (const [i, row] of index.rows.entries()) {
-        const tree = earlyDetails.get(row[0]);
-        if (tree === undefined) continue;
-        const lon = coordinates[i * 2];
-        const lat = coordinates[i * 2 + 1];
-        if (
-          (tree.position?.[0] ?? null) !== (lon === undefined || Number.isNaN(lon) ? null : lon) ||
-          (tree.position?.[1] ?? null) !== (lat === undefined || Number.isNaN(lat) ? null : lat)
-        )
-          throw new Error("Cached detail does not match exact geometry.");
-      }
-      for (const [i, row] of index.rows.entries()) {
-        const lon = coordinates[i * 2];
-        const lat = coordinates[i * 2 + 1];
-        row[1] = lon === undefined || Number.isNaN(lon) ? null : lon;
-        row[2] = lat === undefined || Number.isNaN(lat) ? null : lat;
-      }
+        for (const [id, tree] of shard) {
+          const i = locate(id);
+          if (i === undefined) throw new Error("Detail record does not match its index.");
+          const lon = coordinates[i * 2];
+          const lat = coordinates[i * 2 + 1];
+          if (
+            (tree.position?.[0] ?? null) !==
+              (lon === undefined || Number.isNaN(lon) ? null : lon) ||
+            (tree.position?.[1] ?? null) !== (lat === undefined || Number.isNaN(lat) ? null : lat)
+          )
+            throw new Error("Cached detail does not match exact geometry.");
+        }
+      index.coordinates = coordinates;
       geometryReady = true;
       // Text and identifier normalisation are unchanged; only filters that saw no positions go.
       active.invalidateSpatial();
