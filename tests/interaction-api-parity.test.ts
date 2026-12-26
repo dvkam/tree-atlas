@@ -180,6 +180,23 @@ describe("AtlasController runtime contract", () => {
     expect(validZoom.success).toBe(true);
   });
 
+  it("defaults the map group part, strips extra keys and reports invalid nested values", async () => {
+    const controller = createAtlasController();
+    const open = vi.fn<() => void>();
+    controller.registerHandlers({ "group.open": open });
+    const result = await controller.dispatch({
+      type: "group.open",
+      group: { id: 7, extra: true },
+      extra: true,
+    });
+    expect(result.action).toStrictEqual({ type: "group.open", group: { id: 7, part: null } });
+    expect(open).toHaveBeenCalledWith(result.action, expect.anything());
+    const invalid = await controller.dispatch({ type: "group.open", group: { id: 0.1 } });
+    expect(invalid).toMatchObject({ ok: false, code: "invalid_action" });
+    expect(!invalid.ok && invalid.message).toMatch(/^group\.id: .*expected int/u);
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
   it("returns unavailable when no handler is registered and supports LIFO handler stacking", async () => {
     const controller = createAtlasController();
     const missing = await controller.actions.closeDetail();

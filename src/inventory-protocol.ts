@@ -1,30 +1,27 @@
-import { z } from "zod";
+import { z, positiveInt, nonnegativeInt } from "./validation.ts";
 import { boundsSchema, datasetSchema, treeSchema, positionSchema } from "./domain.ts";
 
-const requestId = z.number().int().nonnegative();
+const requestId = nonnegativeInt;
 export const inventoryQuerySchema = z.object({
-  q: z.string().max(500),
-  area: boundsSchema.nullable(),
-  viewport: boundsSchema.nullable(),
-  zoom: z.number().finite().min(0).max(24),
-  offset: z.number().int().nonnegative(),
-  limit: z.number().int().min(1).max(100),
-  group: z
-    .object({ id: z.number().int().nonnegative(), part: z.number().int().nonnegative().nullable() })
-    .nullable()
-    .optional(),
+  q: z.string().check(z.maxLength(500)),
+  area: z.nullable(boundsSchema),
+  viewport: z.nullable(boundsSchema),
+  zoom: z.number().check(z.gte(0), z.lte(24)),
+  offset: nonnegativeInt,
+  limit: z.int().check(z.gte(1), z.lte(100)),
+  group: z.optional(z.nullable(z.object({ id: nonnegativeInt, part: z.nullable(nonnegativeInt) }))),
 });
 export const inventoryRequestSchema = z.discriminatedUnion("kind", [
   z.object({ id: requestId, kind: z.literal("init"), base: z.url(), dataset: datasetSchema }),
   z.object({ id: requestId, kind: z.literal("query"), query: inventoryQuerySchema }),
-  z.object({ id: requestId, kind: z.literal("suggest"), text: z.string().max(500) }),
+  z.object({ id: requestId, kind: z.literal("suggest"), text: z.string().check(z.maxLength(500)) }),
   z.object({ id: requestId, kind: z.literal("detail"), sourceId: z.string() }),
   // Withdraws the request with this id. A request that already started still finishes.
   z.object({ id: requestId, kind: z.literal("cancel") }),
 ]);
 export type InventoryRequest = z.infer<typeof inventoryRequestSchema>;
-const summarySchema = treeSchema
-  .pick({
+const summarySchema = z.extend(
+  z.pick(treeSchema, {
     dataset: true,
     sourceId: true,
     position: true,
@@ -32,11 +29,12 @@ const summarySchema = treeSchema
     scientificName: true,
     commonName: true,
     location: true,
-  })
-  .extend({ positionPending: z.literal(true).optional() });
+  }),
+  { positionPending: z.optional(z.literal(true)) },
+);
 const resultSchema = z.object({
-  total: z.number().int().nonnegative(),
-  items: z.array(summarySchema).max(100),
+  total: nonnegativeInt,
+  items: z.array(summarySchema).check(z.maxLength(100)),
   markers: z
     .array(
       z.discriminatedUnion("kind", [
@@ -45,21 +43,21 @@ const resultSchema = z.object({
           kind: z.literal("cluster"),
           id: z.number(),
           position: positionSchema,
-          count: z.number().int().positive(),
+          count: positiveInt,
           zoom: z.number(),
           members: z.boolean(),
-          part: z.number().int().nonnegative().nullable().optional(),
+          part: z.optional(z.nullable(nonnegativeInt)),
         }),
       ]),
     )
-    .max(1000),
+    .check(z.maxLength(1000)),
   mapAggregated: z.boolean(),
-  elapsedMs: z.number().nonnegative(),
-  spatialReady: z.boolean().optional(),
+  elapsedMs: z.number().check(z.nonnegative()),
+  spatialReady: z.optional(z.boolean()),
 });
 const fieldProfileSchema = z.object({
-  records: z.number().int().nonnegative(),
-  example: z.string().max(200).nullable(),
+  records: nonnegativeInt,
+  example: z.nullable(z.string().check(z.maxLength(200))),
 });
 export const searchProfileSchema = z.object({
   species: fieldProfileSchema,
@@ -67,17 +65,17 @@ export const searchProfileSchema = z.object({
   tag: fieldProfileSchema,
 });
 export const inventoryResponseSchema = z.discriminatedUnion("kind", [
-  z.object({ id: requestId, kind: z.literal("spatial"), error: z.string().nullable() }),
-  z.object({ id: requestId, kind: z.literal("ready"), profile: searchProfileSchema.optional() }),
+  z.object({ id: requestId, kind: z.literal("spatial"), error: z.nullable(z.string()) }),
+  z.object({ id: requestId, kind: z.literal("ready"), profile: z.optional(searchProfileSchema) }),
   z.object({ id: requestId, kind: z.literal("result"), result: resultSchema }),
   z.object({
     id: requestId,
     kind: z.literal("suggestions"),
     values: z
       .array(z.object({ text: z.string(), field: z.enum(["species", "location", "tag"]) }))
-      .max(8),
+      .check(z.maxLength(8)),
   }),
-  z.object({ id: requestId, kind: z.literal("record"), tree: treeSchema.nullable() }),
+  z.object({ id: requestId, kind: z.literal("record"), tree: z.nullable(treeSchema) }),
   z.object({ id: requestId, kind: z.literal("error"), message: z.string() }),
 ]);
 export type InventoryResponse = z.infer<typeof inventoryResponseSchema>;

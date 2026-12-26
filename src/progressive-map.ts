@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z, positiveInt, nonnegativeInt } from "./validation.ts";
 import {
   boundsSchema,
   contains,
@@ -17,16 +17,16 @@ export const mapNodeSchema = z
   .object({
     bounds: boundsSchema,
     position: positionSchema,
-    count: z.number().int().positive(),
-    children: z.array(z.number().int().nonnegative()).max(4).optional(),
-    asset: assetSchema.optional(),
+    count: positiveInt,
+    children: z.optional(z.array(nonnegativeInt).check(z.maxLength(4))),
+    asset: z.optional(assetSchema),
   })
-  .refine((node) => (node.children !== undefined) !== (node.asset !== undefined));
+  .check(z.refine((node) => (node.children !== undefined) !== (node.asset !== undefined)));
 export const mapCatalogSchema = z.object({
   version: z.literal(1),
   dataset: datasetIdSchema,
   release: z.string(),
-  locatedCount: z.number().int().nonnegative(),
+  locatedCount: nonnegativeInt,
   nodes: z.array(mapNodeSchema),
 });
 export type MapCatalog = z.infer<typeof mapCatalogSchema>;

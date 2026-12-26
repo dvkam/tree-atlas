@@ -3,7 +3,7 @@ import { http, HttpResponse, delay } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
 import { packMap } from "../scripts/map-pack.ts";
-import { mapCatalogSchema, openProgressiveMap } from "../src/progressive-map.ts";
+import { mapCatalogSchema, mapNodeSchema, openProgressiveMap } from "../src/progressive-map.ts";
 import { releaseSchema } from "../src/domain.ts";
 import type { Dataset, Tree } from "../src/domain.ts";
 
@@ -64,6 +64,14 @@ function fixture(trees: Tree[] = [tree], corrupt = false, wait = 0) {
   };
   return { packed, requests, dataset };
 }
+it("limits spatial branches to four nonnegative integer child references", () => {
+  const branch = { bounds: [16, 48, 17, 49], position: [16.4, 48.2], count: 10 };
+  expect(mapNodeSchema.safeParse({ ...branch, children: [0, 1, 2, 3] }).success).toBe(true);
+  for (const children of [[0, 1, 2, 3, 4], [-1], [1.5], [NaN]]) {
+    expect(mapNodeSchema.safeParse({ ...branch, children }).success).toBe(false);
+  }
+});
+
 it("publishes every located record exactly once and leaves unlocated records out", () => {
   const trees = Array.from({ length: 1800 }, (_, i): Tree => ({
     ...tree,

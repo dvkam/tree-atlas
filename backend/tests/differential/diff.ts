@@ -60,17 +60,15 @@ async function post(endpoint: string, body: unknown): Promise<Reply> {
 }
 
 // Strict: an extra field in an API summary is a difference too.
-const summarySchema = treeSchema
-  .pick({
-    dataset: true,
-    sourceId: true,
-    position: true,
-    tag: true,
-    scientificName: true,
-    commonName: true,
-    location: true,
-  })
-  .strict();
+const summarySchema = z.strictObject(treeSchema.shape).pick({
+  dataset: true,
+  sourceId: true,
+  position: true,
+  tag: true,
+  scientificName: true,
+  commonName: true,
+  location: true,
+});
 const apiQuerySchema = z.object({
   total: z.number(),
   locatedTotal: z.number(),
@@ -432,7 +430,7 @@ for (const spec of positionals) {
         });
     }
     // The worker validates suggest requests with the protocol schema before calling suggest().
-    let local: string[] | { error: string };
+    let local: ReturnType<InventorySession["suggest"]> | { error: string };
     try {
       inventoryRequestSchema.parse({ id: 0, kind: "suggest", text: q });
       local = session.suggest(q);

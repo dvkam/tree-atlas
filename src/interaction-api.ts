@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import { z } from "zod";
+import { z, nonemptyString, nonnegativeInt, withDefault } from "./validation.ts";
 import { boundsSchema, datasetIdSchema, positionSchema } from "./domain.ts";
 import type { Bounds, DatasetId, Position, Tree } from "./domain.ts";
 import { maxMapZoom } from "./index-format.ts";
@@ -21,22 +21,25 @@ export type AtlasPhase =
   | "ready"
   | "fatal";
 
+const searchText = z.string().check(z.maxLength(500));
+const mapZoom = z.number().check(z.gte(0), z.lte(maxMapZoom));
+const zoomLevels = z.optional(z.int().check(z.gte(1), z.lte(maxMapZoom)));
 export const suggestionFieldSchema = z.enum(["species", "location", "tag"]);
 
 export const mapGroupSchema = z.object({
-  id: z.number().int().nonnegative(),
-  part: z.number().int().nonnegative().nullable().default(null),
+  id: nonnegativeInt,
+  part: withDefault(z.nullable(nonnegativeInt), null),
 });
 
 export const searchChoiceInputSchema = z.union([
   z.object({ kind: z.literal("city"), city: datasetIdSchema }),
   z.object({
     kind: z.literal("term"),
-    text: z.string().max(500),
-    field: suggestionFieldSchema.optional(),
+    text: searchText,
+    field: z.optional(suggestionFieldSchema),
   }),
-  z.object({ kind: z.literal("submit"), text: z.string().max(500) }),
-  z.object({ index: z.number().int().nonnegative() }),
+  z.object({ kind: z.literal("submit"), text: searchText }),
+  z.object({ index: nonnegativeInt }),
 ]);
 export type SearchChoiceInput = z.infer<typeof searchChoiceInputSchema>;
 
@@ -47,7 +50,10 @@ export const ATLAS_ACTION_SCHEMAS = {
   "release.openCurrent": z.object({ type: z.literal("release.openCurrent") }),
   "release.openOwner": z.object({ type: z.literal("release.openOwner") }),
   "city.select": z.object({ type: z.literal("city.select"), city: datasetIdSchema }),
-  "search.setDraft": z.object({ type: z.literal("search.setDraft"), text: z.string().max(500) }),
+  "search.setDraft": z.object({
+    type: z.literal("search.setDraft"),
+    text: searchText,
+  }),
   "search.openSuggestions": z.object({ type: z.literal("search.openSuggestions") }),
   "search.closeSuggestions": z.object({ type: z.literal("search.closeSuggestions") }),
   "search.moveHighlight": z.object({
@@ -56,7 +62,7 @@ export const ATLAS_ACTION_SCHEMAS = {
   }),
   "search.highlightChoice": z.object({
     type: z.literal("search.highlightChoice"),
-    key: z.string().nullable(),
+    key: z.nullable(z.string()),
   }),
   "search.choose": z.object({
     type: z.literal("search.choose"),
@@ -64,18 +70,18 @@ export const ATLAS_ACTION_SCHEMAS = {
   }),
   "search.submit": z.object({
     type: z.literal("search.submit"),
-    query: z.string().max(500).optional(),
+    query: z.optional(searchText),
   }),
   "location.nearMe": z.object({
     type: z.literal("location.nearMe"),
-    position: positionSchema.optional(),
+    position: z.optional(positionSchema),
   }),
   "canopy.set": z.object({ type: z.literal("canopy.set"), enabled: z.boolean() }),
   "session.retry": z.object({ type: z.literal("session.retry") }),
   "results.retry": z.object({ type: z.literal("results.retry") }),
   "results.setPage": z.object({
     type: z.literal("results.setPage"),
-    offset: z.number().int().nonnegative(),
+    offset: nonnegativeInt,
   }),
   "results.nextPage": z.object({ type: z.literal("results.nextPage") }),
   "results.previousPage": z.object({ type: z.literal("results.previousPage") }),
@@ -84,7 +90,7 @@ export const ATLAS_ACTION_SCHEMAS = {
   "filters.clearArea": z.object({ type: z.literal("filters.clearArea") }),
   "tree.select": z.object({
     type: z.literal("tree.select"),
-    treeKey: z.string().min(1).max(200),
+    treeKey: z.string().check(z.minLength(1), z.maxLength(200)),
   }),
   "tree.openForeignOwner": z.object({ type: z.literal("tree.openForeignOwner") }),
   "detail.close": z.object({ type: z.literal("detail.close") }),
@@ -101,40 +107,40 @@ export const ATLAS_ACTION_SCHEMAS = {
   }),
   "map.hoverTree": z.object({
     type: z.literal("map.hoverTree"),
-    treeKey: z.string().min(1).nullable(),
+    treeKey: z.nullable(nonemptyString),
   }),
   "map.panBy": z.object({ type: z.literal("map.panBy"), x: z.number(), y: z.number() }),
   "map.zoomAround": z.object({
     type: z.literal("map.zoomAround"),
     x: z.number(),
     y: z.number(),
-    zoom: z.number().int().min(0).max(maxMapZoom),
+    zoom: z.int().check(z.gte(0), z.lte(maxMapZoom)),
   }),
   "map.zoomIn": z.object({
     type: z.literal("map.zoomIn"),
-    levels: z.int().min(1).max(maxMapZoom).optional(),
+    levels: zoomLevels,
   }),
   "map.zoomOut": z.object({
     type: z.literal("map.zoomOut"),
-    levels: z.int().min(1).max(maxMapZoom).optional(),
+    levels: zoomLevels,
   }),
   "map.setViewport": z.object({
     type: z.literal("map.setViewport"),
     bounds: boundsSchema,
-    zoom: z.number().min(0).max(maxMapZoom).optional(),
+    zoom: z.optional(mapZoom),
   }),
   "map.setCenterZoom": z.object({
     type: z.literal("map.setCenterZoom"),
     center: positionSchema,
-    zoom: z.number().min(0).max(maxMapZoom),
+    zoom: mapZoom,
   }),
   "map.zoomCluster": z.object({
     type: z.literal("map.zoomCluster"),
     position: positionSchema,
-    zoom: z.number().min(0).max(maxMapZoom),
+    zoom: mapZoom,
   }),
   "map.searchThisArea": z.object({ type: z.literal("map.searchThisArea") }),
-  "map.setArea": z.object({ type: z.literal("map.setArea"), area: boundsSchema.nullable() }),
+  "map.setArea": z.object({ type: z.literal("map.setArea"), area: z.nullable(boundsSchema) }),
   "map.showAllRecords": z.object({ type: z.literal("map.showAllRecords") }),
   "map.retryLoad": z.object({ type: z.literal("map.retryLoad") }),
   "map.retryEarlyMap": z.object({ type: z.literal("map.retryEarlyMap") }),
