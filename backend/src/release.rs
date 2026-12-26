@@ -559,6 +559,7 @@ fn check_tree(tree: &mut Value, dataset: &str, stripped: &mut u64) -> Result<()>
         "age",
         "observedAt",
         "status",
+        "diameterAtBreastHeight",
         "sourceStatus",
         "qualityNotes",
     ];
@@ -673,10 +674,13 @@ fn check_tree(tree: &mut Value, dataset: &str, stripped: &mut u64) -> Result<()>
         ),
         "invalid status"
     );
-    if let Some(status) = object.get("sourceStatus") {
+    for key in ["sourceStatus", "diameterAtBreastHeight"] {
+        let Some(status) = object.get(key) else {
+            continue;
+        };
         ensure!(
             status.as_str().is_some_and(|s| !s.is_empty()),
-            "sourceStatus must be a non-empty string"
+            "{key} must be a non-empty string"
         );
     }
     if let Some(notes) = object.get("qualityNotes") {

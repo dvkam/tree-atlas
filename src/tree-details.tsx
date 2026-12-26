@@ -47,6 +47,8 @@ export function TreeDetails({
     ],
     ["Tag", tree.tag],
   ];
+  if (tree.diameterAtBreastHeight !== undefined)
+    facts.splice(3, 0, ["Trunk diameter at breast height", tree.diameterAtBreastHeight]);
   const recorded = facts.filter((fact): fact is [string, string] => fact[1] !== null);
   const missing = facts.filter(([, value]) => value === null).map(([label]) => label.toLowerCase());
   useEffect(() => {

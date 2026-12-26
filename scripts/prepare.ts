@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { parseArgs } from "node:util";
+import { isDeepStrictEqual, parseArgs } from "node:util";
 import { z } from "zod";
 import {
   boundsSchema,
@@ -39,18 +39,25 @@ const sourceSchema = z.looseObject({
   scope: z.enum(["study", "full"]).optional(),
 });
 const { values } = parseArgs({
-  options: { "reuse-unchanged": { type: "boolean" }, "raw-root": { type: "string" } },
+  options: {
+    append: { type: "string" },
+    "reuse-unchanged": { type: "boolean" },
+    "raw-root": { type: "string" },
+  },
 });
 // The refresh job reads the original evidence but writes only in its isolated working directory.
 const rawRoot = resolve(values["raw-root"] ?? "data/raw");
 const output = resolve("public/data");
-const rawProvenance = await readFile(resolve(rawRoot, "provenance.json"), "utf8");
+const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
+const additions = values.append;
+if (additions !== undefined && values["reuse-unchanged"])
+  throw Error("Choose append or reuse, not both");
+let rawProvenance = await readFile(resolve(rawRoot, additions ?? "provenance.json"), "utf8");
 const provenance = z
   .object({ sources: z.array(sourceSchema).min(1) })
   .parse(JSON.parse(rawProvenance));
 if (new Set(provenance.sources.map((source) => source.id)).size !== provenance.sources.length)
   throw new Error("Missing or repeated dataset");
-const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 type Source = z.infer<typeof sourceSchema>;
 /** Acquisition evidence plus any prepare-time settings that shaped this release. */
 const evidenceFor = (source: Source) => ({ ...source, ...preparationEvidence(source.id) });
@@ -210,7 +217,7 @@ async function writeImmutable(path: string, content: string | Buffer) {
 // Retain only dataset metadata between sources, not compressed inventories.
 const datasets = [];
 let previous = null;
-if (values["reuse-unchanged"]) {
+if (values["reuse-unchanged"] || additions !== undefined) {
   try {
     previous = manifestSchema.parse(
       JSON.parse(await readFile(resolve(output, "manifest.json"), "utf8")),
@@ -219,6 +226,36 @@ if (values["reuse-unchanged"]) {
     if (!(error instanceof Error) || !("code" in error) || error.code !== "ENOENT") throw error;
   }
 }
+// Append verifies the active catalogue against its published evidence. No unpublished
+// source file is trusted for an existing release. Normal refresh still hashes every raw file.
+if (additions !== undefined) {
+  if (previous === null) throw Error("Append needs a published catalogue");
+  const raw = await readFile(resolve(output, previous.provenance), "utf8");
+  if (previous.provenance !== `provenance/${hash(raw)}.json`)
+    throw Error("Published provenance checksum mismatch");
+  const base = z
+    .looseObject({
+      sources: z.array(sourceSchema),
+      blocked: z.array(z.looseObject({ id: datasetIdSchema })).optional(),
+    })
+    .parse(JSON.parse(raw));
+  const ids = new Set(previous.datasets.map((d) => d.id));
+  if (
+    ids.size !== previous.datasets.length ||
+    base.sources.length !== ids.size ||
+    base.sources.some((source, index) => source.id !== previous.datasets[index]?.id)
+  )
+    throw Error("Published sources disagree with manifest");
+  for (const entry of base.blocked ?? []) ids.add(entry.id);
+  if (provenance.sources.some((source) => ids.has(source.id)))
+    throw Error("Append cannot replace a published or blocked inventory");
+  provenance.sources.unshift(...base.sources);
+  rawProvenance = JSON.stringify(
+    { ...base, acquiredAt: new Date().toISOString(), sources: provenance.sources },
+    null,
+    2,
+  );
+}
 for (const source of provenance.sources) {
   const existing = previous?.datasets.find((dataset) => dataset.id === source.id);
   if (existing !== undefined) {
@@ -226,7 +263,7 @@ for (const source of provenance.sources) {
     const evidence: unknown = JSON.parse(
       await readFile(resolve(directory, "provenance.json"), "utf8"),
     );
-    if (JSON.stringify(evidence) === JSON.stringify(evidenceFor(source))) {
+    if (isDeepStrictEqual(evidence, evidenceFor(source))) {
       const descriptorBytes = await readFile(resolve(output, existing.file));
       if (
         hash(descriptorBytes) !== existing.sha256 ||
@@ -240,11 +277,13 @@ for (const source of provenance.sources) {
         })
         .parse(JSON.parse(descriptorBytes.toString("utf8")));
       if (source.id !== "london" || descriptor.index?.encoding === "text-columns-v1") {
-        const digest = createHash("sha256");
-        const raw: AsyncIterable<Buffer> = createReadStream(resolve(rawRoot, source.file));
-        for await (const bytes of raw) digest.update(bytes);
-        if (digest.digest("hex") !== source.sha256)
-          throw new Error(`Raw checksum mismatch: ${source.id}`);
+        if (additions === undefined) {
+          const digest = createHash("sha256");
+          const raw: AsyncIterable<Buffer> = createReadStream(resolve(rawRoot, source.file));
+          for await (const bytes of raw) digest.update(bytes);
+          if (digest.digest("hex") !== source.sha256)
+            throw new Error(`Raw checksum mismatch: ${source.id}`);
+        }
         qualityCard(
           JSON.parse(await readFile(resolve(qualityDirectory, existing.release + ".json"), "utf8")),
           existing,
@@ -254,6 +293,8 @@ for (const source of provenance.sources) {
       }
     }
   }
+  if (additions !== undefined && existing !== undefined)
+    throw Error(`Append cannot re-prepare ${source.id}`);
   const { dataset, bytes, report, sourceProvenance, files, card } = await prepareSource(source);
   const dir = resolve(output, "releases", dataset.release);
   await mkdir(dir, { recursive: true });

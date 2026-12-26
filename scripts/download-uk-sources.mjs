@@ -1,3 +1,4 @@
+import { records } from "./csv.ts";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile, open, rename } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -19,46 +20,6 @@ async function get(url, json = true) {
   const v = json ? JSON.parse(body.text) : body.text;
   if (v.error) throw Error(JSON.stringify(v.error));
   return v;
-}
-function* csv(text) {
-  let row = [],
-    field = "",
-    quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (c === '"') {
-      if (quoted && text[i + 1] === '"') {
-        field += '"';
-        i++;
-      } else quoted = !quoted;
-    } else if (!quoted && (c === "," || c === "\n")) {
-      row.push(field);
-      field = "";
-      if (c === "\n") {
-        yield row;
-        row = [];
-      }
-    } else if (c !== "\r" || quoted) field += c;
-  }
-  if (quoted) throw Error("Unclosed CSV quote");
-  if (field || row.length) {
-    row.push(field);
-    yield row;
-  }
-}
-function records(text) {
-  const iterator = csv(text);
-  const headers = iterator.next().value;
-  return {
-    *[Symbol.iterator]() {
-      for (const row of iterator) {
-        if (row.length === 1 && row[0] === "") continue;
-        if (row.length !== headers.length)
-          throw Error(`CSV columns ${row.length}/${headers.length}`);
-        yield Object.fromEntries(headers.map((k, i) => [k, row[i]]));
-      }
-    },
-  };
 }
 function point(lon, lat) {
   if (lon === null || lat === null || String(lon).trim() === "" || String(lat).trim() === "")

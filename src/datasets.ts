@@ -51,6 +51,9 @@ export const locations = [
   { id: "warsaw", city: "Warsaw", country: "Poland" },
   { id: "antwerp", city: "Antwerp", country: "Belgium" },
   { id: "nantes", city: "Nantes", country: "France" },
+  { id: "nottingham", city: "Nottingham", country: "United Kingdom" },
+  { id: "copenhagen", city: "Copenhagen", country: "Denmark" },
+  { id: "helsinki", city: "Helsinki", country: "Finland" },
 ] as const;
 export const datasetIdSchema = z.enum(locations.map((location) => location.id));
 export type DatasetId = z.infer<typeof datasetIdSchema>;

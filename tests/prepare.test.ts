@@ -411,3 +411,27 @@ test("failed quality publication cannot change the active manifest", async () =>
   await expect(prepare(f.cwd)).rejects.toThrow(/Immutable release collision/u);
   expect(await readFile(resolve(f.cwd, "public/data/manifest.json"), "utf8")).toBe(old);
 });
+
+test("append verifies published evidence without original downloads and never replaces an inventory", async () => {
+  const f = await fixture();
+  const next = f.sources.splice(1);
+  await f.save();
+  await prepare(f.cwd);
+  const first = await manifest(f.cwd);
+  const old = f.sources[0];
+  if (!old) throw Error("Missing fixture source");
+  await rm(resolve(f.rawRoot, old.file));
+  const path = resolve(f.rawRoot, "next.json");
+  await writeFile(path, JSON.stringify({ sources: next }));
+  const options = ["--append", "next.json"];
+  await prepare(f.cwd, options);
+  const current = await manifest(f.cwd);
+  expect(current.datasets.map((x) => x.id)).toEqual(["vienna", "geneva", "porto"]);
+  expect(current.datasets[0]).toEqual(first.datasets[0]);
+  const evidence = resolve(f.cwd, "public/data", current.provenance);
+  expect(JSON.parse(await readFile(evidence, "utf8"))).toMatchObject({ sources: [old, ...next] });
+  await expect(prepare(f.cwd, options)).rejects.toThrow("cannot replace");
+  await writeFile(evidence, "{}");
+  await expect(prepare(f.cwd, options)).rejects.toThrow("checksum mismatch");
+  expect(await manifest(f.cwd)).toEqual(current);
+});

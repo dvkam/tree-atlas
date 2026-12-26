@@ -7,7 +7,11 @@ export function recordCount(count: number): string {
   return `${number.format(count)} ${plural.select(count) === "one" ? "record" : "records"}`;
 }
 export function treeTitle(tree: Summary): string {
-  return tree.commonName ?? tree.scientificName ?? "Unidentified tree";
+  return (
+    tree.commonName ??
+    tree.scientificName ??
+    (tree.dataset === "nottingham" ? "Inventory record" : "Unidentified tree")
+  );
 }
 /** The scientific name, unless it is already the title. */
 export function treeLatin(tree: Summary): string | null {
