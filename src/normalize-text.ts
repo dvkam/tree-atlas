@@ -4,7 +4,7 @@
  * implementations of the same rules.
  *
  * 1. NFKD splits accents and compatibility forms (ligatures, full-width letters, superscripts).
- * 2. Characters with the Unicode Diacritic property are removed (accents, the Catalan middle dot).
+ * 2. Fold accents but preserve and recompose Japanese voicing marks (カ, ガ and パ differ).
  * 3. Unicode default lower case; `toLowerCase` ignores the locale, so `I` is never `ı`.
  * 4. Letters that NFKD does not decompose are folded to the Latin spelling a visitor types.
  * 5. Whitespace runs become one space; leading and trailing space is removed.
@@ -36,7 +36,8 @@ export function normalizeText(text: string): string {
     return text.replace(/[\^`]/gu, "").toLowerCase().replace(/ {2,}/gu, " ").trim();
   return text
     .normalize("NFKD")
-    .replace(/\p{Diacritic}/gu, "")
+    .replace(/(?![\u3099\u309a])\p{Diacritic}/gu, "")
+    .normalize("NFC")
     .toLowerCase()
     .replace(foldPattern, (letter) => folds[letter] ?? letter)
     .replace(/\s+/gu, " ")

@@ -1,6 +1,6 @@
 {
   "description": "Search text normalisation contract. Each input must normalise to expected, identically for index values and queries, in every locale. Shared with other implementations of the atlas search.",
-  "version": 1,
+  "version": 2,
   "cases": [
     {
       "input": "",
@@ -226,6 +226,31 @@
       "input": "Ac^er `x`",
       "expected": "acer x",
       "note": "ASCII circumflex and grave accent are diacritics"
+    },
+    {
+      "input": "ガ カ パ バ ハ",
+      "expected": "ガ カ パ バ ハ",
+      "note": "preserve voiced and semi-voiced kana"
+    },
+    {
+      "input": "が ぱ",
+      "expected": "が ぱ",
+      "note": "recompose decomposed kana for substring matching"
+    },
+    {
+      "input": "ｱｵｷﾞﾘ",
+      "expected": "アオギリ",
+      "note": "halfwidth plant names"
+    },
+    {
+      "input": "サクラ ザクラ",
+      "expected": "サクラ ザクラ",
+      "note": "keep Tokyo labels distinct"
+    },
+    {
+      "input": "Rīga Québec",
+      "expected": "riga quebec",
+      "note": "fold European accents"
     }
   ]
 }

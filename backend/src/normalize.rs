@@ -6,7 +6,7 @@
 //! case in it.
 //!
 //! 1. NFKD splits accents and compatibility forms (ligatures, full-width letters, superscripts).
-//! 2. Characters with the Unicode Diacritic property are removed.
+//! 2. Remove diacritics except Japanese voicing marks, then recompose.
 //! 3. Unicode default lower case, independent of any locale (`I` is never `ı`).
 //! 4. Letters that NFKD does not decompose are folded with [`FOLDS`].
 //! 5. Whitespace runs become one space; leading and trailing whitespace is removed.
@@ -21,7 +21,7 @@ static DIACRITICS: LazyLock<CodePointSetData> =
 
 /// Version of the normalisation contract (`version` in the golden fixture). Stored in the
 /// database at import: a database normalised under another version is refused.
-pub const NORMALIZATION_VERSION: i32 = 1;
+pub const NORMALIZATION_VERSION: i32 = 2;
 
 /// Letters folded after lower-casing, exactly the `folds` table of `src/normalize-text.ts`.
 pub const FOLDS: &[(char, &str)] = &[
@@ -95,7 +95,11 @@ pub fn normalize_text(input: &str) -> String {
         return collapse_whitespace(&kept);
     }
     let diacritics = DIACRITICS.as_borrowed();
-    let stripped: String = input.nfkd().filter(|&c| !diacritics.contains(c)).collect();
+    let stripped: String = input
+        .nfkd()
+        .filter(|&c| matches!(c, '\u{3099}' | '\u{309a}') || !diacritics.contains(c))
+        .nfc()
+        .collect();
     // `str::to_lowercase` applies Final_Sigma like JavaScript; the fold then maps ς to σ.
     let lowered = stripped.to_lowercase();
     let mut folded = String::with_capacity(lowered.len());

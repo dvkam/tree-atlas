@@ -5,7 +5,7 @@ import { normalizeText } from "./normalize-text.ts";
 
 const golden = z
   .object({
-    version: z.literal(1),
+    version: z.literal(2),
     cases: z.array(z.object({ input: z.string(), expected: z.string(), note: z.string() })),
   })
   .parse(
