@@ -58,6 +58,8 @@ On 26 December 2026 a local branch based on `bc97fffe4` restored only `public/da
 
 **Do not promote this downgrade.** The old manifest also selects releases with known text and observation-date defects. Test the target against today's data rules before promotion. Preserve every immutable asset and use the [operations procedure](operations.md#6-roll-back). Production stayed on the corrected releases.
 
+Restoring the green manifest from `bc97fffe4` on the same local branch recovered the site. With the new archive journeys, the tree matched `c2c4ffa61`. The production build and **83 of 83 Chromium tests** passed together. This demonstrates recovery to the corrected catalogue. The older data still fails qualification.
+
 ## Physical devices
 
 Still open. On the candidate, complete a saved link, species or street search, inventory switch, cluster selection and Near me in both iOS Safari with VoiceOver and Android Chrome with TalkBack. Record the commit, date, phone, OS, browser, assistive technology, focus and announcements, failures and recovery for each route. Record the [phone timing baseline](release-criteria.md#gate-5--measured-phone-performance) separately.
