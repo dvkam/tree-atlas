@@ -9,7 +9,9 @@ use crate::types::{
 };
 use axum::body::{Body, Bytes};
 use axum::extract::{DefaultBodyLimit, FromRequest, Path, Query, Request, State};
-use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, ETAG, IF_NONE_MATCH, RETRY_AFTER};
+use axum::http::header::{
+    ACCEPT_ENCODING, CACHE_CONTROL, CONTENT_TYPE, ETAG, IF_NONE_MATCH, RETRY_AFTER, VARY,
+};
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
@@ -23,8 +25,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 use tower_http::catch_panic::CatchPanicLayer;
+use tower_http::compression::CompressionLayer;
 use tower_http::compression::predicate::{DefaultPredicate, NotForContentType, Predicate};
-use tower_http::compression::{CompressionLayer, CompressionLevel};
 use tower_http::cors::{Any, CorsLayer};
 use tower_http::services::{ServeDir, ServeFile};
 use tower_http::trace::{DefaultOnResponse, TraceLayer};
@@ -173,22 +175,28 @@ fn cached_with_etag<T: serde::Serialize>(
     let digest = Sha256::digest(&body);
     let etag = format!("W/\"{}\"", hex::encode(&digest[..16]));
     let etag_header = HeaderValue::from_str(&etag).expect("hex ETag is valid ASCII");
-    if request_headers
+    let mut response = if request_headers
         .get_all(IF_NONE_MATCH)
         .iter()
         .filter_map(|v| v.to_str().ok())
         .any(|raw| etag_matches(raw, &etag))
     {
-        let mut response = Response::new(Body::empty());
+        // A 304 may only advertise the length of the encoded 200 response. An empty
+        // stream has no exact size hint, so axum will not invent Content-Length: 0.
+        let empty = futures_util::stream::empty::<Result<Bytes, std::convert::Infallible>>();
+        let mut response = Response::new(Body::from_stream(empty));
         *response.status_mut() = StatusCode::NOT_MODIFIED;
-        let headers = response.headers_mut();
-        headers.insert(ETAG, etag_header);
-        headers.insert(CACHE_CONTROL, HeaderValue::from_static(cache_control));
-        return response;
-    }
-    let mut response = Response::new(Body::from(body));
+        response
+    } else {
+        let mut response = Response::new(Body::from(body));
+        response
+            .headers_mut()
+            .insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
+        response
+    };
     let headers = response.headers_mut();
-    headers.insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
+    // CompressionLayer skips 304 responses. Keep the same cache key as the 200.
+    headers.insert(VARY, ACCEPT_ENCODING.into());
     headers.insert(ETAG, etag_header);
     headers.insert(CACHE_CONTROL, HeaderValue::from_static(cache_control));
     response
@@ -295,14 +303,16 @@ pub fn build_router(state: AppState, http: &HttpSettings) -> Router {
         );
     let router = if http.compression {
         // Release assets (.bin) are already gzip; compressing them again wastes CPU.
-        let predicate =
-            DefaultPredicate::new().and(NotForContentType::const_new("application/octet-stream"));
+        let predicate = DefaultPredicate::new()
+            .and(NotForContentType::const_new("application/octet-stream"))
+            .and(|status, _, _: &HeaderMap, _: &axum::http::Extensions| {
+                status != StatusCode::NOT_MODIFIED
+            });
         router.layer(
             CompressionLayer::new()
                 .br(true)
                 .zstd(true)
                 .gzip(true)
-                .quality(CompressionLevel::Fastest)
                 .compress_when(predicate),
         )
     } else {
