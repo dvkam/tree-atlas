@@ -233,11 +233,12 @@ function engine(
     if (community) {
       // This release encodes location as "street · community" or a single field.
       // Every valid community also occurs with a street. A lone street cannot qualify.
-      const label = term.slice("community: ".length);
+      // Normalization removes the middle dot. Match the raw uppercase publisher label.
+      const label = term.slice("community: ".length).toUpperCase();
       let named = false;
       let standalone = -1;
       const suffix = " · " + label;
-      for (const [i, text] of normalized.entries()) {
+      for (const [i, text] of index.strings.entries()) {
         if (text.endsWith(suffix)) {
           textMatch[i] = 1;
           named = true;

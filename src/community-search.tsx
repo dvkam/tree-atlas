@@ -24,7 +24,7 @@ export function CommunitySearch({ query }: { query: string }) {
     return () => controller.updateState((state) => ({ ...state, communitySearches: [] }));
   }, [controller, names]);
   if (isError) return <span className="small">Use “Community: NAME” in the search field.</span>;
-  const active = names?.find((name) => query === "Community: " + name) ?? "";
+  const active = names?.find((name) => query.trim().toUpperCase() === "COMMUNITY: " + name) ?? "";
   return (
     <label className="community-search">
       <span aria-hidden="true">
