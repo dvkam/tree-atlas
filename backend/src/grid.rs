@@ -45,6 +45,7 @@ pub fn grid_divisions(span: f64, pixel_degrees: f64) -> i32 {
     }
 }
 
+#[inline]
 pub fn grid_cell(point: f64, lo: f64, hi: f64, divisions: i32) -> i32 {
     if divisions <= 1 || point <= lo {
         0
@@ -53,9 +54,9 @@ pub fn grid_cell(point: f64, lo: f64, hi: f64, divisions: i32) -> i32 {
     } else if (point - lo) * f64::from(divisions) < hi - lo {
         0
     } else {
-        (((point - lo) / (hi - lo)) * f64::from(divisions))
-            .floor()
-            .min(f64::from(divisions - 1)) as i32
+        // The interior fraction is nonnegative. Truncating has the same result
+        // as floor. Keep the order of the floating-point operations for boundary ties.
+        ((((point - lo) / (hi - lo)) * f64::from(divisions)) as i32).min(divisions - 1)
     }
 }
 
@@ -114,10 +115,13 @@ impl GridParams {
         }
     }
 
+    #[inline]
     pub fn inside(&self, lon: f64, lat: f64) -> bool {
-        lon >= self.w && lon <= self.e && lat >= self.s && lat <= self.n
+        // Independent, side-effect-free comparisons avoid four unpredictable branches.
+        (lon >= self.w) & (lon <= self.e) & (lat >= self.s) & (lat <= self.n)
     }
 
+    #[inline]
     pub fn cell_of(&self, lon: f64, lat: f64) -> (i32, i32) {
         (
             grid_cell(lon, self.w, self.e, self.cols),
@@ -181,5 +185,62 @@ mod tests {
         let params = GridParams::from_viewport([-0.5, 51.3, 0.3, 51.7], 18.0);
         assert_eq!(params.cols, 30);
         assert_eq!(params.rows, 30);
+    }
+}
+
+#[cfg(test)]
+mod boundary_tests {
+    use super::*;
+    #[test]
+    fn exact_edges_and_adjacent_floats_keep_the_original_partition() {
+        for (lo, hi) in [
+            (-180.0_f64, 180.0),
+            (-118.42, -118.04),
+            (0.0, 1.0),
+            (22.0, 22.0 + 1e-10),
+        ] {
+            for n in 1..=30 {
+                for j in 0..=n {
+                    let edge = lo + (hi - lo) * f64::from(j) / f64::from(n);
+                    for p in [edge.next_down(), edge, edge.next_up()] {
+                        let expected = if n <= 1 || p <= lo {
+                            0
+                        } else if p >= hi {
+                            n - 1
+                        } else if (p - lo) * f64::from(n) < hi - lo {
+                            0
+                        } else {
+                            (((p - lo) / (hi - lo)) * f64::from(n))
+                                .floor()
+                                .min(f64::from(n - 1)) as i32
+                        };
+                        assert_eq!(grid_cell(p, lo, hi, n), expected);
+                    }
+                }
+            }
+        }
+        let grid = GridParams::from_viewport([-1.0, -2.0, 1.0, 2.0], 11.0);
+        for x in [
+            -1.0_f64.next_up(),
+            -1.0,
+            0.0,
+            1.0,
+            1.0_f64.next_up(),
+            f64::NAN,
+        ] {
+            for y in [
+                -2.0_f64.next_up(),
+                -2.0,
+                0.0,
+                2.0,
+                2.0_f64.next_up(),
+                f64::NAN,
+            ] {
+                assert_eq!(
+                    grid.inside(x, y),
+                    (-1.0..=1.0).contains(&x) && (-2.0..=2.0).contains(&y)
+                );
+            }
+        }
     }
 }
