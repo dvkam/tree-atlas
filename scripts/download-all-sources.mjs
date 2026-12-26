@@ -10,6 +10,7 @@ if (!process.argv.includes("--merge-only")) {
     "download-uk-sources.mjs",
     "download-expansion-south.mjs",
     "download-expansion-north.mjs",
+    "download-municipal.ts",
   ]) {
     const result = spawnSync(process.execPath, [fileURLToPath(new URL(file, import.meta.url))], {
       stdio: "inherit",
@@ -25,6 +26,7 @@ for (const file of [
   "uk-provenance.json",
   "south-provenance.json",
   "north-provenance.json",
+  "municipal-provenance.json",
 ]) {
   const evidence = JSON.parse(await readFile(new URL(file, root), "utf8"));
   sources.push(...evidence.sources);

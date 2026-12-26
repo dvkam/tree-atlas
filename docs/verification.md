@@ -4,11 +4,19 @@ What the current releases contain and which checks guard them. Earlier checkpoin
 
 ## Current catalogue
 
-The manifest published on 15 December 2026 lists **44 inventories and 7,613,318 source records**. 7,613,045 have coordinates. 273 have none and stay searchable: Amsterdam 24, Camden 245, Frankfurt 3 and Strasbourg 1. Counts describe source records, not physical trees.
+The local candidate prepared on 26 December 2026 has **47 inventories and 7,748,187 source records**. 7,747,914 have coordinates. 273 have none and stay searchable: Amsterdam 24, Camden 245, Frankfurt 3 and Strasbourg 1. Counts describe source records, not physical trees.
 
-`public/data/releases` holds 61 releases: the 44 current ones and 17 archived ones kept for saved links. Public assets occupy 953.4 MB of the 995 MB data budget. Six registered locations are not published; see the [source register](source-apis/index.md#not-published).
+`public/data/releases` holds 64 releases, including 47 current ones and 17 archived ones kept for saved links. Public assets occupy 966.8 MB of the 995 MB data budget. Five registered locations are not published; see the [source register](source-apis/index.md#not-published).
 
 Per-inventory counts, licences and retrieval dates are in the [source register](source-apis/index.md). The [manifest](../public/data/manifest.json) is the machine-readable source of truth.
+
+## Additions on 26 December 2026
+
+The 44 original selections and all their immutable assets are unchanged. An independent Python check read all 265 new compressed detail files and compared 134,869 records with the original CSV and ArcGIS records. It verified IDs, names, locations, measurement and year handling, publisher statuses and positions. The largest distance between the JavaScript projection and offline PROJ 9.8.1 was under 0.001 m. Both use the same datum transformation. This measures implementation agreement only.
+
+- [Nottingham](source-apis/nottingham.md) adds 45,810 records from the licensed inventory, including 804 potential planting pits and 119 rows tagged as stumps in the age field.
+- [Copenhagen](source-apis/copenhagen.md) adds 20,747 street-tree records. Forty-seven rows share one of ten repeated tags.
+- [Helsinki](source-apis/helsinki.md) adds 68,312 street and park records. Two registrations share tag K-49811. A Finnish-language check keeps unidentified labels out of the name count.
 
 ## Data corrections — 15 December 2026
 
@@ -23,15 +31,15 @@ Four new releases replace defective ones; the old releases stay published for sa
 
 The [workflow](../.github/workflows/check.yml) runs on pull requests and pushes to `main`. Five site jobs gate deployment. Backend runs independently and checks Rust against PostgreSQL and the browser engine. See the [green baseline run](https://github.com/dvkam/tree-atlas/actions/runs/49611507586) for results. Use the candidate's CI log for test counts.
 
-| Check                    | What it proves                                                                                                                                                                                                                                                          |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Type check, lint, format | Strict TypeScript, type-aware Oxlint (`--deny-warnings`) and Oxfmt                                                                                                                                                                                                      |
-| Unit tests               | Provider conformance on fixtures; complete counts, pagination and cluster totals for all 44 published inventories; a scan of all 61 releases for U+FFFD, mojibake and implausible observation dates (`tests/catalogue-quality.test.ts`); immutable publication; caching |
-| Catalogue agreement      | NOTICE carries each inventory's exact attribution, licence and licence URL; the six withheld sources are absent from the manifest and releases; release files keep opaque names; the source register equals the manifest (`tests/catalogue-attribution.test.ts`)        |
-| Documentation            | Every relative link and heading anchor in README and docs/ resolves, as do paths named in NOTICE and docs paths in code comments (`tests/docs-links.test.ts`)                                                                                                           |
-| Schema                   | Range measurements have min ≤ max (`tests/measurement-schema.test.ts`); all 1,818,199 published ranges pass                                                                                                                                                             |
-| Build                    | Public assets stay within the 995 MB data budget (`scripts/check-data-budget.mjs`)                                                                                                                                                                                      |
-| Browser tests            | Production-preview journeys in Chromium, including the 44-inventory tour, saved releases, geometry failure and retry                                                                                                                                                    |
+| Check                    | What it proves                                                                                                                                                                                                                                                    |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type check, lint, format | Strict TypeScript, type-aware Oxlint (`--deny-warnings`) and Oxfmt                                                                                                                                                                                                |
+| Unit tests               | Provider conformance on fixtures; complete counts, pagination and cluster totals for all 47 inventories; a scan of all 64 releases for U+FFFD, mojibake and implausible observation dates (`tests/catalogue-quality.test.ts`); immutable publication; caching     |
+| Catalogue agreement      | NOTICE carries each inventory's exact attribution, licence and licence URL; the five withheld sources are absent from the manifest and releases; release files keep opaque names; the source register equals the manifest (`tests/catalogue-attribution.test.ts`) |
+| Documentation            | Every relative link and heading anchor in README and docs/ resolves, as do paths named in NOTICE and docs paths in code comments (`tests/docs-links.test.ts`)                                                                                                     |
+| Schema                   | Range measurements have min ≤ max (`tests/measurement-schema.test.ts`); all 1,818,199 published ranges pass                                                                                                                                                       |
+| Build                    | Public assets stay within the 995 MB data budget (`scripts/check-data-budget.mjs`)                                                                                                                                                                                |
+| Browser tests            | Production-preview journeys in Chromium, including the inventory tour, saved releases, geometry failure and retry                                                                                                                                                 |
 
 ## Live release check
 

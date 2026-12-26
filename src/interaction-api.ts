@@ -49,6 +49,10 @@ export const ATLAS_ACTION_SCHEMAS = {
   "catalogue.retry": z.object({ type: z.literal("catalogue.retry") }),
   "release.openCurrent": z.object({ type: z.literal("release.openCurrent") }),
   "release.openOwner": z.object({ type: z.literal("release.openOwner") }),
+  "city.browseCountry": z.object({
+    type: z.literal("city.browseCountry"),
+    country: nonemptyString,
+  }),
   "city.select": z.object({ type: z.literal("city.select"), city: datasetIdSchema }),
   "search.setDraft": z.object({
     type: z.literal("search.setDraft"),
@@ -175,6 +179,7 @@ export type AtlasSnapshot = {
   phase: AtlasPhase;
   fatalError: string | null;
   availableCities: DatasetId[];
+  countryBrowser: { country: string | null; countries: string[]; choices: DatasetId[] } | null;
   view: ViewState;
   invalidLink: InvalidLink;
   archivedRelease: boolean;
@@ -192,6 +197,7 @@ export type AtlasSnapshot = {
     draft: string;
     open: boolean;
     highlightedKey: string | null;
+    cityMatches: number;
     choices: AtlasSearchChoiceSnapshot[];
   };
   results: {
@@ -281,6 +287,7 @@ export type AtlasConvenienceActions = {
   retryCatalogue: () => Promise<AtlasActionResult>;
   openCurrentRelease: () => Promise<AtlasActionResult>;
   openReleaseOwner: () => Promise<AtlasActionResult>;
+  browseCountry: (country: string) => Promise<AtlasActionResult>;
   selectCity: (city: DatasetId) => Promise<AtlasActionResult>;
   setSearchDraft: (text: string) => Promise<AtlasActionResult>;
   openSuggestions: () => Promise<AtlasActionResult>;
@@ -346,6 +353,7 @@ const ACTION_DESCRIPTIONS: Record<AtlasActionType, string> = {
   "catalogue.retry": "Retry loading the Tree Atlas inventory catalogue.",
   "release.openCurrent": "Open the current release for the active city.",
   "release.openOwner": "Open the requested release in its owning city.",
+  "city.browseCountry": "Filter the inventory picker by country without opening an inventory.",
   "city.select": "Switch the active city inventory.",
   "search.setDraft": "Update the search box text without submitting.",
   "search.openSuggestions": "Open the search suggestion menu.",
@@ -392,6 +400,7 @@ export function createInitialSnapshot(): AtlasSnapshot {
     phase: "loading",
     fatalError: null,
     availableCities: [],
+    countryBrowser: null,
     view: {
       city: "vienna",
       q: "",
@@ -416,6 +425,7 @@ export function createInitialSnapshot(): AtlasSnapshot {
       draft: "",
       open: false,
       highlightedKey: null,
+      cityMatches: 0,
       choices: [],
     },
     results: {
@@ -678,6 +688,7 @@ export function createAtlasController(initial?: AtlasSnapshot): AtlasController 
     retryCatalogue: () => dispatch({ type: "catalogue.retry" }),
     openCurrentRelease: () => dispatch({ type: "release.openCurrent" }),
     openReleaseOwner: () => dispatch({ type: "release.openOwner" }),
+    browseCountry: (country) => dispatch({ type: "city.browseCountry", country }),
     selectCity: (city) => dispatch({ type: "city.select", city }),
     setSearchDraft: (text) => dispatch({ type: "search.setDraft", text }),
     openSuggestions: () => dispatch({ type: "search.openSuggestions" }),

@@ -7,7 +7,7 @@ How to refresh sources, publish releases, deploy them and undo a bad publication
 - **Releases are immutable.** Never overwrite a published release path and never delete a release as routine cleanup: saved links reference them. To repair data, publish a new release.
 - **The manifest is the only pointer.** `public/data/manifest.json` selects the current release of each inventory. Preparation writes it last, so a failure leaves the previous manifest in force.
 - **A push to `main` deploys.** Everything on `main` goes live once CI passes.
-- **The data budget is 995 MB** of public assets, below the GitHub Pages limit of 1 GB per site. The build fails above it. After the 15 December 2026 corrections the assets use 953.4 MB, so about 41.6 MB is left; a London- or Berlin-sized new release does not fit. Move data hosting before the next large refresh.
+- **The data budget is 995 MB** of public assets, below the GitHub Pages limit of 1 GB per site. The build fails above it. The 47-inventory candidate uses 966,779,463 bytes, leaving 28,220,537. Move larger additions to separate data hosting before publishing them.
 - **Refresh is manual.** Review the adapters monthly. Acquisition, staging and activation require separate decisions. No timer downloads or publishes data.
 
 ## Procedure
@@ -16,11 +16,17 @@ Use the Node.js and pnpm versions pinned in `.nvmrc` and `package.json`. Steps 1
 
 ### 1. Acquire
 
-Run `pnpm data:download` for every source, or one downloader for one group or source (see [acquisition groups](source-apis/index.md#acquisition-groups)). Downloads go to `data/raw/` with request URLs, response hashes and counts. The combined `data/raw/provenance.json` is replaced only after all 49 registered locations are accounted for: 44 acquired inventories and five explicit blockers. Nottingham is never requested.
+Run `pnpm data:download` for every source, or one downloader for one group or source (see [acquisition groups](source-apis/index.md#acquisition-groups)). Downloads go to `data/raw/` with request URLs, response hashes and counts. The combined `data/raw/provenance.json` is replaced only after all 52 locations are accounted for. There are 47 inventories and five explicit blockers. Nottingham uses only the licensed layer 63.
 
 A count, ID or decoding check that fails stops the download. Nothing published changes; fix the cause or wait for the provider, then run it again.
 
 London keeps its original CSV in `data/raw/london-original.csv`. Rename or remove that cache to fetch a fresh export, and do not treat a cached import as a new survey date.
+
+### Adding a municipal group
+
+On a checkout where the three inventories are still absent, `node scripts/download-municipal.ts` acquires Nottingham, Copenhagen and Helsinki. Review the counts, terms and changes in `data/raw/municipal-provenance.json`. To stage only these additions in a disposable checkout, run `node scripts/prepare.ts --append municipal-provenance.json`. Run the quality, attribution, budget and browser checks before activation. Once the inventories exist, use the regular refresh procedure.
+
+Append rejects an existing or blocked ID. It verifies the current manifest’s acquisition evidence, release metadata, descriptor hashes and quality cards before adding sources. It never needs the historical raw downloads. Where a previous request list exceeds 4,096 JSON characters, `requestsFile` gives the immutable release evidence path relative to `public/data/` and the SHA-256 of that file. Read its `requests` array. The reference is verified on every later append.
 
 ### Character sets
 

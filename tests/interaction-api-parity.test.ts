@@ -313,6 +313,7 @@ describe("AtlasController runtime contract", () => {
       "catalogue.retry": (a) => seen(a.type),
       "release.openCurrent": (a) => seen(a.type),
       "release.openOwner": (a) => seen(a.type),
+      "city.browseCountry": (a) => seen(a.type),
       "city.select": (a) => seen(a.type),
       "search.setDraft": (a) => seen(a.type),
       "search.openSuggestions": (a) => seen(a.type),
@@ -360,6 +361,7 @@ describe("AtlasController runtime contract", () => {
     await a.retryCatalogue();
     await a.openCurrentRelease();
     await a.openReleaseOwner();
+    await a.browseCountry("Austria");
     await a.selectCity("vienna");
     await a.setSearchDraft("Acer");
     await a.openSuggestions();

@@ -4,7 +4,7 @@ Review baseline [bc97fffe4](https://github.com/dvkam/tree-atlas/commit/bc97fffe4
 
 ## What v1 is
 
-v1 is the static atlas that is live today: 44 public inventories, 7,613,318 records, published as immutable releases on GitHub Pages, with no backend. The Rust + PostgreSQL service is a separate track and does not block v1.
+The published baseline has 44 inventories. This static candidate has 47 inventories and 7,748,187 records. The Rust and PostgreSQL service remains a separate track.
 
 v1 is done when all six gates below are met on one commit of `main`, the release procedure at the end has been followed, and that commit is tagged `v1.0.0`. Thresholds marked **proposal** wait for a physical-device baseline and must be confirmed or changed by the owner before the tag.
 
@@ -76,13 +76,13 @@ Issue-by-issue status is in [issue status](issue-status.md).
 | ------------------ | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | Decoding           | 0 records with U+FFFD in current releases; mojibake only in the allow-listed publisher record (Valencia 4844209) | `tests/catalogue-quality.test.ts`                                  |
 | Dates              | 0 observation dates outside 1900–2100 or after retrieval in current releases                                     | `tests/catalogue-quality.test.ts`                                  |
-| Counts             | Exact totals, pagination and cluster counts for all 44 inventories                                               | `tests/full-inventory.test.ts`, `tests/expanded-inventory.test.ts` |
+| Counts             | Exact totals, pagination and cluster counts for all 47 inventories                                               | `tests/full-inventory.test.ts`, `tests/expanded-inventory.test.ts` |
 | Status             | Bordeaux shows the publisher status (`MORT`, `SOUCHE`, …); dead trees are never "removed"                        | Catalogue test (counts); browser test on `tree=bordeaux:8422`      |
 | Opening view       | Belfast opens on the council district; all positions stay published; an explicit "show all records" view exists  | `tests/prepare.test.ts`; browser test                              |
 | Measurement ranges | 0 ranges with min > max                                                                                          | `measurementSchema` and its unit test                              |
 | Attribution        | NOTICE has each inventory's exact manifest attribution, licence and licence URL                                  | `tests/catalogue-attribution.test.ts`                              |
 | Register           | Source register counts and licences equal the manifest                                                           | `tests/catalogue-attribution.test.ts`                              |
-| Withheld sources   | Luxembourg City, Gdańsk, Wrocław, Poznań, Warsaw and Nottingham absent from manifest and releases                | `tests/catalogue-attribution.test.ts`                              |
+| Withheld sources   | Luxembourg City, Gdańsk, Wrocław, Poznań and Warsaw absent from manifest and releases                            | `tests/catalogue-attribution.test.ts`                              |
 | Search folding     | `strasse` finds `straße`; `x` finds `×`                                                                          | Golden normaliser cases                                            |
 
 **Closes** #6; the v1 parts of #7 and #8.
@@ -126,7 +126,7 @@ Historical emulation and network profiles are in [search performance](search-per
 ## Not in v1
 
 - Backend or API mode (Rust + PostgreSQL), and its hosting (#11, #16). The service is in [`backend/`](../backend/README.md), but the site does not use it.
-- New inventories, including the six withheld sources (#14) and international candidates (#15).
+- New inventories, including the five withheld sources (#14) and international candidates (#15).
 - Automated or monthly refresh (#13).
 - Offline city packs and their memory limits (#10, #12; Carbon pilot only).
 - Address or landmark geocoding (#17 beyond the scope copy).
@@ -135,7 +135,7 @@ Historical emulation and network profiles are in [search performance](search-per
 
 ## Hosting constraint
 
-GitHub Pages serves at most 1 GB per site. The build allows 995 MB of data; after PR #25 the data uses 953.4 MB, leaving 41.6 MB. Releases are never deleted, so every new release adds to this. One more Vienna-sized release (23 MB) fits; a Madrid (86 MB) or London (95 MB) release does not. v1 therefore ships the current data. Any data refresh after v1 needs object storage or the backend first.
+GitHub Pages serves at most 1 GB per site. This candidate uses 966.8 MB of the 995 MB budget, leaving 28.2 MB. Keep all saved releases. A Vienna-sized release (23 MB) would fit. A Madrid (86 MB) or London (95 MB) release requires separate hosting.
 
 ## Release procedure
 

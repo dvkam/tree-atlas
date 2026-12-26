@@ -63,6 +63,8 @@ export const treeSchema = z.object({
   height: measurementSchema,
   crown: measurementSchema,
   circumference: measurementSchema,
+  // Source labels preserve open-ended classes and estimates without deriving girth.
+  diameterAtBreastHeight: z.optional(nonemptyString),
   plantingYear: z.nullable(z.int().check(z.gte(1000), z.lte(2200))),
   plantingEstimated: z.boolean(),
   age: z.nullable(z.string()),
