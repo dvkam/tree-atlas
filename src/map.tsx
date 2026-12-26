@@ -642,6 +642,16 @@ export function TreeMap({
           />
           <i className="canopy-swatch" /> Canopy
         </label>
+        {(basemapError || (canopy && canopyError)) && (
+          <p className="map-alert" aria-live="polite">
+            {basemapError
+              ? canopy && canopyError
+                ? "Street map and canopy"
+                : "Street map"
+              : "Canopy"}{" "}
+            tiles unavailable. Records still listed.
+          </p>
+        )}
       </div>
       {loading && (
         <p className="map-loading">Opening {dataset.city}… You can still move the map.</p>
@@ -673,13 +683,6 @@ export function TreeMap({
       {mapMessage !== "" && (
         <p className="map-message" aria-live="polite">
           {mapMessage}
-        </p>
-      )}
-      {(basemapError || (canopy && canopyError)) && (
-        <p className="map-alert" aria-live="polite">
-          {basemapError ? "Street-map tiles could not load. " : ""}
-          {canopy && canopyError ? "Canopy tiles could not load. " : ""}
-          The record list can be used without map tiles.
         </p>
       )}
     </section>
