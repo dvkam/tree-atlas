@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { chooseInventory } from "./location.ts";
 
 let errors: string[] = [];
 test.beforeEach(async ({ page }) => {
@@ -21,9 +22,7 @@ test("an unknown city names the value and offers the inventory picker", async ({
   await expect(page.getByText("Your search “Tilia” is kept.", { exact: false })).toBeVisible();
   await expect(list(page)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: /records$/u })).toHaveCount(0);
-  const picker = page.getByRole("combobox", { name: "Inventory location" });
-  await picker.focus();
-  await picker.selectOption("porto");
+  await chooseInventory(page, "porto", "Porto");
   await expect(page.getByRole("heading", { name: "2,676 records" })).toBeFocused();
   expect(param(page, "city")).toBe("porto");
   expect(param(page, "q")).toBe("Tilia");
@@ -53,9 +52,7 @@ for (const moveFocus of [false, true])
       const project = page.getByRole("link", { name: /About this project/u });
       try {
         await page.goto(`/?city=prto&release=${release}`);
-        const picker = page.getByRole("combobox", { name: "Inventory location" });
-        await picker.focus();
-        await picker.selectOption("porto");
+        await chooseInventory(page, "porto", "Porto");
         await expect(
           page.getByRole("heading", { name: "Opening the saved release" }),
         ).toBeVisible();
@@ -194,12 +191,12 @@ test("recovering a misspelt city keeps the saved release of the selected record"
   expect(param(page, "tree")).toBe(savedTree);
   // Choosing the record's inventory in the picker keeps the release as well.
   await page.goto(link);
-  await page.getByRole("combobox", { name: "Inventory location" }).selectOption("rotterdam");
+  await chooseInventory(page, "rotterdam", "Rotterdam");
   await expect(page.getByRole("region", { name: "Selected tree details" })).toBeVisible();
   expect(param(page, "release")).toBe(savedRelease);
   // Another inventory starts from its current release without the record.
   await page.goto(link);
-  await page.getByRole("combobox", { name: "Inventory location" }).selectOption("porto");
+  await chooseInventory(page, "porto", "Porto");
   await expect(page.getByRole("heading", { name: "71,634 records" })).toBeVisible();
   expect(param(page, "release")).not.toBe(savedRelease);
   await expect(page.getByText("You are viewing a saved release")).toHaveCount(0);

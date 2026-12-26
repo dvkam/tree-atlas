@@ -37,7 +37,7 @@ test("window.treeAtlas drives every core UI workflow and records human clicks", 
   });
 
   expect(meta.version).toBe("1.0.0");
-  expect(meta.descriptorCount).toBe(44);
+  expect(meta.descriptorCount).toBe(45);
   expect(meta.phase).toBe("ready");
   expect(meta.activeCity).toBe("vienna");
   expect(meta.availableActions).toContain("search.submit");

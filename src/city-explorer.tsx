@@ -1,11 +1,11 @@
 import { useEffect } from "react";
+import { cityDirectory } from "./city-directory.ts";
 import { treeKey } from "./domain.ts";
 import { projectUrl, useAtlasController } from "./interaction-api.ts";
 import { InventorySearch } from "./inventory-search.tsx";
 import { LocationButton } from "./location-button.tsx";
 import { LocationPicker } from "./location-picker.tsx";
 import { MapRegion } from "./map-region.tsx";
-import { normalizeText } from "./normalize-text.ts";
 import { Intro, Notice } from "./notice.tsx";
 import type { NoticeAction } from "./notice.tsx";
 import { number, recordCount } from "./record-format.ts";
@@ -102,6 +102,7 @@ function useExplorerSnapshot(
 
 export function CityExplorer(props: ExplorerProps & { dataBase: string }) {
   const { manifest, dataset, view, invalid, navigate, dataBase } = props;
+  const directory = cityDirectory(manifest.datasets);
   const inventory = useInventory(dataBase, dataset, view);
   const { archived, foreignTree, foreignOwner, update, changeCity, takeOrigin } =
     useExplorerNavigation(props, inventory.detail.data != null);
@@ -133,7 +134,7 @@ export function CityExplorer(props: ExplorerProps & { dataBase: string }) {
     session.client?.profile,
     dataset.city,
     dataset.count,
-    new Set(manifest.datasets.map((item) => normalizeText(item.city))),
+    new Set(directory.cities.flatMap((item) => item.names)),
   );
   // One polite live region for search state. Map movement keeps the text, so it is not re-read.
   const searchStatus =
@@ -201,13 +202,13 @@ export function CityExplorer(props: ExplorerProps & { dataBase: string }) {
             ]}
           />
         )}
-        <LocationPicker datasets={manifest.datasets} selected={dataset.id} />
+        <LocationPicker directory={directory} selected={dataset.id} />
         <div className="search-section">
           <InventorySearch
             scope={session.key}
             query={view.q}
             client={session.client}
-            datasets={manifest.datasets}
+            directory={directory}
             onSearch={(q) => {
               void update({ q, tree: null });
               // On touch screens the on-screen keyboard would cover the results it just filled.
