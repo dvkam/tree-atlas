@@ -1,0 +1,9 @@
+# Guangzhou community map sample
+
+**695 mapped records with a species label.** Two labels, Mangifera indica and Ficus microcarpa, account for 634 of these points. They cluster heavily at a few sites. These counts describe mapping activity and cannot estimate city-wide abundance.
+
+© OpenStreetMap contributors. Selected and adapted by Tree Atlas from [Geofabrik’s Guangdong extract of 25 December 2026](https://download.geofabrik.de/asia/china/guangdong/guangdong-261225.osm.pbf), retrieved 26 December. The [adapted database](../../data/community-maps/guangzhou.json) and corresponding release remain separately available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Retain [attribution](https://www.openstreetmap.org/copyright) and the offer of the adapted database with any public use. No affiliation or endorsement is implied.
+
+The [mapped municipality](https://www.openstreetmap.org/relation/3287346) contained 5,539 WGS84 nodes tagged `natural=tree`. We retained the 695 with a species tag. All selected node IDs and positions are distinct. A contributor’s species identification has no municipal verification here. Original names and spelling remain intact. The 15 `name` labels include individual tree names. 广州市 identifies the containing region. Use the node ID within this release. The extract retains node versions and 80 distinct `ref` tags. One reference on node 13872163748 differs from the code in its heritage link and has a warning. A reference does not establish a match to a heritage register.
+
+The importer leaves dimensions, observation dates, planting years and condition unknown. Edit timestamps track map edits. The map’s diameter labels include values whose units could be misread. The [shared rebuild instructions](beijing.md#reproduction) cover acquisition and checks. Search with 广州, 廣州 or Canton in the city shortcuts.

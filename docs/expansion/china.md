@@ -2,7 +2,60 @@
 
 Checked on 26 December 2026. A city name on a paper can refer to a field site, a group of parks or a raster. Count individual records only when the publisher supplies tree observations, a usable location system and redistribution rights for the proposed use. Keep the study’s actual scope visible. A failed transfer describes access during this review, not permanent unavailability.
 
-## A usable research sample
+## Beijing and Guangzhou pilot releases
+
+[Beijing](../source-apis/beijing.md) contributes 369 nodes in four districts and [Guangzhou](../source-apis/guangzhou.md) 695 nodes inside the mapped municipal boundary. Both are **community mapping samples**. They have separate ODbL extracts, node versions and verifiable source hashes. A position and a contributed species label do not establish current tree condition or a field survey. Keep sparse samples visually distinct from municipal registers.
+
+### What the geographic check changed
+
+With [Geofabrik’s China extracts](https://download.geofabrik.de/asia/china.html) dated 25 December, a 15 km screen around 114.057° E, 22.543° N found 78 species-tagged points near Shenzhen. **58 fell outside Shenzhen**, many with Hong Kong department references. The municipal polygon includes 26 species-labelled nodes over its full area. A radius alone could attribute Hong Kong records to Shenzhen. One of 33 similarly selected points around Zhuhai also fell outside the mapped city.
+
+These figures count `natural=tree` nodes in each extract strictly inside a reconstructed municipal polygon. A species entry means a populated `species` tag, with no imputation from genus. The reference column counts those species-labelled nodes with `ref`. No numbers measure tree density. A zero describes this source and selection only.
+
+| Mapped municipality                                                | Tree nodes | Species label | Also has reference |
+| ------------------------------------------------------------------ | ---------: | ------------: | -----------------: |
+| Guangzhou [广州市](https://www.openstreetmap.org/relation/3287346) |      5,539 |           695 |                 80 |
+| Zhuhai [珠海市](https://www.openstreetmap.org/relation/3464829)    |      1,356 |            32 |                  0 |
+| Shenzhen [深圳市](https://www.openstreetmap.org/relation/3464353)  |      1,222 |            26 |                  0 |
+| Hangzhou [杭州市](https://www.openstreetmap.org/relation/3221112)  |      4,924 |            23 |                  0 |
+| Shanghai [上海市](https://www.openstreetmap.org/relation/913067)   |      5,185 |             8 |                  0 |
+| Chengdu [成都市](https://www.openstreetmap.org/relation/2110264)   |      1,203 |             5 |                  0 |
+| Nanjing [南京市](https://www.openstreetmap.org/relation/2131524)   |      3,219 |             2 |                  0 |
+| Dongguan [东莞市](https://www.openstreetmap.org/relation/3464319)  |        358 |             0 |                  0 |
+| Foshan [佛山市](https://www.openstreetmap.org/relation/3464719)    |        656 |             0 |                  0 |
+| Xi’an [西安市](https://www.openstreetmap.org/relation/3226004)     |        402 |             0 |                  0 |
+| Suzhou [苏州市](https://www.openstreetmap.org/relation/4430941)    |      1,386 |             0 |                  0 |
+| Ningbo [宁波市](https://www.openstreetmap.org/relation/3478607)    |      1,873 |             0 |                  0 |
+| Wuhan [武汉市](https://www.openstreetmap.org/relation/3076268)     |      3,398 |             0 |                  0 |
+
+Beijing, Tianjin and Chongqing lacked complete municipal polygons in this check. Beijing uses complete district relations instead. For Tianjin and Chongqing the initial 15 km screens found one and zero labelled nodes respectively. Keep the four districts explicit and leave the other two cities pending a better source. Shanghai’s 5,185 mapped nodes had just eight species labels. With this little information, use the official heritage register as the next lead. Investigate Zhuhai and Hangzhou labels and locations before creating another small collection. The atlas has no minimum-size rule.
+
+### Hong Kong has the strongest larger lead
+
+The [open catalogue](https://data.gov.hk/en-data/api/3/action/package_search?q=trees&rows=100) points to nine usable CSDI point layers. Counts total 450,471 **source rows**. Each sample used the first 100 rows ordered by object ID or all 73 for CEDD. All 873 had unique object IDs within their own sample and a returned point in EPSG:4326 in the Hong Kong screen. This ordered sample does not predict full-layer quality. The coordinate counts are within each sample, before checks across agencies.
+
+| CSDI source                                                                                                                                                                                                            |    Rows | Tested | Distinct points tested |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------: | -----: | ---------------------: |
+| [Tree (HyD)](https://portal.csdi.gov.hk/server/rest/services/common/hyd_rcd_1632210213867_60179/FeatureServer/0?f=json)                                                                                                | 302,009 |    100 |                    100 |
+| [Trees (LCSD Venues (other than Major Parks))](https://portal.csdi.gov.hk/server/rest/services/common/lcsd_rcd_1760154188966_59086/FeatureServer/0?f=json)                                                             |  99,420 |    100 |                    100 |
+| [Trees (Major Parks)](https://portal.csdi.gov.hk/server/rest/services/common/lcsd_rcd_1730101435734_98947/FeatureServer/0?f=json)                                                                                      |  29,874 |    100 |                     99 |
+| [Information on trees in major recreational sites of Country Parks](https://portal.csdi.gov.hk/server/rest/services/common/afcd_rcd_1728897424022_55263/FeatureServer/0?f=json)                                        |   7,168 |    100 |                    100 |
+| [Large Trees managed by Housing Authority (HA) in existing housing estates](https://portal.csdi.gov.hk/server/rest/services/common/housingauthority_rcd_1788331402958_44090/FeatureServer/0?f=json)                    |   4,371 |    100 |                    100 |
+| [Information on trees in other recreational sites or facilities of Country Parks](https://portal.csdi.gov.hk/server/rest/services/common/afcd_rcd_1728898157872_63648/FeatureServer/0?f=json)                          |   3,563 |    100 |                     98 |
+| [Tree (DSD)](https://portal.csdi.gov.hk/server/rest/services/common/dsd_rcd_1728458555477_44280/FeatureServer/0?f=json)                                                                                                |   3,255 |    100 |                    100 |
+| [Information on Old and Valuable Trees and Stonewall Trees](https://portal.csdi.gov.hk/server/rest/services/common/devb_wb_rcd_1629267205229_51162/FeatureServer/0?f=json)                                             |     738 |    100 |                    100 |
+| [Trees in Intensively Used Areas within Facilities of Civil Engineering and Development Department (CEDD)](https://portal.csdi.gov.hk/server/rest/services/common/cedd_rcd_1729073764522_56472/FeatureServer/0?f=json) |      73 |     73 |                     73 |
+
+Start with LCSD’s two bilingual layers. Both had scientific and Chinese labels on all 100 inspected records. Treat these 129,294 rows as two sources. Compare IDs and co-located points before any public integration. Next evaluate the Highways Department. Its `SPEC_TYPE` is numeric. The service’s 805-code domain resolved all 100 samples, including code 311 for Ficus microcarpa 榕樹(細葉榕). Preserve raw codes and bilingual labels. Keep “other” and “unidentified” codes separate from species and confirm measurement units. The [CSDI terms](https://portal.csdi.gov.hk/csdi-webpage/doc/TNC) and [DATA.GOV.HK terms](https://data.gov.hk/en/terms-and-conditions) require a decision about acknowledgements on copies and indemnification. No CSDI records were included in the atlas.
+
+### Mainland research leads
+
+- [Beijing imagery study](https://api.datacite.org/dois/10.5281/zenodo.21770715) reports 351,225 inferred roadside trees across 668 km², CC BY 4.0. Its 6,395 field measurements were a validation set. The file endpoint returned 403. Verify individual fields, date, imagery rights, duplicate detections, the CRS and landmark offsets before using modelled points.
+- [Fourteen-city study](https://api.datacite.org/dois/10.57760/sciencedb.34865) describes 634 leaf samples and an embargo. Check actual point fields after release. Multiple leaves can come from the same tree.
+- [Shihezi](https://api.figshare.com/v2/articles/30406015) supplies tree measurements for 14 species. The inspected [measurement CSV](https://ndownloader.figshare.com/files/58910545) includes diameter, height and biomass-related fields, with no point columns. The [old-tree abundance file](https://api.figshare.com/v2/articles/22545844) is another lead for inventories, with species and abundance as its focus.
+- Keep publisher text in UTF-8. Preserve Chinese place labels and botanical strings separately, add Simplified and Traditional aliases for discovery, and never apply a city-wide offset to presumed GCJ-02 or BD-09 data. Treat declared CRS, source geometry and landmark checks as separate evidence.
+
+## Wuhan field study
 
 [Lin Xie’s Wuhan study](https://doi.org/10.6084/m9.figshare.28650620.v2) has 30 trees, ten each of three species. The [DOI record](https://api.datacite.org/dois/10.6084/m9.figshare.28650620.v2) names CC BY 4.0. The author’s [analysis](https://ndownloader.figshare.com/files/53180048) reads `Data_Tree` in the [workbook](https://ndownloader.figshare.com/files/53179997) with EPSG:4326. Of 15 named-site checks, 13 broadly agreed and two campus locations conflicted. Leave the conflicting records searchable without markers and flag the 15 positions without a site check. Do not extrapolate this sample to Wuhan as a whole.
 

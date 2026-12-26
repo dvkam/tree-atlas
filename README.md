@@ -1,6 +1,6 @@
 # Tree Atlas
 
-Explore **66 tree inventories across Europe, Asia and the Americas**, with **10,700,383 source records** and an optional **Copernicus 2021 tree-cover overlay**. Choose a country and inventory in the location picker. These records describe what each publisher supplies, not every physical tree in those places.
+Explore **68 tree inventories across Europe, Asia and the Americas**, with **10,701,447 source records** and an optional **Copernicus 2021 tree-cover overlay**. Choose a country and inventory in the location picker. These records describe what each publisher supplies, not every physical tree in those places.
 
 [Open the public Pages site](https://dvkam.github.io/tree-atlas/). Its deployed catalogue can differ from this branch.
 
@@ -37,7 +37,7 @@ The inventories come from 22 countries. The interface is in English and source n
 
 Luxembourg City, Gdańsk, Wrocław, Poznań and Warsaw remain unpublished. [Nottingham](docs/source-apis/nottingham.md) uses the separate openly licensed council inventory. The restricted map service is excluded.
 
-The [China source review](docs/expansion/china.md) distinguishes the small Wuhan study from broader candidates. The [European capital register](docs/expansion/europe.md) tracks 44 core capitals and seven additional cases. The [Asia and Americas survey](docs/expansion/world.md) records publisher access, licensing and language checks. Only inventories with a release appear in the picker.
+The [China source review](docs/expansion/china.md) covers the Wuhan study, Beijing and Guangzhou community samples and candidates for broader coverage. The [European capital register](docs/expansion/europe.md) tracks 44 core capitals and seven additional cases. The [Asia and Americas survey](docs/expansion/world.md) records publisher access, licensing and language checks. Only inventories with a release appear in the picker.
 
 Exact attribution and licence for every inventory are in [NOTICE](NOTICE). The [manifest](public/data/manifest.json) points to immutable provenance with requests, licences, transformations and limitations.
 

@@ -6,7 +6,7 @@ The table below matches the [manifest](../../public/data/manifest.json) prepared
 
 ## Published inventories
 
-66 inventories in 22 countries, **10,700,383 records**: 10,616,929 with a position and 83,454 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
+68 inventories in 22 countries, **10,701,447 records**: 10,617,993 with a position and 83,454 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
 
 | Inventory                                            | Country        |   Records | Without position | Licence                                                  | Retrieved  | Current release                       |
 | ---------------------------------------------------- | -------------- | --------: | ---------------: | -------------------------------------------------------- | ---------- | ------------------------------------- |
@@ -76,6 +76,8 @@ The table below matches the [manifest](../../public/data/manifest.json) prepared
 | [Vejle](vejle.md)                                    | Denmark        |    11,206 |                0 | CC BY 4.0                                                | 2026-12-26 | `vejle-ef346b24c73e793f`              |
 | [Mulhouse](mulhouse.md)                              | France         |    32,780 |                0 | Licence Ouverte v2.0 (Etalab)                            | 2026-12-26 | `mulhouse-7220192796d2cd95`           |
 | [Dún Laoghaire-Rathdown](dunlaoghaire.md)            | Ireland        |    16,235 |                0 | CC BY 4.0                                                | 2026-12-26 | `dunlaoghaire-9cae1c964c82ac0b`       |
+| [Beijing (mapped sample)](beijing.md)                | China          |       369 |                0 | ODbL 1.0                                                 | 2026-12-26 | `beijing-0b09d418d4f770c4`            |
+| [Guangzhou (mapped sample)](guangzhou.md)            | China          |       695 |                0 | ODbL 1.0                                                 | 2026-12-26 | `guangzhou-85c2b608d5b4d13d`          |
 
 ## Not published
 
@@ -110,6 +112,7 @@ The five source blockers appear in the acquisition provenance. The council’s r
 | `download-lacounty.ts`         | Los Angeles County                                                                                                                                               | Unincorporated areas only                                                                  |
 | `download-americas.ts`         | Buenos Aires, Vancouver, Bucaramanga, Cambridge and San Francisco                                                                                                | Five independent city releases                                                             |
 | `download-europe.ts`           | Bratislava, South Dublin, Linz, Grenoble, Vejle, Mulhouse and Dún Laoghaire-Rathdown                                                                             | Two Irish county areas and five cities                                                     |
+| `download-chinastudy.ts`       | Beijing and Guangzhou                                                                                                                                            | Pinned community mapping samples                                                           |
 
 ## Reuse terms that need care
 

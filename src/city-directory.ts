@@ -5,6 +5,7 @@ import { normalizeText } from "./normalize-text.ts";
 const cityNames = new Map([
   ["antwerp", ["Antwerpen", "Anvers"]],
   ["basel", ["Bâle", "Basilea"]],
+  ["beijing", ["北京", "北京市", "Běijīng", "Peking"]],
   ["bern", ["Berne"]],
   ["brussels", ["Bruxelles", "Brussel"]],
   ["buenosaires", ["CABA", "Ciudad Autónoma de Buenos Aires"]],
@@ -15,6 +16,7 @@ const cityNames = new Map([
   ["florence", ["Firenze"]],
   ["geneva", ["Genève", "Genf", "Ginevra"]],
   ["ghent", ["Gent", "Gand"]],
+  ["guangzhou", ["广州", "广州市", "廣州", "廣州市", "Guǎngzhōu", "Canton"]],
   ["helsinki", ["Helsinki", "Helsingfors"]],
   ["lacounty", ["LA County", "Los Angeles County", "LA County unincorporated"]],
   ["liege", ["Luik", "Lüttich"]],

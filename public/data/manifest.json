@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "publishedAt": "2026-12-26T21:59:46.229Z",
-  "provenance": "provenance/a2ac461e4fdc7b93d9cb6d54c4285a13a85f3739e2f7586fc7bdc5972625f5c7.json",
+  "publishedAt": "2026-12-26T22:06:04.591Z",
+  "provenance": "provenance/42c82284caae01c52d0bd0dddee21e68a3c5fb24a496c94bd4c0c09f24382a6f.json",
   "datasets": [
     {
       "id": "vienna",
@@ -2060,6 +2060,68 @@
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "coverage": "Partial 2019 county inventory including stumps, vacant pits and mixed plantings. Conditions may have changed. Measurement units, position method and observation dates unconfirmed.",
       "scope": "full"
+    },
+    {
+      "id": "beijing",
+      "city": "Beijing (mapped sample)",
+      "country": "China",
+      "center": [
+        116.2870056,
+        39.979185799999996
+      ],
+      "bounds": [
+        116.0807097,
+        39.8482799,
+        116.4933015,
+        40.1100917
+      ],
+      "map": {
+        "file": "releases/beijing-0b09d418d4f770c4/map.bin",
+        "sha256": "2ce19bf82ddc2afe4f13e3336818c324f930507c364544adc165dadc2e6375d3"
+      },
+      "release": "beijing-0b09d418d4f770c4",
+      "file": "releases/beijing-0b09d418d4f770c4/beijing.json",
+      "sha256": "f624aa93e5dedfa4b835a10b9a90548b603c7f4d39a27bc5621184a14fbebea4",
+      "count": 369,
+      "locatedCount": 369,
+      "fetchedAt": "2026-12-26T21:52:46.236Z",
+      "sourceUrl": "https://www.openstreetmap.org/copyright",
+      "attribution": "© OpenStreetMap contributors. Selected and adapted by Tree Atlas. ODbL 1.0.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample in Dongcheng, Fengtai, Haidian and Chaoyang only. Most records cluster in Fengtai. One multi-species label excluded. Only individual tree nodes with a species label are included. These are contributor identifications, not a city census. No survey date or condition is inferred.",
+      "scope": "study"
+    },
+    {
+      "id": "guangzhou",
+      "city": "Guangzhou (mapped sample)",
+      "country": "China",
+      "center": [
+        113.36382215,
+        23.0408139
+      ],
+      "bounds": [
+        113.2355968,
+        22.9449204,
+        113.4920475,
+        23.1367074
+      ],
+      "map": {
+        "file": "releases/guangzhou-85c2b608d5b4d13d/map.bin",
+        "sha256": "e5543fb6290adcbdd97edc79bc3de74ed1b0b5962f2e17ee77b4f49a13a3f2aa"
+      },
+      "release": "guangzhou-85c2b608d5b4d13d",
+      "file": "releases/guangzhou-85c2b608d5b4d13d/guangzhou.json",
+      "sha256": "96605e1fc6f16ecbc4ef8a5fd9ec9d577897b16e756cc5977dcd29289a4e2613",
+      "count": 695,
+      "locatedCount": 695,
+      "fetchedAt": "2026-12-26T21:52:34.281Z",
+      "sourceUrl": "https://www.openstreetmap.org/copyright",
+      "attribution": "© OpenStreetMap contributors. Selected and adapted by Tree Atlas. ODbL 1.0.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample inside the mapped Guangzhou boundary. Most points come from a few densely mapped sites. Only individual tree nodes with a species label are included. These are contributor identifications, not a city census. No survey date or condition is inferred.",
+      "scope": "study"
     }
   ]
 }

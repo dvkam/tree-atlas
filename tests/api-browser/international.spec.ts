@@ -4,6 +4,8 @@ import { expect, test } from "@playwright/test";
 // CI imports a small API subset and serves other cities via the pinned static fallback.
 // With the full database loaded, ATLAS_WORLD=1 also requires a successful API detail.
 for (const [city, id, label, position] of [
+  ["beijing", "10031110260", "九龙柏", [116.4064333, 39.8773023]],
+  ["guangzhou", "13866448977", "木棉王", [113.2599419, 23.1367074]],
   ["bratislava", "1", "Inventory record", [17.043638180150634, 48.18030703065645]],
   ["southdublin", "1", "Acer pseudoplatanus", [-6.427226701486915, 53.31416449569767]],
   ["linz", "row-1", "Weiß-Birke", [14.2592497676175, 48.31945538154956]],

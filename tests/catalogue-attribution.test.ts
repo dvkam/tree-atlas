@@ -187,7 +187,7 @@ describe("published catalogue", () => {
   const releases = repositoryReleases();
 
   it("credits every inventory in NOTICE with the manifest's exact attribution and licence", () => {
-    expect(catalogue.datasets).toHaveLength(66);
+    expect(catalogue.datasets).toHaveLength(68);
     expect(attributionProblems(catalogue, notice)).toEqual([]);
   });
 
