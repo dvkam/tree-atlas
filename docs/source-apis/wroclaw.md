@@ -1,13 +1,5 @@
 # Wrocław — not published
 
-Reviewed 27 October 2026. Status: not published.
+Reviewed 26 December 2026 for issue #14. The [municipal ZZM page](https://geoportal.wroclaw.pl/mapy/zzm/) lists WFS and REST services for trees and a separate tree-cover service. The [tree layer metadata](https://gis.zzm.wroc.pl/arcgis/rest/services/zzm_sip_drzewa_wms_wfs/MapServer/3?f=json) returned HTTP 500 with a block page. No features were requested. The [resource catalogue](https://geoportal.wroclaw.pl/zasoby/) did not establish redistribution terms for this layer.
 
-[Official source](https://geoportal.wroclaw.pl/mapy/zzm/).
-
-The official ZZM MapServer layer 3 returned 104012 records in a count query. It exposes Latin/common names, arbotag and circumference fields. Service copyright is empty. General portal permissions for other resources do not establish permission for this tree layer. Redistribution terms remain unverified.
-
-Do not infer a licence from public access. Add this location only after the missing source contract is verified. The [source register](index.md#not-published) lists every withheld location. Issue #14 tracks the access and licence checks.
-
-## Tested alternatives
-
-Tested service: https://gis.zzm.wroc.pl/arcgis/rest/services/zzm_sip_drzewa_wms_wfs/MapServer/3 . The separate https://geoportal.wroclaw.pl/zasoby/ catalogue did not establish tree-layer terms.
+The 27 October count was 104,012. That review found Latin and common names, an arbotag and circumference fields, with empty service copyright. Before import, verify layer-specific permission and attribution, a complete paged export, stable identifiers, point CRS and position method, missing geometry and the units and height of measurement. See the [withheld locations](index.md#not-published).
