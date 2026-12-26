@@ -4,7 +4,7 @@ import L from "leaflet";
 import type { Bounds, Dataset, Position } from "./domain.ts";
 import { maxMapZoom } from "./index-format.ts";
 import type { MapGroup, MapItem, Summary } from "./index-format.ts";
-import { useAtlasController } from "./interaction-api.ts";
+import { basemapUrl, canopyUrl, useAtlasController } from "./interaction-api.ts";
 import { normalizeViewport } from "./viewport.ts";
 import { hitRadius, mouseHitRadius, nearestDot } from "./map-hit.ts";
 
@@ -108,12 +108,20 @@ export function TreeMap({
         L.DomEvent.on(zoomInButton, "click", (event) => {
           L.DomEvent.preventDefault(event);
           if (zoomInButton.getAttribute("aria-disabled") === "true") return;
-          void controller.dispatch({ type: "map.zoomIn" }, { source: "human" });
+          void controller.dispatch(
+            { type: "map.zoomIn", levels: event instanceof MouseEvent && event.shiftKey ? 3 : 1 },
+            { source: "human" },
+          );
+          if (event instanceof MouseEvent && event.detail > 0) map.getContainer().focus();
         });
         L.DomEvent.on(zoomOutButton, "click", (event) => {
           L.DomEvent.preventDefault(event);
           if (zoomOutButton.getAttribute("aria-disabled") === "true") return;
-          void controller.dispatch({ type: "map.zoomOut" }, { source: "human" });
+          void controller.dispatch(
+            { type: "map.zoomOut", levels: event instanceof MouseEvent && event.shiftKey ? 3 : 1 },
+            { source: "human" },
+          );
+          if (event instanceof MouseEvent && event.detail > 0) map.getContainer().focus();
         });
         return container;
       },
@@ -144,20 +152,68 @@ export function TreeMap({
         );
       }
     });
+    let hoveredTreeKey: string | null = null;
     const tooltip = L.tooltip({ className: "tree-tooltip", direction: "top", offset: [0, -6] });
+    function clearTooltip() {
+      if (hoveredTreeKey === null) return;
+      hoveredTreeKey = null;
+      tooltip.remove();
+      map.getContainer().style.cursor = "";
+      controller.updateState((state) => ({
+        ...state,
+        map: { ...state.map, hoveredTreeKey: null },
+      }));
+    }
+    const unregister = controller.registerHandlers({
+      "map.hoverTree": ({ treeKey }) => {
+        if (treeKey === null) {
+          clearTooltip();
+          return { ok: true };
+        }
+        const tree = [...dots.values()].find((dot) => `${dot.dataset}:${dot.sourceId}` === treeKey);
+        if (!tree?.position)
+          return { ok: false, code: "not_found", message: "No visible dot matches this tree." };
+        hoveredTreeKey = treeKey;
+        const label = document.createElement("span");
+        label.textContent = tree.commonName ?? tree.scientificName ?? `Record ${tree.sourceId}`;
+        tooltip.setLatLng([tree.position[1], tree.position[0]]).setContent(label);
+        if (!map.hasLayer(tooltip)) tooltip.addTo(map);
+        map.getContainer().style.cursor = "pointer";
+        controller.updateState((state) => ({
+          ...state,
+          map: { ...state.map, hoveredTreeKey: treeKey },
+        }));
+        return { ok: true };
+      },
+      "map.panBy": ({ x, y }) => {
+        const center = map.unproject(map.project(map.getCenter()).add([x, y]));
+        map.panTo(map.wrapLatLng(center), { animate: false });
+        return { ok: true, waitForRender: true };
+      },
+      "map.zoomAround": ({ x, y, zoom }) => {
+        map.setZoomAround(L.point(x, y), zoom, { animate: false });
+        return { ok: true, waitForRender: true };
+      },
+    });
     map.on("mousemove", (event: L.LeafletMouseEvent) => {
       const tree = dotAt(event, mouseHitRadius);
-      map.getContainer().style.cursor = tree === null ? "" : "pointer";
-      if (tree === null || tree.position === null) {
-        tooltip.remove();
-        return;
-      }
-      const label = document.createElement("span");
-      label.textContent = tree.commonName ?? tree.scientificName ?? `Record ${tree.sourceId}`;
-      tooltip.setLatLng([tree.position[1], tree.position[0]]).setContent(label);
-      if (!map.hasLayer(tooltip)) tooltip.addTo(map);
+      const treeKey = tree === null ? null : `${tree.dataset}:${tree.sourceId}`;
+      if (treeKey !== hoveredTreeKey)
+        void controller.dispatch({ type: "map.hoverTree", treeKey }, { source: "human" });
     });
-    map.on("mouseout", () => tooltip.remove());
+    map.on("mouseout", () => {
+      if (hoveredTreeKey !== null)
+        void controller.dispatch({ type: "map.hoverTree", treeKey: null }, { source: "human" });
+    });
+    map.on("movestart", clearTooltip);
+    map.on("layerremove", (event: L.LayerEvent) => {
+      if (
+        hoveredTreeKey !== null &&
+        event.layer instanceof L.CircleMarker &&
+        tooltip.getLatLng()?.equals(event.layer.getLatLng())
+      )
+        clearTooltip();
+    });
     map.on("moveend", () => {
       setMapMessage("");
       const bounds = viewportBounds(map);
@@ -166,8 +222,7 @@ export function TreeMap({
       reportViewport(bounds, zoom);
     });
     const basemap = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      attribution: `&copy; <a href="${basemapUrl}">OpenStreetMap</a> contributors`,
       maxZoom: maxMapZoom,
     });
     basemap.on("loading", () => setBasemapError(false));
@@ -189,6 +244,8 @@ export function TreeMap({
     const keyElement = panel?.querySelector(".map-key");
     if (keyElement) placement.observe(keyElement);
     return () => {
+      unregister();
+      clearTooltip();
       observer.disconnect();
       placement.disconnect();
       // Remove paths before their canvas renderer, so their final redraw is cancelled by map.remove().
@@ -198,6 +255,17 @@ export function TreeMap({
       map.remove();
       mapRef.current = null;
       setMapReady(false);
+      controller.updateState((state) => ({
+        ...state,
+        map: {
+          ...state.map,
+          ready: false,
+          canSearchArea: false,
+          size: null,
+          markerCount: 0,
+          markers: [],
+        },
+      }));
       layers.clear();
       dots.clear();
     };
@@ -344,8 +412,7 @@ export function TreeMap({
       transparent: true,
       version: "1.3.0",
       opacity: 0.55,
-      attribution:
-        'European Union’s Copernicus Land Monitoring Service information · <a href="https://land.copernicus.eu/en/products/urban-atlas/street-tree-layer-stl-2021">Street Tree Layer 2021</a>',
+      attribution: `European Union’s Copernicus Land Monitoring Service information · <a href="${canopyUrl}">Street Tree Layer 2021</a>`,
     });
     layer.on("tileerror", () => setCanopyError(true));
     layer.on("loading", () => setCanopyError(false));
@@ -356,6 +423,7 @@ export function TreeMap({
   }, [canopy]);
 
   useEffect(() => {
+    const size = mapRef.current?.getSize();
     controller.updateState((current) => ({
       ...current,
       map: {
@@ -369,6 +437,7 @@ export function TreeMap({
         area,
         canSearchArea: mapReady && liveViewport.bounds !== null,
         hasViewBounds: dataset.viewBounds !== undefined,
+        size: size ? [size.x, size.y] : null,
         markerCount: markers.length,
         markers: [...markers],
       },
@@ -385,21 +454,21 @@ export function TreeMap({
     preview,
   ]);
 
-  const handleZoomIn = useEffectEvent(() => {
+  const handleZoomIn = useEffectEvent((levels = 1) => {
     const map = mapRef.current;
     if (map === null) {
       return { ok: false as const, code: "unavailable" as const, message: "Map is not ready." };
     }
-    map.setZoom(Math.min(maxMapZoom, map.getZoom() + 1), { animate: false });
+    map.setZoom(Math.min(maxMapZoom, map.getZoom() + levels), { animate: false });
     return { ok: true as const, waitForRender: true };
   });
 
-  const handleZoomOut = useEffectEvent(() => {
+  const handleZoomOut = useEffectEvent((levels = 1) => {
     const map = mapRef.current;
     if (map === null) {
       return { ok: false as const, code: "unavailable" as const, message: "Map is not ready." };
     }
-    map.setZoom(Math.max(map.getMinZoom(), map.getZoom() - 1), { animate: false });
+    map.setZoom(Math.max(map.getMinZoom(), map.getZoom() - levels), { animate: false });
     return { ok: true as const, waitForRender: true };
   });
 
@@ -507,8 +576,8 @@ export function TreeMap({
   useEffect(
     () =>
       controller.registerHandlers({
-        "map.zoomIn": () => handleZoomIn(),
-        "map.zoomOut": () => handleZoomOut(),
+        "map.zoomIn": (action) => handleZoomIn(action.levels),
+        "map.zoomOut": (action) => handleZoomOut(action.levels),
         "map.setViewport": (action) => handleSetViewport(action.bounds, action.zoom),
         "map.setCenterZoom": (action) => handleSetCenterZoom(action.center, action.zoom),
         "map.zoomCluster": (action) => handleZoomCluster(action.position, action.zoom),

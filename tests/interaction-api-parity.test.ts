@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { parseSync, Visitor } from "vite";
 import { describe, expect, it, vi } from "vitest";
 import {
   ATLAS_ACTION_SCHEMAS,
@@ -12,55 +13,6 @@ import {
 import type { AtlasEvent } from "../src/interaction-api.ts";
 
 const SRC_DIR = path.resolve(import.meta.dirname, "../src");
-
-const INTERACTION_EVENT_ATTRS = new Set([
-  "onClick",
-  "onChange",
-  "onSubmit",
-  "onKeyDown",
-  "onKeyUp",
-  "onInput",
-  "onFocus",
-  "onBlur",
-  "onMouseDown",
-  "onPointerDown",
-  "onPointerDownCapture",
-  "onDoubleClick",
-]);
-
-function extractBalancedBraces(source: string, openIndex: number): { body: string; end: number } {
-  let depth = 0;
-  let quote: '"' | "'" | "`" | null = null;
-  let escaped = false;
-  for (let i = openIndex; i < source.length; i += 1) {
-    const ch = source[i];
-    if (ch === undefined) break;
-    if (quote !== null) {
-      if (escaped) {
-        escaped = false;
-        continue;
-      }
-      if (ch === "\\") {
-        escaped = true;
-        continue;
-      }
-      if (ch === quote) quote = null;
-      continue;
-    }
-    if (ch === '"' || ch === "'" || ch === "`") {
-      quote = ch;
-      continue;
-    }
-    if (ch === "{") depth += 1;
-    else if (ch === "}") {
-      depth -= 1;
-      if (depth === 0) {
-        return { body: source.slice(openIndex + 1, i), end: i + 1 };
-      }
-    }
-  }
-  return { body: source.slice(openIndex + 1), end: source.length };
-}
 
 function lineNumberAt(source: string, offset: number): number {
   let line = 1;
@@ -80,29 +32,27 @@ type HandlerFinding = {
 
 function scanIntrinsicJsxHandlers(fileName: string, source: string): HandlerFinding[] {
   const findings: HandlerFinding[] = [];
-  const tagPattern = /<([a-z][a-z0-9-]*)(\s[\s\S]*?)?>/gu;
-  for (const match of source.matchAll(tagPattern)) {
-    const tag = match[1];
-    const attrs = match[2];
-    const matchIndex = match.index;
-    if (tag === undefined || attrs === undefined || matchIndex === undefined) continue;
-    const attrPattern = /\b(on[A-Z][A-Za-z]+)\s*=\s*\{/gu;
-    for (const attrMatch of attrs.matchAll(attrPattern)) {
-      const attr = attrMatch[1];
-      const attrOffset = attrMatch.index;
-      if (attr === undefined || attrOffset === undefined) continue;
-      if (!INTERACTION_EVENT_ATTRS.has(attr)) continue;
-      const openBraceInSource = matchIndex + 1 + tag.length + attrOffset + attrMatch[0].length - 1;
-      const { body } = extractBalancedBraces(source, openBraceInSource);
-      findings.push({
-        file: fileName,
-        line: lineNumberAt(source, openBraceInSource),
-        tag,
-        attr,
-        body: body.trim(),
-      });
-    }
-  }
+  const parsed = parseSync(fileName, source);
+  expect(parsed.errors).toEqual([]);
+  new Visitor({
+    JSXOpeningElement(node) {
+      if (node.name.type !== "JSXIdentifier" || !/^[a-z]/u.test(node.name.name)) return;
+      const tag = node.name.name;
+      for (const attribute of node.attributes) {
+        if (attribute.type !== "JSXAttribute" || attribute.name.type !== "JSXIdentifier") continue;
+        const attr = attribute.name.name;
+        if (!/^on[A-Z]/u.test(attr) || attribute.value?.type !== "JSXExpressionContainer") continue;
+        const expression = attribute.value.expression;
+        findings.push({
+          file: fileName,
+          line: lineNumberAt(source, attribute.start),
+          tag,
+          attr,
+          body: source.slice(expression.start, expression.end).trim(),
+        });
+      }
+    },
+  }).visit(parsed.program);
   return findings;
 }
 
@@ -149,21 +99,45 @@ describe("UI interaction API static parity", () => {
     expect(violations).toEqual([]);
   });
 
-  it("routes every Leaflet click handler in src/map.tsx through controller.dispatch", () => {
-    const source = readFileSync(path.join(SRC_DIR, "map.tsx"), "utf8");
-    const clickRegistrations = [
-      ...source.matchAll(/\.(?:on)\(\s*["']click["']\s*,/gu),
-      ...source.matchAll(/L\.DomEvent\.on\([^,]+,\s*["']click["']\s*,/gu),
-    ];
-    expect(clickRegistrations.length).toBeGreaterThanOrEqual(4);
+  it("checks all handlers even after the first arrow on a control", () => {
+    const source = "<input onFocus={() => open()} onKeyDown={() => bypass()} />";
+    expect(scanIntrinsicJsxHandlers("sample.tsx", source).map((handler) => handler.attr)).toEqual([
+      "onFocus",
+      "onKeyDown",
+    ]);
+  });
 
-    for (const match of clickRegistrations) {
-      const start = match.index ?? 0;
-      const braceOpen = source.indexOf("{", start);
-      expect(braceOpen).toBeGreaterThan(start);
-      const { body } = extractBalancedBraces(source, braceOpen);
-      expect(body).toContain("controller.dispatch(");
-    }
+  it("routes Leaflet clicks and pointer tooltips through controller.dispatch", () => {
+    const source = readFileSync(path.join(SRC_DIR, "map.tsx"), "utf8");
+    const events: string[] = [];
+    new Visitor({
+      CallExpression(node) {
+        if (
+          node.callee.type !== "MemberExpression" ||
+          node.callee.property.type !== "Identifier" ||
+          node.callee.property.name !== "on"
+        )
+          return;
+        const event = node.arguments.at(-2);
+        const handler = node.arguments.at(-1);
+        if (
+          event?.type !== "Literal" ||
+          typeof event.value !== "string" ||
+          !["click", "mousemove", "mouseout"].includes(event.value)
+        )
+          return;
+        events.push(event.value);
+        expect(source.slice(handler?.start, handler?.end)).toContain("controller.dispatch(");
+      },
+    }).visit(parseSync("map.tsx", source).program);
+    expect(events.toSorted()).toEqual([
+      "click",
+      "click",
+      "click",
+      "click",
+      "mousemove",
+      "mouseout",
+    ]);
   });
 
   it("exposes window.treeAtlas in src/main.tsx", () => {
@@ -322,6 +296,11 @@ describe("AtlasController runtime contract", () => {
       "detail.retry": (a) => seen(a.type),
       "group.open": (a) => seen(a.type),
       "group.close": (a) => seen(a.type),
+      "sourceNotes.set": (a) => seen(a.type),
+      "link.open": (a) => seen(a.type),
+      "map.hoverTree": (a) => seen(a.type),
+      "map.panBy": (a) => seen(a.type),
+      "map.zoomAround": (a) => seen(a.type),
       "map.zoomIn": (a) => seen(a.type),
       "map.zoomOut": (a) => seen(a.type),
       "map.setViewport": (a) => seen(a.type),
@@ -364,6 +343,11 @@ describe("AtlasController runtime contract", () => {
     await a.retryDetail();
     await a.openGroup({ id: 1, part: null });
     await a.closeGroup();
+    await a.setSourceNotesOpen(true);
+    await a.openLink("source");
+    await a.hoverTree("vienna:1");
+    await a.panMapBy(80, 0);
+    await a.zoomMapAround(100, 200, 15);
     await a.zoomIn();
     await a.zoomOut();
     await a.setMapViewport([16.3, 48.1, 16.4, 48.25]);

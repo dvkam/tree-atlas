@@ -37,7 +37,7 @@ test("window.treeAtlas drives every core UI workflow and records human clicks", 
   });
 
   expect(meta.version).toBe("1.0.0");
-  expect(meta.descriptorCount).toBe(39);
+  expect(meta.descriptorCount).toBe(44);
   expect(meta.phase).toBe("ready");
   expect(meta.activeCity).toBe("vienna");
   expect(meta.availableActions).toContain("search.submit");
@@ -187,4 +187,80 @@ test("window.treeAtlas drives every core UI workflow and records human clicks", 
     tree: null,
     canopy: false,
   });
+});
+
+test("keyboard and machine actions share the source disclosure and search choices", async ({
+  page,
+}) => {
+  const notes = page.locator(".source-notes-body");
+  await page.getByText("Source notes", { exact: true }).press("Enter");
+  await expect(notes).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => window.treeAtlas?.getState().sourceNotesOpen))
+    .toBe(true);
+  await page.evaluate(async () => {
+    await window.treeAtlas?.actions.setSourceNotesOpen(false);
+  });
+  await expect(notes).toBeHidden();
+  const field = page.getByRole("combobox", { name: "Find a tree or place" });
+  await field.fill("Porto");
+  await field.press("ArrowDown");
+  const key = await page.evaluate(() => window.treeAtlas?.getState().search.highlightedKey);
+  expect(key).toBe("city:porto");
+  await field.press("Escape");
+  const highlighted = await page.evaluate(async () => {
+    const moved = await window.treeAtlas?.actions.moveSearchHighlight("next");
+    return moved?.state.search.highlightedKey;
+  });
+  expect(highlighted).toBe(key);
+  await expect(page.getByRole("listbox").getByRole("option", { selected: true })).toContainText(
+    "Porto",
+  );
+  await field.press("Enter");
+  await expect(page).toHaveURL(/city=porto/u);
+});
+
+test("machine actions reproduce shift zoom, arrow-key panning and point zoom", async ({ page }) => {
+  const map = page.locator(".map");
+  await expect(map).toBeVisible();
+  const zoom = () => page.evaluate(() => window.treeAtlas?.getState().map.zoom);
+  const viewport = () => page.evaluate(() => window.treeAtlas?.getState().map.viewport);
+  const start = await zoom();
+  if (start === undefined) throw new Error("Missing zoom");
+  await page.getByRole("button", { name: "Zoom in", exact: true }).click({ modifiers: ["Shift"] });
+  await expect.poll(zoom).toBe(start + 3);
+  await expect(map).toBeFocused();
+  const before = await viewport();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(viewport).not.toEqual(before);
+  await page.evaluate(async () => {
+    await window.treeAtlas?.actions.panMapBy(-80, 0);
+  });
+  await expect.poll(viewport).toEqual(before);
+  await page.evaluate(async () => {
+    await window.treeAtlas?.actions.zoomOut(3);
+  });
+  await expect.poll(zoom).toBe(start);
+  await page.evaluate(async () => {
+    await window.treeAtlas?.actions.zoomMapAround(100, 100, 15);
+  });
+  await expect.poll(zoom).toBe(15);
+});
+
+test("only currently available external links can be followed by name", async ({ page }) => {
+  const links = await page.evaluate(() => window.treeAtlas?.getState().links);
+  await expect(page.locator(".source-links a").first()).toHaveAttribute(
+    "href",
+    links?.source ?? "",
+  );
+  expect(
+    await page.evaluate(async () => (await window.treeAtlas?.actions.openLink("canopy"))?.ok),
+  ).toBe(false);
+  await page.route("https://github.com/dvkam/tree-atlas", (route) =>
+    route.fulfill({ body: "Project page" }),
+  );
+  await page.evaluate(() => {
+    void window.treeAtlas?.actions.openLink("project");
+  });
+  await expect(page).toHaveURL("https://github.com/dvkam/tree-atlas");
 });

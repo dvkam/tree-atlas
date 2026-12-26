@@ -15,7 +15,7 @@ import type { Bounds, Dataset, Manifest, Position, Tree } from "./domain.ts";
 import { createInventorySession } from "./inventory-client.ts";
 import type { InventoryClient } from "./inventory-client.ts";
 import type { InventoryQuery, MapGroup, Summary } from "./index-format.ts";
-import { useAtlasController } from "./interaction-api.ts";
+import { projectUrl, useAtlasController } from "./interaction-api.ts";
 import type { AtlasAction, AtlasHandlerOutcome, AtlasSnapshot } from "./interaction-api.ts";
 import { defaultCity, releaseDataset, treeDataset, useView, viewParams } from "./navigation.ts";
 import { normalizeText } from "./normalize-text.ts";
@@ -53,6 +53,8 @@ function clearExplorerSnapshot(current: AtlasSnapshot): AtlasSnapshot {
     archivedRelease: false,
     activeCity: null,
     activeRelease: null,
+    sourceNotesOpen: false,
+    links: { project: projectUrl },
     session: { ready: false, loading: false, error: null, spatialError: null },
     search: { draft: "", open: false, highlightedKey: null, choices: [] },
     results: { total: 0, offset: 0, limit: pageSize, loading: false, error: null, items: [] },
@@ -68,6 +70,8 @@ function clearExplorerSnapshot(current: AtlasSnapshot): AtlasSnapshot {
       area: null,
       canSearchArea: false,
       hasViewBounds: false,
+      hoveredTreeKey: null,
+      size: null,
       markerCount: 0,
       markers: [],
     },
@@ -190,6 +194,14 @@ export function App() {
     () =>
       controller.registerHandlers({
         "app.resetHome": () => handleResetHomeFallback(),
+        "link.open": ({ target }) => {
+          const href = controller.getState().links[target];
+          if (href === undefined || !/^https?:\/\//iu.test(href)) {
+            return { ok: false, code: "unavailable", message: "This link is not available." };
+          }
+          window.location.assign(href);
+          return { ok: true };
+        },
         ...(manifest.isError ? { "catalogue.retry": () => handleRetryCatalogue() } : {}),
       }),
     [controller, manifest.isError],
@@ -223,7 +235,7 @@ export function App() {
           Tree Atlas
         </a>
         <span className="pilot-badge">PUBLIC TREE INVENTORIES</span>
-        <a href="https://github.com/dvkam/tree-atlas" className="about-link">
+        <a href={projectUrl} className="about-link">
           About this project ↗
         </a>
       </header>
@@ -694,6 +706,7 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
   const [locationMessage, setLocationMessage] = useState<{ key: string; text: string } | null>(
     null,
   );
+  const [sourceNotesOpen, setSourceNotesOpen] = useState(false);
   const [locationBusy, setLocationBusy] = useState(false);
   /** Moves focus to the results heading once the list that replaced the activator renders. */
   function focusResults() {
@@ -1084,6 +1097,10 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
         "detail.close": () => handleCloseDetail(),
         "detail.retry": () => handleRetryDetail(),
         "group.close": () => handleCloseGroup(),
+        "sourceNotes.set": ({ open }) => {
+          setSourceNotesOpen(open);
+          return { ok: true, waitForRender: true };
+        },
         "map.setArea": (action) => handleSetArea(action.area),
       }),
     [archived, controller, foreignOwner, foreignTree],
@@ -1101,6 +1118,13 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
       archivedRelease: archived,
       activeCity: dataset.id,
       activeRelease: dataset.release,
+      sourceNotesOpen,
+      links: {
+        ...currentState.links,
+        project: projectUrl,
+        source: dataset.sourceUrl,
+        license: dataset.licenseUrl,
+      },
       session: {
         ready: session.client !== null,
         loading: session.client === null && session.error === null,
@@ -1136,6 +1160,9 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
     controller,
     dataset.id,
     dataset.release,
+    dataset.sourceUrl,
+    dataset.licenseUrl,
+    sourceNotesOpen,
     detail.data,
     detail.error,
     detail.isError,
@@ -1434,7 +1461,14 @@ function CityExplorer({ manifest, dataset, current, view, invalid, navigate }: E
             <a href={dataset.sourceUrl}>{dataset.attribution} ↗</a>
             <a href={dataset.licenseUrl}>{dataset.license}</a>
           </p>
-          <details>
+          <details
+            open={sourceNotesOpen}
+            onToggle={(event) => {
+              const open = event.currentTarget.open;
+              if (open !== sourceNotesOpen)
+                void controller.dispatch({ type: "sourceNotes.set", open }, { source: "human" });
+            }}
+          >
             <summary>Source notes</summary>
             <div className="source-notes-body">
               <p>
