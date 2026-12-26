@@ -59,16 +59,16 @@ The table below matches the [manifest](../../public/data/manifest.json) publishe
 
 Six registered locations are withheld. Public visibility of a service does not establish permission to redistribute its data. A unit test fails if any of these IDs appears in the manifest or in `public/data/releases`. Issue #14 tracks the checks; [source research](../source-research.md) has the wider survey.
 
-| Location                         | Reviewed   | Last known blocker                                                                                                                                                      |
-| -------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Nottingham](nottingham.md)      | 2026-10-26 | The council's mapping terms permit viewing but prohibit copying and redistribution. The OGL default of the separate open-data geoportal does not cover this layer.      |
-| [Luxembourg City](luxembourg.md) | 2026-10-27 | A FeatureServer sample returned names and points, but service copyright and portal licence fields are empty. No city cadastre in the national open-data catalogue.      |
-| [Gdańsk](gdansk.md)              | 2026-10-27 | The CKAN record links a WFS, but its licence fields are empty and the WFS and REST requests failed or timed out. Both a working full export and reuse terms are needed. |
-| [Wrocław](wroclaw.md)            | 2026-10-27 | MapServer layer 3 returned 104,012 records in a count query. Service copyright is empty; portal permissions for other resources do not cover this layer.                |
-| [Poznań](poznan.md)              | 2026-10-27 | The 3D model offers area-based exports only. No complete, repeatable individual-tree export with redistribution terms was verified. LiDAR trees are not an inventory.   |
-| [Warsaw](warsaw.md)              | 2026-10-27 | The linked Baza Zieleni map failed to connect. No complete licensed individual-tree export was verified; a WMS alone cannot support search and details.                 |
+| Location                         | Reviewed   | Evidence and remaining checks                                                                                                                                     |
+| -------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Nottingham](nottingham.md)      | 2026-12-26 | Mapping layer 42 restricts copying. A separate OGL v3 item yielded all 45,810 records from layer 63. Resolve the credit placeholders, status and position checks. |
+| [Luxembourg City](luxembourg.md) | 2026-12-26 | Point layer and portal item accessible. Licence fields still empty. Verify bulk permission, IDs and coverage.                                                     |
+| [Gdańsk](gdansk.md)              | 2026-12-26 | WFS metadata and count now work (31,691 matches). Confirm city reuse terms cover this service and its dictionaries, then test full retrieval.                     |
+| [Wrocław](wroclaw.md)            | 2026-12-26 | Tree layer metadata returned HTTP 500. The October count and service access need verification, along with layer-specific terms.                                   |
+| [Poznań](poznan.md)              | 2026-12-26 | Inventoried and LiDAR vegetation are distinct. A complete repeatable inventory export and applicable terms remain unverified.                                     |
+| [Warsaw](warsaw.md)              | 2026-12-26 | The linked Baza Zieleni map returned HTTP 503. No complete licensed individual-tree export verified.                                                              |
 
-The five blockers other than Nottingham are also recorded in the provenance file's `blocked` list. Nottingham is never requested by a downloader.
+The five locations other than Nottingham remain in the acquisition provenance file’s `blocked` list. Its reasons reflect the acquisition date. These later research checks leave the acquisition and public releases unchanged. No downloader requests either Nottingham service.
 
 ## Acquisition groups
 
