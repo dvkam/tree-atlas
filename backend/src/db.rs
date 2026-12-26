@@ -23,6 +23,7 @@ use crate::types::{
 use deadpool_postgres::{
     Manager, ManagerConfig, Object, Pool, PoolError, RecyclingMethod, Runtime,
 };
+use futures_util::TryStreamExt;
 use moka::future::Cache;
 use serde_json::{Map, Value, json};
 use std::collections::HashMap;
@@ -125,7 +126,7 @@ impl ReleaseData {
             .chain(&self.normalized)
             .map(|s| s.len() + 24)
             .sum();
-        u32::try_from(strings + 4096).unwrap_or(u32::MAX)
+        u32::try_from(strings + 9 * self.values.len() + 4096).unwrap_or(u32::MAX)
     }
 
     /// Whether `term` can occur in some normalised source ID of this release.
@@ -400,6 +401,28 @@ impl Session {
         result
     }
 
+    // Consume big dictionaries as rows arrive. The cancellation guard stays armed
+    // through the last row, including when a client disconnects mid-stream.
+    async fn query_each(
+        &mut self,
+        sql: &str,
+        key: i32,
+        mut consume: impl FnMut(Row),
+    ) -> Result<(), tokio_postgres::Error> {
+        self.busy = true;
+        let result = async {
+            let stream = self.client().query_raw(sql, [&key]).await?;
+            let mut rows = std::pin::pin!(stream);
+            while let Some(row) = rows.try_next().await? {
+                consume(row);
+            }
+            Ok(())
+        }
+        .await;
+        self.busy = false;
+        result
+    }
+
     async fn query_one(
         &mut self,
         sql: &str,
@@ -586,8 +609,9 @@ impl AtlasDb {
         let row = session
             .query_opt(
                 "SELECT key, dataset, expected_count, expected_located_count, dataset_meta,
-                        id_alphabet, id_max_chars
-                 FROM atlas.servable_releases WHERE release = $1",
+                        id_alphabet, id_max_chars,
+                        (SELECT max(ordinal) FROM atlas.dictionary WHERE release_key = r.key)
+                 FROM atlas.servable_releases r WHERE r.release = $1",
                 &[&release],
             )
             .await?;
@@ -595,28 +619,25 @@ impl AtlasDb {
             return Err(not_found_release("", release));
         };
         let key: i32 = row.get(0);
-        let words = session
-            .query(
-                "SELECT value, normalized, spelling_uses, fields, value_records FROM atlas.dictionary
-                 WHERE release_key = $1 ORDER BY ordinal",
-                &[&key],
-            )
-            .await?;
+        let count = row.get::<_, Option<i32>>(7).map_or(0, |i| i as usize + 1);
         let alphabet: String = row.get(5);
         let mut id_alphabet: Vec<char> = alphabet.chars().collect();
         id_alphabet.sort_unstable();
-        let mut values = Vec::with_capacity(words.len());
-        let mut normalized = Vec::with_capacity(words.len());
-        let mut spelling_uses = Vec::with_capacity(words.len());
-        let mut fields = Vec::with_capacity(words.len());
-        let mut value_records = Vec::with_capacity(words.len());
-        for word in words {
+        let mut values = Vec::with_capacity(count);
+        let mut normalized = Vec::with_capacity(count);
+        let mut spelling_uses = Vec::with_capacity(count);
+        let mut fields = Vec::with_capacity(count);
+        let mut value_records = Vec::with_capacity(count);
+        session.query_each(
+                "SELECT value, normalized, spelling_uses, fields, value_records FROM atlas.dictionary
+                 WHERE release_key = $1 ORDER BY ordinal",
+                key, |word| {
             values.push(word.get(0));
             normalized.push(word.get(1));
             spelling_uses.push(u32::try_from(word.get::<_, i32>(2)).unwrap_or(0));
             fields.push(u8::try_from(word.get::<_, i16>(3)).unwrap_or(0));
             value_records.push(u32::try_from(word.get::<_, i32>(4)).unwrap_or(0));
-        }
+        }).await?;
         Ok(ReleaseData {
             key,
             dataset: row.get(1),
