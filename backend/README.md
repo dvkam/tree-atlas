@@ -2,7 +2,7 @@
 
 An HTTP API that answers the same questions as the browser's search engine (`src/inventory.ts`): search, suggestions, record details and map markers, for every published release. It imports the immutable releases in `public/data` into PostgreSQL 19 and serves them with Rust.
 
-**The public site does not use this service.** [tree-atlas](https://dvkam.github.io/tree-atlas/) still runs entirely from static files on GitHub Pages. The API build is opt-in and requires same-origin hosting; see [ADR 0002](../docs/adr/0002-rust-postgresql-backend.md).
+The production build uses this service. The [public Pages site](https://dvkam.github.io/tree-atlas/) is deployed separately and uses the worker. See [ADR 0002](../docs/adr/0002-rust-postgresql-backend.md).
 
 ## Contents
 
@@ -11,7 +11,7 @@ An HTTP API that answers the same questions as the browser's search engine (`src
 - [Test](#test)
 - [Configuration](#configuration)
 - [API](#api)
-- [Optional API frontend](#optional-api-frontend)
+- [Production frontend](#production-frontend)
 - [Limits, timeouts and overload](#limits-timeouts-and-overload)
 - [How a search is answered](#how-a-search-is-answered)
 - [Measured performance](#measured-performance)
@@ -123,10 +123,11 @@ The normaliser is checked against every case of the shared contract `tests/fixtu
 | `STATEMENT_TIMEOUT_MS`                                                        | `5000`                     | PostgreSQL `statement_timeout` for every statement.                                                                                                                                                     |
 | `SEARCH_CONCURRENCY`                                                          | `4`                        | Searches and coordinate loads that may run at once.                                                                                                                                                     |
 | `SEARCH_QUEUE_TIMEOUT_MS`                                                     | `2000`                     | How long a search may wait for a slot before it gets 503.                                                                                                                                               |
-| `CACHE_MAX_BYTES`                                                             | `536870912`                | Bound of the in-memory cache (coordinates, dictionaries, search selections).                                                                                                                            |
+| `CACHE_MAX_BYTES`                                                             | `536870912`                | Bound of the in-memory cache (coordinates, dictionaries, search selections, occupied map cells).                                                                                                        |
 | `REQUEST_TIMEOUT_MS`                                                          | `10000`                    | Whole-request limit (504); the request's statements are cancelled.                                                                                                                                      |
 | `COMPRESSION`                                                                 | `true`                     | Compress responses (br, zstd, gzip). Turn off behind a compressing proxy.                                                                                                                               |
 | `STATIC_DIR`                                                                  | unset                      | Optional directory to serve as the site, for example a `pnpm build` output.                                                                                                                             |
+| `ARCHIVE_DIR`                                                                 | unset                      | Read-only data root for `/data/releases` and `/data/provenance`.                                                                                                                                        |
 | `ENABLE_STATS`                                                                | `false`                    | Expose `/api/stats` (pool, limiter and cache counters).                                                                                                                                                 |
 | `LOG_FORMAT`                                                                  | `text`                     | `json` for structured logs. `RUST_LOG` sets levels (default `info`).                                                                                                                                    |
 
@@ -280,13 +281,21 @@ The query body plus `"cell": "0:3"` from a cluster marker: `{ "total": 15, "item
 
 `{ "dataset", "release", "sourceId" }` → `{ "tree": { …the full record… }, "elapsedMs": 0.6 }`; `tree` is `null` for an unknown ID. In the `GET` form, percent-encode the ID.
 
-## Optional API frontend
+## Production frontend
 
-Run `pnpm build:api` in the repository root, then set `STATIC_DIR` to the absolute path of `dist` when starting the server. Serve the app and `/api/v1/` on the same origin. Keep the static catalogue and releases available. The ordinary `pnpm build` uses the static worker by default.
+Use a new PostgreSQL 19 database when moving from normalisation version 1 to 2. Retain the old database and matching service for rollback. With `DATABASE_URL` pointing to the new database, dependencies installed and the release binaries built, run from the project root:
+
+```sh
+pnpm build
+backend/target/release/tree-atlas-import --init-schema --data-dir public/data --all
+STATIC_DIR="$PWD/dist" ARCHIVE_DIR="$PWD/public/data" backend/target/release/tree-atlas-server
+```
+
+Check `/api/health` and compare the active release IDs to `dist/data/manifest.json`. Serve the application, API and read-only archive on one origin. The archive mount exposes releases and provenance, while the application supplies the manifest, profiles and cards. Saved releases omitted from PostgreSQL use the archived worker files. Keep them available through an API outage, using a separate static origin behind the same reverse proxy if necessary. A stopped single server cannot deliver the application or its fallback.
 
 The API build generates `data/profiles-v1/<release>.json` from the worker for search help. The browser checks the release, counts and record hash before using the service. It sends search terms, viewport, pages and selections to this host, omits unchanged markers on later pages, and resolves grid groups through the members endpoint. When the release is missing or the service fails, a notice appears and the same release opens locally. Switching engines clears the old group because grid cells and worker clusters have different identifiers. Reload to try the service again.
 
-With current Porto imported and the API build served at `127.0.0.1:8080`, run `pnpm test:api-browser` from the repository root. Set `ATLAS_TEST_PORT` to test another local port. The suite simulates a missing archive and service errors in the browser without changing the database.
+With Porto, London and Tokyo imported and the production build served at `127.0.0.1:8080`, run `pnpm test:api-browser` from the repository root. Set `ATLAS_TEST_PORT` to test another local port. The suite simulates a missing archive and service errors without changing the database.
 
 ## Limits, timeouts and overload
 
@@ -345,4 +354,4 @@ Twenty-two releases with 4.27 M records (eleven cities, archives included) take 
 - **Import memory:** the release's index plus about 70 bytes per record; London peaks at about 280 MB.
 - **Retention:** releases are immutable and kept until retired explicitly (see [Retiring a release](#retiring-a-release)); downstream caches may serve a retired release for up to a day. Each monthly refresh (issue #13) adds a release; retire old ones when their saved links may expire. Archived releases are imported only on request.
 - **Backups:** `pg_dump` of the `atlas` schema, or re-import from `public/data` (the releases there are the source of truth).
-- **Upgrades:** the schema has a version (`atlas.schema_version`, currently 5) and the search columns record the normalisation contract version (`atlas.normalization`, currently 1). The importer refuses a database with another version, and the server reports it as `schema_mismatch` and serves no data from it; there is no migration from PR #23's version 2 (create a new database and re-import).
+- **Upgrades:** the schema has a version (`atlas.schema_version`, currently 5) and the search columns record the normalisation contract version (`atlas.normalization`, currently 2). The importer refuses a database with another version, and the server reports it as `schema_mismatch` and serves no data from it; there is no migration from PR #23's version 2 (create a new database and re-import).

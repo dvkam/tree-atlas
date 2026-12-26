@@ -2,7 +2,7 @@
 
 Explore **54 public tree inventories across Europe, Asia and North America**, with **9,437,753 source records** and an optional **Copernicus 2021 tree-cover overlay**. Choose a country and inventory in the location picker. These records describe what each publisher supplies, not every physical tree in those places.
 
-[Open Tree Atlas](https://dvkam.github.io/tree-atlas/)
+[Open the public Pages site](https://dvkam.github.io/tree-atlas/). Its deployed catalogue can differ from this branch.
 
 This is a new project by David Kaminski. It builds on the search and map work in [Baumkataster Wien](https://github.com/dvkam/baumkataster-wien), which remains a separate application. This repository starts with new history; no earlier commits have been imported.
 
@@ -17,13 +17,13 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-The checked-in data makes the app usable without running imports, registering for an API key or starting a backend. Open the local URL printed by Vite.
+Open the local URL printed by Vite. Development uses the checked-in snapshots and a worker. For the full production app run `pnpm build` and follow the [Rust and PostgreSQL setup](backend/README.md#production-frontend). The independent `pnpm build:pages` target pins 52 inventories, excluding New York City and unincorporated Los Angeles County.
 
 ## Explore
 
-Choose a country and inventory, then type a species, recorded street label, tag or city name in the single search field. City search also accepts local names such as København and Helsingfors. When the catalogue exceeds 100 inventories or 20 countries, the country menu narrows the choices without changing the map. Search starts when the page opens and never waits for the map. Until the complete index answers, the map shows early markers that are not filtered by your query, and you can already open tree details. For London and 37 other inventories, complete text search becomes available before all geometry has loaded. Suggestions and text totals cover every source record. Exact area filtering waits for geometry and shows a pending state without a partial count. Selecting a text result loads its detail record; pending coordinates are not labelled as missing. A geometry failure leaves text search available and offers a retry. If the map itself cannot load, the record list keeps working and the map region offers a retry. Full address and landmark geocoding is not included. Porto's source has no street-label field.
+Choose a country and inventory, then type a species, recorded street label, tag or city name in the single search field. City search also accepts local names such as København and Helsingfors. When the catalogue exceeds 100 inventories or 20 countries, the country menu narrows the choices without changing the map. Search starts when the page opens and never waits for the map. In worker mode, until the complete index answers, the map shows early markers that are not filtered by your query, and you can already open tree details. For London and other split inventories, complete text search becomes available before all geometry has loaded. Suggestions and text totals cover every source record. Exact area filtering waits for geometry and shows a pending state without a partial count. Selecting a text result loads its detail record; pending coordinates are not labelled as missing. A geometry failure leaves text search available and offers a retry. If the map itself cannot load, the record list keeps working and the map region offers a retry. Full address and landmark geocoding is not included. Porto's source has no street-label field.
 
-Matching ignores letter case, accents and the browser language. It also treats `ß` as `ss`, `æ` as `ae`, `ø` as `o`, `ł` as `l` and the hybrid sign `×` as `x`; the rules and test cases are in [`tests/fixtures/normalize-golden.json`](tests/fixtures/normalize-golden.json). Suggestions list exact and prefix matches first, then values used by more records, and say whether a value is a species, location or tag.
+Matching folds case and accents independently of the browser language. Japanese voicing marks remain distinct. It also treats `ß` as `ss`, `æ` as `ae`, `ø` as `o`, `ł` as `l` and the hybrid sign `×` as `x`; the rules and test cases are in [`tests/fixtures/normalize-golden.json`](tests/fixtures/normalize-golden.json). Suggestions list exact and prefix matches first, then values used by more records, and say whether a value is a species, location or tag.
 
 Select a numbered cluster to zoom in. A group that no zoom can separate lists exactly its records; **Show all results** returns to the full list. Select a dot or a list item to read its details; on touch screens a tap within 22 px of a dot (a 44 px target) selects it. Closing details keeps the map and search. Move the map and select **Search this area** to filter to the visible bounds. Mouse-wheel, trackpad, touch and button zoom work. Results are paged in groups of 30 for keyboard access. Unlocated records remain searchable but cannot appear on the map. Without a map-area filter, search covers the entire selected inventory.
 
@@ -37,7 +37,7 @@ The inventories come from 18 countries; the interface is in English and source n
 
 Luxembourg City, Gdańsk, Wrocław, Poznań and Warsaw remain unpublished. [Nottingham](docs/source-apis/nottingham.md) uses the separate openly licensed council inventory. The restricted map service is excluded.
 
-The [European capital register](docs/expansion/europe.md) tracks 44 core capitals and seven additional cases. The [Asia and Americas survey](docs/expansion/world.md) records publisher access, licensing and language checks. Only inventories with a release appear in the picker.
+The [China source review](docs/expansion/china.md) distinguishes the small Wuhan study from broader candidates. The [European capital register](docs/expansion/europe.md) tracks 44 core capitals and seven additional cases. The [Asia and Americas survey](docs/expansion/world.md) records publisher access, licensing and language checks. Only inventories with a release appear in the picker.
 
 Exact attribution and licence for every inventory are in [NOTICE](NOTICE). The [manifest](public/data/manifest.json) points to immutable provenance with requests, licences, transformations and limitations.
 
@@ -47,8 +47,9 @@ The Copernicus overlay is a live image service, separate from the pinned invento
 
 ```sh
 pnpm check       # pnpm typecheck, pnpm lint, pnpm format:check and pnpm test
-pnpm build       # Data-budget check, type check and production build with the React Compiler
-pnpm test:e2e    # Run after build; journeys use the production preview
+pnpm build       # Production service frontend in dist
+pnpm build:pages # Pinned static site in .tmp/pages, with budget checks
+pnpm test:e2e    # Run after build:pages
 pnpm benchmark   # Local engine measurements, excluding network and browser startup
 ```
 
@@ -70,9 +71,9 @@ Dependencies were checked against npm's stable `latest` tags on 15 December 2026
 
 ## Architecture
 
-A preparation pipeline validates each source and publishes immutable, hash-addressed releases; the manifest switches to them last. In the browser, React renders the interface, TanStack Router keeps city, filters, selection and release in the URL, and a dedicated worker loads the selected inventory's complete search index, searches it and clusters the results. A small spatial catalogue opens the map first and loads at most 16 bounded leaves for the viewport, so trees can be opened before complete search is ready. The map draws at most 1,000 markers or clusters and the list returns 30 records per page; clusters change presentation, not which records match. Details load in 512-record shards. Release files use opaque `.bin` names so static hosts do not treat stored gzip bytes as content encoding, and hashes are checked before decompression. A browser cache keeps verified bytes up to 32 MiB and 18 entries, but never stores an asset above 8 MiB: the geometry of London (13.0 MB), Berlin (9.9 MB) and Madrid (9.4 MB) is downloaded again on each cold visit once the 10-minute HTTP cache expires. Everything is served as static files from GitHub Pages without an application server. See [architecture](docs/architecture.md) and [search performance](docs/search-performance.md).
+The default frontend uses [Rust and PostgreSQL](backend/README.md#production-frontend) for the selected immutable release. It requests a page of 30 records and exact marker counts for the viewport. The browser sends the service search text, areas (including a Near me box), map bounds and record selections. It can reuse markers while paging. The list and the map use the same release and filters.
 
-The long-term backend is Rust with PostgreSQL. [`backend/`](backend/README.md) contains that service: it imports the published releases, verifying each against its release ID, and answers the same searches, suggestions and record details as the browser engine; CI compares the two on every pull request. **The public site still runs entirely from static files and does not use the service.** A frontend client and a hosting decision will follow separately; see [ADR 0002](docs/adr/0002-rust-postgresql-backend.md).
+The [adapter](src/inventory-api.ts) falls back to the same snapshot in a worker on failure. Pages uses that worker directly. It verifies compressed assets before decoding and keeps up to 32 MiB and 18 entries in browser storage. A large geometry file up to 13 MiB can be saved when the writer is idle. Clearing or denying storage can make the next visit slower. See [architecture](docs/architecture.md) and [operations](docs/operations.md).
 
 ## Privacy and map services
 

@@ -1,6 +1,6 @@
 # ADR 0002: A Rust and PostgreSQL service alongside the static site
 
-- Status: accepted for the backend code; hosting and the frontend client are not decided.
+- Status: accepted. The adapter is the production default. Public service hosting remains open.
 - Date: 2026-12-15
 - Context ADR: [Architecture](../architecture.md) (static hosting with an owned preparation pipeline), treated as ADR 0001.
 
@@ -17,7 +17,7 @@ PR #23 added such a service. A review found its search results correct but block
 3. **The service answers exactly what the browser engine answers** for search totals, result order, summaries, ranked suggestions and details. A differential test against `loadInventory` runs in CI on every pull request, and both engines implement one normalisation contract (`src/normalize-text.ts`, `backend/src/normalize.rs`, shared cases in `tests/fixtures/normalize-golden.json`). Map markers are the service's own screen-grid clustering, with exact count conservation instead of Supercluster parity; a cluster that no zoom separates is flagged and listed through `cluster-members`, the counterpart of the browser's map groups.
 4. **Searches are computed once and reused.** A `(release, term, area)` selection is computed once (dictionary matching in memory, record lookup in PostgreSQL), kept in a cache bounded by bytes, and every pan, zoom and page is derived from it with the release's exact coordinates in memory.
 5. **The service protects itself.** Statement timeouts, cancellation of abandoned statements, a bounded connection wait, a concurrency limit for searches with a bounded queue, and fast 503 responses with `Retry-After`.
-6. **What stays static for now:** the public site, its hosting on GitHub Pages and its deployment, the browser search engine, offline use, and saved links. The frontend does not call the service. The repository's Docker files describe a single-host deployment for evaluation only.
+6. **Hosting.** The default production build uses a same-origin adapter. The Pages deployment stays independent and the same worker serves as the fallback for an unavailable release or failed query.
 
 ## Consequences
 
@@ -25,13 +25,13 @@ PR #23 added such a service. A review found its search results correct but block
 - The database is about 0.8 KB per record: about 5.8 GB for the current releases and 8.4 GB if every archived release is imported (PR #23's layout needed about 18.5 GB for the latter). Each monthly refresh adds one release per refreshed city until old ones are retired.
 - The server's memory grows with the releases it serves (16 bytes per record for coordinates, 4 bytes per matching record per cached search), bounded by `CACHE_MAX_BYTES`.
 - Import is fast and small (London: 33 s, 280 MB), so a refresh can run on modest hardware.
-- Map markers differ in shape from the browser's when a client switches engines. A later frontend change must decide whether that is acceptable or adopt the same grid in the browser.
+- Map markers differ in shape from the browser's when a client switches engines. The adapter clears engine-specific groups when switching.
 - Search is no longer bound by a phone's download and memory, but it needs a running service: availability, latency and cost become operational concerns.
 
 ## Open questions
 
 - **Hosting (#16).** The planning ceiling is €30 per month, possibly a Raspberry Pi or another ARM64 host. The Rust code is portable and the container base images are multi-architecture, but nothing has been built or measured on ARM64, and the backup, restore and patch ownership questions of #16 remain open.
 - **Storage.** About 5.8 GB now and 8.4 GB with archives, growing with each refresh. Which archived releases must stay servable for saved links, and for how long, is a policy decision; the retirement mechanism exists.
-- **Refresh (#13).** The importer already stages, verifies and activates atomically, and a failed import leaves the previous release active. A scheduled job that downloads, prepares, publishes and imports, and the coverage card, are not built.
-- **Frontend client.** Whether and how the site uses the service (an explicit build flag, a visible degraded mode instead of silent fallback, map markers) is a separate change, as is any move away from Pages.
+- **Refresh (#13).** The importer already stages, verifies and activates atomically, and a failed import leaves the previous release active. A scheduled job that downloads, prepares, publishes and imports, is still needed. The local staging workflow produces coverage cards.
+- **Cutover.** Moving public traffic requires a host, monitoring and a tested restore. The Pages workflow publishes only the pinned worker build.
 - **Load and latency on target hardware.** The measured numbers come from a 12-core workstation with PostgreSQL's default settings. #2's phone measurements and a load test on the chosen host are still needed.

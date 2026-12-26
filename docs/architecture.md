@@ -4,7 +4,7 @@
 
 Publish immutable snapshots and switch the catalogue only when every source is ready. This keeps saved links reproducible even when a publisher changes its API or removes a record. Direct browser queries to municipal services would expose visitors to inconsistent paging, CORS failures and schema changes. The [publication tests](../tests/prepare.test.ts) exercise failure and reuse. CI compares release and provenance files with the previous Git tree.
 
-The static site serves the complete inventory. Splitting text search from geometry lets people use the list when maps fail or load slowly. A preview can show positions before search is ready, so it must say that filters are pending. A partial count would be misleading. The [progressive loading journeys](../tests/browser/progressive.spec.ts) exercise the handoff.
+The [service adapter](../src/inventory-api.ts) verifies the release and requests exact results from Rust. A healthy service skips the preview and the citywide geometry download. API failure opens the same snapshot in a worker and clears engine-specific cluster IDs. Pages uses the worker from the start. Splitting text search from geometry lets people use the list when maps fail or load slowly. A preview can show positions before search is ready, so it must say that filters are pending. A partial count would be misleading. The [progressive loading journeys](../tests/browser/progressive.spec.ts) exercise the handoff.
 
 ## Interfaces
 
@@ -31,4 +31,4 @@ A record describes what its publisher observed. The same position can legitimate
 
 ## Alternatives and backend
 
-The [Rust and PostgreSQL decision](adr/0002-rust-postgresql-backend.md) covers the next online engine. It consumes the same releases and shares [normalisation cases](../tests/fixtures/normalize-golden.json). The static frontend stays independent for [v1](release-criteria.md). See [search measurements](search-performance.md), the [earlier mobile comparison](history/mobile-architecture.md) and [historical benchmarks](history/performance.md).
+The [Rust and PostgreSQL decision](adr/0002-rust-postgresql-backend.md) covers the primary production engine. It consumes the same releases and shares [normalisation cases](../tests/fixtures/normalize-golden.json). The static frontend stays independent for [v1](release-criteria.md). See [search measurements](search-performance.md), the [earlier mobile comparison](history/mobile-architecture.md) and [historical benchmarks](history/performance.md).

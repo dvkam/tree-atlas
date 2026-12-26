@@ -7,7 +7,7 @@ How to refresh sources, publish releases, deploy them and undo a bad publication
 - **Releases are immutable.** Never overwrite a published release path and never delete a release as routine cleanup: saved links reference them. To repair data, publish a new release.
 - **The manifest is the only pointer.** `public/data/manifest.json` selects the current release of each inventory. Preparation writes it last, so a failure leaves the previous manifest in force.
 - **A push to `main` deploys.** Everything on `main` goes live once CI passes.
-- **The data budget is 995 MB** of public assets, below the GitHub Pages limit of 1 GB per site. The build fails above it. The 47-inventory candidate uses 966,779,463 bytes, leaving 28,220,537. Move larger additions to separate data hosting before publishing them.
+- **Pages** pins active releases, archives and evidence in `scripts/pages-v1.json`. Its build checks the manifest hash, 995 MB data limit and 1 GB site limit. The full catalogue exceeds the data limit. Keep the two outputs separate. The [primary service](../backend/README.md#production-frontend) mounts immutable releases outside its 5 MB application build.
 - **Refresh is manual.** Review the adapters monthly. Acquisition, staging and activation require separate decisions. No timer downloads or publishes data.
 
 ## Procedure
@@ -16,7 +16,7 @@ Use the Node.js and pnpm versions pinned in `.nvmrc` and `package.json`. Steps 1
 
 ### 1. Acquire
 
-Run `pnpm data:download` for every source, or one downloader for one group or source (see [acquisition groups](source-apis/index.md#acquisition-groups)). Downloads go to `data/raw/` with request URLs, response hashes and counts. The combined `data/raw/provenance.json` is replaced only after all 52 locations are accounted for. There are 47 inventories and five explicit blockers. Nottingham uses only the licensed layer 63.
+The Wuhan downloader needs Python 3.10 or later. Run `pnpm data:download` for every source, or one downloader for one group or source (see [acquisition groups](source-apis/index.md#acquisition-groups)). Downloads go to `data/raw/` with request URLs, response hashes and counts. The combined `data/raw/provenance.json` is replaced only after all 52 locations are accounted for. There are 47 inventories and five explicit blockers. Nottingham uses only the licensed layer 63.
 
 A count, ID or decoding check that fails stops the download. Nothing published changes; fix the cause or wait for the provider, then run it again.
 
@@ -39,8 +39,8 @@ Use this instead of step 1 when only a field mapping changes. The 34 expansion d
 ### Monthly staging
 
 1. Check publisher terms, fields, coverage and ID policy before acquisition. For file exports retain the original response hash and source vintage. For APIs retain request evidence and reconcile paging, IDs and totals. Follow the [adapter notes](source-apis/index.md). A failed download can leave the last successful provenance file in place. Stop on any failed adapter, even if that file exists.
-2. With a complete local acquisition, run `pnpm data:refresh --stage`. This offline command checks the active inventory and blocker sets, scope, retrieval order and London/Camden counts. It copies `public/` into a fresh ignored `.tmp/refresh-*` directory, runs preparation there with reuse enabled, and verifies the search, geometry, map and detail files and coverage cards. Allow disk space for the copy, new assets and temporary ID comparisons. A failure during preparation discards only this attempt.
-3. Read `changes.json` in the printed workspace. If the Pages budget is exceeded, the report remains available and the command exits nonzero. Stop before activation. Run `node scripts/refresh.ts --compare <workspace>` to repeat the comparison against the active manifest. Use `--compare . --baseline <saved-manifest.json>` for a historical comparison when both sets of immutable files and cards are present.
+2. With a complete local acquisition, run `pnpm data:refresh --target api --stage`. This offline command checks the active inventory and blocker sets, scope, retrieval order and London/Camden counts. It copies `public/` into a fresh ignored `.tmp/refresh-*` directory, runs preparation there with reuse enabled, and verifies the search, geometry, map and detail files and coverage cards. Allow disk space for the copy, new assets and temporary ID comparisons. A failure during preparation discards only this attempt.
+3. Read `changes.json` in the printed workspace. The default `--target pages` rejects oversized candidates. For the full catalogue use `--target api` on both staging and comparison. It reports the same budget with a warning and keeps all source and identity checks. Run `node scripts/refresh.ts --target api --compare <workspace>` to repeat the comparison against the active manifest. Use `--compare . --baseline <saved-manifest.json>` for a historical comparison when both sets of immutable files and cards are present.
 
 The report counts published source records. A group or planting site remains one record. The independent canopy layer never enters these totals. Compare the SHA-256 of each stored input, source vintage when available, retrieval date, extent, coverage card and deltas. The acquisition evidence retains the original response hashes. A new retrieval can produce a new release with identical content. For changed releases the report verifies detail shards and hashes the ordered normalised records. Reused releases skip row comparison.
 
@@ -68,7 +68,7 @@ For each new release, read `report.json`, `dataset.json` and `provenance.json`. 
 
 ### 4. Check
 
-Run `pnpm check`, then `pnpm build` (includes the data-budget check), then `pnpm test:e2e`. Browser journeys use the production preview, so rebuild after any change. In the preview, open a changed inventory, select a known record, search for a record outside the first view, and check that text search works while geometry is still loading and the area filter afterwards.
+Run `pnpm check`, `pnpm build`, then test the [service](../backend/README.md#production-frontend). Run `pnpm build:pages` before `pnpm test:e2e`. Changing the service manifest alone leaves Pages pinned. A Pages update requires reviewed entries in `scripts/pages-v1.json`, including every archived release, and must pass both size checks. In each build open a known record and a saved release. Check exact area filtering and worker recovery.
 
 Commit each new release directory with its matching coverage card, then the manifest, provenance and test changes last in one commit, so every commit leaves a valid manifest.
 
@@ -85,6 +85,6 @@ Then verify the live site. A local build does not prove the deployment.
 
 ### 6. Roll back
 
-- **Application code:** revert the faulty commit on a branch and merge it; it passes the same workflow and deploys.
-- **Data selection:** restore a previously verified manifest compatible with the current application and data checks (`git checkout <commit> -- public/data/manifest.json`), commit on a branch and rerun the full checks before merging. The [December rehearsal](verification.md#rollback-rehearsal) rejected the pre-correction catalogue. Keep every release directory and provenance file; the old manifest's files are still present because nothing is deleted.
+- **Application code.** Roll back to a compatible application. Keep the expanded catalogue, release profiles, cards, provenance and archive mounted. The earlier 44-inventory app and catalogue cannot resolve newer cities. This app can recover a registered city from its explicit release link when its descriptor and files remain available. A city-only URL still needs a catalogue entry. For a database version change, restore the matching service and database as a pair.
+- **Data selection.** Restore a compatible reviewed manifest and activate its matching database releases. For Pages change the pinned snapshot too. Rehearse direct record URLs, archived releases and the current picker before switching traffic. Keep all immutable files.
 - Never create a second version of an existing release path. A corrected release always gets a new release ID.
