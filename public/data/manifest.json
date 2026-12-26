@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "publishedAt": "2026-12-15T13:29:41.905Z",
-  "provenance": "provenance/1f0afc15b9e71c116c4e18d23079774e94396dcdfcb88a69bbcddb05723501ca.json",
+  "publishedAt": "2026-12-26T10:53:54.877Z",
+  "provenance": "provenance/2aaff7be3ee07e6e588bd0ec18197dbe6b0b15f404ec30791ee71535934cacf5.json",
   "datasets": [
     {
       "id": "vienna",
@@ -1377,6 +1377,37 @@
       "license": "Datenlizenz Deutschland — Namensnennung 2.0",
       "licenseUrl": "https://www.govdata.de/dl-de/by-2-0",
       "coverage": "Complete official CSV snapshot dated 1 August 2024, published February 2025. Newer changes in the public map are not implied.",
+      "scope": "full"
+    },
+    {
+      "id": "copenhagen",
+      "city": "Copenhagen",
+      "country": "Denmark",
+      "center": [
+        12.549791651722623,
+        55.674060682111836
+      ],
+      "bounds": [
+        12.455961296208704,
+        55.61815563790972,
+        12.643622007236543,
+        55.72996572631395
+      ],
+      "map": {
+        "file": "releases/copenhagen-2b94f1d82eb84ca7/map.bin",
+        "sha256": "f4258874fc9aedd275836e2b7a67336104fd5e0fcf891439d6869dc10584bd68"
+      },
+      "release": "copenhagen-2b94f1d82eb84ca7",
+      "file": "releases/copenhagen-2b94f1d82eb84ca7/copenhagen.json",
+      "sha256": "7e8c5addad666162db70fd0816baf57adbd619f9500bd7fbaed5a848afceb795",
+      "count": 20747,
+      "locatedCount": 20747,
+      "fetchedAt": "2026-12-26T06:13:12.000Z",
+      "sourceUrl": "https://www.opendata.dk/city-of-copenhagen/gadetraeer",
+      "attribution": "Københavns Kommune, Gadetræer. Fields selected and adapted by Tree Atlas.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Municipal street trees only. Danish names and district labels retained. No observation dates or dimensions supplied. Position method unspecified.",
       "scope": "full"
     }
   ]

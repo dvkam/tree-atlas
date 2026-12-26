@@ -2,11 +2,11 @@
 
 One page per source: official interface, acquisition checks, field meanings and units, identity rules, reuse terms and known limits. The browser reads immutable Tree Atlas releases; it never calls these upstream services. Counts describe acquired source records, not physical trees.
 
-The table below matches the [manifest](../../public/data/manifest.json) published on 15 December 2026. A unit test fails if a count or licence here drifts from it. Exact attribution strings are in [NOTICE](../../NOTICE).
+The table below matches the [manifest](../../public/data/manifest.json) prepared on 26 December 2026. A unit test fails if a count or licence here drifts from it. Exact attribution strings are in [NOTICE](../../NOTICE).
 
 ## Published inventories
 
-44 inventories in 11 countries, **7,613,318 records**: 7,613,045 with a position and 273 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
+45 inventories in 12 countries, **7,634,065 records**: 7,633,792 with a position and 273 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
 
 | Inventory                                            | Country        |   Records | Without position | Licence                                                  | Retrieved  | Current release                       |
 | ---------------------------------------------------- | -------------- | --------: | ---------------: | -------------------------------------------------------- | ---------- | ------------------------------------- |
@@ -54,6 +54,7 @@ The table below matches the [manifest](../../public/data/manifest.json) publishe
 | [Camden](camden.md)                                  | United Kingdom |    28,128 |              245 | Open Government Licence v3.0                             | 2026-10-26 | `camden-d53cf4a979a41bd9`             |
 | [Edinburgh](edinburgh.md)                            | United Kingdom |    50,400 |                0 | Open Government Licence v3.0                             | 2026-10-26 | `edinburgh-b920f1d895a04bc5`          |
 | [London](london.md)                                  | United Kingdom | 1,111,784 |                0 | Open Government Licence v3.0                             | 2026-10-26 | `london-316fa121a19059da`             |
+| [Copenhagen](copenhagen.md)                          | Denmark        |    20,747 |                0 | CC BY 4.0                                                | 2026-12-26 | `copenhagen-2b94f1d82eb84ca7`         |
 
 ## Not published
 
@@ -68,11 +69,11 @@ Six registered locations are withheld. Public visibility of a service does not e
 | [Poznań](poznan.md)              | 2026-12-26 | Inventoried and LiDAR vegetation are distinct. A complete repeatable inventory export and applicable terms remain unverified.                                     |
 | [Warsaw](warsaw.md)              | 2026-12-26 | The linked Baza Zieleni map returned HTTP 503. No complete licensed individual-tree export verified.                                                              |
 
-The five locations other than Nottingham remain in the acquisition provenance file’s `blocked` list. Its reasons reflect the acquisition date. These later research checks leave the acquisition and public releases unchanged. No downloader requests either Nottingham service.
+The five source blockers appear in the acquisition provenance. The council’s restricted Nottingham MapServer is excluded.
 
 ## Acquisition groups
 
-`pnpm data:download` runs all five downloaders and writes the combined `data/raw/provenance.json` only when every registered location is acquired or explicitly blocked. Each script can also run alone; see [operations](../operations.md).
+`pnpm data:download` runs all six downloaders and writes the combined `data/raw/provenance.json` only when every registered location is acquired or explicitly blocked. Each script can also run alone; see [operations](../operations.md).
 
 | Script                         | Sources                                                                                                                                                          | Notes                                                                                      |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -81,6 +82,7 @@ The five locations other than Nottingham remain in the acquisition provenance fi
 | `download-uk-sources.mjs`      | London, Camden, Edinburgh, Belfast                                                                                                                               | Needs `--max-old-space-size=6144`; keeps a London CSV cache                                |
 | `download-expansion-south.mjs` | Basel, Bologna, Strasbourg, Bordeaux, Rennes, Cascais, Toulouse, Montpellier, Bern, Valencia, Barcelona, Lyon, Lisbon, Turin, Madrid, Paris, Florence, Milan     | Takes one source ID to refresh a single source                                             |
 | `download-expansion-north.mjs` | Liège, Eindhoven, Arnhem, Leipzig, Berlin, Rostock, Luxembourg remarkable trees, Nantes, Ghent, Delft, Utrecht, Cologne, Antwerp, Rotterdam, Brussels, Frankfurt | Also records the five blockers; `<id> --refresh` refreshes one source                      |
+| `download-municipal.ts`        | Nottingham, Copenhagen, Helsinki                                                                                                                                 | Uses only the OGL service for Nottingham                                                   |
 
 ## Reuse terms that need care
 
