@@ -947,6 +947,76 @@ async fn null_viewport_preserves_filtered_totals_and_order() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn slim_page_counts_are_scoped_to_the_exact_map_and_survive_cache_misses() {
+    let Some(db) = setup().await else { return };
+    let active = &release::read_manifest(&fixture_dir()).unwrap().datasets[1].release;
+    let archive = release::read_release_entries(&fixture_dir())
+        .unwrap()
+        .into_iter()
+        .find(|e| e.id == "geneva" && !entries_contains(&e.release))
+        .unwrap();
+    let base = json!({"dataset":"geneva","release":active,"q":"tilia","area":null,
+        "viewport":[5.95,46.12,6.31,46.37],"zoom":0,"offset":5,"limit":5});
+    // A disabled cache, a budget too small for one map entry, and a warm cache.
+    for cache_bytes in [0, 256, 1 << 20] {
+        let (service, router) = db.service(
+            Settings {
+                cache_bytes,
+                ..Default::default()
+            },
+            HttpSettings::default(),
+        );
+        let mut baseline = None;
+        for (field, value) in [
+            ("offset", json!(5)),
+            ("zoom", json!(19.25)),
+            ("area", json!([6.0, 46.2, 6.2, 46.3])),
+            ("viewport", json!([6.0, 46.2, 6.2, 46.3])),
+            ("q", json!("")),
+            ("release", json!(archive.release)),
+            ("q", json!("TÍLIA")),
+            ("limit", json!(10)),
+            ("offset", json!(15)),
+        ] {
+            let mut body = base.clone();
+            body[field] = value;
+            body["includeMarkers"] = json!(false);
+            let first = post(&router, "/api/v1/query", &body).await;
+            let mut full = body.clone();
+            full["includeMarkers"] = json!(true);
+            let full = post(&router, "/api/v1/query", &full).await;
+            let repeated = post(&router, "/api/v1/query", &body).await;
+            assert_eq!(full.status, StatusCode::OK);
+            assert!(full.json.get("markers").is_some());
+            for slim in [first, repeated] {
+                assert_eq!(slim.status, StatusCode::OK);
+                assert!(slim.json.get("markers").is_none());
+                for name in [
+                    "dataset",
+                    "release",
+                    "total",
+                    "locatedTotal",
+                    "viewportLocatedTotal",
+                    "items",
+                    "mapAggregated",
+                    "spatialReady",
+                ] {
+                    assert_eq!(slim.json[name], full.json[name], "{name} of {body}");
+                }
+            }
+            if field == "offset" {
+                baseline = Some(full.json["mapAggregated"].clone());
+            }
+            if field == "zoom" {
+                assert_ne!(baseline.as_ref().unwrap(), &full.json["mapAggregated"]);
+            }
+        }
+        assert!(service.stats_snapshot()["cacheBytes"].as_u64().unwrap() <= cache_bytes);
+    }
+    db.drop_database().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn query_omits_markers_when_include_markers_is_false() {
     let Some(db) = setup().await else { return };
     let router = db.router();

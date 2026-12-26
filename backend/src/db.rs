@@ -137,12 +137,31 @@ impl ReleaseData {
     }
 }
 
+/// Page offsets and limits change the summaries, never these counts. Match the exact
+/// camera (including fractional zoom), normalized search and immutable release.
+#[derive(Debug, Clone, Hash, PartialEq, Eq)]
+struct MapScope {
+    release: i32,
+    term: String,
+    area: Option<[u64; 4]>,
+    viewport: [u64; 4],
+    zoom: u64,
+}
+
+#[derive(Debug, Clone, Default)]
+struct MapCounts {
+    located_total: i64,
+    viewport_total: i64,
+    map_aggregated: bool,
+}
+
 #[derive(Debug, Clone, Hash, PartialEq, Eq)]
 enum CacheKey {
     Release(String),
     Geometry(i32),
     Term(i32, String),
     Area(i32, String, [u64; 4]),
+    Map(Box<MapScope>),
 }
 
 #[derive(Debug, Clone)]
@@ -150,13 +169,21 @@ enum CacheValue {
     Release(Arc<ReleaseData>),
     Geometry(Arc<Vec<f64>>),
     Ordinals(Arc<Vec<u32>>),
+    Map(MapCounts),
 }
 
-fn weigh(_: &CacheKey, value: &CacheValue) -> u32 {
+fn weigh(key: &CacheKey, value: &CacheValue) -> u32 {
     match value {
         CacheValue::Release(r) => r.weight(),
         CacheValue::Geometry(g) => u32::try_from(g.len() * 8 + 64).unwrap_or(u32::MAX),
         CacheValue::Ordinals(o) => u32::try_from(o.len() * 4 + 64).unwrap_or(u32::MAX),
+        CacheValue::Map(_) => {
+            let CacheKey::Map(scope) = key else {
+                unreachable!("map counts require a scope")
+            };
+            // Include the owned key and entry overhead in the existing shared byte budget.
+            u32::try_from(512 + scope.term.capacity()).unwrap_or(u32::MAX)
+        }
     }
 }
 
@@ -185,6 +212,29 @@ impl Selection {
             Selection::All(_) => (start as u32..end as u32).collect(),
             Selection::Some(v) => v[start..end].to_vec(),
         }
+    }
+    /// Compute just the totals for a page requested without a preceding map response.
+    fn map_counts(&self, geometry: &[f64], grid: GridParams) -> MapCounts {
+        let mut seen = vec![false; grid.cols as usize * grid.rows as usize];
+        let mut counts = MapCounts::default();
+        self.for_each(|o| {
+            let (lon, lat) = (geometry[o as usize * 2], geometry[o as usize * 2 + 1]);
+            if lon.is_nan() {
+                return;
+            }
+            counts.located_total += 1;
+            if !grid.inside(lon, lat) {
+                return;
+            }
+            counts.viewport_total += 1;
+            if !counts.map_aggregated {
+                let (gx, gy) = grid.cell_of(lon, lat);
+                let cell = gx as usize * grid.rows as usize + gy as usize;
+                counts.map_aggregated = seen[cell];
+                seen[cell] = true;
+            }
+        });
+        counts
     }
     fn for_each(&self, mut f: impl FnMut(u32)) {
         match self {
@@ -666,36 +716,31 @@ impl AtlasDb {
         let cells = grid.map_or(0, |g| g.cols as usize * g.rows as usize);
         let page = selection.page(req.offset, req.limit);
 
+        let scope = req.viewport.map(|viewport| {
+            CacheKey::Map(Box::new(MapScope {
+                release: rel.key,
+                term,
+                area: req.area.map(|a| a.map(f64::to_bits)),
+                viewport: viewport.map(f64::to_bits),
+                zoom: req.zoom.to_bits(),
+            }))
+        });
         if !req.include_markers || grid.is_none() {
-            let mut located_total = 0i64;
-            let mut viewport_total = 0i64;
-            let mut map_aggregated = false;
-            if let Some(grid) = grid {
-                let mut seen = vec![false; cells];
-                selection.for_each(|o| {
-                    let (lon, lat) = (geometry[o as usize * 2], geometry[o as usize * 2 + 1]);
-                    if lon.is_nan() {
-                        return;
-                    }
-                    located_total += 1;
-                    if !grid.inside(lon, lat) {
-                        return;
-                    }
-                    viewport_total += 1;
-                    if !map_aggregated {
-                        let (gx, gy) = grid.cell_of(lon, lat);
-                        let cell = gx as usize * grid.rows as usize + gy as usize;
-                        if seen[cell] {
-                            map_aggregated = true;
-                        } else {
-                            seen[cell] = true;
-                        }
-                    }
-                });
+            let counts = if let (Some(key), Some(grid)) = (scope, grid) {
+                let value = self
+                    .cache
+                    .get_with(key, async {
+                        CacheValue::Map(selection.map_counts(&geometry, grid))
+                    })
+                    .await;
+                let CacheValue::Map(counts) = value else {
+                    unreachable!("map cache holds counts")
+                };
+                counts
             } else {
                 // With no visible map, only a text filter on a partially located release
                 // needs coordinates. An area filter already excluded every unlocated row.
-                located_total = match &selection {
+                let located_total = match &selection {
                     Selection::All(_) => rel.expected_located,
                     Selection::Some(_)
                         if req.area.is_some() || rel.expected_located == rel.expected_count =>
@@ -707,18 +752,22 @@ impl AtlasDb {
                         .filter(|&&o| !geometry[o as usize * 2].is_nan())
                         .count() as i64,
                 };
-            }
+                MapCounts {
+                    located_total,
+                    ..Default::default()
+                }
+            };
             let summaries = self.summaries(&rel, &page).await?;
             let summary = |o: &u32| summaries.get(o).cloned().unwrap_or(Value::Null);
             return Ok(QueryResponse {
                 dataset: rel.dataset.clone(),
                 release: rel.release.clone(),
                 total: selection.len() as i64,
-                located_total,
-                viewport_located_total: viewport_total,
+                located_total: counts.located_total,
+                viewport_located_total: counts.viewport_total,
                 items: page.iter().map(summary).collect(),
                 markers: req.include_markers.then(Vec::new),
-                map_aggregated,
+                map_aggregated: counts.map_aggregated,
                 spatial_ready: true,
                 elapsed_ms: elapsed_ms(started),
             });
@@ -802,6 +851,18 @@ impl AtlasDb {
             }
         }
 
+        if let Some(key) = scope {
+            self.cache
+                .insert(
+                    key,
+                    CacheValue::Map(MapCounts {
+                        located_total,
+                        viewport_total,
+                        map_aggregated,
+                    }),
+                )
+                .await;
+        }
         Ok(QueryResponse {
             dataset: rel.dataset.clone(),
             release: rel.release.clone(),
