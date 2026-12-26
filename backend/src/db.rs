@@ -666,33 +666,47 @@ impl AtlasDb {
         let cells = grid.map_or(0, |g| g.cols as usize * g.rows as usize);
         let page = selection.page(req.offset, req.limit);
 
-        if !req.include_markers {
-            let mut seen = vec![false; cells];
+        if !req.include_markers || grid.is_none() {
             let mut located_total = 0i64;
             let mut viewport_total = 0i64;
             let mut map_aggregated = false;
-            selection.for_each(|o| {
-                let (lon, lat) = (geometry[o as usize * 2], geometry[o as usize * 2 + 1]);
-                if lon.is_nan() {
-                    return;
-                }
-                located_total += 1;
-                let Some(grid) = grid.filter(|g| g.inside(lon, lat)) else {
-                    return;
-                };
-                viewport_total += 1;
-                if !map_aggregated {
-                    let (gx, gy) = grid.cell_of(lon, lat);
-                    let cell = gx as usize * grid.rows as usize + gy as usize;
-                    if seen[cell] {
-                        map_aggregated = true;
-                    } else {
-                        seen[cell] = true;
+            if let Some(grid) = grid {
+                let mut seen = vec![false; cells];
+                selection.for_each(|o| {
+                    let (lon, lat) = (geometry[o as usize * 2], geometry[o as usize * 2 + 1]);
+                    if lon.is_nan() {
+                        return;
                     }
-                }
-            });
-            if let Selection::All(_) = selection {
-                located_total = rel.expected_located;
+                    located_total += 1;
+                    if !grid.inside(lon, lat) {
+                        return;
+                    }
+                    viewport_total += 1;
+                    if !map_aggregated {
+                        let (gx, gy) = grid.cell_of(lon, lat);
+                        let cell = gx as usize * grid.rows as usize + gy as usize;
+                        if seen[cell] {
+                            map_aggregated = true;
+                        } else {
+                            seen[cell] = true;
+                        }
+                    }
+                });
+            } else {
+                // With no visible map, only a text filter on a partially located release
+                // needs coordinates. An area filter already excluded every unlocated row.
+                located_total = match &selection {
+                    Selection::All(_) => rel.expected_located,
+                    Selection::Some(_)
+                        if req.area.is_some() || rel.expected_located == rel.expected_count =>
+                    {
+                        selection.len() as i64
+                    }
+                    Selection::Some(rows) => rows
+                        .iter()
+                        .filter(|&&o| !geometry[o as usize * 2].is_nan())
+                        .count() as i64,
+                };
             }
             let summaries = self.summaries(&rel, &page).await?;
             let summary = |o: &u32| summaries.get(o).cloned().unwrap_or(Value::Null);
@@ -703,7 +717,7 @@ impl AtlasDb {
                 located_total,
                 viewport_located_total: viewport_total,
                 items: page.iter().map(summary).collect(),
-                markers: None,
+                markers: req.include_markers.then(Vec::new),
                 map_aggregated,
                 spatial_ready: true,
                 elapsed_ms: elapsed_ms(started),

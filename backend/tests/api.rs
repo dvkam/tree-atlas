@@ -905,6 +905,48 @@ async fn a_mismatched_schema_is_reported_and_not_served() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn null_viewport_preserves_filtered_totals_and_order() {
+    let Some(db) = setup().await else { return };
+    let router = db.router();
+    let manifest = release::read_manifest(&fixture_dir()).unwrap();
+    // Brussels has unlocated trees, Vienna has none. A world area excludes unlocated rows.
+    for index in [0, 3] {
+        let entry = &manifest.datasets[index];
+        for (q, area) in [
+            ("", None),
+            ("a", None),
+            ("a", Some(WORLD)),
+            ("", Some(WORLD)),
+        ] {
+            let mut body = json!({"dataset":entry.id,"release":entry.release,"q":q,"area":area,
+                "viewport":WORLD,"zoom":11,"offset":30,"limit":10});
+            let reference = post(&router, "/api/v1/query", &body).await;
+            assert_eq!(reference.status, StatusCode::OK);
+            body["viewport"] = Value::Null;
+            for markers in [false, true] {
+                body["includeMarkers"] = json!(markers);
+                let reply = post(&router, "/api/v1/query", &body).await;
+                assert_eq!(reply.status, StatusCode::OK);
+                for field in ["total", "locatedTotal", "items"] {
+                    assert_eq!(
+                        reply.json[field], reference.json[field],
+                        "{field} of {body}"
+                    );
+                }
+                assert_eq!(reply.json["viewportLocatedTotal"], 0);
+                assert_eq!(reply.json["mapAggregated"], false);
+                if markers {
+                    assert_eq!(reply.json["markers"], json!([]));
+                } else {
+                    assert!(reply.json.get("markers").is_none());
+                }
+            }
+        }
+    }
+    db.drop_database().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn query_omits_markers_when_include_markers_is_false() {
     let Some(db) = setup().await else { return };
     let router = db.router();
