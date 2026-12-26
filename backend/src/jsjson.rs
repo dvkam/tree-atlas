@@ -74,10 +74,16 @@ pub fn write_f64(x: f64, out: &mut String) {
     if x < 0.0 {
         out.push('-');
     }
-    // Rust's `{:e}` gives the shortest digit string that round-trips, the same digits ECMAScript
-    // requires (for ties both choose the digits closest to the exact value).
-    let formatted = format!("{:e}", x.abs());
-    let (mantissa, exponent) = formatted.split_once('e').unwrap_or((&formatted, "0"));
+    // Two shortest representations can be equally close. ECMAScript breaks
+    // such ties toward an even last digit, unlike Rust's LowerExp formatter.
+    // Use the same shortest-digit implementation as serde_json, then apply
+    // JavaScript's fixed/scientific cutoffs and integer spelling.
+    let mut buffer = zmij::Buffer::new();
+    let formatted = buffer.format_finite(x.abs());
+    let Some((mantissa, exponent)) = formatted.split_once('e') else {
+        out.push_str(formatted.strip_suffix(".0").unwrap_or(formatted));
+        return;
+    };
     let digits: String = mantissa.chars().filter(|c| *c != '.').collect();
     let exponent: i32 = exponent.parse().unwrap_or(0);
     let k = digits.len() as i32;
@@ -155,6 +161,19 @@ mod tests {
         assert_eq!(num(-0.0), "0");
         assert_eq!(num(5e-324), "5e-324");
         assert_eq!(num(2023.0), "2023");
+    }
+
+    #[test]
+    fn bratislava_heights_round_trip_with_even_last_digits() {
+        // Original packed bytes. Rounding the last digit up changes a release ID.
+        let original =
+            "[19.360000610351562,17.860000610351562,23.860000610351562,-19.360000610351562]";
+        let parsed: Value = serde_json::from_str(original).unwrap();
+        assert_eq!(stringify(&parsed), original);
+        assert_eq!(num(1.234567890123456e-6), "0.000001234567890123456");
+        assert_eq!(num(1e16), "10000000000000000");
+        assert_eq!(num(1e20), "100000000000000000000");
+        assert_eq!(num(f64::MAX), "1.7976931348623157e+308");
     }
 
     #[test]
