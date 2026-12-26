@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { parseArgs } from "node:util";
 import { z } from "zod";
 import {
   boundsSchema,
@@ -37,7 +38,11 @@ const sourceSchema = z.looseObject({
   coverage: z.string(),
   scope: z.enum(["study", "full"]).optional(),
 });
-const rawRoot = resolve("data/raw");
+const { values } = parseArgs({
+  options: { "reuse-unchanged": { type: "boolean" }, "raw-root": { type: "string" } },
+});
+// The refresh job reads the original evidence but writes only in its isolated working directory.
+const rawRoot = resolve(values["raw-root"] ?? "data/raw");
 const output = resolve("public/data");
 const rawProvenance = await readFile(resolve(rawRoot, "provenance.json"), "utf8");
 const provenance = z
@@ -205,7 +210,7 @@ async function writeImmutable(path: string, content: string | Buffer) {
 // Retain only dataset metadata between sources, not compressed inventories.
 const datasets = [];
 let previous = null;
-if (process.argv.includes("--reuse-unchanged")) {
+if (values["reuse-unchanged"]) {
   try {
     previous = manifestSchema.parse(
       JSON.parse(await readFile(resolve(output, "manifest.json"), "utf8")),

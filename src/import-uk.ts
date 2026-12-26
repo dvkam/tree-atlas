@@ -50,6 +50,8 @@ export function importUkTree(
     circumference: unknown,
     crown: unknown,
   };
+  if (dataset === "london" && p["maintainer"] === "LB Camden")
+    throw new Error("London includes an LB Camden row already covered by the separate inventory.");
   if (dataset === "london")
     return preparedTreeSchema.parse({
       ...base,
