@@ -1,0 +1,13 @@
+# Buenos Aires street census, 2017–18
+
+The Gobierno de la Ciudad Autónoma de Buenos Aires publishes [Arbolado público lineal](https://data.buenosaires.gob.ar/dataset/arbolado-publico-lineal). The author is Ministerio de Espacio Público e Higiene Urbana, Secretaría de Mantenimiento Urbano, Subsecretaría de Gestión Comunal, Dirección General Espacios Verdes y Arbolado. Tree Atlas selects fields from **Arbolado Público Lineal 2017-2018 (CSV)** and adapts labels under [CC BY 2.5 Argentina](https://creativecommons.org/licenses/by/2.5/ar/). The [catalogue](https://data.buenosaires.gob.ar/api/3/action/package_show?id=arbolado-publico-lineal) reports a generic `isopen: false`, but the city’s licence panel, package and individual resource all explicitly specify `CC-BY-2.5-AR`. The downloader checks all three. No 2011 records or separate green-space survey enter this release.
+
+## Acquisition and checks
+
+On 26 December 2026 the city’s [CSV](https://cdn.buenosaires.gob.ar/datosabiertos/datasets/atencion-ciudadana/arbolado-publico-lineal/arbolado-publico-lineal-2017-2018.csv) contained **370,180 unique records**. The catalogue supplies neither a checksum nor a row count. The downloader pins the reviewed CSV SHA-256 and checks both row and point totals. Recheck a changed file before updating the pin.
+
+- The city’s [Shapefile](https://cdn.buenosaires.gob.ar/datosabiertos/datasets/atencion-ciudadana/arbolado-publico-lineal/arbolado-publico-lineal-2017-2018.zip) uses EPSG:4326 according to its QPJ file. Joining DBF `nro_regist` to CSV `nro_registro` matched all rows. All 354,838 points agreed exactly with `long`, `lat`, and the same 15,342 rows lacked geometry in both files. The ZIP SHA-256 was `78ce23a4c08be885038b56d60365350c665f47f01dec0f933eab55d8940a7839`.
+- There are only 230,442 distinct pairs, with up to 175 records at one location. A point may represent several trees. Even the source label `Exacta` gives no guarantee of stem accuracy. No address interpolation, jitter or deduplication is applied. Missing points stay searchable.
+- IDs are release-scoped strings. Two unusual IDs, `0` and `}`, occur in both files and remain unchanged. The atlas shows street and comuna, omitting civic numbers, addresses and free-form position annotations.
+- `estado_plantera` describes the planting pit. Four `Vacía` records retain their contradictory tree labels in notes, with species and dimensions suppressed. `No identificado`, `Arbusto` and `Cactus` remain searchable outside species names. Other scientific labels use the publisher’s spelling.
+- Heights are in metres and breast-height diameters in centimetres. Blank or zero readings remain unknown. No individual survey dates or current conditions are inferred.
