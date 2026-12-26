@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./validation.ts";
 
 // Registration permits validation; only an acquired, licensed manifest entry enables a location.
 export const locations = [

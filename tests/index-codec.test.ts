@@ -75,6 +75,23 @@ describe("complete text columns", () => {
     ...index,
     rows: index.rows.map((row) => [row[0], null, null, row[3], row[4], row[5], row[6], row[7]]),
   };
+  it("rejects empty ID arrays and empty source IDs before decoding columns", () => {
+    for (const ids of [[], [""]]) {
+      const header = new TextEncoder().encode(
+        JSON.stringify({
+          version: 4,
+          dataset: index.dataset,
+          release: index.release,
+          strings: [],
+          ids,
+        }),
+      );
+      const bytes = new Uint8Array(4 + header.length + ids.length * 20);
+      new DataView(bytes.buffer).setUint32(0, header.length, true);
+      bytes.set(header, 4);
+      expect(() => decodeTextColumns(bytes)).toThrow(/Too small.*(array|string)/u);
+    }
+  });
   it("preserves all text references and opaque identities without coordinate planes", () => {
     expect(decodeTextColumns(encodeTextColumns(text))).toEqual(text);
     expect(encodeIndexColumns(text).length - encodeTextColumns(text).length).toBe(

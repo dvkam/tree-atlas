@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z, nonemptyString } from "./validation.ts";
 import { datasetIdSchema } from "./domain.ts";
 import { compactIndexSchema } from "./index-format.ts";
 import type { CompactIndex, IndexRow } from "./index-format.ts";
@@ -8,7 +8,7 @@ const headerSchema = z.object({
   dataset: datasetIdSchema,
   release: z.string(),
   strings: z.array(z.string()),
-  ids: z.array(z.string().min(1)).min(1),
+  ids: z.array(nonemptyString).check(z.minLength(1)),
 });
 const BYTES_PER_ROW = 36;
 const MAX_INT32 = 2_147_483_647;

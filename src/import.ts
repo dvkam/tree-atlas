@@ -18,6 +18,10 @@ const collectionSchema = z.object({
     )
     .min(1),
 });
+const bakedTreeSchema = z.strictObject(preparedTreeSchema.shape).omit({
+  dataset: true,
+  position: true,
+});
 const unknown: Measurement = { kind: "unknown" };
 const esriSchema = z.object({
   spatialReference: z.object({ wkid: z.literal(4326) }),
@@ -103,10 +107,7 @@ export function importInventory(dataset: DatasetId, raw: unknown): Tree[] {
     const { features } = collectionSchema.parse(raw);
     const ids = new Set<string>();
     return features.map(({ geometry, properties }) => {
-      const baked = preparedTreeSchema
-        .omit({ dataset: true, position: true })
-        .strict()
-        .parse(properties["atlas"]);
+      const baked = bakedTreeSchema.parse(properties["atlas"]);
       const atlas = preparedAdapters[dataset]?.(baked, properties) ?? baked;
       if (ids.has(atlas.sourceId)) throw new Error("Duplicate source identity");
       ids.add(atlas.sourceId);

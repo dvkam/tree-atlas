@@ -79,7 +79,8 @@ describe("Bordeaux publisher status", () => {
     const config = south.ods.find((source) => source.city === "bordeaux");
     for (const [index, feature] of fixtures.bordeaux.entries()) {
       const { atlas: _baked, ...properties } = feature.properties;
-      const downloaded = treeSchema
+      const downloaded = z
+        .object(treeSchema.shape)
         .omit({ dataset: true, position: true })
         .parse(south.atlas(properties, config, index));
       const prepared = trees[index];

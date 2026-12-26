@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import { z } from "zod";
+import { z, nonemptyString, nonnegativeInt, withDefault } from "./validation.ts";
 import { boundsSchema, datasetIdSchema, positionSchema } from "./domain.ts";
 import type { Bounds, DatasetId, Position, Tree } from "./domain.ts";
 import { maxMapZoom } from "./index-format.ts";
@@ -21,22 +21,25 @@ export type AtlasPhase =
   | "ready"
   | "fatal";
 
+const searchText = z.string().check(z.maxLength(500));
+const mapZoom = z.number().check(z.gte(0), z.lte(maxMapZoom));
+const zoomLevels = z.optional(z.int().check(z.gte(1), z.lte(maxMapZoom)));
 export const suggestionFieldSchema = z.enum(["species", "location", "tag"]);
 
 export const mapGroupSchema = z.object({
-  id: z.number().int().nonnegative(),
-  part: z.number().int().nonnegative().nullable().default(null),
+  id: nonnegativeInt,
+  part: withDefault(z.nullable(nonnegativeInt), null),
 });
 
 export const searchChoiceInputSchema = z.union([
   z.object({ kind: z.literal("city"), city: datasetIdSchema }),
   z.object({
     kind: z.literal("term"),
-    text: z.string().max(500),
-    field: suggestionFieldSchema.optional(),
+    text: searchText,
+    field: z.optional(suggestionFieldSchema),
   }),
-  z.object({ kind: z.literal("submit"), text: z.string().max(500) }),
-  z.object({ index: z.number().int().nonnegative() }),
+  z.object({ kind: z.literal("submit"), text: searchText }),
+  z.object({ index: nonnegativeInt }),
 ]);
 export type SearchChoiceInput = z.infer<typeof searchChoiceInputSchema>;
 
@@ -47,7 +50,10 @@ export const ATLAS_ACTION_SCHEMAS = {
   "release.openCurrent": z.object({ type: z.literal("release.openCurrent") }),
   "release.openOwner": z.object({ type: z.literal("release.openOwner") }),
   "city.select": z.object({ type: z.literal("city.select"), city: datasetIdSchema }),
-  "search.setDraft": z.object({ type: z.literal("search.setDraft"), text: z.string().max(500) }),
+  "search.setDraft": z.object({
+    type: z.literal("search.setDraft"),
+    text: searchText,
+  }),
   "search.openSuggestions": z.object({ type: z.literal("search.openSuggestions") }),
   "search.closeSuggestions": z.object({ type: z.literal("search.closeSuggestions") }),
   "search.moveHighlight": z.object({
@@ -56,7 +62,7 @@ export const ATLAS_ACTION_SCHEMAS = {
   }),
   "search.highlightChoice": z.object({
     type: z.literal("search.highlightChoice"),
-    key: z.string().nullable(),
+    key: z.nullable(z.string()),
   }),
   "search.choose": z.object({
     type: z.literal("search.choose"),
@@ -64,18 +70,18 @@ export const ATLAS_ACTION_SCHEMAS = {
   }),
   "search.submit": z.object({
     type: z.literal("search.submit"),
-    query: z.string().max(500).optional(),
+    query: z.optional(searchText),
   }),
   "location.nearMe": z.object({
     type: z.literal("location.nearMe"),
-    position: positionSchema.optional(),
+    position: z.optional(positionSchema),
   }),
   "canopy.set": z.object({ type: z.literal("canopy.set"), enabled: z.boolean() }),
   "session.retry": z.object({ type: z.literal("session.retry") }),
   "results.retry": z.object({ type: z.literal("results.retry") }),
   "results.setPage": z.object({
     type: z.literal("results.setPage"),
-    offset: z.number().int().nonnegative(),
+    offset: nonnegativeInt,
   }),
   "results.nextPage": z.object({ type: z.literal("results.nextPage") }),
   "results.previousPage": z.object({ type: z.literal("results.previousPage") }),
@@ -84,7 +90,7 @@ export const ATLAS_ACTION_SCHEMAS = {
   "filters.clearArea": z.object({ type: z.literal("filters.clearArea") }),
   "tree.select": z.object({
     type: z.literal("tree.select"),
-    treeKey: z.string().min(1).max(200),
+    treeKey: z.string().check(z.minLength(1), z.maxLength(200)),
   }),
   "tree.openForeignOwner": z.object({ type: z.literal("tree.openForeignOwner") }),
   "detail.close": z.object({ type: z.literal("detail.close") }),
@@ -101,142 +107,57 @@ export const ATLAS_ACTION_SCHEMAS = {
   }),
   "map.hoverTree": z.object({
     type: z.literal("map.hoverTree"),
-    treeKey: z.string().min(1).nullable(),
+    treeKey: z.nullable(nonemptyString),
   }),
   "map.panBy": z.object({ type: z.literal("map.panBy"), x: z.number(), y: z.number() }),
   "map.zoomAround": z.object({
     type: z.literal("map.zoomAround"),
     x: z.number(),
     y: z.number(),
-    zoom: z.number().int().min(0).max(maxMapZoom),
+    zoom: z.int().check(z.gte(0), z.lte(maxMapZoom)),
   }),
   "map.zoomIn": z.object({
     type: z.literal("map.zoomIn"),
-    levels: z.int().min(1).max(maxMapZoom).optional(),
+    levels: zoomLevels,
   }),
   "map.zoomOut": z.object({
     type: z.literal("map.zoomOut"),
-    levels: z.int().min(1).max(maxMapZoom).optional(),
+    levels: zoomLevels,
   }),
   "map.setViewport": z.object({
     type: z.literal("map.setViewport"),
     bounds: boundsSchema,
-    zoom: z.number().min(0).max(maxMapZoom).optional(),
+    zoom: z.optional(mapZoom),
   }),
   "map.setCenterZoom": z.object({
     type: z.literal("map.setCenterZoom"),
     center: positionSchema,
-    zoom: z.number().min(0).max(maxMapZoom),
+    zoom: mapZoom,
   }),
   "map.zoomCluster": z.object({
     type: z.literal("map.zoomCluster"),
     position: positionSchema,
-    zoom: z.number().min(0).max(maxMapZoom),
+    zoom: mapZoom,
   }),
   "map.searchThisArea": z.object({ type: z.literal("map.searchThisArea") }),
-  "map.setArea": z.object({ type: z.literal("map.setArea"), area: boundsSchema.nullable() }),
+  "map.setArea": z.object({ type: z.literal("map.setArea"), area: z.nullable(boundsSchema) }),
   "map.showAllRecords": z.object({ type: z.literal("map.showAllRecords") }),
   "map.retryLoad": z.object({ type: z.literal("map.retryLoad") }),
   "map.retryEarlyMap": z.object({ type: z.literal("map.retryEarlyMap") }),
 } as const;
 
-export const atlasActionSchema = z.discriminatedUnion("type", [
-  ATLAS_ACTION_SCHEMAS["app.reload"],
-  ATLAS_ACTION_SCHEMAS["app.resetHome"],
-  ATLAS_ACTION_SCHEMAS["catalogue.retry"],
-  ATLAS_ACTION_SCHEMAS["release.openCurrent"],
-  ATLAS_ACTION_SCHEMAS["release.openOwner"],
-  ATLAS_ACTION_SCHEMAS["city.select"],
-  ATLAS_ACTION_SCHEMAS["search.setDraft"],
-  ATLAS_ACTION_SCHEMAS["search.openSuggestions"],
-  ATLAS_ACTION_SCHEMAS["search.closeSuggestions"],
-  ATLAS_ACTION_SCHEMAS["search.moveHighlight"],
-  ATLAS_ACTION_SCHEMAS["search.highlightChoice"],
-  ATLAS_ACTION_SCHEMAS["search.choose"],
-  ATLAS_ACTION_SCHEMAS["search.submit"],
-  ATLAS_ACTION_SCHEMAS["location.nearMe"],
-  ATLAS_ACTION_SCHEMAS["canopy.set"],
-  ATLAS_ACTION_SCHEMAS["session.retry"],
-  ATLAS_ACTION_SCHEMAS["results.retry"],
-  ATLAS_ACTION_SCHEMAS["results.setPage"],
-  ATLAS_ACTION_SCHEMAS["results.nextPage"],
-  ATLAS_ACTION_SCHEMAS["results.previousPage"],
-  ATLAS_ACTION_SCHEMAS["filters.clear"],
-  ATLAS_ACTION_SCHEMAS["filters.clearSearch"],
-  ATLAS_ACTION_SCHEMAS["filters.clearArea"],
-  ATLAS_ACTION_SCHEMAS["tree.select"],
-  ATLAS_ACTION_SCHEMAS["tree.openForeignOwner"],
-  ATLAS_ACTION_SCHEMAS["detail.close"],
-  ATLAS_ACTION_SCHEMAS["detail.retry"],
-  ATLAS_ACTION_SCHEMAS["group.open"],
-  ATLAS_ACTION_SCHEMAS["group.close"],
-  ATLAS_ACTION_SCHEMAS["sourceNotes.set"],
-  ATLAS_ACTION_SCHEMAS["link.open"],
-  ATLAS_ACTION_SCHEMAS["map.hoverTree"],
-  ATLAS_ACTION_SCHEMAS["map.panBy"],
-  ATLAS_ACTION_SCHEMAS["map.zoomAround"],
-  ATLAS_ACTION_SCHEMAS["map.zoomIn"],
-  ATLAS_ACTION_SCHEMAS["map.zoomOut"],
-  ATLAS_ACTION_SCHEMAS["map.setViewport"],
-  ATLAS_ACTION_SCHEMAS["map.setCenterZoom"],
-  ATLAS_ACTION_SCHEMAS["map.zoomCluster"],
-  ATLAS_ACTION_SCHEMAS["map.searchThisArea"],
-  ATLAS_ACTION_SCHEMAS["map.setArea"],
-  ATLAS_ACTION_SCHEMAS["map.showAllRecords"],
-  ATLAS_ACTION_SCHEMAS["map.retryLoad"],
-  ATLAS_ACTION_SCHEMAS["map.retryEarlyMap"],
-]);
+// Keep schema, public action order and dispatch keys in one registry.
+const [firstAction, ...otherActions] = Object.values(ATLAS_ACTION_SCHEMAS);
+if (firstAction === undefined) throw new Error("Missing Tree Atlas action schemas.");
+export const atlasActionSchema = z.discriminatedUnion("type", [firstAction, ...otherActions]);
 
 export type AtlasAction = z.infer<typeof atlasActionSchema>;
 export type AtlasActionType = AtlasAction["type"];
-export type AtlasActionOf<T extends AtlasActionType> = Extract<AtlasAction, { type: T }>;
-
-export const ATLAS_ACTION_TYPES: readonly AtlasActionType[] = [
-  "app.reload",
-  "app.resetHome",
-  "catalogue.retry",
-  "release.openCurrent",
-  "release.openOwner",
-  "city.select",
-  "search.setDraft",
-  "search.openSuggestions",
-  "search.closeSuggestions",
-  "search.moveHighlight",
-  "search.highlightChoice",
-  "search.choose",
-  "search.submit",
-  "location.nearMe",
-  "canopy.set",
-  "session.retry",
-  "results.retry",
-  "results.setPage",
-  "results.nextPage",
-  "results.previousPage",
-  "filters.clear",
-  "filters.clearSearch",
-  "filters.clearArea",
-  "tree.select",
-  "tree.openForeignOwner",
-  "detail.close",
-  "detail.retry",
-  "group.open",
-  "group.close",
-  "sourceNotes.set",
-  "link.open",
-  "map.hoverTree",
-  "map.panBy",
-  "map.zoomAround",
-  "map.zoomIn",
-  "map.zoomOut",
-  "map.setViewport",
-  "map.setCenterZoom",
-  "map.zoomCluster",
-  "map.searchThisArea",
-  "map.setArea",
-  "map.showAllRecords",
-  "map.retryLoad",
-  "map.retryEarlyMap",
-];
+type ActionsByType = { [Action in AtlasAction as Action["type"]]: Action };
+export type AtlasActionOf<T extends AtlasActionType> = ActionsByType[T];
+export const ATLAS_ACTION_TYPES: readonly AtlasActionType[] = z.keyof(
+  z.object(ATLAS_ACTION_SCHEMAS),
+).options;
 
 export type AtlasActionSource = "human" | "machine";
 
@@ -563,177 +484,30 @@ function waitForCommit(): Promise<void> {
   });
 }
 
+type Registration<K extends AtlasActionType> = { handler: AtlasActionHandler<K> };
 type HandlerStacks = {
-  [K in AtlasActionType]: AtlasActionHandler<K>[];
+  [K in AtlasActionType]?: Registration<K>[];
 };
 
-function createEmptyHandlerStacks(): HandlerStacks {
-  return {
-    "app.reload": [],
-    "app.resetHome": [],
-    "catalogue.retry": [],
-    "release.openCurrent": [],
-    "release.openOwner": [],
-    "city.select": [],
-    "search.setDraft": [],
-    "search.openSuggestions": [],
-    "search.closeSuggestions": [],
-    "search.moveHighlight": [],
-    "search.highlightChoice": [],
-    "search.choose": [],
-    "search.submit": [],
-    "location.nearMe": [],
-    "canopy.set": [],
-    "session.retry": [],
-    "results.retry": [],
-    "results.setPage": [],
-    "results.nextPage": [],
-    "results.previousPage": [],
-    "filters.clear": [],
-    "filters.clearSearch": [],
-    "filters.clearArea": [],
-    "tree.select": [],
-    "tree.openForeignOwner": [],
-    "detail.close": [],
-    "detail.retry": [],
-    "group.open": [],
-    "group.close": [],
-    "sourceNotes.set": [],
-    "link.open": [],
-    "map.hoverTree": [],
-    "map.panBy": [],
-    "map.zoomAround": [],
-    "map.zoomIn": [],
-    "map.zoomOut": [],
-    "map.setViewport": [],
-    "map.setCenterZoom": [],
-    "map.zoomCluster": [],
-    "map.searchThisArea": [],
-    "map.setArea": [],
-    "map.showAllRecords": [],
-    "map.retryLoad": [],
-    "map.retryEarlyMap": [],
-  };
-}
-
-function callTop<T extends AtlasActionType>(
-  stack: readonly AtlasActionHandler<T>[],
-  action: AtlasActionOf<T>,
+function invokeRegisteredHandler<K extends AtlasActionType>(
+  stacks: HandlerStacks,
+  action: AtlasActionOf<K> & { type: K },
   meta: { source: AtlasActionSource; activation: Activation | undefined },
 ):
   | { handled: false }
   | { handled: true; outcome: AtlasHandlerOutcome | Promise<AtlasHandlerOutcome> } {
-  const handler = stack[stack.length - 1];
+  const handler = stacks[action.type]?.at(-1)?.handler;
   if (handler === undefined) return { handled: false };
   return { handled: true, outcome: handler(action, meta) };
 }
 
-function invokeRegisteredHandler(
-  stacks: HandlerStacks,
-  action: AtlasAction,
-  meta: { source: AtlasActionSource; activation: Activation | undefined },
-):
-  | { handled: false }
-  | { handled: true; outcome: AtlasHandlerOutcome | Promise<AtlasHandlerOutcome> } {
-  switch (action.type) {
-    case "app.reload":
-      return callTop(stacks["app.reload"], action, meta);
-    case "app.resetHome":
-      return callTop(stacks["app.resetHome"], action, meta);
-    case "catalogue.retry":
-      return callTop(stacks["catalogue.retry"], action, meta);
-    case "release.openCurrent":
-      return callTop(stacks["release.openCurrent"], action, meta);
-    case "release.openOwner":
-      return callTop(stacks["release.openOwner"], action, meta);
-    case "city.select":
-      return callTop(stacks["city.select"], action, meta);
-    case "search.setDraft":
-      return callTop(stacks["search.setDraft"], action, meta);
-    case "search.openSuggestions":
-      return callTop(stacks["search.openSuggestions"], action, meta);
-    case "search.closeSuggestions":
-      return callTop(stacks["search.closeSuggestions"], action, meta);
-    case "search.moveHighlight":
-      return callTop(stacks["search.moveHighlight"], action, meta);
-    case "search.highlightChoice":
-      return callTop(stacks["search.highlightChoice"], action, meta);
-    case "search.choose":
-      return callTop(stacks["search.choose"], action, meta);
-    case "search.submit":
-      return callTop(stacks["search.submit"], action, meta);
-    case "location.nearMe":
-      return callTop(stacks["location.nearMe"], action, meta);
-    case "canopy.set":
-      return callTop(stacks["canopy.set"], action, meta);
-    case "session.retry":
-      return callTop(stacks["session.retry"], action, meta);
-    case "results.retry":
-      return callTop(stacks["results.retry"], action, meta);
-    case "results.setPage":
-      return callTop(stacks["results.setPage"], action, meta);
-    case "results.nextPage":
-      return callTop(stacks["results.nextPage"], action, meta);
-    case "results.previousPage":
-      return callTop(stacks["results.previousPage"], action, meta);
-    case "filters.clear":
-      return callTop(stacks["filters.clear"], action, meta);
-    case "filters.clearSearch":
-      return callTop(stacks["filters.clearSearch"], action, meta);
-    case "filters.clearArea":
-      return callTop(stacks["filters.clearArea"], action, meta);
-    case "tree.select":
-      return callTop(stacks["tree.select"], action, meta);
-    case "tree.openForeignOwner":
-      return callTop(stacks["tree.openForeignOwner"], action, meta);
-    case "detail.close":
-      return callTop(stacks["detail.close"], action, meta);
-    case "detail.retry":
-      return callTop(stacks["detail.retry"], action, meta);
-    case "group.open":
-      return callTop(stacks["group.open"], action, meta);
-    case "group.close":
-      return callTop(stacks["group.close"], action, meta);
-    case "sourceNotes.set":
-      return callTop(stacks["sourceNotes.set"], action, meta);
-    case "link.open":
-      return callTop(stacks["link.open"], action, meta);
-    case "map.hoverTree":
-      return callTop(stacks["map.hoverTree"], action, meta);
-    case "map.panBy":
-      return callTop(stacks["map.panBy"], action, meta);
-    case "map.zoomAround":
-      return callTop(stacks["map.zoomAround"], action, meta);
-    case "map.zoomIn":
-      return callTop(stacks["map.zoomIn"], action, meta);
-    case "map.zoomOut":
-      return callTop(stacks["map.zoomOut"], action, meta);
-    case "map.setViewport":
-      return callTop(stacks["map.setViewport"], action, meta);
-    case "map.setCenterZoom":
-      return callTop(stacks["map.setCenterZoom"], action, meta);
-    case "map.zoomCluster":
-      return callTop(stacks["map.zoomCluster"], action, meta);
-    case "map.searchThisArea":
-      return callTop(stacks["map.searchThisArea"], action, meta);
-    case "map.setArea":
-      return callTop(stacks["map.setArea"], action, meta);
-    case "map.showAllRecords":
-      return callTop(stacks["map.showAllRecords"], action, meta);
-    case "map.retryLoad":
-      return callTop(stacks["map.retryLoad"], action, meta);
-    case "map.retryEarlyMap":
-      return callTop(stacks["map.retryEarlyMap"], action, meta);
-  }
-}
-
 export function createAtlasController(initial?: AtlasSnapshot): AtlasController {
   let state: AtlasSnapshot = initial ?? createInitialSnapshot();
-  const stacks = createEmptyHandlerStacks();
+  const stacks: HandlerStacks = {};
   const listeners = new Set<(event: AtlasEvent) => void>();
 
   function availableActions(): AtlasActionType[] {
-    return ATLAS_ACTION_TYPES.filter((type) => stacks[type].length > 0);
+    return ATLAS_ACTION_TYPES.filter((type) => (stacks[type]?.length ?? 0) > 0);
   }
 
   function emit(event: AtlasEvent): void {
@@ -752,157 +526,19 @@ export function createAtlasController(initial?: AtlasSnapshot): AtlasController 
     emit({ kind: "state", state });
   }
 
-  function pushHandler<K extends AtlasActionType>(
-    stack: AtlasActionHandler<K>[],
-    handler: AtlasActionHandler<K> | undefined,
-    cleanups: (() => void)[],
-  ): void {
-    if (handler === undefined) return;
-    stack.push(handler);
-    cleanups.push(() => {
-      const index = stack.lastIndexOf(handler);
-      if (index >= 0) stack.splice(index, 1);
-    });
-  }
-
   function registerHandlers(handlers: AtlasHandlerMap): () => void {
     const cleanups: (() => void)[] = [];
-    for (const key of ATLAS_ACTION_TYPES) {
-      switch (key) {
-        case "app.reload":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "app.resetHome":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "catalogue.retry":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "release.openCurrent":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "release.openOwner":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "city.select":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "search.setDraft":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "search.openSuggestions":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "search.closeSuggestions":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "search.moveHighlight":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "search.highlightChoice":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "search.choose":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "search.submit":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "location.nearMe":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "canopy.set":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "session.retry":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "results.retry":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "results.setPage":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "results.nextPage":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "results.previousPage":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "filters.clear":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "filters.clearSearch":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "filters.clearArea":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "tree.select":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "tree.openForeignOwner":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "detail.close":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "detail.retry":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "group.open":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "group.close":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "sourceNotes.set":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "link.open":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "map.hoverTree":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "map.panBy":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "map.zoomAround":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "map.zoomIn":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "map.zoomOut":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "map.setViewport":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "map.setCenterZoom":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "map.zoomCluster":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "map.searchThisArea":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "map.setArea":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "map.showAllRecords":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "map.retryLoad":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-        case "map.retryEarlyMap":
-          pushHandler(stacks[key], handlers[key], cleanups);
-          break;
-      }
+    function pushHandler<K extends AtlasActionType>(key: K, handler: AtlasHandlerMap[K]) {
+      if (handler === undefined) return;
+      const stack: Registration<K>[] = (stacks[key] ??= []);
+      const entry = { handler };
+      stack.push(entry);
+      cleanups.push(() => {
+        const index = stack.indexOf(entry);
+        if (index >= 0) stack.splice(index, 1);
+      });
     }
+    for (const key of ATLAS_ACTION_TYPES) pushHandler(key, handlers[key]);
     syncAvailableActions();
     return () => {
       for (const cleanup of cleanups) cleanup();
