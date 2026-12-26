@@ -1292,3 +1292,38 @@ async fn identical_cameras_share_a_scan_but_not_page_summaries() {
     }
     db.drop_database().await;
 }
+
+#[tokio::test]
+async fn separate_archive_mount_cannot_shadow_the_app_catalogue() {
+    let Some(db) = setup().await else { return };
+    let archive = fixture_dir();
+    let release = &release::read_manifest(&archive).unwrap().datasets[0].release;
+    let app = std::env::temp_dir().join(format!("atlas-app-{}", db.name));
+    std::fs::create_dir(&app).unwrap();
+    std::fs::create_dir(app.join("data")).unwrap();
+    std::fs::write(app.join("data/manifest.json"), r#"{"pinned":true}"#).unwrap();
+    std::fs::write(app.join("index.html"), "application").unwrap();
+    let (_, router) = db.service(
+        Settings::default(),
+        HttpSettings {
+            static_dir: Some(app.clone()),
+            archive_dir: Some(archive),
+            ..HttpSettings::default()
+        },
+    );
+    let catalogue = get(&router, "/data/manifest.json").await;
+    assert_eq!(catalogue.status, StatusCode::OK);
+    assert_eq!(catalogue.json, json!({"pinned":true}));
+    let saved = get(&router, &format!("/data/releases/{release}/dataset.json")).await;
+    assert_eq!(saved.status, StatusCode::OK);
+    assert_eq!(saved.json["release"], *release);
+    for path in [
+        "/data/releases/missing/dataset.json",
+        "/data/provenance/missing.json",
+        "/data/missing.json",
+    ] {
+        assert_eq!(get(&router, path).await.status, StatusCode::NOT_FOUND);
+    }
+    std::fs::remove_dir_all(&app).unwrap();
+    db.drop_database().await;
+}

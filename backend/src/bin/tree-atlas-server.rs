@@ -58,6 +58,10 @@ struct Args {
     #[arg(long, env = "STATIC_DIR")]
     static_dir: Option<PathBuf>,
 
+    /// Immutable data root containing releases/ and provenance/ (e.g. public/data).
+    #[arg(long, env = "ARCHIVE_DIR", requires = "static_dir")]
+    archive_dir: Option<PathBuf>,
+
     /// Expose /api/stats (pool, cache and limiter counters).
     #[arg(long, env = "ENABLE_STATS", default_value_t = false, action = clap::ArgAction::Set,
           value_parser = clap::builder::BoolishValueParser::new())]
@@ -121,6 +125,7 @@ async fn main() -> Result<()> {
         request_timeout: Duration::from_millis(args.request_timeout_ms),
         compression: args.compression,
         static_dir: args.static_dir,
+        archive_dir: args.archive_dir,
     };
     let router = api::build_router(
         AppState {

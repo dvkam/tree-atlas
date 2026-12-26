@@ -58,6 +58,7 @@ pub struct HttpSettings {
     pub request_timeout: Duration,
     pub compression: bool,
     pub static_dir: Option<PathBuf>,
+    pub archive_dir: Option<PathBuf>,
 }
 
 impl Default for HttpSettings {
@@ -66,6 +67,7 @@ impl Default for HttpSettings {
             request_timeout: Duration::from_secs(10),
             compression: true,
             static_dir: None,
+            archive_dir: None,
         }
     }
 }
@@ -283,7 +285,18 @@ pub fn build_router(state: AppState, http: &HttpSettings) -> Router {
         Some(dir) => {
             let data = ServeDir::new(dir.join("data")).fallback(any(data_not_found).with_state(()));
             let site = ServeDir::new(dir).fallback(ServeFile::new(dir.join("index.html")));
-            api.nest_service("/data", data)
+            // The archive cannot shadow the app manifest, profiles, API or SPA.
+            let mut assets = Router::new().fallback_service(data);
+            if let Some(archive) = &http.archive_dir {
+                for part in ["releases", "provenance"] {
+                    assets = assets.nest_service(
+                        &format!("/{part}"),
+                        ServeDir::new(archive.join(part))
+                            .fallback(any(data_not_found).with_state(())),
+                    );
+                }
+            }
+            api.nest("/data", assets)
                 .fallback_service(site)
                 .layer(middleware::from_fn(static_cache_headers))
         }

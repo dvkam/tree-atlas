@@ -114,7 +114,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+      - run: pnpm build:pages
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v7
@@ -126,7 +126,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
-          path: dist
+          path: .tmp/pages
 
   # The Rust and PostgreSQL service in backend/. It runs on every pull request because it also
   # guards the contract between the two search engines: a change to the JavaScript engine, the
@@ -199,7 +199,16 @@ jobs:
           node backend/tests/fixtures/generate.ts
           git diff --exit-code -- backend/tests/fixtures
       - name: Differential test against the static engine (Porto v2, Frankfurt v3)
-        run: backend/tests/differential/run.sh porto frankfurt
+        run: backend/tests/differential/run.sh porto frankfurt london
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - name: Same-origin adapter, exact markers and archive fallback
+        run: |
+          BIND_ADDR=127.0.0.1:18081 STATIC_DIR=dist ARCHIVE_DIR=public/data backend/target/release/tree-atlas-server &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18081/api/health
+          ATLAS_TEST_PORT=18081 pnpm test:api-browser
 
   deploy:
     name: Deploy to GitHub Pages

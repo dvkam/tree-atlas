@@ -6,8 +6,8 @@ import { datasetSchema } from "../src/domain.ts";
 import { loadInventory } from "../src/inventory.ts";
 import { searchProfileSchema } from "../src/inventory-protocol.ts";
 
-const root = resolve(process.argv[2] ?? "dist/data");
-const output = resolve(process.argv[3] ?? resolve(root, "profiles-v1"));
+const root = resolve(process.argv[2] ?? "public/data");
+const output = resolve(process.argv[3] ?? "dist/data/profiles-v1");
 await mkdir(output, { recursive: true });
 const base = "https://profiles.invalid/data/";
 const original = globalThis.fetch;

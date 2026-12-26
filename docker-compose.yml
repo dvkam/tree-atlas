@@ -4,6 +4,7 @@
 #   export POSTGRES_PASSWORD=...                                # required, there is no default
 #   docker compose up -d db
 #   docker compose --profile import run --rm import             # imports public/data (read-only)
+#   pnpm build
 #   docker compose up -d api                                    # http://127.0.0.1:8080/api/health
 #
 # Not verified in this repository's CI: no Docker is available where it was written.
@@ -61,9 +62,14 @@ services:
     environment:
       <<: *database
       BIND_ADDR: 0.0.0.0:8080
+      STATIC_DIR: /app
+      ARCHIVE_DIR: /archive
       LOG_FORMAT: json
       # Caddy (Caddyfile.example) compresses; avoid doing it twice.
       COMPRESSION: "false"
+    volumes:
+      - ./dist:/app:ro
+      - ./public/data:/archive:ro
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
