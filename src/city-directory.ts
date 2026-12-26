@@ -23,11 +23,13 @@ const cityNames = new Map([
   ["turin", ["Torino"]],
   ["vienna", ["Wien"]],
   ["warsaw", ["Warszawa"]],
+  ["wuhan", ["Wuhan", "武汉", "武汉市", "武漢", "武漢市", "Wǔhàn"]],
   ["zurich", ["Zuerich"]],
 ]);
 const countryNames = new Map([
   ["Austria", ["Österreich", "Oesterreich"]],
   ["Belgium", ["België", "Belgique", "Belgien"]],
+  ["China", ["中国", "中國"]],
   ["Denmark", ["Danmark"]],
   ["Finland", ["Suomi"]],
   ["Germany", ["Deutschland"]],
