@@ -103,7 +103,8 @@ export function App() {
           if (href === undefined || !/^https?:\/\//iu.test(href)) {
             return { ok: false, code: "unavailable", message: "This link is not available." };
           }
-          window.location.assign(href);
+          if (target === "imagery") window.open(href, "_blank", "noopener,noreferrer");
+          else window.location.assign(href);
           return { ok: true };
         },
         ...(manifest.isError ? { "catalogue.retry": () => handleRetryCatalogue() } : {}),
