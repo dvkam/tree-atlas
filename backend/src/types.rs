@@ -89,10 +89,18 @@ pub struct QueryRequest {
     pub offset: i64,
     #[serde(default = "default_limit")]
     pub limit: i64,
+    /// When false, skips map marker binning and omits `markers` from the response so paginated
+    /// list requests do not re-fetch or re-transmit unchanged viewport markers.
+    #[serde(default = "default_include_markers")]
+    pub include_markers: bool,
 }
 
 pub fn default_limit() -> i64 {
     30
+}
+
+pub fn default_include_markers() -> bool {
+    true
 }
 
 #[derive(Debug, Serialize, Clone)]
@@ -122,7 +130,8 @@ pub struct QueryResponse {
     pub located_total: i64,
     pub viewport_located_total: i64,
     pub items: Vec<Value>,
-    pub markers: Vec<Marker>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub markers: Option<Vec<Marker>>,
     pub map_aggregated: bool,
     pub spatial_ready: bool,
     pub elapsed_ms: f64,
