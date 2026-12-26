@@ -65,6 +65,12 @@ async function stage() {
 }
 
 function checkBudget({ exceeded, bytes }: Awaited<ReturnType<typeof changeReport>>["budget"]) {
+  if (exceeded && values.target === "api") {
+    console.error(
+      `Candidate needs ${bytes} bytes and exceeds the GitHub Pages budget. Stage only on the API host with a separate release archive.`,
+    );
+    return;
+  }
   if (exceeded) {
     console.error(
       `Candidate needs ${bytes} bytes and exceeds the GitHub Pages budget. Retain the report for review and do not publish this candidate.`,
@@ -75,11 +81,14 @@ function checkBudget({ exceeded, bytes }: Awaited<ReturnType<typeof changeReport
 
 const { values } = parseArgs({
   options: {
+    target: { type: "string", default: "pages" },
     stage: { type: "boolean" },
     compare: { type: "string" },
     baseline: { type: "string" },
   },
 });
+if (values.target !== "pages" && values.target !== "api")
+  throw new Error("Use --target pages or --target api.");
 if (values.stage && values.compare === undefined && values.baseline === undefined) {
   const result = await stage();
   console.log(result.path);

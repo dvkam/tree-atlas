@@ -317,6 +317,14 @@ test(
     await truncate(file, 995_000_001);
     const report = await changeReport(baseline, await catalogue(resolve(candidate, "public/data")));
     expect(report.budget.exceeded).toBe(true);
+    const api = await run(process.execPath, [refresh, "--target", "api", "--compare", candidate], {
+      cwd,
+    });
+    expect(api.stdout).toBe(JSON.stringify(report, null, 2) + "\n");
+    expect(api.stderr).toContain("Stage only on the API host");
+    await expect(
+      run(process.execPath, [refresh, "--target", "other", "--compare", candidate], { cwd }),
+    ).rejects.toThrow("Use --target");
     const comparison = run(process.execPath, [refresh, "--compare", candidate], { cwd });
     await expect(comparison).rejects.toThrow("exceeds the GitHub Pages budget");
     await expect(comparison).rejects.toMatchObject({

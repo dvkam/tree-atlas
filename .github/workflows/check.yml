@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 10
     steps:
       # Type checking, linting and formatting never read the published data, so these jobs skip
-      # public/data (most of the repository's 62,000 files and 730 MB) and fetch no blobs for it.
+      # public/data and fetch no blobs for it.
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -158,7 +158,7 @@ jobs:
       TEST_DATABASE_URL: postgres://tree_atlas:ci-only-throwaway@127.0.0.1:5432/postgres
       REQUIRE_TEST_DATABASE: "1"
     steps:
-      # The differential test imports two published cities, so the job needs the data.
+      # The differential test imports published cities, so the job needs the data.
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -198,8 +198,8 @@ jobs:
         run: |
           node backend/tests/fixtures/generate.ts
           git diff --exit-code -- backend/tests/fixtures
-      - name: Differential test against the static engine (Porto v2, Frankfurt v3)
-        run: backend/tests/differential/run.sh porto frankfurt london
+      - name: Differential test against the static engine (Porto, Frankfurt, London, Tokyo)
+        run: backend/tests/differential/run.sh porto frankfurt london tokyo
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       - name: Same-origin adapter, exact markers and archive fallback

@@ -58,7 +58,7 @@ export function Intro({ count }: { count: number }) {
       <h1>
         Every city has <em>its own canopy.</em>
       </h1>
-      <p className="lede">Public tree records from {count} European inventories.</p>
+      <p className="lede">Public tree records from {count} inventories.</p>
     </div>
   );
 }

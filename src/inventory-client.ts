@@ -23,7 +23,7 @@ export interface InventoryClient {
   subscribeSpatial(listener: (error: string | null) => void): () => void;
 }
 
-// Keep the entire optional client out of the default static build.
+// The Pages build excludes the service adapter.
 export const createInventorySession =
   import.meta.env.VITE_INVENTORY_API === "1"
     ? async (base: string, dataset: Dataset, signal?: AbortSignal): Promise<InventoryClient> => {

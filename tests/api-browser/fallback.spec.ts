@@ -108,3 +108,21 @@ test("the API returns exact London markers without the large worker payloads", a
     "100",
   );
 });
+
+test("the server and worker distinguish voiced kana in the same Tokyo release", async ({
+  page,
+}) => {
+  await page.goto("/?city=tokyo&q=ｱｵｷﾞﾘ");
+  const heading = page.locator("#results-heading");
+  await expect(heading).toContainText("2,022");
+  await expect(page.locator(".source-fallback")).toHaveCount(0);
+  const search = page.getByRole("combobox", { name: "Find a tree or place" });
+  await search.fill("アオキリ");
+  await search.press("Enter");
+  await expect.poll(() => page.evaluate(() => window.treeAtlas?.getState().results.total)).toBe(0);
+  await page.route("**/api/v1/query", (route) => route.fulfill({ status: 503, json: {} }));
+  await search.fill("アオギリ");
+  await search.press("Enter");
+  await expect(page.locator(".source-fallback")).toBeVisible();
+  await expect(heading).toContainText("2,022");
+});
