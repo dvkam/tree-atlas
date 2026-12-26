@@ -378,6 +378,7 @@ h1 em {
 }
 .location-button {
   display: inline-flex;
+  vertical-align: middle;
   align-items: center;
   gap: var(--space-2);
   margin-top: 10px;
@@ -1009,6 +1010,7 @@ h1 em {
   rotate: 90deg;
 }
 .picker-value select {
+  font-size: var(--text-control);
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1253,6 +1255,7 @@ button.primary {
 }
 .community-search {
   display: inline-grid;
+  margin-top: 10px;
   position: relative;
   min-height: 44px;
   max-width: 100%;

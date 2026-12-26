@@ -50,6 +50,12 @@ export function LocationPicker({ directory, selected, archived }: Props) {
         )
       : null;
   const paired = area && area.choices.length > 1;
+  // Keep the full jurisdiction in the native option and explain its coverage below.
+  const visibleLocation = paired
+    ? area.label
+    : area?.active.dataset.id === "lacounty"
+      ? "Los Angeles County"
+      : (current?.label ?? "Choose an inventory");
   const pending = active !== undefined && current === undefined;
 
   const handleBrowse = useEffectEvent((name: string): AtlasHandlerOutcome => {
@@ -142,7 +148,7 @@ export function LocationPicker({ directory, selected, archived }: Props) {
                 </bdi>
               )}
             </span>
-            <PickerValue text={paired ? area.label : (current?.label ?? "Choose an inventory")}>
+            <PickerValue text={visibleLocation}>
               <select
                 id="inventory-location"
                 disabled={split && !choices}
