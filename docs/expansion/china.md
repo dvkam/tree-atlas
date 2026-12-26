@@ -46,7 +46,20 @@ The [open catalogue](https://data.gov.hk/en-data/api/3/action/package_search?q=t
 | [Information on Old and Valuable Trees and Stonewall Trees](https://portal.csdi.gov.hk/server/rest/services/common/devb_wb_rcd_1629267205229_51162/FeatureServer/0?f=json)                                             |     738 |    100 |                    100 |
 | [Trees in Intensively Used Areas within Facilities of Civil Engineering and Development Department (CEDD)](https://portal.csdi.gov.hk/server/rest/services/common/cedd_rcd_1729073764522_56472/FeatureServer/0?f=json) |      73 |     73 |                     73 |
 
-Start with LCSD’s two bilingual layers. Both had scientific and Chinese labels on all 100 inspected records. Treat these 129,294 rows as two sources. Compare IDs and co-located points before any public integration. Next evaluate the Highways Department. Its `SPEC_TYPE` is numeric. The service’s 805-code domain resolved all 100 samples, including code 311 for Ficus microcarpa 榕樹(細葉榕). Preserve raw codes and bilingual labels. Keep “other” and “unidentified” codes separate from species and confirm measurement units. The [CSDI terms](https://portal.csdi.gov.hk/csdi-webpage/doc/TNC) and [DATA.GOV.HK terms](https://data.gov.hk/en/terms-and-conditions) require a decision about acknowledgements on copies and indemnification. No CSDI records were included in the atlas.
+### Hong Kong follow-up across complete layers
+
+The two LCSD layers returned all 129,294 IDs in the same sets before and after paging. Every record had text in both location fields and in the scientific and Chinese name fields. Populated fields do not guarantee a valid species identification. Prefix the layer ID to the object ID and pin it to its release. The services each start their IDs at 1.
+
+| LCSD source  | Records | Different English venue labels | Different WGS84 positions | Different numeric grid positions | Largest grid-to-point distance |
+| ------------ | ------: | -----------------------------: | ------------------------: | -------------------------------: | -----------------------------: |
+| Major parks  |  29,874 |                             29 |                    29,749 |                           29,873 |                        1.380 m |
+| Other venues |  99,420 |                          1,499 |                    98,769 |                           99,418 |                        1.408 m |
+
+The layers shared zero exact numeric grid positions and zero exact WGS84 positions. One extra major-park row and two extra other-venue rows repeated all six fields aside from the object ID after trimming labels. WGS84 coordinates alone would collapse 776 rows. Keep the publisher records, flag repeated content, and ask LCSD whether duplicates are intentional. The two WGS84 distance medians were 0.528 m and 0.530 m. Distances compare each transformed EPSG:2326 grid point to the published geometry. They measure agreement between representations, not survey accuracy.
+
+For Highways, grouping all 302,009 records by `SPEC_TYPE` found 501 different codes, all present in the 805-entry domain. **57,935** were “Unidentified” and **7** were “Others”. Preserve these as unknown, retain the underlying code and display original bilingual labels. Inspect the remaining categories for genus-only names before species analysis. The domain maps 311 to Ficus microcarpa 榕樹(細葉榕). In 1,000 evenly spaced IDs including both endpoints, every point was in bounds and every tree ID was distinct. Only 768 different nonempty vegetation IDs occurred. Grid-to-geometry differences were 0.039 m at the median, 0.061 m at p95 and 3.067 m at maximum. One exceeded 2 m. Confirm measurement units and investigate outliers before combining services.
+
+**Hold for reuse review.** The [CSDI terms](https://portal.csdi.gov.hk/csdi-webpage/doc/TNC) and [DATA.GOV.HK terms](https://data.gov.hk/en/terms-and-conditions) require a decision about acknowledgements on copies and indemnification. No CSDI records were included in the atlas.
 
 ### Mainland research leads
 
