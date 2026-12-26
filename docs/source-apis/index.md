@@ -6,7 +6,7 @@ The table below matches the [manifest](../../public/data/manifest.json) prepared
 
 ## Published inventories
 
-54 inventories in 18 countries, **9,437,753 records**: 9,437,478 with a position and 275 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
+66 inventories in 22 countries, **10,700,383 records**: 10,616,929 with a position and 83,454 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
 
 | Inventory                                            | Country        |   Records | Without position | Licence                                                  | Retrieved  | Current release                       |
 | ---------------------------------------------------- | -------------- | --------: | ---------------: | -------------------------------------------------------- | ---------- | ------------------------------------- |
@@ -64,6 +64,18 @@ The table below matches the [manifest](../../public/data/manifest.json) prepared
 | [Wuhan old tree study](wuhan.md)                     | China          |        30 |                2 | CC BY 4.0                                                | 2026-12-26 | `wuhan-aca1992a1041aa03`              |
 | [New York City](nyc.md)                              | United States  | 1,131,464 |                0 | NYC Open Data (unrestricted use)                         | 2026-12-26 | `nyc-7496141e135ac067`                |
 | [Los Angeles County (unincorporated)](lacounty.md)   | United States  |   196,623 |                0 | County of Los Angeles Enterprise GIS Terms of Use        | 2026-12-26 | `lacounty-d95bbc8e9486b331`           |
+| [Buenos Aires (2017–18)](buenosaires.md)             | Argentina      |   370,180 |           15,342 | CC BY 2.5 Argentina                                      | 2026-12-26 | `buenosaires-add1f111a16131de`        |
+| [Vancouver](vancouver.md)                            | Canada         |   184,468 |                0 | Open Government Licence – Vancouver                      | 2026-12-26 | `vancouver-4934bcb68d7668a2`          |
+| [Bucaramanga (2017 captures)](bucaramanga.md)        | Colombia       |    30,120 |                0 | CC BY-SA 4.0                                             | 2026-12-26 | `bucaramanga-b5cbd01a2c646dc4`        |
+| [Cambridge, MA](cambridge.md)                        | United States  |    43,527 |                0 | ODC PDDL 1.0                                             | 2026-12-26 | `cambridge-cfc1125d7ff14711`          |
+| [San Francisco](sanfrancisco.md)                     | United States  |   144,783 |            5,753 | ODC PDDL 1.0                                             | 2026-12-26 | `sanfrancisco-d959dc892061a552`       |
+| [Bratislava](bratislava.md)                          | Slovakia       |   302,439 |                1 | CC BY 4.0                                                | 2026-12-26 | `bratislava-44c83771743297d5`         |
+| [South Dublin County](southdublin.md)                | Ireland        |    68,218 |           62,082 | CC BY 4.0                                                | 2026-12-26 | `southdublin-c6ce4bf3520124ee`        |
+| [Linz](linz.md)                                      | Austria        |    27,004 |                0 | CC BY 4.0                                                | 2026-12-26 | `linz-1fceed604a6fb554`               |
+| [Grenoble](grenoble.md)                              | France         |    31,670 |                1 | ODbL 1.0                                                 | 2026-12-26 | `grenoble-726cbe17c82c9cf4`           |
+| [Vejle](vejle.md)                                    | Denmark        |    11,206 |                0 | CC BY 4.0                                                | 2026-12-26 | `vejle-ef346b24c73e793f`              |
+| [Mulhouse](mulhouse.md)                              | France         |    32,780 |                0 | Licence Ouverte v2.0 (Etalab)                            | 2026-12-26 | `mulhouse-7220192796d2cd95`           |
+| [Dún Laoghaire-Rathdown](dunlaoghaire.md)            | Ireland        |    16,235 |                0 | CC BY 4.0                                                | 2026-12-26 | `dunlaoghaire-9cae1c964c82ac0b`       |
 
 ## Not published
 
@@ -96,6 +108,8 @@ The five source blockers appear in the acquisition provenance. The council’s r
 | `download-wuhan.py`            | Wuhan study                                                                                                                                                      | Python 3 standard library, pinned research workbook                                        |
 | `download-nyc.ts`              | New York City                                                                                                                                                    | NYC Parks forestry records, including retired records                                      |
 | `download-lacounty.ts`         | Los Angeles County                                                                                                                                               | Unincorporated areas only                                                                  |
+| `download-americas.ts`         | Buenos Aires, Vancouver, Bucaramanga, Cambridge and San Francisco                                                                                                | Five independent city releases                                                             |
+| `download-europe.ts`           | Bratislava, South Dublin, Linz, Grenoble, Vejle, Mulhouse and Dún Laoghaire-Rathdown                                                                             | Two Irish county areas and five cities                                                     |
 
 ## Reuse terms that need care
 

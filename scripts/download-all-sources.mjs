@@ -16,6 +16,8 @@ if (!process.argv.includes("--merge-only")) {
     "download-wuhan.py",
     "download-nyc.ts",
     "download-lacounty.ts",
+    "download-americas.ts",
+    "download-europe.ts",
   ]) {
     const result = spawnSync(
       file.endsWith(".py") ? "python3" : process.execPath,
@@ -41,6 +43,8 @@ for (const file of [
   "wuhan-provenance.json",
   "nyc-provenance.json",
   "lacounty-provenance.json",
+  "americas-provenance.json",
+  "europe-provenance.json",
 ]) {
   const evidence = JSON.parse(await readFile(new URL(file, root), "utf8"));
   sources.push(...evidence.sources);

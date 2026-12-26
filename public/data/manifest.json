@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "publishedAt": "2026-12-26T16:30:36.085Z",
-  "provenance": "provenance/57510ced443cd788ff925c8d8f77aaea4e35eff15d2896d83fcf8709c0448d8f.json",
+  "publishedAt": "2026-12-26T21:59:46.229Z",
+  "provenance": "provenance/a2ac461e4fdc7b93d9cb6d54c4285a13a85f3739e2f7586fc7bdc5972625f5c7.json",
   "datasets": [
     {
       "id": "vienna",
@@ -1687,6 +1687,378 @@
       "license": "County of Los Angeles Enterprise GIS Terms of Use",
       "licenseUrl": "https://egis-lacounty.hub.arcgis.com/pages/terms-of-use",
       "coverage": "Unincorporated Los Angeles County only. Excludes the City of Los Angeles. Roadside and median records include vacant planting sites. Active is an inventory status. Survey accuracy, inspection dates and measurement units are unspecified.",
+      "scope": "full"
+    },
+    {
+      "id": "buenosaires",
+      "city": "Buenos Aires (2017–18)",
+      "country": "Argentina",
+      "center": [
+        -58.442230238529106,
+        -34.61665282892815
+      ],
+      "bounds": [
+        -58.530457790517,
+        -34.6973333646455,
+        -58.35400268654121,
+        -34.535972293210804
+      ],
+      "map": {
+        "file": "releases/buenosaires-add1f111a16131de/map.bin",
+        "sha256": "b24ef1619673758cf81d4d69fefd06ed35eef3aa8e3735b2bf959d132c288f21"
+      },
+      "release": "buenosaires-add1f111a16131de",
+      "file": "releases/buenosaires-add1f111a16131de/buenosaires.json",
+      "sha256": "3780d681be4a23cb00a056e0d70c75f1a0eec1d0aff50fcf3f76789034dcadb5",
+      "count": 370180,
+      "locatedCount": 354838,
+      "fetchedAt": "2026-12-26T21:53:51.225Z",
+      "sourceUrl": "https://data.buenosaires.gob.ar/dataset/arbolado-publico-lineal",
+      "attribution": "Gobierno de la Ciudad Autónoma de Buenos Aires, Ministerio de Espacio Público e Higiene Urbana, Dirección General Espacios Verdes y Arbolado. Arbolado Público Lineal 2017-2018. Fields selected and adapted by Tree Atlas.",
+      "license": "CC BY 2.5 Argentina",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.5/ar/",
+      "coverage": "Historical street census, 2017–18. Status describes the planting pit. Many records share points. Some lack coordinates. Exact stem positions, individual survey dates and present condition unknown. Parks inventory excluded.",
+      "scope": "full"
+    },
+    {
+      "id": "vancouver",
+      "city": "Vancouver",
+      "country": "Canada",
+      "center": [
+        -123.12998899976628,
+        49.2550904993949
+      ],
+      "bounds": [
+        -123.23668399962438,
+        49.20020299965962,
+        -123.0232939999082,
+        49.30997799913018
+      ],
+      "map": {
+        "file": "releases/vancouver-4934bcb68d7668a2/map.bin",
+        "sha256": "a0179037a19a39b9b58560aae041dd0d2843f60af7315f80b1f2f18bfe472896"
+      },
+      "release": "vancouver-4934bcb68d7668a2",
+      "file": "releases/vancouver-4934bcb68d7668a2/vancouver.json",
+      "sha256": "010e72c0574dbd6ea452091fce7f603f5da9ff2df855fca15427b104af9eec49",
+      "count": 184468,
+      "locatedCount": 184468,
+      "fetchedAt": "2026-12-26T21:54:24.240Z",
+      "sourceUrl": "https://opendata.vancouver.ca/explore/dataset/public-trees/",
+      "attribution": "City of Vancouver, Vancouver Board of Parks and Recreation, Public trees. Contains information licensed under the Open Government Licence – Vancouver. Fields selected and adapted by Tree Atlas.",
+      "license": "Open Government Licence – Vancouver",
+      "licenseUrl": "https://opendata.vancouver.ca/pages/licence/",
+      "coverage": "Public boulevard and park inventory including planting sites and stumps. Portal excludes unlocated records. Points can be shared. Attributes may be years out of date. No observation date or position accuracy supplied.",
+      "scope": "full"
+    },
+    {
+      "id": "bucaramanga",
+      "city": "Bucaramanga (2017 captures)",
+      "country": "Colombia",
+      "center": [
+        -73.12051056499999,
+        7.126837175
+      ],
+      "bounds": [
+        -73.149082919,
+        7.07068129,
+        -73.091938211,
+        7.18299306
+      ],
+      "map": {
+        "file": "releases/bucaramanga-b5cbd01a2c646dc4/map.bin",
+        "sha256": "8ca6a72d2a50a52babac702ac41fe1ea503aca4c2092598961cbd3801201cd8f"
+      },
+      "release": "bucaramanga-b5cbd01a2c646dc4",
+      "file": "releases/bucaramanga-b5cbd01a2c646dc4/bucaramanga.json",
+      "sha256": "e88f197dbb986070971f848b3af15a13ad02530c30727664f22d8c836c12b4db",
+      "count": 30120,
+      "locatedCount": 30120,
+      "fetchedAt": "2026-12-26T21:54:36.025Z",
+      "sourceUrl": "https://www.datos.gov.co/d/3ah4-2b5a",
+      "attribution": "Alcaldía de Bucaramanga, Santander, 01. BASE DE DATOS CENSO ARBOREO BUCARAMANGA 2018. Fields selected and adapted by Tree Atlas under CC BY-SA 4.0.",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "coverage": "Historical census. The catalogue says November–December 2018, but individual capture dates run from 14 November to 7 December 2017. The atlas shows those row dates. Position accuracy and present condition unknown.",
+      "scope": "full"
+    },
+    {
+      "id": "cambridge",
+      "city": "Cambridge, MA",
+      "country": "United States",
+      "center": [
+        -71.11423428531478,
+        42.37850965391253
+      ],
+      "bounds": [
+        -71.15950603290113,
+        42.353508167529235,
+        -71.06896253772844,
+        42.403511140295834
+      ],
+      "map": {
+        "file": "releases/cambridge-cfc1125d7ff14711/map.bin",
+        "sha256": "9ab855cc4981732cb31c402a26dd63b7782ddd482a03e535574a790bcd29155f"
+      },
+      "release": "cambridge-cfc1125d7ff14711",
+      "file": "releases/cambridge-cfc1125d7ff14711/cambridge.json",
+      "sha256": "f3b95672f6f16f28fcd496d6f430dddb178c35b794d530eca672a10d1ae653fb",
+      "count": 43527,
+      "locatedCount": 43527,
+      "fetchedAt": "2026-12-26T21:54:39.873Z",
+      "sourceUrl": "https://data.cambridgema.gov/d/82zb-7qc9",
+      "attribution": "Cambridge GIS and Cambridge Public Works, Street Trees. Fields selected and adapted by Tree Atlas.",
+      "license": "ODC PDDL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/pddl/1-0/",
+      "coverage": "Cambridge, Massachusetts. Public, university and private trees and planting sites, including retired sites. Tree denotes recorded occupancy only. Diameter in inches at about 4.5 ft. No observation date or position accuracy supplied.",
+      "scope": "full"
+    },
+    {
+      "id": "sanfrancisco",
+      "city": "San Francisco",
+      "country": "United States",
+      "center": [
+        -122.4388765,
+        37.763988
+      ],
+      "bounds": [
+        -122.511131,
+        37.70802,
+        -122.366622,
+        37.819956
+      ],
+      "map": {
+        "file": "releases/sanfrancisco-d959dc892061a552/map.bin",
+        "sha256": "22febe5f638a8c95a4d9aab10b855baae848cddba20b94f8c363dac28a75bebf"
+      },
+      "release": "sanfrancisco-d959dc892061a552",
+      "file": "releases/sanfrancisco-d959dc892061a552/sanfrancisco.json",
+      "sha256": "fd87982bc1b6b218d9e81bc7cafdfdb6641534564d9a7f16739dd0291933e81a",
+      "count": 144783,
+      "locatedCount": 139030,
+      "fetchedAt": "2026-12-26T21:54:53.687Z",
+      "sourceUrl": "https://data.sfgov.org/d/tkzw-k3nq",
+      "attribution": "San Francisco Public Works, San Francisco Street Tree Inventory. Fields selected and adapted by Tree Atlas.",
+      "license": "ODC PDDL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/pddl/1-0/",
+      "coverage": "Street inventory includes labels for stumps, planting sites and other vegetation. No current condition or observation date. Position accuracy varies. Records without coordinates remain searchable.",
+      "scope": "full"
+    },
+    {
+      "id": "bratislava",
+      "city": "Bratislava",
+      "country": "Slovakia",
+      "center": [
+        17.12594270583294,
+        48.12899759506033
+      ],
+      "bounds": [
+        16.96980063510467,
+        48.006782293058954,
+        17.282084776561213,
+        48.25121289706171
+      ],
+      "map": {
+        "file": "releases/bratislava-44c83771743297d5/map.bin",
+        "sha256": "9e06a53293f3d439b46ed61fdb1477571c381f9da8d0ed42b808f112c34259bf"
+      },
+      "release": "bratislava-44c83771743297d5",
+      "file": "releases/bratislava-44c83771743297d5/bratislava.json",
+      "sha256": "3462c593574988e3b68bb3207459e853c38640b442c84aef1d69407aed91249f",
+      "count": 302439,
+      "locatedCount": 302438,
+      "fetchedAt": "2026-12-26T21:53:32.033Z",
+      "sourceUrl": "https://data.bratislava.sk/datasets/c676285f8534424e86495859594f53be_0/about",
+      "attribution": "Magistrát hlavného mesta SR, Bratislava, Zameranie verejnej zelene v Bratislave. Coordinates transformed and fields adapted by Tree Atlas.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Tree points from the public greenery survey. Search by locality, district or ID. Species, planting years and observation dates are unavailable. The catalogue links a service named ‘test’. Position method unspecified.",
+      "scope": "full"
+    },
+    {
+      "id": "southdublin",
+      "city": "South Dublin County",
+      "country": "Ireland",
+      "center": [
+        -6.383973571985826,
+        53.31320730499198
+      ],
+      "bounds": [
+        -6.4961609606268,
+        53.26686647417614,
+        -6.271786183344852,
+        53.35954813580781
+      ],
+      "map": {
+        "file": "releases/southdublin-c6ce4bf3520124ee/map.bin",
+        "sha256": "b91912ce311340d3f7cf5a18c2ee0d5331abdfeff633ce4e6db52bc5407a6f5b"
+      },
+      "release": "southdublin-c6ce4bf3520124ee",
+      "file": "releases/southdublin-c6ce4bf3520124ee/southdublin.json",
+      "sha256": "b0a2187f3d9891fbd100d33cdc11df6296787fbdd3810ccf54b37c79e75eaa3c",
+      "count": 68218,
+      "locatedCount": 6136,
+      "fetchedAt": "2026-12-26T21:57:37.596Z",
+      "sourceUrl": "https://data.smartdublin.ie/dataset/tree-data-survey-2026-sdcc1",
+      "attribution": "South Dublin County Council, Tree Data Survey 2026 SDCC. Contains Irish Public Sector Data licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence. Fields adapted by Tree Atlas.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Only 6,136 of 68,218 records are mapped. Search includes the other 62,082. South Dublin County Council assets only. Dublin City Council has a separate register. Includes mixed plantings and hedges. Height and spread are classes in metres. No observation dates or positioning method supplied.",
+      "scope": "full"
+    },
+    {
+      "id": "linz",
+      "city": "Linz",
+      "country": "Austria",
+      "center": [
+        14.315466193250655,
+        48.28439036640504
+      ],
+      "bounds": [
+        14.23965253161063,
+        48.21615522174357,
+        14.39127985489068,
+        48.35262551106651
+      ],
+      "map": {
+        "file": "releases/linz-1fceed604a6fb554/map.bin",
+        "sha256": "e710a918f3bf2b09504e57e433373a55e8f9388ed4c8ac3b7d598c2e0cadb654"
+      },
+      "release": "linz-1fceed604a6fb554",
+      "file": "releases/linz-1fceed604a6fb554/linz.json",
+      "sha256": "a2e1dfd68bd393c917526f2de1a93ac50f11c4aa0172dad7ed0bae1a75d473a0",
+      "count": 27004,
+      "locatedCount": 27004,
+      "fetchedAt": "2026-12-26T21:51:58.112Z",
+      "sourceUrl": "https://www.data.gv.at/datasets/f660cf3f-afa9-4816-aafb-0098a36ca57d",
+      "attribution": "Stadt Linz, Baumkataster (Linz). Fields selected and adapted by Tree Atlas.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "City-maintained trees. German names and some truncated botanical labels. Area and tree number pairs can repeat. The export date is separate from survey dates, which are unavailable. Position method unspecified.",
+      "scope": "full"
+    },
+    {
+      "id": "grenoble",
+      "city": "Grenoble",
+      "country": "France",
+      "center": [
+        5.746986159971612,
+        45.18826635685237
+      ],
+      "bounds": [
+        5.6952684378622775,
+        45.15170739942178,
+        5.798703882080946,
+        45.224825314282945
+      ],
+      "map": {
+        "file": "releases/grenoble-726cbe17c82c9cf4/map.bin",
+        "sha256": "2ed424877ec5b11210f38b0ffbfd454a4486e91b52d52a65a5b0c26cc62c5267"
+      },
+      "release": "grenoble-726cbe17c82c9cf4",
+      "file": "releases/grenoble-726cbe17c82c9cf4/grenoble.json",
+      "sha256": "7512cc55814e0322d1f9906b6c9f770d978f48b592dcce9ef19d491afabfebd5",
+      "count": 31670,
+      "locatedCount": 31669,
+      "fetchedAt": "2026-12-26T21:52:02.687Z",
+      "sourceUrl": "https://www.data.gouv.fr/datasets/arbres-grenoble",
+      "attribution": "Ville de Grenoble, Arbres de la Ville de Grenoble. Contains information from this database made available under the Open Database License (ODbL) v1.0. Fields adapted by Tree Atlas under the same licence.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "City and metropolitan managers within Grenoble. Only large specimens in semi-natural woods. Bastille natural area excluded. Positions from topographic surveys or orthophotos. Height classes in metres. Observation dates unavailable.",
+      "scope": "full"
+    },
+    {
+      "id": "vejle",
+      "city": "Vejle",
+      "country": "Denmark",
+      "center": [
+        9.413724654361545,
+        55.74773957099228
+      ],
+      "bounds": [
+        9.08711641265182,
+        55.581753611393715,
+        9.740332896071267,
+        55.91372553059085
+      ],
+      "map": {
+        "file": "releases/vejle-ef346b24c73e793f/map.bin",
+        "sha256": "9b2b6fe1e27fb2bcea5ec0599cc85b2c357e77676f94beaa376c7e0897884a89"
+      },
+      "release": "vejle-ef346b24c73e793f",
+      "file": "releases/vejle-ef346b24c73e793f/vejle.json",
+      "sha256": "f14e9ceca6a8e957cb14936874161e466b6698fe61b64473547bfa878e77d17b",
+      "count": 11206,
+      "locatedCount": 11206,
+      "fetchedAt": "2026-12-26T21:52:08.678Z",
+      "sourceUrl": "https://www.opendata.dk/city-of-vejle/parkdrift-traeer",
+      "attribution": "Vejle Kommune, Parkdrift - træer. Coordinates transformed and fields adapted by Tree Atlas.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Formed and free-growing trees maintained by Vejle Kommune’s Vej & Park Drift. Mixed Danish and botanical labels are kept together. No survey dates, dimensions or position method supplied.",
+      "scope": "full"
+    },
+    {
+      "id": "mulhouse",
+      "city": "Mulhouse",
+      "country": "France",
+      "center": [
+        7.321297445914269,
+        47.784172759118924
+      ],
+      "bounds": [
+        7.255138090951806,
+        47.722087909964685,
+        7.387456800876731,
+        47.84625760827316
+      ],
+      "map": {
+        "file": "releases/mulhouse-7220192796d2cd95/map.bin",
+        "sha256": "e0bbe01a30dd024f7665b16c86c577743a9c013d4e7a061536ec15403ea57271"
+      },
+      "release": "mulhouse-7220192796d2cd95",
+      "file": "releases/mulhouse-7220192796d2cd95/mulhouse.json",
+      "sha256": "9b3ffd929e6136247ac57443b7607c35617a4c015c85422fd6fa765d5b7c2b6a",
+      "count": 32780,
+      "locatedCount": 32780,
+      "fetchedAt": "2026-12-26T21:54:37.178Z",
+      "sourceUrl": "https://data.mulhouse-alsace.fr/explore/assets/68224_arbres_alignement/",
+      "attribution": "Ville de Mulhouse, Caractéristiques des arbres d'alignements gérés par la Ville de Mulhouse. Fields adapted by Tree Atlas. Source updated 2026-04-14.",
+      "license": "Licence Ouverte v2.0 (Etalab)",
+      "licenseUrl": "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf",
+      "coverage": "Municipal alignment trees, including sites outside Mulhouse. Botanical labels can be abbreviated. The frequent date 1900-01-01 is treated as unconfirmed. Position method and observation dates unavailable.",
+      "scope": "full"
+    },
+    {
+      "id": "dunlaoghaire",
+      "city": "Dún Laoghaire-Rathdown",
+      "country": "Ireland",
+      "center": [
+        -6.195063106720044,
+        53.25682720291968
+      ],
+      "bounds": [
+        -6.275704703245581,
+        53.20844540685794,
+        -6.114421510194507,
+        53.30520899898143
+      ],
+      "map": {
+        "file": "releases/dunlaoghaire-9cae1c964c82ac0b/map.bin",
+        "sha256": "209256de4c758bd080747355d20074857163e956e8d126ab2207fde7ce6b050f"
+      },
+      "release": "dunlaoghaire-9cae1c964c82ac0b",
+      "file": "releases/dunlaoghaire-9cae1c964c82ac0b/dunlaoghaire.json",
+      "sha256": "8fceebb03b543c14f54c8e8b5bde9065bbbf069ad4fd861786577f328fc484cf",
+      "count": 16235,
+      "locatedCount": 16235,
+      "fetchedAt": "2026-12-26T21:54:29.421Z",
+      "sourceUrl": "https://data.gov.ie/dataset/trees-dlr-2019",
+      "attribution": "Dún Laoghaire-Rathdown County Council, Trees DLR 2019. Contains Irish Public Sector Data licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence. Fields adapted by Tree Atlas.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Partial 2019 county inventory including stumps, vacant pits and mixed plantings. Conditions may have changed. Measurement units, position method and observation dates unconfirmed.",
       "scope": "full"
     }
   ]

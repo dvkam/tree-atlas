@@ -89,7 +89,7 @@ describe("European capital register on 26 December 2026", () => {
 
   it("distinguishes releases, acquisition tests and unverified leads", () => {
     expect(codes(rows.filter((r) => r.status === "published"))).toBe("AT BE CH DE ES FR GB NL PT");
-    expect(codes(rows.filter((r) => r.status === "pilot"))).toBe("DK FI");
+    expect(codes(rows.filter((r) => r.status === "pilot"))).toBe("DK FI LV SK");
     for (const row of rows) {
       const published = row.status === "published";
       expect(row.access === "release").toBe(published);
@@ -143,6 +143,9 @@ describe("European capital register on 26 December 2026", () => {
     expect(sources.reduce((sum, item) => sum + item.count, 0)).toBe(
       hasExpansion ? 7_748_187 : 7_613_318,
     );
+    const current = z
+      .object({ datasets: z.array(z.object({ id: text, count: z.int(), release: text })) })
+      .parse(read("public/data/manifest.json"));
     const available = rows.filter(
       (row) => row.status === "published" || (hasExpansion && row.status === "pilot"),
     );
@@ -153,7 +156,12 @@ describe("European capital register on 26 December 2026", () => {
         row.city === "London" ? ["camden"] : [],
       );
       expect(entries[0]).toMatchObject({
-        city: row.city === "Brussels" ? "Brussels remarkable trees" : row.city,
+        city:
+          row.city === "Riga"
+            ? "Riga protected trees"
+            : row.city === "Brussels"
+              ? "Brussels remarkable trees"
+              : row.city,
         country: row.country,
         sourceUrl: row.sourceUrl,
         count: row.count,
@@ -161,7 +169,15 @@ describe("European capital register on 26 December 2026", () => {
         attribution: row.attribution,
       });
       for (const entry of entries) {
-        expect(row.status === "pilot" ? sources : live).toContainEqual({
+        if (row.status === "pilot") {
+          expect(current.datasets).toContainEqual({
+            id: entry.id,
+            count: entry.count,
+            release: entry.release,
+          });
+          continue;
+        }
+        expect(live).toContainEqual({
           id: entry.id,
           count: entry.count,
         });

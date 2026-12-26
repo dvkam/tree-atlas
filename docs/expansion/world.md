@@ -1,6 +1,10 @@
 # Tree inventories in Asia and the Americas
 
-On 26 December 2026, **12 sources qualified for acquisition tests**. Two passed complete file checks. All remain outside the [published register](../source-apis/index.md). The [research table](world.json) covers 42 investigations across 40 place labels, including districts and overlapping surveys. It samples 20 country or territory codes. Coverage is strongest in the US, Canada, Colombia and East Asia. Central America, the Caribbean and much of South, Central and Southeast Asia need more work.
+The [current source register](../source-apis/index.md) supersedes the acquisition plans below. This branch includes Québec City, Boston, Tokyo, New York City, unincorporated Los Angeles County, Buenos Aires, Vancouver, Cambridge in Massachusetts, Bucaramanga and San Francisco. Consult each city page for coverage and licensing.
+
+## Initial research snapshot
+
+On 26 December 2026, **12 sources qualified for acquisition tests**. Two passed complete file checks. These were research candidates at the time of this survey. The [research table](world.json) covers 42 investigations across 40 place labels, including districts and overlapping surveys. It samples 20 country or territory codes. Coverage is strongest in the US, Canada, Colombia and East Asia. Central America, the Caribbean and much of South, Central and Southeast Asia need more work.
 
 ## First acquisitions
 

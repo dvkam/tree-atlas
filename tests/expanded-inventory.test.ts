@@ -26,6 +26,18 @@ afterAll(() => server.close());
 // Independent references from the complete official acquisitions, before publication.
 // These deliberately do not derive expectations from the manifest or generated indexes.
 const audited = [
+  ["bratislava", 302439, 302438],
+  ["linz", 27004, 27004],
+  ["grenoble", 31670, 31669],
+  ["vejle", 11206, 11206],
+  ["mulhouse", 32780, 32780],
+  ["southdublin", 68218, 6136],
+  ["dunlaoghaire", 16235, 16235],
+  ["buenosaires", 370180, 354838],
+  ["vancouver", 184468, 184468],
+  ["bucaramanga", 30120, 30120],
+  ["cambridge", 43527, 43527],
+  ["sanfrancisco", 144783, 139030],
   ["riga", 1345, 1345],
   ["boston", 55227, 55227],
   ["quebec", 160694, 160694],

@@ -1,20 +1,23 @@
 # European capital coverage
 
-**26 December 2026 UTC.** Nine of 44 European capitals have a release in the [public manifest](https://dvkam.github.io/tree-atlas/data/manifest.json) checked at 10:59 UTC. Eight have broader inventories and Brussels has a selected heritage inventory. The local build adds Copenhagen and Helsinki for **11 of 44**. The local build leaves 33 core capitals and all seven additional cases without a capital-specific release.
+**26 December 2026 UTC.** Nine of 44 European capitals have a release in the [public manifest](https://dvkam.github.io/tree-atlas/data/manifest.json) checked at 10:59 UTC. Eight have broader inventories and Brussels has a selected heritage inventory. The local build adds Copenhagen, Helsinki, Riga and Bratislava for **13 of 44**. It leaves 31 core capitals and all seven additional cases without a capital-specific release.
 
 | Snapshot                                             | Inventories | Source records | Capitals represented |
 | ---------------------------------------------------- | ----------: | -------------: | -------------------: |
 | Public site, 15 December manifest                    |          44 |      7,613,318 |                    9 |
 | Local build with Copenhagen, Helsinki and Nottingham |          47 |      7,748,187 |                   11 |
+| Ten-city and Dublin expansion                        |          66 |     10,700,383 |                   13 |
 
 Copenhagen and Helsinki contribute 89,059 records. Nottingham adds 45,810 records outside the capital count. London and Camden represent one capital. The [national Luxembourg collection](../source-apis/luxembourgnational.md) does not establish a Luxembourg City inventory. Coverage means a capital-specific release, even if its manager, area or type of tree is limited. None of the counts measures how many physical trees a city has.
 
 The core list uses [UN M49 Europe](https://unstats.un.org/unsd/methodology/m49/overview/) and includes 43 UN members plus the Holy See. It excludes dependencies and constituent-country capitals. Amsterdam is the Dutch capital, Bern is the Swiss federal city and Vatican City represents the Holy See. The additional list includes Cyprus, the South Caucasus, Türkiye, Kazakhstan and Kosovo. `XK` is a working code without a position on recognition.
 
-## Which sources to test next
+## Local additions and next checks
 
-- **Bratislava** offers the largest licensed candidate by reported row count. The [survey item](https://magba.maps.arcgis.com/sharing/rest/content/items/c676285f8534424e86495859594f53be?f=json) specifies CC BY 4.0. All 302,439 object IDs were distinct. Two five-record samples matched the first and last keys in order. The service URL includes `test`, the schema lacks species and the limit is 2,000. Confirm production status before paging. The separate planting map reported 6,651 matches.
-- **Riga** is the first choice for a small heritage trial. A [GeoPackage and KML](https://data.gov.lv/dati/dataset/rigas-dizkoku-datubaze) agree on 1,345 protected tree positions after transforming EPSG:10306. Use `gid`. One `koka_nr` repeats. **Reykjavík** is a smaller trial for notable trees with local terms. **Rome** has an official regional spreadsheet with a separate removals tab. Preserve its regional scope.
+This branch represents 13 of the 44 capitals when protected-tree studies count. The two Irish county registers cover [South Dublin](../source-apis/southdublin.md) and [Dún Laoghaire-Rathdown](../source-apis/dunlaoghaire.md). Dublin City remains on hold.
+
+- [Bratislava](../source-apis/bratislava.md) adds 302,439 survey records, 302,438 mapped. Search by locality or ID. The source supplies no species names.
+- [Riga](../source-apis/riga.md) adds a protected-tree study with 1,345 records.
 - **Dublin** needs a decision on geometry and identity before import. Only 14,826 references matched one row on both sides of the CSV and Shapefile. [Review the file comparison](../source-research.md). For **Prague**, the [national heritage register](https://data.nature.cz/ds/56) has individual points, parent objects, lines and polygons. Do not combine counts across those layers.
 - **Brussels** could add the [city inventory covering three public managers](https://opendata.brussels.be/explore/dataset/arbres-bomen-vbx-be-bm/). The CC BY 4.0 CSV returned 31,695 rows between matching totals. Manager and ID together gave just 31,472 distinct keys. Species was missing from 1,904 rows. Verify overlap with heritage records and review the listed Google Maps credit. Exclude photos and map links.
 - **Sofia** needs rights and overlap checks. The [2019 file](https://api.sofiaplan.bg/datasets/336) shares 2,774 exact coordinates with the [2021 file](https://api.sofiaplan.bg/datasets/568). The [type dictionary](https://api.sofiaplan.bg/datasets/149) includes stump and absence codes. In the 2021 file, 7,667 rows lack Latin names. Do not use shared coordinates as identity or merge these files with automated crown detections.
@@ -26,8 +29,8 @@ The [register](europe.json) covers all 51 capitals. Each entry gives the capital
 | Status        | Meaning                                                                               |
 | ------------- | ------------------------------------------------------------------------------------- |
 | Published (9) | Verified against the dated public manifest and acquisition provenance.                |
-| Pilot (2)     | Verified local release, absent from the checked public manifest.                      |
-| Candidate (5) | Named distribution and terms warrant further testing. Publication still needs review. |
+| Pilot (4)     | Verified local release, absent from the checked public manifest.                      |
+| Candidate (3) | Named distribution and terms warrant further testing. Publication still needs review. |
 | Hold (15)     | Specific issue with access, rights, coverage or interpretation.                       |
 | Lead (20)     | Discovery only, including alternate products, directories and unsuccessful searches.  |
 
@@ -59,7 +62,7 @@ Use the [source rules](../source-apis/index.md#rules-for-every-source) and [NOTI
 | Iceland                | [Reykjavík][IS]          | Candidate |        1 | 38 notable trees. Review moral rights and dates.                         |
 | Ireland                | [Dublin][IE]             | Hold      |        1 | 2024 files disagree. Resolve references, groups and projection.          |
 | Italy                  | [Rome][IT]               | Candidate |        1 | 64 Roma records in the 210-entry Lazio list. Confirm datum.              |
-| Latvia                 | [Riga][LV]               | Candidate |        1 | 1,345 protected trees. Confirm category and precision codes.             |
+| Latvia                 | [Riga][LV]               | Pilot     |        1 | 1,345 protected trees. Limited coverage.                                 |
 | Liechtenstein          | [Vaduz][LI]              | Hold      |        2 | Conservation objects. Verify tree and municipality scope first.          |
 | Lithuania              | [Vilnius][LT]            | Hold      |        2 | Two layers above six million matches. Resolve lineage and rights.        |
 | Luxembourg             | [Luxembourg City][LU]    | Hold      |        2 | 24,054 city matches. No distribution grant established.                  |
@@ -76,7 +79,7 @@ Use the [source rules](../source-apis/index.md#rules-for-every-source) and [NOTI
 | Russia                 | [Moscow][RU]             | Lead      |        3 | Data portal unavailable. Recheck municipal register.                     |
 | San Marino             | [City of San Marino][SM] | Lead      |        3 | Territory portal. Check capital castello coverage.                       |
 | Serbia                 | [Belgrade][RS]           | Lead      |        2 | Operator reports 56,513 avenue trees. Find the underlying inventory.     |
-| Slovakia               | [Bratislava][SK]         | Candidate |        1 | 302,439 IDs. Check production status. No species field.                  |
+| Slovakia               | [Bratislava][SK]         | Pilot     |        1 | 302,439 records, one without a position. No species field.               |
 | Slovenia               | [Ljubljana][SI]          | Lead      |        2 | Campaigns and species guide. Verify mapped assets.                       |
 | Spain                  | [Madrid][ES]             | Published |        — | Municipal inventory excludes forest, palms and some managers.            |
 | Sweden                 | [Stockholm][SE]          | Lead      |        3 | Laser crown products. Seek field register.                               |
@@ -141,7 +144,7 @@ Use the [source rules](../source-apis/index.md#rules-for-every-source) and [NOTI
 [RU]: https://data.mos.ru/
 [SE]: https://dataportalen.stockholm.se/
 [SI]: https://www.ljubljana.si/sl/ljubljana/zelena/drevesa-v-mestu
-[SK]: https://magba.maps.arcgis.com/sharing/rest/content/items/c676285f8534424e86495859594f53be?f=json
+[SK]: https://data.bratislava.sk/datasets/c676285f8534424e86495859594f53be_0/about
 [SM]: https://www.gov.sm/pub2/GovSM/Territorio.html
 [TR]: https://seffaf.ankara.bel.tr/
 [UA]: https://data.kyivcity.gov.ua/dataset/dani-pro-zeleni-nasadzhennia-shcho-pidliahaiut-vyd

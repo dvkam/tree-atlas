@@ -1,6 +1,6 @@
 # Tree Atlas
 
-Explore **54 public tree inventories across Europe, Asia and North America**, with **9,437,753 source records** and an optional **Copernicus 2021 tree-cover overlay**. Choose a country and inventory in the location picker. These records describe what each publisher supplies, not every physical tree in those places.
+Explore **66 tree inventories across Europe, Asia and the Americas**, with **10,700,383 source records** and an optional **Copernicus 2021 tree-cover overlay**. Choose a country and inventory in the location picker. These records describe what each publisher supplies, not every physical tree in those places.
 
 [Open the public Pages site](https://dvkam.github.io/tree-atlas/). Its deployed catalogue can differ from this branch.
 
@@ -17,7 +17,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the local URL printed by Vite. Development uses the checked-in snapshots and a worker. For the full production app run `pnpm build` and follow the [Rust and PostgreSQL setup](backend/README.md#production-frontend). The independent `pnpm build:pages` target pins 52 inventories, excluding New York City and unincorporated Los Angeles County.
+Open the local URL printed by Vite. Development uses the checked-in snapshots and a worker. For the full production app run `pnpm build` and follow the [Rust and PostgreSQL setup](backend/README.md#production-frontend). The independent `pnpm build:pages` target pins the previous 52-inventory selection. It excludes later additions.
 
 ## Explore
 
@@ -33,7 +33,7 @@ Links retain the city, filters, selected record, layer choice and source release
 
 ## Sources
 
-The inventories come from 18 countries; the interface is in English and source names stay in their original languages. Downloads span October to December 2026. Retrieval dates are not survey dates. The [source register](docs/source-apis/index.md) lists every inventory with its record count, licence, retrieval date and current release, and links one page per source with its interface, fields, identity rules, terms and limits.
+The inventories come from 22 countries. The interface is in English and source names stay in their original languages. Downloads span October to December 2026. Retrieval dates are not survey dates. The [source register](docs/source-apis/index.md) lists every inventory with its record count, licence, retrieval date and current release, and links one page per source with its interface, fields, identity rules, terms and limits.
 
 Luxembourg City, Gdańsk, Wrocław, Poznań and Warsaw remain unpublished. [Nottingham](docs/source-apis/nottingham.md) uses the separate openly licensed council inventory. The restricted map service is excluded.
 
