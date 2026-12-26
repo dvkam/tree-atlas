@@ -16,6 +16,10 @@ function datasetKey(dataset: Dataset): string {
 // An API cluster token is valid only for the client that issued it.
 const apiBuild = import.meta.env.VITE_INVENTORY_API === "1";
 let nextClient = 0;
+function clientIdentity() {
+  return ++nextClient;
+}
+
 type SessionState = {
   identity?: number;
   fallback?: boolean;
@@ -37,7 +41,7 @@ function useInventorySession(dataBase: string, dataset: Dataset) {
     void createInventorySession(dataBase, dataset, signal)
       .then((client) => {
         if (signal.aborted) return;
-        const ready = { scope, client, error: null, identity: apiBuild ? ++nextClient : 0 };
+        const ready = { scope, client, error: null, identity: apiBuild ? clientIdentity() : 0 };
         setState(ready);
         let fallback = false;
         if (apiBuild)
