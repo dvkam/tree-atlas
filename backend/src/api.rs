@@ -285,6 +285,14 @@ pub fn build_router(state: AppState, http: &HttpSettings) -> Router {
         Some(dir) => {
             let data = ServeDir::new(dir.join("data")).fallback(any(data_not_found).with_state(()));
             let site = ServeDir::new(dir).fallback(ServeFile::new(dir.join("index.html")));
+            // Only fingerprinted app assets have build-time sidecars. Keep the mutable
+            // catalogue, the SPA entry point and the release archive on their original paths.
+            let bundles = ServeDir::new(dir.join("assets"));
+            let bundles = if http.compression {
+                bundles.precompressed_br().precompressed_gzip()
+            } else {
+                bundles
+            };
             // The archive cannot shadow the app manifest, profiles, API or SPA.
             let mut assets = Router::new().fallback_service(data);
             if let Some(archive) = &http.archive_dir {
@@ -297,6 +305,7 @@ pub fn build_router(state: AppState, http: &HttpSettings) -> Router {
                 }
             }
             api.nest("/data", assets)
+                .nest_service("/assets", bundles)
                 .fallback_service(site)
                 .layer(middleware::from_fn(static_cache_headers))
         }
@@ -383,6 +392,10 @@ async fn static_cache_headers(request: Request, next: Next) -> Response {
     let mut response = next.run(request).await;
     if path.starts_with("/api") || response.headers().contains_key(CACHE_CONTROL) {
         return response;
+    }
+    // CompressionLayer skips pre-encoded bodies, including its automatic Vary.
+    if path.starts_with("/assets/") {
+        response.headers_mut().append(VARY, ACCEPT_ENCODING.into());
     }
     let value = if !response.status().is_success() {
         NO_STORE

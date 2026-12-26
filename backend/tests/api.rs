@@ -1327,3 +1327,96 @@ async fn separate_archive_mount_cannot_shadow_the_app_catalogue() {
     std::fs::remove_dir_all(&app).unwrap();
     db.drop_database().await;
 }
+
+#[tokio::test]
+async fn asset_variants_respect_negotiation_and_do_not_shadow_data() {
+    let Some(db) = setup().await else { return };
+    let app = std::env::temp_dir().join(format!("atlas-assets-{}", db.name));
+    std::fs::create_dir_all(app.join("assets")).unwrap();
+    std::fs::create_dir_all(app.join("data")).unwrap();
+    // Sentinels identify the exact selected file. The build verifies codec round trips.
+    for (suffix, body) in [("", "original"), (".br", "brotli"), (".gz", "gzip")] {
+        std::fs::write(app.join(format!("assets/a.js{suffix}")), body).unwrap();
+    }
+    std::fs::write(app.join("index.html"), "application").unwrap();
+    std::fs::write(app.join("data/manifest.json"), "{}").unwrap();
+    std::fs::write(app.join("data/manifest.json.br"), "stale").unwrap();
+    for compression in [true, false] {
+        let (_, router) = db.service(
+            Settings::default(),
+            HttpSettings {
+                compression,
+                static_dir: Some(app.clone()),
+                ..HttpSettings::default()
+            },
+        );
+        for (accept, body, encoding) in [
+            ("identity", "original", None),
+            ("br, gzip, zstd", "brotli", Some("br")),
+            ("gzip, br;q=0", "gzip", Some("gzip")),
+            ("gzip;q=0, br;q=0", "original", None),
+        ] {
+            let response = router
+                .clone()
+                .oneshot(
+                    Request::builder()
+                        .uri("/assets/a.js")
+                        .header(ACCEPT_ENCODING, accept)
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(response.status(), StatusCode::OK);
+            let headers = response.headers();
+            assert!(headers.get_all(VARY).iter().any(|v| v == "accept-encoding"));
+            assert!(
+                headers[CACHE_CONTROL]
+                    .to_str()
+                    .unwrap()
+                    .contains("immutable")
+            );
+            assert_eq!(
+                headers.get(CONTENT_ENCODING).map(|v| v.to_str().unwrap()),
+                if compression { encoding } else { None }
+            );
+            assert_eq!(
+                response.into_body().collect().await.unwrap().to_bytes(),
+                if compression { body } else { "original" }
+            );
+        }
+        let response = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/data/manifest.json")
+                    .header(ACCEPT_ENCODING, "br")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(
+            response.into_body().collect().await.unwrap().to_bytes(),
+            "{}"
+        );
+        let missing = router
+            .oneshot(
+                Request::builder()
+                    .uri("/assets/gone.js")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(missing.status(), StatusCode::NOT_FOUND);
+        assert!(
+            missing.headers()[CACHE_CONTROL]
+                .to_str()
+                .unwrap()
+                .contains("no-store")
+        );
+    }
+    std::fs::remove_dir_all(&app).unwrap();
+    db.drop_database().await;
+}
