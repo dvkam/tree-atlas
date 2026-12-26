@@ -375,3 +375,39 @@ test("a quick return to a release does not expose a disposed search worker", asy
   }
   await expect(results).toBeVisible();
 });
+
+test("London revalidates the same record without dropping the detail sheet or stealing focus", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  let unblock = () => {};
+  const gate = new Promise<void>((resolve) => {
+    unblock = resolve;
+  });
+  await page.context().route(/\/london-[^/]+\/geometry\.bin$/u, async (route) => {
+    await gate;
+    await route.continue().catch(() => undefined);
+  });
+  try {
+    await page.goto("/?city=london&q=Acer");
+    await page.getByRole("list", { name: "Tree records" }).getByRole("button").first().click();
+    const sheet = page.getByRole("region", { name: "Selected tree details" });
+    await expect(sheet).toBeVisible();
+    const original = await sheet.elementHandle();
+    const close = sheet.getByRole("button", { name: "Close tree details" });
+    await close.focus();
+    await expect(close).toBeFocused();
+    const map = page.getByRole("region", { name: "Tree map" });
+    await expect(map).toHaveAttribute("data-filter-ready", "false");
+    unblock();
+    await expect(map).toHaveAttribute("data-filter-ready", "true", { timeout: 60000 });
+    await page.waitForFunction(() => {
+      const detail = window.treeAtlas?.getState().detail;
+      return detail?.loading === false && detail.tree !== null;
+    });
+    expect(await original.evaluate((element) => element.isConnected)).toBe(true);
+    await expect(close).toBeFocused();
+  } finally {
+    unblock();
+  }
+});
