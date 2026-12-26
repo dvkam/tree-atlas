@@ -116,7 +116,7 @@ test("full inventories use bounded map markers, list pages and detail downloads"
       .toBe(item.count);
     await expect(
       page.getByRole("list", { name: "Tree records" }).getByRole("listitem"),
-    ).toHaveCount(30);
+    ).toHaveCount(Math.min(30, item.count));
     await expect
       .poll(async () =>
         Number(
@@ -131,6 +131,10 @@ test("full inventories use bounded map markers, list pages and detail downloads"
     ).toBeLessThanOrEqual(1000);
     expect(detailRequests.length - requestsBeforeCity).toBe(0);
   }
+  // The last inventory can be a single-page study. Check pagination on a
+  // known multi-page release independently of the catalogue's display order.
+  await chooseInventory(page, "porto", "Porto");
+  await expect(page.locator("#results-heading")).toContainText("71,634");
   const first = await page
     .getByRole("list", { name: "Tree records" })
     .getByRole("button")
