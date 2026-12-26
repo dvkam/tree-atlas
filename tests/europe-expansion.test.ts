@@ -169,17 +169,11 @@ describe("European capital register on 26 December 2026", () => {
         attribution: row.attribution,
       });
       for (const entry of entries) {
-        if (row.status === "pilot") {
-          expect(current.datasets).toContainEqual({
-            id: entry.id,
-            count: entry.count,
-            release: entry.release,
-          });
-          continue;
-        }
-        expect(live).toContainEqual({
+        const pilot = row.status === "pilot";
+        expect(pilot ? current.datasets : live).toContainEqual({
           id: entry.id,
           count: entry.count,
+          ...(pilot ? { release: entry.release } : {}),
         });
       }
     }
