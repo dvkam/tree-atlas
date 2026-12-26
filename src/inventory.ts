@@ -455,11 +455,22 @@ export async function loadInventory(
       throw new Error("Descriptor does not match the catalogue.");
     const selectedIndex = descriptor.index;
     const split = descriptor.version === 3;
+    if (split && descriptor.geometry?.count !== dataset.count)
+      throw new Error("Invalid complete text index.");
+    // Text leads on shared links. Overlap the large payload with text decompression,
+    // validation and indexing. A failed geometry fetch must never prevent text search.
     const stored = await readVerifiedAsset(
       new URL(selectedIndex.file, base),
       selectedIndex.sha256,
       controller.signal,
     );
+    const geometry = descriptor.geometry;
+    const positions =
+      geometry === undefined
+        ? undefined
+        : readVerifiedAsset(new URL(geometry.file, base), geometry.sha256, controller.signal);
+    // Observe early rejections even when the text decoder subsequently throws.
+    void positions?.catch(() => undefined);
     const unpacked = new Uint8Array(
       await new Response(
         new Blob([stored]).stream().pipeThrough(new DecompressionStream("gzip")),
@@ -475,8 +486,6 @@ export async function loadInventory(
               compactIndexSchema.parse(JSON.parse(new TextDecoder().decode(unpacked))),
             );
     const locate = validateIndex(index, descriptor, dataset);
-    if (split && descriptor.geometry?.count !== dataset.count)
-      throw new Error("Invalid complete text index.");
     function byId(id: string) {
       const i = locate(id);
       return i === undefined ? undefined : inventoryRow(index, i);
@@ -553,13 +562,8 @@ export async function loadInventory(
     const active = engine(index, readDetail, controller, detach);
     if (!split) return active;
     const spatialReady = (async () => {
-      const asset = descriptor.geometry;
-      if (asset === undefined) throw new Error("Missing geometry asset.");
-      const bytes = await readVerifiedAsset(
-        new URL(asset.file, base),
-        asset.sha256,
-        controller.signal,
-      );
+      if (positions === undefined) throw new Error("Missing geometry asset.");
+      const bytes = await positions;
       const decoded = new Uint8Array(
         await new Response(
           new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")),
