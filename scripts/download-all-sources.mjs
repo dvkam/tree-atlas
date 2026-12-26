@@ -13,10 +13,15 @@ if (!process.argv.includes("--merge-only")) {
     "download-municipal.ts",
     "download-northern.ts",
     "download-tokyo.ts",
+    "download-wuhan.py",
   ]) {
-    const result = spawnSync(process.execPath, [fileURLToPath(new URL(file, import.meta.url))], {
-      stdio: "inherit",
-    });
+    const result = spawnSync(
+      file.endsWith(".py") ? "python3" : process.execPath,
+      [fileURLToPath(new URL(file, import.meta.url))],
+      {
+        stdio: "inherit",
+      },
+    );
     if (result.status !== 0) throw new Error(`Source acquisition failed: ${file}`);
   }
 }
@@ -31,6 +36,7 @@ for (const file of [
   "municipal-provenance.json",
   "northern-provenance.json",
   "tokyo-provenance.json",
+  "wuhan-provenance.json",
 ]) {
   const evidence = JSON.parse(await readFile(new URL(file, root), "utf8"));
   sources.push(...evidence.sources);

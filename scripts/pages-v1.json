@@ -1,9 +1,9 @@
 {
-  "manifestHash": "84573f5875addcc4906ac1dde1ebc3f1ab1bc8bf5f9d8ff174e8a5ab0356c040",
+  "manifestHash": "534b533a9258d44ce41891ba6d5a4bec9e410298c6e241f5de181b9e4b8ff8ca",
   "meta": {
     "version": 1,
-    "publishedAt": "2026-12-26T16:26:10.679Z",
-    "provenance": "provenance/55ff0202639495cc798e556ed7b567525ef2749ba7c9f231c77569f8cf1eaf54.json"
+    "publishedAt": "2026-12-26T16:28:16.468Z",
+    "provenance": "provenance/d10e13bf2152b3e0772ca210101c538b8f46845359437db4400804bb856d3265.json"
   },
   "current": [
     "vienna-2925984ab1dd6276",
@@ -56,7 +56,8 @@
     "riga-bf18b24cd466db91",
     "boston-b7a294ea13106aab",
     "quebec-14ebde721e2d10a2",
-    "tokyo-522b367dcec2deca"
+    "tokyo-522b367dcec2deca",
+    "wuhan-aca1992a1041aa03"
   ],
   "archives": [
     "amsterdam-efcd0dfbc18ae394",
@@ -84,6 +85,7 @@
     "6ae8d5865d3265710a7bff2862c458f55474b5c231656f692b37b99c45cc2ac5.json",
     "772b6a76a38764fbb84cb4d2ffaacdc510d50bc8772108250a77f465177bb535.json",
     "b0561561db215df87e3b93239001a8f41eac15bff9e6ed2370fcc007445e2fe9.json",
+    "d10e13bf2152b3e0772ca210101c538b8f46845359437db4400804bb856d3265.json",
     "eb68b2cc98b47b89c04a442e23573c2af99208f71cf150884edeef14f3d386d2.json",
     "ecc75c08d4239aff18725d6d0c5fca86bbc4282ad06b8ae0cdf47571d09a3978.json"
   ]
