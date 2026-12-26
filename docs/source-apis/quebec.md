@@ -1,0 +1,13 @@
+# Québec City register
+
+Ville de Québec publishes [Arbres répertoriés](https://www.donneesquebec.ca/recherche/dataset/vque_26) through Données Québec under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [catalogue](https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=vque_26) supplies the grant, field definitions and [CSV](https://www.donneesquebec.ca/recherche/dataset/34103a43-3712-4a29-92e1-039e9188e915/resource/13a51853-a5b5-4add-8791-02ccba5c1be7/download/vdq-arbrerepertorie.csv). Tree Atlas selects fields and adapts labels. The register includes public, private and mixed sites, hedges and records associated with neighboring municipalities. A marker establishes neither permission to enter nor responsibility for maintenance.
+
+## Acquisition and checks
+
+On 26 December 2026 the CSV's MD5 matched the catalogue. Exact [DataStore totals](https://www.donneesquebec.ca/recherche/api/3/action/datastore_search?resource_id=13a51853-a5b5-4add-8791-02ccba5c1be7&limit=1) before and after the transfer agreed with the **160,694 distinct IDs** and there were 160,362 distinct positions. For this snapshot all longitude and latitude pairs matched the city's [WGS84 Shapefile](https://www.donneesquebec.ca/recherche/dataset/34103a43-3712-4a29-92e1-039e9188e915/resource/74b42ebb-755f-4972-9b96-f7fec7118000/download/vdq-arbrerepertorie.zip) by ID. The comparison checks coordinate interpretation only. IDs are release-scoped.
+
+- The source's French site and property categories stay visible. The atlas retains 89,663 unnumbered road and place names with reviewed prefixes on sites marked solely `Public`. It omits all other `NOM_TOPOGRAPHIE` values because the field can contain a full address. Publicly released point coordinates are unchanged, including those on private land.
+- `NOM_LATIN` and `NOM_FRANCAIS` include genus and cultivar labels. Twenty pairs are empty. Another 48 mark uncertain species and 76 describe private hedges. Those labels stay in notes and are excluded from species suggestions.
+- Of 145,768 breast-height measurements (`DHP`), 145,744 supply a positive diameter at most 300 cm. Values of 304 and 470 cm remain in notes for review. Zero and missing measurements stay unknown.
+- The 8,362 stump-height codes (`DHS`) describe measurement height. They do not establish removal. Average diameter (`M`) applies to multiple trunks, yet 409 of 6,498 average codes have a single-trunk flag. Notes preserve these distinctions and the 54 positive diameters without a measurement position. No girth is derived.
+- `DATE_PLANTE` supplies 96,543 planting years. The file provides no observation dates or current condition.
