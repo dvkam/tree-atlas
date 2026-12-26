@@ -8,6 +8,15 @@ import type { InvalidLink, ViewState } from "./navigation.ts";
 import type { SuggestionField } from "./suggest.ts";
 import type { Activation } from "./trigger-motion.ts";
 
+/** Google may return a nearby panorama or none at all. Never send a tree ID. */
+export function nearbyImagery(position: Position) {
+  const [lon, lat] = position;
+  return (
+    "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=" +
+    encodeURIComponent(lat + "," + lon)
+  );
+}
+
 export const projectUrl = "https://github.com/dvkam/tree-atlas";
 export const basemapUrl = "https://www.openstreetmap.org/copyright";
 export const canopyUrl =
@@ -107,7 +116,7 @@ export const ATLAS_ACTION_SCHEMAS = {
   "sourceNotes.set": z.object({ type: z.literal("sourceNotes.set"), open: z.boolean() }),
   "link.open": z.object({
     type: z.literal("link.open"),
-    target: z.enum(["project", "source", "license", "leaflet", "basemap", "canopy"]),
+    target: z.enum(["project", "source", "license", "leaflet", "basemap", "canopy", "imagery"]),
   }),
   "map.hoverTree": z.object({
     type: z.literal("map.hoverTree"),
@@ -379,7 +388,8 @@ const ACTION_DESCRIPTIONS: Record<AtlasActionType, string> = {
   "group.open": "Open the member list for an unsplit map group or cluster.",
   "group.close": "Close the active map group listing and return to all matching results.",
   "sourceNotes.set": "Open or close the inventory source notes.",
-  "link.open": "Follow a project, inventory, licence or map attribution link on the current page.",
+  "link.open":
+    "Follow a project, source, licence, map credit or nearby imagery link. Imagery opens Google Maps in a new tab.",
   "map.hoverTree": "Show a visible tree dot’s tooltip by dataset:sourceId, or hide it with null.",
   "map.panBy": "Pan the map in CSS pixels. Positive x moves east and positive y moves south.",
   "map.zoomAround": "Zoom around a point in CSS pixels from the top left of the map.",
@@ -559,6 +569,14 @@ export function createAtlasController(initial?: AtlasSnapshot): AtlasController 
   function updateState(updater: (current: AtlasSnapshot) => AtlasSnapshot): void {
     const next = updater(state);
     const links = { ...next.links };
+    const selected = next.detail.tree;
+    if (
+      next.phase === "ready" &&
+      selected?.position &&
+      next.detail.selectedKey === selected.dataset + ":" + selected.sourceId
+    ) {
+      links.imagery = nearbyImagery(selected.position);
+    } else delete links.imagery;
     if (next.map.ready) {
       links.leaflet = "https://leafletjs.com/";
       links.basemap = basemapUrl;
