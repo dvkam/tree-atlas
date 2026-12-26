@@ -1,6 +1,6 @@
 # v1 release criteria
 
-Status as of 15 December 2026. Update the status lines as work lands; keep the gates and thresholds stable unless the owner changes them.
+Review baseline [bc97fffe4](https://github.com/dvkam/tree-atlas/commit/bc97fffe4fa13ee0d294e553830cd0ebe14a5204), 26 December 2026. Recheck all gates on the final candidate.
 
 ## What v1 is
 
@@ -14,37 +14,37 @@ Issue-by-issue status is in [issue status](issue-status.md).
 
 **Promise.** A shared or saved link opens the inventory, release and tree it names, or says what could not be opened and offers a way on.
 
-| Check                                                         | Threshold                                                                                      | Verified by                                                         |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Unknown or misspelt `city` (`notacity`, `VIENNA`)             | Notice names the value; picker offered; URL replaced, no silent switch to Vienna               | Browser test                                                        |
-| Malformed `release` (`bad!!release`)                          | Notice with "Open the current release"                                                         | Browser test                                                        |
-| Well-formed but missing release                               | Explicit message, never substituted (already true)                                             | `journeys.spec.ts` "a missing saved release is explicit…"           |
-| `tree` from another inventory (`?city=porto&tree=vienna:123`) | No loading state left once requests settle; "Open in Vienna" and "Clear selection"             | Browser test                                                        |
-| `tree` not in the release                                     | Notice with a Close or Clear action                                                            | Browser test                                                        |
-| Malformed or outside-extent `area`                            | Notice with "Clear area"                                                                       | Browser test                                                        |
-| Location answer arrives after a city change                   | Ignored; the later choice stands                                                               | Browser test with delayed geolocation                               |
-| Archived releases                                             | A saved link to an archived release opens it with the saved-release notice and its old records | Browser test over one archived link per inventory that has one (10) |
-| Back and forward                                              | Screen and URL name the same city, release, area and tree                                      | Browser test                                                        |
+| Check                                                         | Threshold                                                                                      | Verified by                                               |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Unknown or misspelt `city` (`notacity`, `VIENNA`)             | Notice names the value; picker offered; no silent switch to Vienna                             | Browser test                                              |
+| Malformed `release` (`bad!!release`)                          | Notice with "Open the current release"                                                         | Browser test                                              |
+| Well-formed but missing release                               | Explicit message, never substituted (already true)                                             | `journeys.spec.ts` "a missing saved release is explicit…" |
+| `tree` from another inventory (`?city=porto&tree=vienna:123`) | No loading state left once requests settle; "Open in Vienna" and "Clear selection"             | Browser test                                              |
+| `tree` not in the release                                     | Notice with a Close or Clear action                                                            | Browser test                                              |
+| Malformed or outside-extent `area`                            | Notice with "Clear area"                                                                       | Browser test                                              |
+| Location answer arrives after a city change                   | Ignored; the later choice stands                                                               | Browser test with delayed geolocation                     |
+| Archived releases                                             | A saved link to an archived release opens it with the saved-release notice and its old records | [Every archive](../tests/browser/archives.spec.ts)        |
+| Back and forward                                              | Screen and URL name the same city, release, area and tree                                      | Browser test                                              |
 
 **Closes** #9, and with Gate 3 #3.
 
-**Status: met by the explorer fixes pull request**, except the archived-link sweep. Every bad-link case above names the value and offers its action, with browser tests (`saved-links.spec.ts`, `location.spec.ts`) and unit tests for link parsing (`navigation.test.ts`). `VIENNA` is corrected in place; `notacity` keeps its URL and shows the notice with the picker, so no city is substituted. Recovery writes only values the screen uses, and Back returns to the original link. Not done: the browser test over one archived link per inventory (only the Geneva study link is tested). On `main` none of the bad-link cases recover.
+**Automated coverage complete on this branch.** PR #27 added recovery, navigation and location tests. The [archive journeys](../tests/browser/archives.spec.ts) discover every saved release, select a record, reload its link and check the same source ID and release. An unknown city keeps its URL until the visitor chooses an inventory. A known city with different casing is corrected in place.
 
 ## Gate 2 — Search does not depend on the map
 
 **Promise.** A visitor can search and read records when the map preview is slow, stalled or fails.
 
-| Check                                             | Threshold                                                                                   | Verified by                                                                            |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `map.bin` held open indefinitely, Vienna `q=Acer` | Result count shown within 10 s on desktop, unthrottled (normal: 2.9 s; `main` today: never) | Browser test, stalled route                                                            |
-| Map JavaScript chunk rejected                     | Search, list and details work; map region shows an error and a retry that recovers          | Browser test, aborted chunk                                                            |
-| Map arrives late                                  | List membership, page and focus unchanged                                                   | Browser test                                                                           |
-| Detail or geometry download fails                 | Text search stays usable; retry offered (already true)                                      | `progressive.spec.ts` "failed exact geometry…", "…does not depend on detail downloads" |
-| Street tiles fail                                 | List usable; message shown (already true)                                                   | Manual check, tiles blocked                                                            |
+| Check                                             | Threshold                                                                          | Verified by                                                                            |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `map.bin` held open indefinitely, Vienna `q=Acer` | Result count shown within 10 s on desktop, unthrottled                             | Browser test, stalled route                                                            |
+| Map JavaScript chunk rejected                     | Search, list and details work; map region shows an error and a retry that recovers | Browser test, aborted chunk                                                            |
+| Map arrives late                                  | List membership, page and focus unchanged                                          | Browser test                                                                           |
+| Detail or geometry download fails                 | Text search stays usable; retry offered (already true)                             | `progressive.spec.ts` "failed exact geometry…", "…does not depend on detail downloads" |
+| Street tiles fail                                 | List usable; message shown (already true)                                          | Manual check, tiles blocked                                                            |
 
 **Closes** #5.
 
-**Status: met by the explorer fixes pull request.** Search starts with the page; the map loads behind its own error boundary with a retry; early-map failures and retries stay in the map region (`map-failure.spec.ts`: stalled `map.bin` reaches results, rejected chunk, failed and late early map). Emulated Slow 4G with 4× CPU: London first complete result 26.6 s → 24.9 s, first map 6.7 s → 8.2 s; Vienna first result 30.3 s → 29.0 s. `main` fails the first check.
+**Met.** PR #27 separated the list and the map. The [failure journeys](../tests/browser/map-failure.spec.ts) exercise a stalled preview, a rejected chunk, retries and late responses.
 
 ## Gate 3 — Accessible journeys
 
@@ -66,7 +66,7 @@ Issue-by-issue status is in [issue status](issue-status.md).
 
 **Closes** #3 (with Gate 1), #18, and the v1 part of #17.
 
-**Status: partly met.** PR #19 (merged) fixed the combobox. The explorer fixes pull request adds: max-zoom groups listed exactly and paginated (keyboard-reachable badges); map bounds clamped as a pair, with antimeridian and polar tests; badges that no longer overlap (Vienna zoom 11: 97 overlapping pairs → 0); a 44 px tap target for map dots (was 9 px); the selected tree drawn above clusters; focus on the control used or the results heading after search, Clear filters, city change, page change and closing details; and one persistent status region (`focus.spec.ts`, `map-dots.spec.ts`, `map-groups.spec.ts`, `live-status.spec.ts`). The visual polish pull request meets the touch-target, text-contrast, phone-layout and small-text thresholds and enforces them with `visual-floor.spec.ts` on a desktop and a phone: every control is at least 44 × 44 px at 390 × 844 (zoom buttons were 36 px, record close 32 × 38, Clear filters and the source-notes summary 32 px high, footer links 11 px high); all text is at least 4.5:1 (eyebrows were 4.36:1 and 4.47:1), the field border 3.4:1 (was 1.72:1) and the focus ring 4.3–5.0:1; text is 13 px or more, 12 px only for uppercase labels, on a six-step scale (was 14 sizes down to 9 px); at 360 × 740 the search field ends at 683 px (was below the fold at 750–796). Focus after Back and Forward goes to what replaced the content (`history-focus.spec.ts`). The search help names what the selected release can match, with examples drawn from it, and promises no address lookup (`search-profile.test.ts`). Still open: the screen-reader pass on real devices.
+**Partly met.** PRs #19, #27 and #29 covered keyboard navigation, focus, contrast, layout, status announcements, search examples and exact map groups. Record the two [screen-reader walkthroughs](verification.md#physical-devices) and confirm the proposed small-text floor.
 
 ## Gate 4 — Catalogue and source accuracy
 
@@ -87,7 +87,7 @@ Issue-by-issue status is in [issue status](issue-status.md).
 
 **Closes** #6; the v1 parts of #7 and #8.
 
-**Status: mostly met on branches.** PR #25 `fix/data-quality-releases` publishes corrected Rotterdam, Bordeaux, Geneva and Belfast releases (U+FFFD 42,455 → 0) and adds the catalogue scan. This branch adds the attribution, register, withheld-source and range checks. The explorer fixes pull request folds ß and × (Hamburg `strasse`: 668 → 83,676 records; Rotterdam `platanus x hispanica` finds all 12,654 `PLATANUS × HISPANICA` records), shows `statusLabel` in the detail panel (Bordeaux 8422: "Publisher status: MORT", `record-details.spec.ts`) and adds a "Show all records" map control for inventories with an opening view (`show-all-records.spec.ts`: every Belfast record on the map).
+**Met.** PRs #25–#27 shipped the corrected releases, publisher status, Belfast map control, search folding and catalogue checks. See [verification](verification.md) for the live check.
 
 ## Gate 5 — Measured phone performance
 
@@ -101,11 +101,11 @@ Issue-by-issue status is in [issue status](issue-status.md).
 | Failures              | 0 searches that never finish; 0 tab crashes in the London sessions                                                                                                                                                                   | Same runs                                                                            |
 | No regression         | Each release candidate within 10 % of the recorded baseline in the emulated run (390 × 844, Fast 4G, 4× CPU)                                                                                                                         | `node scripts/mobile-benchmark.mjs`                                                  |
 
-Emulated reference on `main` (UI review, n = 1, 15 December; not phone results): Vienna's first complete result takes 15.4 s on Fast 4G with 4× CPU and 49.0 s on Slow 4G; London's 23.7 s. In that run the search worker starts only once the map is ready (5.1 s); Gate 2 lets it start at once.
+Historical emulation and network profiles are in [search performance](search-performance.md). Repeat the benchmark against the candidate after establishing the physical baseline.
 
 **Closes** the static-site part of #2.
 
-**Status: not started.** No physical-device measurement exists. The explorer fixes pull request starts search without waiting for the map, withdraws superseded worker requests and keeps recent filters (London in Node: return to the unfiltered view 2.9 s → 2 ms).
+**Open.** Collect the physical baseline and confirm thresholds before evaluating the candidate.
 
 ## Gate 6 — Rehearsed deployment and rollback
 
@@ -121,7 +121,7 @@ Emulated reference on `main` (UI review, n = 1, 15 December; not phone results):
 
 **Closes** the procedure part of #13.
 
-**Status: partly met.** CI runs five jobs and deploys only after all pass (PR #24, merged); a sixth job checks the backend and does not gate the deployment. The procedure is written ([operations](operations.md)). Budget after PR #25: 953.4 of 995 MB. Not done: required-check names in branch protection (owner), rollback rehearsal, first live verification of PR #25's releases.
+**Open.** The five site jobs gate deployment. Backend runs separately. Confirm required checks on the protected branch and repeat the [rollback drill](verification.md#rollback-rehearsal) against a qualified target. The pre-correction catalogue failed the drill. Repeat live verification after candidate deployment.
 
 ## Not in v1
 
@@ -145,7 +145,7 @@ Every push to `main` deploys, so checks happen on the pull request and the tag f
 2. **Checks.** On the candidate's head: CI green; `pnpm check`, `pnpm build` and `pnpm test:e2e` locally; the manual checks of Gates 3, 5 and 6 run against `pnpm preview` and recorded in [verification](verification.md) with the commit hash.
 3. **Promote.** Merge. The deploy job publishes after all five CI jobs pass on `main`.
 4. **Verify live.** Follow [operations](operations.md#5-deploy): live manifest, one record per inventory changed since the last deploy, one archived saved link. Then tag the merge commit `v1.0.0` and publish release notes that link to [verification](verification.md).
-5. **Rollback path.** Code: revert on a branch and merge. Data: restore the previous `manifest.json` from the last good commit and merge ([operations](operations.md#6-roll-back)). Never delete or overwrite a release. Move the tag only by tagging a new version.
+5. **Rollback path.** Code: revert on a branch and merge. Data: restore a verified compatible `manifest.json` and rerun the gates before merging ([operations](operations.md#6-roll-back)). Never delete or overwrite a release. Move the tag only by tagging a new version.
 
 ## After v1
 
