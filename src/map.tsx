@@ -278,6 +278,7 @@ export function TreeMap({
         map: {
           ...state.map,
           ready: false,
+          updating: false,
           canSearchArea: false,
           size: null,
           markerCount: 0,
@@ -447,6 +448,7 @@ export function TreeMap({
       map: {
         ...current.map,
         ready: mapReady,
+        updating: loading || updating,
         earlyMapError,
         preview,
         aggregated,
@@ -467,6 +469,8 @@ export function TreeMap({
     dataset.viewBounds,
     earlyMapError,
     liveViewport,
+    loading,
+    updating,
     mapReady,
     markers,
     preview,
