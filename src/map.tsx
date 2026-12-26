@@ -129,6 +129,23 @@ export function TreeMap({
     const zoomControl = new ZoomControl();
     zoomControl.addTo(map);
 
+    // Leaflet creates div badges and anchor zoom buttons. Only the anchors implement Enter.
+    const surface = map.getContainer();
+    function activateButton(event: KeyboardEvent) {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      const badge = target.classList.contains("inventory-cluster");
+      if (!badge && !target.matches(".leaflet-control-zoom a")) return;
+      if (event.key !== " " && !(badge && event.key === "Enter")) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      target.click();
+      // Zoom replaces the focused badge. Group actions already focus the resulting list.
+      if (badge && !target.classList.contains("inventory-group"))
+        surface.focus({ preventScroll: true });
+    }
+    surface.addEventListener("keydown", activateButton);
+
     const layers = visibleLayers.current;
     const dots = dotTrees.current;
     // The selected tree is drawn above cluster badges (marker pane 600).
@@ -244,6 +261,7 @@ export function TreeMap({
     const keyElement = panel?.querySelector(".map-key");
     if (keyElement) placement.observe(keyElement);
     return () => {
+      surface.removeEventListener("keydown", activateButton);
       unregister();
       clearTooltip();
       observer.disconnect();
