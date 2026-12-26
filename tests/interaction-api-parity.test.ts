@@ -153,7 +153,10 @@ describe("AtlasController runtime contract", () => {
     expect(Object.keys(ATLAS_ACTION_SCHEMAS).sort()).toEqual([...ATLAS_ACTION_TYPES].sort());
     for (const descriptor of descriptors) {
       expect(descriptor.description.length).toBeGreaterThan(5);
-      expect(descriptor.inputSchema).toMatchObject({ type: "object" });
+      expect(descriptor.inputSchema).toMatchObject({
+        type: "object",
+        properties: { type: { const: descriptor.type } },
+      });
     }
   });
 
@@ -204,6 +207,27 @@ describe("AtlasController runtime contract", () => {
 
     unregisterBase();
     expect(controller.getState().availableActions).not.toContain("detail.close");
+  });
+
+  it("unregisters only its own entry when separate mounts use the same handler", async () => {
+    const controller = createAtlasController();
+    const calls: string[] = [];
+    const shared = () => {
+      calls.push("shared");
+    };
+    const unregisterFirst = controller.registerHandlers({ "detail.close": shared });
+    controller.registerHandlers({
+      "detail.close": () => {
+        calls.push("middle");
+      },
+    });
+    const unregisterLast = controller.registerHandlers({ "detail.close": shared });
+    unregisterFirst();
+    unregisterFirst();
+    await controller.actions.closeDetail();
+    unregisterLast();
+    await controller.actions.closeDetail();
+    expect(calls).toEqual(["shared", "middle"]);
   });
 
   it("propagates structured handler failures and thrown exceptions", async () => {
