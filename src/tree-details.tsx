@@ -1,14 +1,18 @@
 import { useEffect, useRef } from "react";
 import type { Dataset, Tree } from "./domain.ts";
 import { measurementLabel, statusLabel, treeKey } from "./domain.ts";
+import { measurementQuality } from "./measurement-quality.ts";
+import type { Dimension } from "./measurement-quality.ts";
 import { CloseIcon } from "./icons.tsx";
 import { useAtlasController } from "./interaction-api.ts";
 import { treeLatin, treeTitle } from "./record-format.ts";
 import { revealFromTrigger } from "./trigger-motion.ts";
 import type { Activation } from "./trigger-motion.ts";
 
-function known(value: Tree["height"]): string | null {
-  return value.kind === "unknown" ? null : measurementLabel(value);
+function known(field: Dimension, value: Tree["height"]): string | null {
+  if (value.kind === "unknown") return null;
+  const label = measurementLabel(value);
+  return measurementQuality(field, value) === "suspect" ? label + " (suspect source value)" : label;
 }
 
 export function TreeDetails({
@@ -26,9 +30,9 @@ export function TreeDetails({
   const section = useRef<HTMLElement>(null);
   // Only recorded values get a row; the rest are named once on one line.
   const facts: [string, string | null][] = [
-    ["Height", known(tree.height)],
-    ["Crown diameter", known(tree.crown)],
-    ["Trunk circumference", known(tree.circumference)],
+    ["Height", known("height", tree.height)],
+    ["Crown diameter", known("crown", tree.crown)],
+    ["Trunk circumference", known("circumference", tree.circumference)],
     [
       "Planted",
       tree.plantingYear === null

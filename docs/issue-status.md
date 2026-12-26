@@ -12,12 +12,12 @@ Reviewed against [main at bc97fffe4](https://github.com/dvkam/tree-atlas/commit/
 
 - **#5** separates search from the map. **#18** lists exact groups and tests wrapping, polar bounds and overlapping markers.
 - **#6** repairs Rotterdam names. **#8** opens Belfast on the city and keeps distant records discoverable. Both passed the [live release check](verification.md#live-release-check).
-- **#7** covers Bordeaux status and Geneva observation dates. Screening 97 measurements in Madrid, Florence and Vienna remains open.
+- **#7** covers Bordeaux status and Geneva observation dates. Coverage cards flag 97 measurements across nine current inventories. Publisher confirmation remains open.
 - **#17** explains actual searchable fields. Address lookup remains optional.
 
 ## Later work
 
-- **#4** needs explicit state ownership and smaller explorer components. **#13** still needs the coverage card, scheduled refresh and change reporting.
+- **#4** needs explicit state ownership and smaller explorer components. **#13** has a coverage card for each release. Scheduled refresh and change reporting remain open.
 - **#11 and #16** need target-host query timings, storage sizing, a separate-host restore and operating costs for the [Rust and PostgreSQL service](../backend/README.md). The static frontend makes no API calls.
 - **#14 and #15** require distribution-specific access, terms and coverage checks. See the [source register](source-apis/index.md) and [survey](source-research.md).
 - **#10 and #12** concern the four-inventory Carbon pilot in draft #1. Pilot-specific acceptance cases in #3, #5, #9 and #18 remain separate from the public checks.

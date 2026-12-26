@@ -40,6 +40,8 @@ Preparing London needs several gigabytes of memory. Preparation validates every 
 
 ### 3. Review
 
+Run `node scripts/quality-cards.ts --check` to recompute the coverage cards against the published detail hashes. The cards in `public/data/quality-v1/` are separate from the published releases. Their dimension flags preserve the original measurements and screen only values known to exceed 100 m for height or crown diameter, or 3,000 cm for circumference.
+
 For each new release, read `report.json`, `dataset.json` and `provenance.json`. Compare upstream counts, exclusions, rows without positions, identity rules and outliers with the previous release. Reports give the number of records with quality notes and at most 1,000 examples; the full notes are in the detail assets. London excludes rows whose maintainer is exactly `LB Camden`; that is the only cross-source partition.
 
 `git status` and `git diff --name-status -- public/data` must show only added files plus a modified `manifest.json`. Any other modification under `public/data` is a defect. Update the [source register](source-apis/index.md) and [NOTICE](../NOTICE) for changed counts, licences or attribution; unit tests compare both with the manifest.
@@ -48,7 +50,7 @@ For each new release, read `report.json`, `dataset.json` and `provenance.json`. 
 
 Run `pnpm check`, then `pnpm build` (includes the data-budget check), then `pnpm test:e2e`. Browser journeys use the production preview, so rebuild after any change. In the preview, open a changed inventory, select a known record, search for a record outside the first view, and check that text search works while geometry is still loading and the area filter afterwards.
 
-Commit each new release directory on its own, then the manifest, provenance and test changes last in one commit, so every commit leaves a valid manifest.
+Commit each new release directory with its matching coverage card, then the manifest, provenance and test changes last in one commit, so every commit leaves a valid manifest.
 
 ### 5. Deploy
 

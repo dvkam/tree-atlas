@@ -127,10 +127,10 @@ Historical emulation and network profiles are in [search performance](search-per
 
 - Backend or API mode (Rust + PostgreSQL), and its hosting (#11, #16). The service is in [`backend/`](../backend/README.md), but the site does not use it.
 - New inventories, including the six withheld sources (#14) and international candidates (#15).
-- Automated or monthly refresh, and the per-release coverage card (#13).
+- Automated or monthly refresh (#13).
 - Offline city packs and their memory limits (#10, #12; Carbon pilot only).
 - Address or landmark geocoding (#17 beyond the scope copy).
-- Screening of the 97 extreme Madrid, Florence and Vienna measurements (#7): it needs new releases, and Madrid's alone is 86 MB.
+- Source verification of 97 measurements across nine inventories (#7). Coverage cards flag the original values without republishing the inventories.
 - Translated interface; countrywide search.
 
 ## Hosting constraint
@@ -151,6 +151,6 @@ Every push to `main` deploys, so checks happen on the pull request and the tag f
 
 - Move release assets off GitHub Pages (object storage or the backend) and set a retention policy for archived releases.
 - A frontend client for the Rust + PostgreSQL service ([`backend/`](../backend/README.md), with its CI differential test against the static engine) behind an explicit build flag, and its hosting; then the #2 3 s target on phones.
-- Measurement screening and usable/unknown/suspect counts (#7); Turin coverage text; Berlin status decision.
+- Publisher confirmation of flagged measurements (#7), Turin coverage text and Berlin status decision.
 - Coverage card and monthly refresh job (#13); withheld and international sources (#14, #15).
 - Component ownership record and negative fixtures (#4); typed `.mjs` downloaders.

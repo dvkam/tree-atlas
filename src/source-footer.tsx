@@ -1,7 +1,17 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import type { Dataset } from "./domain.ts";
 import { useAtlasController } from "./interaction-api.ts";
 import { number } from "./record-format.ts";
+
+const InventoryCoverage = lazy(async () => {
+  try {
+    return { default: (await import("./inventory-coverage.tsx")).InventoryCoverage };
+  } catch {
+    return {
+      default: () => <output>Coverage counts are unavailable for this version.</output>,
+    };
+  }
+});
 
 export function SourceFooter({ dataset }: { dataset: Dataset }) {
   const controller = useAtlasController();
@@ -51,6 +61,11 @@ export function SourceFooter({ dataset }: { dataset: Dataset }) {
             <code>{dataset.release}</code>. Measurements the source does not give stay unknown, and
             records may come from different survey dates.
           </p>
+          {sourceNotesOpen && (
+            <Suspense fallback={<output>Loading coverage counts…</output>}>
+              <InventoryCoverage dataset={dataset} />
+            </Suspense>
+          )}
           <p>
             The dashed line on the map encloses the records. It does not mean every tree inside it
             is recorded.

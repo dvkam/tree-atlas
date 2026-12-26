@@ -1132,3 +1132,30 @@ button.primary {
   z-index: var(--layer-map-controls);
   box-shadow: var(--shadow-1);
 }
+
+.inventory-coverage {
+  border-block: 1px solid var(--color-border);
+  padding-block: var(--space-3);
+  margin-block: var(--space-3);
+}
+.inventory-coverage h3,
+.inventory-coverage caption {
+  color: var(--color-text);
+  font-size: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+.inventory-coverage table {
+  width: 100%;
+  margin-top: var(--space-3);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+}
+.inventory-coverage :is(th, td) {
+  padding-block: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+}
+.inventory-coverage th:first-child {
+  text-align: left;
+}
