@@ -47,6 +47,10 @@ const uk = {
   geometry: { x: 456376.4800001472, y: 346066.22999954986 },
 };
 it("keeps quoted newlines, accents and escaped quotes and rejects damaged CSV", () => {
+  expect([...records('id;name;size\r\n1;"Linde; groß";2,5\r\n', ";")]).toEqual([
+    { id: "1", name: "Linde; groß", size: "2,5" },
+  ]);
+  expect(() => Array.from(records("id;name\n1;A;B", ";"))).toThrow("CSV columns");
   expect([...records('id,name\r\n1,"Puu ""Ä""\nKøbenhavn"\r\n')]).toEqual([
     { id: "1", name: 'Puu "Ä"\nKøbenhavn' },
   ]);

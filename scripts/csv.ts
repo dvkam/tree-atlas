@@ -1,4 +1,4 @@
-function* csv(text: string): Generator<string[], void> {
+function* csv(text: string, delimiter: "," | ";"): Generator<string[], void> {
   let row = [],
     field = "",
     quoted = false;
@@ -9,7 +9,7 @@ function* csv(text: string): Generator<string[], void> {
         field += '"';
         i++;
       } else quoted = !quoted;
-    } else if (!quoted && (c === "," || c === "\n")) {
+    } else if (!quoted && (c === delimiter || c === "\n")) {
       row.push(field);
       field = "";
       if (c === "\n") {
@@ -24,8 +24,11 @@ function* csv(text: string): Generator<string[], void> {
     yield row;
   }
 }
-export function* records(text: string): Generator<Record<string, string>> {
-  const iterator = csv(text);
+export function* records(
+  text: string,
+  delimiter: "," | ";" = ",",
+): Generator<Record<string, string>> {
+  const iterator = csv(text, delimiter);
   const headers = iterator.next().value;
   if (!headers || headers.some((key) => !key.trim()) || new Set(headers).size !== headers.length)
     throw Error("Missing or repeated CSV header");
