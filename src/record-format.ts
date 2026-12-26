@@ -10,7 +10,9 @@ export function treeTitle(tree: Summary): string {
   return (
     tree.commonName ??
     tree.scientificName ??
-    (tree.dataset === "nottingham" ? "Inventory record" : "Unidentified tree")
+    (tree.dataset === "nottingham" || tree.dataset === "boston"
+      ? "Inventory record"
+      : "Unidentified tree")
   );
 }
 /** The scientific name, unless it is already the title. */
