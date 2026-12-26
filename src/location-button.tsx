@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import type { Manifest, Position } from "./domain.ts";
 import { LocateIcon } from "./icons.tsx";
 import { useAtlasController } from "./interaction-api.ts";
@@ -17,96 +17,80 @@ export function LocationButton({
   navigate: Navigate;
 }) {
   const controller = useAtlasController();
-  const [locationMessage, setLocationMessage] = useState<{ key: string; text: string } | null>(
+  const [status, setStatus] = useState<{ key: string; message: string; busy: boolean } | null>(
     null,
   );
-  const [locationBusy, setLocationBusy] = useState(false);
-  // A location answer applies only to the view it was requested from (issue #9).
   const viewKey = JSON.stringify(viewParams(view));
-  const latestView = useRef(viewKey);
-  const locating = useRef(0);
-  useEffect(() => {
-    latestView.current = viewKey;
-  });
-  useEffect(
+  const locating = useRef<{ key: string } | null>(null);
+  // Leaving the view retires its outstanding request, even if Back restores the same URL.
+  useLayoutEffect(
     () => () => {
-      locating.current++;
+      if (locating.current?.key === viewKey) locating.current = null;
     },
-    [],
+    [viewKey],
   );
+  if (status?.busy && status.key !== viewKey) setStatus(null);
 
-  async function applyPosition(
-    position: Position,
-    requestedFrom: string,
-  ): Promise<AtlasHandlerOutcome> {
-    const place = inventoryAt(manifest.datasets, position);
-    if (place === undefined) {
-      const text =
-        "You are outside the available inventory extents. Choose an inventory above to explore its records.";
-      setLocationMessage({ key: requestedFrom, text });
-      return { ok: false, code: "not_found", message: text };
-    }
-    const latSpan = 0.0045;
-    const lonSpan = latSpan / Math.cos((position[1] * Math.PI) / 180);
-    const next: ViewState = {
-      city: place.id,
-      release: place.release,
-      q: "",
-      area: [
-        position[0] - lonSpan,
-        position[1] - latSpan,
-        position[0] + lonSpan,
-        position[1] + latSpan,
-      ],
-      tree: null,
-      canopy: view.canopy,
-    };
-    await navigate(next);
-    setLocationMessage({
-      key: JSON.stringify(viewParams(next)),
-      text: "Showing published records around your location.",
-    });
-    return { ok: true, waitForRender: true };
+  function failure(code: "not_found" | "unavailable", message: string): AtlasHandlerOutcome {
+    setStatus({ key: viewKey, message, busy: false });
+    return { ok: false, code, message };
   }
 
   const handleLocate = useEffectEvent(
     async (explicitPosition?: Position): Promise<AtlasHandlerOutcome> => {
-      const token = ++locating.current;
-      const requestedFrom = viewKey;
-      if (explicitPosition !== undefined) {
-        return applyPosition(explicitPosition, requestedFrom);
+      const token = { key: viewKey };
+      locating.current = token;
+      let position = explicitPosition;
+      if (position === undefined) {
+        if (!("geolocation" in navigator))
+          return failure("unavailable", "Your browser does not provide location access.");
+        setStatus({ key: viewKey, message: "Finding your location…", busy: true });
+        const found = await new Promise<Position | null>((resolve) => {
+          navigator.geolocation.getCurrentPosition(
+            ({ coords }) => resolve([coords.longitude, coords.latitude]),
+            () => resolve(null),
+            { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
+          );
+        }).catch(() => null);
+        if (token !== locating.current)
+          return { ok: false, code: "unavailable", message: "Location request was superseded." };
+        if (found === null)
+          return failure(
+            "unavailable",
+            "Location was unavailable. You can explore the atlas without sharing it.",
+          );
+        position = found;
       }
-      if (!("geolocation" in navigator)) {
-        const text = "Your browser does not provide location access.";
-        setLocationMessage({ key: viewKey, text });
-        return { ok: false, code: "unavailable", message: text };
-      }
-      const stillWanted = () => token === locating.current && latestView.current === requestedFrom;
-      setLocationBusy(true);
-      setLocationMessage({ key: viewKey, text: "Finding your location…" });
-      return new Promise<AtlasHandlerOutcome>((resolve) => {
-        navigator.geolocation.getCurrentPosition(
-          ({ coords }) => {
-            if (token === locating.current) setLocationBusy(false);
-            if (!stillWanted()) {
-              resolve({
-                ok: false,
-                code: "unavailable",
-                message: "Location request was superseded.",
-              });
-              return;
-            }
-            void applyPosition([coords.longitude, coords.latitude], requestedFrom).then(resolve);
-          },
-          () => {
-            if (token === locating.current) setLocationBusy(false);
-            const text = "Location was unavailable. You can explore the atlas without sharing it.";
-            if (stillWanted()) setLocationMessage({ key: requestedFrom, text });
-            resolve({ ok: false, code: "unavailable", message: text });
-          },
-          { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
+
+      const place = inventoryAt(manifest.datasets, position);
+      if (place === undefined)
+        return failure(
+          "not_found",
+          "You are outside the available inventory extents. Choose an inventory above to explore its records.",
         );
+      const latSpan = 0.0045;
+      const lonSpan = latSpan / Math.cos((position[1] * Math.PI) / 180);
+      const next: ViewState = {
+        city: place.id,
+        release: place.release,
+        q: "",
+        area: [
+          position[0] - lonSpan,
+          position[1] - latSpan,
+          position[0] + lonSpan,
+          position[1] + latSpan,
+        ],
+        tree: null,
+        canopy: view.canopy,
+      };
+      setStatus(null);
+      await navigate(next);
+      setStatus({
+        key: JSON.stringify(viewParams(next)),
+        busy: false,
+        message: "Showing published records around your location.",
       });
+      return { ok: true, waitForRender: true };
     },
   );
 
@@ -118,17 +102,16 @@ export function LocationButton({
     [controller],
   );
 
-  const locationText = locationMessage?.key === viewKey ? locationMessage.text : "";
-
+  const current = status?.key === viewKey ? status : null;
   useEffect(() => {
-    controller.updateState((current) => ({
-      ...current,
+    controller.updateState((snapshot) => ({
+      ...snapshot,
       location: {
-        busy: locationBusy,
-        message: locationText === "" ? null : locationText,
+        busy: current?.busy ?? false,
+        message: current?.message ?? null,
       },
     }));
-  }, [controller, locationBusy, locationText]);
+  }, [controller, current]);
 
   return (
     <>
@@ -140,9 +123,9 @@ export function LocationButton({
       >
         <LocateIcon /> Near me
       </button>
-      {locationText !== "" && (
+      {current !== null && (
         <p className="small status" aria-live="polite">
-          {locationText}
+          {current.message}
         </p>
       )}
     </>
