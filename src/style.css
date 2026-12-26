@@ -670,15 +670,11 @@ h1 em {
   background: #a4ba7b;
 }
 .map-alert {
-  position: absolute;
-  top: 75px;
-  left: 20px;
-  right: 20px;
+  flex-basis: 100%;
+  margin-bottom: var(--space-1);
   background: var(--color-surface-warning);
-  z-index: var(--layer-map-controls);
-  border: 1px solid var(--color-warning-border);
-  padding: 10px;
-  border-radius: var(--radius-m);
+  border-left: 3px solid var(--color-warning-border);
+  padding: var(--space-1) var(--space-2);
 }
 .leaflet-container {
   font-family: inherit;
