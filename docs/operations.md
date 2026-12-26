@@ -8,7 +8,7 @@ How to refresh sources, publish releases, deploy them and undo a bad publication
 - **The manifest is the only pointer.** `public/data/manifest.json` selects the current release of each inventory. Preparation writes it last, so a failure leaves the previous manifest in force.
 - **A push to `main` deploys.** Everything on `main` goes live once CI passes.
 - **The data budget is 995 MB** of public assets, below the GitHub Pages limit of 1 GB per site. The build fails above it. After the 15 December 2026 corrections the assets use 953.4 MB, so about 41.6 MB is left; a London- or Berlin-sized new release does not fit. Move data hosting before the next large refresh.
-- **Refresh is manual.** There is no schedule; upstream availability, licences and schemas can change between runs.
+- **Refresh is manual.** Review the adapters monthly. Acquisition, staging and activation require separate decisions. No timer downloads or publishes data.
 
 ## Procedure
 
@@ -30,11 +30,25 @@ Downloaders hash the response bytes as received, then decode them with `scripts/
 
 Use this instead of step 1 when only a field mapping changes. The 34 expansion downloaders store a normalised `atlas` object beside the raw publisher properties. A prepare-time adapter in `src/import-status.ts` re-derives fields from the stored properties, so a mapping fix needs no new download; Bordeaux status uses this path. Register the adapter's source in `scripts/source-settings.ts` and bump its `normalization` revision. Opening views (`view`) and distant-position notes (`outlierDistanceKm`) live in the same settings. Preparation records the settings in the release `provenance.json` and in the release identity, so a changed setting produces a new release.
 
+### Monthly staging
+
+1. Check publisher terms, fields, coverage and ID policy before acquisition. For file exports retain the original response hash and source vintage. For APIs retain request evidence and reconcile paging, IDs and totals. Follow the [adapter notes](source-apis/index.md). A failed download can leave the last successful provenance file in place. Stop on any failed adapter, even if that file exists.
+2. With a complete local acquisition, run `pnpm data:refresh --stage`. This offline command checks the active inventory and blocker sets, scope, retrieval order and London/Camden counts. It copies `public/` into a fresh ignored `.tmp/refresh-*` directory, runs preparation there with reuse enabled, and verifies the search, geometry, map and detail files and coverage cards. Allow disk space for the copy, new assets and temporary ID comparisons. A failure during preparation discards only this attempt.
+3. Read `changes.json` in the printed workspace. If the Pages budget is exceeded, the report remains available and the command exits nonzero. Stop before activation. Run `node scripts/refresh.ts --compare <workspace>` to repeat the comparison against the active manifest. Use `--compare . --baseline <saved-manifest.json>` for a historical comparison when both sets of immutable files and cards are present.
+
+The report counts published source records. A group or planting site remains one record. The independent canopy layer never enters these totals. Compare the SHA-256 of each stored input, source vintage when available, retrieval date, extent, coverage card and deltas. The acquisition evidence retains the original response hashes. A new retrieval can produce a new release with identical content. For changed releases the report verifies detail shards and hashes the ordered normalised records. Reused releases skip row comparison.
+
+Only stable IDs within one inventory qualify for additions, changes or disappearances. A disappearance means absence from the next publication. It does not establish a physical removal. Release-scoped rows contribute to aggregate counts only. Geneva IDs that become object-qualified or regain stable status are ambiguous. Each category lists up to ten example IDs. A null `stableIds` means at least one version had no stable IDs.
+
 ### 2. Prepare
+
+For a reviewed monthly candidate, work in a clean checkout of the reviewed base. Use the same raw files and settings. Stop and restage if the active manifest, acquisition evidence or adapter code has changed.
 
 Run `node --max-old-space-size=8192 scripts/prepare.ts --reuse-unchanged`. It rebuilds only sources whose evidence or settings changed; every other release stays byte-identical. Reuse needs identical source evidence and settings, matching immutable metadata and a valid raw checksum, so all raw files must be present. London is rebuilt unless it already uses the text-column encoding. Without `--reuse-unchanged` (`pnpm data:prepare`) every source is rebuilt and the older version-2 releases are re-encoded as new releases, which costs budget; avoid that unless intended.
 
 Preparing London needs several gigabytes of memory. Preparation validates every record, writes each source's immutable files before starting the next one, and replaces the manifest only after every source succeeds. Identical files at an existing path are accepted; different bytes at an existing path stop preparation.
+
+Compare the resulting manifest with the staged copy before committing. Only `publishedAt` may differ. The final same-filesystem rename activates the complete manifest in the checkout. The live catalogue changes only at deployment.
 
 **If preparation fails**, the previous manifest stays active and the new, unreferenced release files are harmless. Fix the input or the error and run preparation again.
 
