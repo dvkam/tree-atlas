@@ -17,7 +17,9 @@ const cityNames = new Map([
   ["lisbon", ["Lisboa"]],
   ["luxembourgnational", ["Lëtzebuerg"]],
   ["milan", ["Milano"]],
-  ["tokyo", ["東京", "東京都", "Tōkyō"]],
+  ["quebec", ["Québec", "Ville de Québec"]],
+  ["riga", ["Rīga"]],
+  ["tokyo", ["東京", "東京都", "Tōkyō", "Tokio"]],
   ["turin", ["Torino"]],
   ["vienna", ["Wien"]],
   ["warsaw", ["Warszawa"]],
@@ -31,12 +33,14 @@ const countryNames = new Map([
   ["Germany", ["Deutschland"]],
   ["Italy", ["Italia"]],
   ["Japan", ["日本", "Nihon", "Nippon"]],
+  ["Latvia", ["Latvija"]],
   ["Luxembourg", ["Lëtzebuerg"]],
   ["Netherlands", ["Nederland"]],
   ["Poland", ["Polska"]],
   ["Spain", ["España"]],
   ["Switzerland", ["Schweiz", "Suisse", "Svizzera"]],
   ["United Kingdom", ["UK"]],
+  ["United States", ["USA", "US", "United States of America"]],
 ]);
 
 type Location = { id: string; city: string; country: string };

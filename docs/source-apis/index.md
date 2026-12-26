@@ -6,7 +6,7 @@ The table below matches the [manifest](../../public/data/manifest.json) prepared
 
 ## Published inventories
 
-47 inventories in 13 countries, **7,748,187 records**: 7,747,914 with a position and 273 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
+51 inventories in 17 countries, **8,109,636 records**: 8,109,363 with a position and 273 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
 
 | Inventory                                            | Country        |   Records | Without position | Licence                                                  | Retrieved  | Current release                       |
 | ---------------------------------------------------- | -------------- | --------: | ---------------: | -------------------------------------------------------- | ---------- | ------------------------------------- |
@@ -57,6 +57,10 @@ The table below matches the [manifest](../../public/data/manifest.json) prepared
 | [Nottingham](nottingham.md)                          | United Kingdom |    45,810 |                0 | Open Government Licence v3.0                             | 2026-12-26 | `nottingham-1ea8a083c6e1404e`         |
 | [Copenhagen](copenhagen.md)                          | Denmark        |    20,747 |                0 | CC BY 4.0                                                | 2026-12-26 | `copenhagen-2b94f1d82eb84ca7`         |
 | [Helsinki](helsinki.md)                              | Finland        |    68,312 |                0 | CC BY 4.0                                                | 2026-12-26 | `helsinki-dc218e41452fcf88`           |
+| [Riga protected trees](riga.md)                      | Latvia         |     1,345 |                0 | CC BY 4.0                                                | 2026-12-26 | `riga-bf18b24cd466db91`               |
+| [Boston](boston.md)                                  | United States  |    55,227 |                0 | Open Data Commons PDDL 1.0                               | 2026-12-26 | `boston-b7a294ea13106aab`             |
+| [Québec City](quebec.md)                             | Canada         |   160,694 |                0 | CC BY 4.0                                                | 2026-12-26 | `quebec-14ebde721e2d10a2`             |
+| [Tokyo](tokyo.md)                                    | Japan          |   144,183 |                0 | CC BY 4.0                                                | 2026-12-26 | `tokyo-522b367dcec2deca`              |
 
 ## Not published
 
@@ -74,7 +78,7 @@ The five source blockers appear in the acquisition provenance. The council’s r
 
 ## Acquisition groups
 
-`pnpm data:download` runs all six downloaders and writes the combined `data/raw/provenance.json` only when every registered location is acquired or explicitly blocked. Each script can also run alone; see [operations](../operations.md).
+`pnpm data:download` runs the registered downloaders and writes the combined `data/raw/provenance.json` only when every registered location is acquired or explicitly blocked. Each script can also run alone; see [operations](../operations.md).
 
 | Script                         | Sources                                                                                                                                                          | Notes                                                                                      |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -84,6 +88,8 @@ The five source blockers appear in the acquisition provenance. The council’s r
 | `download-expansion-south.mjs` | Basel, Bologna, Strasbourg, Bordeaux, Rennes, Cascais, Toulouse, Montpellier, Bern, Valencia, Barcelona, Lyon, Lisbon, Turin, Madrid, Paris, Florence, Milan     | Takes one source ID to refresh a single source                                             |
 | `download-expansion-north.mjs` | Liège, Eindhoven, Arnhem, Leipzig, Berlin, Rostock, Luxembourg remarkable trees, Nantes, Ghent, Delft, Utrecht, Cologne, Antwerp, Rotterdam, Brussels, Frankfurt | Also records the five blockers; `<id> --refresh` refreshes one source                      |
 | `download-municipal.ts`        | Nottingham, Copenhagen, Helsinki                                                                                                                                 | Uses only the OGL service for Nottingham                                                   |
+| `download-northern.ts`         | Riga, Boston, Québec City                                                                                                                                        | Check the official catalogue metadata and distributions                                    |
+| `download-tokyo.ts`            | Tokyo metropolitan roads                                                                                                                                         | CP932, 23 wards only                                                                       |
 
 ## Reuse terms that need care
 

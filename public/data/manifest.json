@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "publishedAt": "2026-12-26T10:54:31.155Z",
-  "provenance": "provenance/ecc75c08d4239aff18725d6d0c5fca86bbc4282ad06b8ae0cdf47571d09a3978.json",
+  "publishedAt": "2026-12-26T16:26:10.679Z",
+  "provenance": "provenance/55ff0202639495cc798e556ed7b567525ef2749ba7c9f231c77569f8cf1eaf54.json",
   "datasets": [
     {
       "id": "vienna",
@@ -1470,6 +1470,130 @@
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "coverage": "Street trees and partial public park records. Forest excluded. Updates are irregular. Finnish names retained. Diameter classes are measured at breast height. No observation date or position method supplied.",
+      "scope": "full"
+    },
+    {
+      "id": "riga",
+      "city": "Riga protected trees",
+      "country": "Latvia",
+      "center": [
+        24.13000956019048,
+        56.97462588596391
+      ],
+      "bounds": [
+        23.952410681704695,
+        56.86808068241942,
+        24.30760843867626,
+        57.0811710895084
+      ],
+      "map": {
+        "file": "releases/riga-bf18b24cd466db91/map.bin",
+        "sha256": "efe31db2ed189fde558f883db0311147513e36d8fb93cfb5d9c019173c5982dd"
+      },
+      "release": "riga-bf18b24cd466db91",
+      "file": "releases/riga-bf18b24cd466db91/riga.json",
+      "sha256": "7874f4d1963e5bb0a492ef5bdfde5305cfea9489b73d49dee70fc43c742adbce",
+      "count": 1345,
+      "locatedCount": 1345,
+      "fetchedAt": "2026-12-26T16:14:44.167Z",
+      "sourceUrl": "https://data.gov.lv/dati/dataset/rigas-dizkoku-datubaze",
+      "attribution": "Rīgas dome, Rīgas dižkoku datubāze. Coordinates transformed and fields adapted by Tree Atlas.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Locally protected trees in Riga under municipal rule 154. Latvian names only. The source does not explain its position accuracy codes. No survey dates, dimensions or current condition supplied.",
+      "scope": "full"
+    },
+    {
+      "id": "boston",
+      "city": "Boston",
+      "country": "United States",
+      "center": [
+        -71.09132005000001,
+        42.3131542
+      ],
+      "bounds": [
+        -71.1860733,
+        42.2328758,
+        -70.9965668,
+        42.3934326
+      ],
+      "map": {
+        "file": "releases/boston-b7a294ea13106aab/map.bin",
+        "sha256": "0f242931042f49eed4cc38e9349b1fd631f38528e8ba8996ae176c639d3649cd"
+      },
+      "release": "boston-b7a294ea13106aab",
+      "file": "releases/boston-b7a294ea13106aab/boston.json",
+      "sha256": "30905708f0f3558876c0c2783e8ce27b9dbe3152f287bd13fa37901d6f9f92b0",
+      "count": 55227,
+      "locatedCount": 55227,
+      "fetchedAt": "2026-12-26T16:17:01.208Z",
+      "sourceUrl": "https://data.boston.gov/dataset/bprd-trees",
+      "attribution": "Boston Parks and Recreation Department, BPRD Trees via Analyze Boston. Fields selected and adapted by Tree Atlas.",
+      "license": "Open Data Commons PDDL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/pddl/1-0/",
+      "coverage": "Boston Parks and Recreation Department street and park records include vacant sites, scheduled plantings and stumps. Diameter is in inches at 4.5 ft, reported to the nearest 0.1 in. Street labels can be approximate. No survey dates or current live status supplied.",
+      "scope": "full"
+    },
+    {
+      "id": "quebec",
+      "city": "Québec City",
+      "country": "Canada",
+      "center": [
+        -71.34157821093513,
+        46.84126312045882
+      ],
+      "bounds": [
+        -71.53657773485358,
+        46.7236561843032,
+        -71.14657868701667,
+        46.958870056614444
+      ],
+      "map": {
+        "file": "releases/quebec-14ebde721e2d10a2/map.bin",
+        "sha256": "ea707a4328cc081cfbe2eb667404f43538d56ffca187141867cd8a4fb85fb7ea"
+      },
+      "release": "quebec-14ebde721e2d10a2",
+      "file": "releases/quebec-14ebde721e2d10a2/quebec.json",
+      "sha256": "3a79d517ffd30d6705e4d58c685fd50144fa969d9845168103824ec0e478ae8f",
+      "count": 160694,
+      "locatedCount": 160694,
+      "fetchedAt": "2026-12-26T16:19:28.990Z",
+      "sourceUrl": "https://www.donneesquebec.ca/recherche/dataset/vque_26",
+      "attribution": "Ville de Québec, Arbres répertoriés via Données Québec. Fields selected and adapted by Tree Atlas.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Québec City register of public, private and mixed sites, including hedges. Site labels do not establish ownership, access or maintenance. Only unnumbered public place and street names are shown. Diameter is in centimetres. Observation dates, current condition and position accuracy are unspecified.",
+      "scope": "full"
+    },
+    {
+      "id": "tokyo",
+      "city": "Tokyo",
+      "country": "Japan",
+      "center": [
+        139.73752005,
+        35.682205845
+      ],
+      "bounds": [
+        139.5658199,
+        35.54733449,
+        139.9092202,
+        35.8170772
+      ],
+      "map": {
+        "file": "releases/tokyo-522b367dcec2deca/map.bin",
+        "sha256": "0f8442181b0bcc9f9f559b9df3a301e2ead13cba07370e02218b78b4f7649c91"
+      },
+      "release": "tokyo-522b367dcec2deca",
+      "file": "releases/tokyo-522b367dcec2deca/tokyo.json",
+      "sha256": "ba0bde92367565f6442e064e6fdc522bc04de15cf7bfc5b40ff827d2424c3969",
+      "count": 144183,
+      "locatedCount": 144183,
+      "fetchedAt": "2026-12-26T16:15:19.497Z",
+      "sourceUrl": "https://catalog.data.metro.tokyo.lg.jp/dataset/t000014d2000000029",
+      "attribution": "Tree Atlas は以下の著作物を編集・加工して利用しています。街路樹（都道：23区）、東京都・東京都建設局、クリエイティブ・コモンズ・ライセンス 表示4.0国際。",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+      "coverage": "Metropolitan road survey in the 23 special wards, FY2020–23. Includes shrubs and repeated rows. Tama is separate and excluded. Positions are approximate. No individual dates or persistent IDs.",
       "scope": "full"
     }
   ]
