@@ -85,7 +85,7 @@ describe("verified immutable asset storage", () => {
     for (const size of [13_034_179, 13 * 1024 * 1024 + 1]) {
       const buffer = new Uint8Array(size);
       const expected = createHash("sha256").update(buffer).digest("hex");
-      const fetcher = vi.fn(async () => new Response(buffer));
+      const fetcher = vi.fn<() => Promise<Response>>(async () => new Response(buffer));
       vi.stubGlobal("fetch", fetcher);
       await readVerifiedAsset(geometry, expected, signal());
       await waitForAssetCache();
