@@ -44,29 +44,33 @@ async function scan(release: string): Promise<Findings & { fetchedAt: string }> 
   );
   const top = await readFile(`public/data/${dataset.file}`, "utf8");
   const parsed: unknown = JSON.parse(top);
-  const texts = Array.isArray(
-    z.object({ trees: z.array(z.unknown()) }).safeParse(parsed).data?.trees,
-  )
-    ? [top]
-    : await Promise.all(
-        detailFileSchema
-          .parse(parsed)
-          .details.map(async ({ file }) =>
-            gunzipSync(await readFile(`public/data/${file}`)).toString("utf8"),
-          ),
-      );
   const findings: Findings = { replacement: 0, utf8AsLatin1: [], badDates: [] };
   const limit = dataset.fetchedAt.slice(0, 10);
-  for (const text of texts) {
+  function inspect(text: string) {
     // Count records (not characters) that contain U+FFFD anywhere.
-    for (const record of text.split('{"dataset":'))
-      if (record.includes("�")) findings.replacement++;
-    for (const match of text.matchAll(/"sourceId":"((?:[^"\\]|\\.)*)"[^{]*?[ÃÂ][\u0080-¿]/gu))
-      findings.utf8AsLatin1.push(match[1] ?? "");
+    if (text.includes("�"))
+      for (const record of text.split('{"dataset":'))
+        if (record.includes("�")) findings.replacement++;
+    if (text.includes("Ã") || text.includes("Â"))
+      for (const match of text.matchAll(/"sourceId":"((?:[^"\\]|\\.)*)"[^{]*?[ÃÂ][\u0080-¿]/gu))
+        findings.utf8AsLatin1.push(match[1] ?? "");
     for (const match of text.matchAll(/"observedAt":"([^"]*)"/gu)) {
       const value = match[1] ?? "";
       if (!observedAtSchema.safeParse(value).success || value > limit)
         findings.badDates.push(value);
+    }
+  }
+  if (z.object({ trees: z.array(z.unknown()) }).safeParse(parsed).success) {
+    inspect(top);
+  } else {
+    // Limit outstanding reads and retain only one decompressed shard at a time in file order.
+    const { details } = detailFileSchema.parse(parsed);
+    const batchSize = 16;
+    for (let i = 0; i < details.length; i += batchSize) {
+      const buffers = await Promise.all(
+        details.slice(i, i + batchSize).map(({ file }) => readFile(`public/data/${file}`)),
+      );
+      for (const buffer of buffers) inspect(gunzipSync(buffer).toString("utf8"));
     }
   }
   findings.badDates.sort();
