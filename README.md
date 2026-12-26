@@ -73,7 +73,7 @@ Dependencies were checked against npm's stable `latest` tags on 15 December 2026
 
 The default frontend uses [Rust and PostgreSQL](backend/README.md#production-frontend) for the selected immutable release. It requests a page of 30 records and exact marker counts for the viewport. The browser sends the service search text, areas (including a Near me box), map bounds and record selections. It can reuse markers while paging. The list and the map use the same release and filters.
 
-The [adapter](src/inventory-api.ts) falls back to the same snapshot in a worker on failure. Pages uses that worker directly. It verifies compressed assets before decoding and keeps up to 32 MiB and 18 entries in browser storage. A large geometry file up to 13 MiB can be saved when the writer is idle. Clearing or denying storage can make the next visit slower. See [architecture](docs/architecture.md) and [operations](docs/operations.md).
+The [adapter](src/inventory-api.ts) falls back to the same snapshot in a worker on failure. Pages uses that worker directly. It verifies compressed assets before decoding and keeps up to 32 MiB and 18 entries in browser storage. A large geometry file up to 13 MiB can wait behind the text index without queuing a second large geometry buffer. Clearing or denying storage can make the next visit slower. See [architecture](docs/architecture.md) and [operations](docs/operations.md).
 
 ## Privacy and map services
 

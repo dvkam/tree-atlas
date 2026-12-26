@@ -194,20 +194,6 @@ it("limits pending buffer bytes and drops cancelled queued writes", async () => 
   const controller = new AbortController();
   try {
     await readVerifiedAsset(new URL(`${url.href}?large=1`), largeHash, signal());
-    const geometry = new Uint8Array(13_034_179);
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => new Response(geometry)),
-    );
-    await readVerifiedAsset(
-      new URL("geometry.bin", url),
-      createHash("sha256").update(geometry).digest("hex"),
-      signal(),
-    );
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => new Response(large)),
-    );
     await readVerifiedAsset(new URL(`${url.href}?large=2`), largeHash, controller.signal);
     vi.stubGlobal(
       "fetch",
@@ -222,4 +208,37 @@ it("limits pending buffer bytes and drops cancelled queued writes", async () => 
   }
   // The third buffer exceeded the pending-byte budget; the second was cancelled.
   expect(put).toHaveBeenCalledTimes(1);
+});
+
+it("lets one geometry buffer wait for the text index without queuing a second one", async () => {
+  const saved = storage();
+  const gate = Promise.withResolvers<void>();
+  const cache = await caches.open("test");
+  const original = cache.put.bind(cache);
+  const put = vi.fn<typeof cache.put>(async (key, response) => {
+    await gate.promise;
+    await original(key, response);
+  });
+  cache.put = put;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<() => Promise<Response>>(async () => new Response(bytes)),
+  );
+  try {
+    await readVerifiedAsset(url, hash, signal());
+    const geometry = new Uint8Array(13_034_179);
+    const digest = createHash("sha256").update(geometry).digest("hex");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<() => Promise<Response>>(async () => new Response(geometry)),
+    );
+    await readVerifiedAsset(new URL("geometry.bin", url), digest, signal());
+    await readVerifiedAsset(new URL("other/geometry.bin", url), digest, signal());
+    expect(put).toHaveBeenCalledTimes(1);
+  } finally {
+    gate.resolve();
+    await waitForAssetCache();
+  }
+  expect(put).toHaveBeenCalledTimes(2);
+  expect([...saved.keys()].some((k) => k.includes("example/geometry.bin"))).toBe(true);
 });

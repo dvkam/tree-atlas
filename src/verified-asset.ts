@@ -1,8 +1,8 @@
 const CACHE_NAME = "tree-atlas-verified-assets-v1";
 const MAX_BYTES = 32 * 1024 * 1024;
 const MAX_ASSET_BYTES = 8 * 1024 * 1024;
-// A London geometry download exceeds 13 MB. Only start this write on an
-// idle writer. Never queue another large buffer behind an in-flight one.
+// A London geometry download exceeds 13 MB. Let it wait for a normal
+// index write, but never hold two geometry buffers in this writer.
 const MAX_GEOMETRY_BYTES = 13 * 1024 * 1024;
 const MAX_ENTRIES = 18;
 const MAX_PENDING_BYTES = 8 * 1024 * 1024;
@@ -10,6 +10,7 @@ const MAX_PENDING_WRITES = 2;
 type CacheWrite = { cache: Cache; key: string; bytes: ArrayBuffer; signal: AbortSignal };
 const pendingWrites: CacheWrite[] = [];
 let pendingBytes = 0;
+let writingLarge = false;
 let persistence: Promise<void> | null = null;
 
 function enqueueWrite(write: CacheWrite) {
@@ -17,7 +18,8 @@ function enqueueWrite(write: CacheWrite) {
   if (
     write.signal.aborted ||
     (large &&
-      (persistence !== null ||
+      (writingLarge ||
+        pendingWrites.length > 0 ||
         write.bytes.byteLength > MAX_GEOMETRY_BYTES ||
         !new URL(write.key).pathname.endsWith("/geometry.bin"))) ||
     pendingWrites.length >= MAX_PENDING_WRITES ||
@@ -32,9 +34,12 @@ function enqueueWrite(write: CacheWrite) {
         const next = pendingWrites.shift();
         if (next === undefined) break;
         pendingBytes -= next.bytes.byteLength;
+        writingLarge = next.bytes.byteLength > MAX_ASSET_BYTES;
         await remember(next.cache, next.key, next.bytes, next.signal);
+        writingLarge = false;
       }
     } finally {
+      writingLarge = false;
       persistence = null;
     }
   })();
