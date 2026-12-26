@@ -125,7 +125,10 @@ export function useInventory(dataBase: string, dataset: Dataset, view: ViewState
     apiBuild ? session.key : releaseKey,
     session,
     view,
-    viewport,
+    // The first service page can answer before Leaflet reports its camera.
+    // Avoid a full-bounds grid that would immediately be replaced. The worker
+    // and progressive preview still use their original initial view.
+    apiBuild && !session.fallback && camera?.key !== releaseKey ? null : viewport,
     zoom,
   );
   if (
