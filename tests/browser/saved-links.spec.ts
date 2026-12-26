@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { manifestSchema } from "../../src/domain.ts";
 import { chooseInventory } from "./location.ts";
 
 let errors: string[] = [];
@@ -227,7 +228,7 @@ test("an omitted registered city can still reopen its pinned tree but never a su
   expect(release).toMatch(/^nottingham-/u);
   await page.route("**/data/manifest.json", async (route) => {
     const response = await route.fetch();
-    const manifest = (await response.json()) as { datasets: { id: string }[] };
+    const manifest = manifestSchema.parse(await response.json());
     manifest.datasets = manifest.datasets.filter((d) => d.id !== "nottingham");
     await route.fulfill({ json: manifest });
   });
