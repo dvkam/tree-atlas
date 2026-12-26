@@ -22,7 +22,7 @@ Licences and attribution for the data are in [NOTICE](../NOTICE); the code licen
 
 ## History
 
-Dated records of earlier releases and of the closed Carbon/PostgreSQL pilot. They are kept for their evidence and are not updated.
+These dated records preserve earlier releases and the four-inventory [Carbon/PostgreSQL pilot](https://github.com/dvkam/tree-atlas/pull/1). See [ADR 0002](adr/0002-rust-postgresql-backend.md) for the current backend decision.
 
 | Document                                                                   | Date               |
 | -------------------------------------------------------------------------- | ------------------ |
@@ -36,5 +36,3 @@ Dated records of earlier releases and of the closed Carbon/PostgreSQL pilot. The
 | [Carbon pilot milestone and work queue](history/carbon-pilot/milestone.md) | 22 November 2026   |
 | [Carbon pilot UI and UX review](history/carbon-pilot/ux-ui-review.md)      | 22 November 2026   |
 | [Carbon pilot controls](history/carbon-pilot/ui-components.md)             | 22 November 2026   |
-
-`performance.md`, `mobile-architecture.md` and `sources.md` in this folder are one-line pointers kept because `architecture.md` links to them.
