@@ -64,5 +64,5 @@ Then verify the live site. A local build does not prove the deployment.
 ### 6. Roll back
 
 - **Application code:** revert the faulty commit on a branch and merge it; it passes the same workflow and deploys.
-- **Data selection:** restore the previous manifest from a known commit (`git checkout <commit> -- public/data/manifest.json`), commit and merge. Keep every release directory and provenance file; the old manifest's files are still present because nothing is deleted.
+- **Data selection:** restore a previously verified manifest compatible with the current application and data checks (`git checkout <commit> -- public/data/manifest.json`), commit on a branch and rerun the full checks before merging. The [December rehearsal](verification.md#rollback-rehearsal) rejected the pre-correction catalogue. Keep every release directory and provenance file; the old manifest's files are still present because nothing is deleted.
 - Never create a second version of an existing release path. A corrected release always gets a new release ID.
