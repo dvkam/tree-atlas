@@ -249,9 +249,35 @@ if (additions !== undefined) {
   for (const entry of base.blocked ?? []) ids.add(entry.id);
   if (provenance.sources.some((source) => ids.has(source.id)))
     throw Error("Append cannot replace a published or blocked inventory");
+  // Large historical request lists already live in immutable per-release evidence. Point
+  // directly there and verify the full file on every subsequent append (no pointer chains).
+  const archived = [];
+  for (const [index, entry] of base.sources.entries()) {
+    const dataset = previous.datasets[index];
+    if (!dataset) throw Error("Missing published dataset");
+    const path = `releases/${dataset.release}/provenance.json`;
+    const bytes = await readFile(resolve(output, path));
+    const { requests, requestsFile, ...fields } = entry;
+    const link = { file: path, sha256: hash(bytes) };
+    if (requestsFile !== undefined) {
+      if (requests !== undefined || !isDeepStrictEqual(requestsFile, link))
+        throw Error("Published request reference mismatch");
+      const original = sourceSchema.parse(JSON.parse(bytes.toString("utf8")));
+      if (!Array.isArray(original["requests"])) throw Error("Missing archived request list");
+      entry["requests"] = original["requests"];
+      delete entry["requestsFile"];
+    }
+    const list = entry["requests"];
+    archived.push(
+      Array.isArray(list) && JSON.stringify(list).length > 4096
+        ? { ...fields, requestsFile: link }
+        : entry,
+    );
+  }
+  const combined = [...archived, ...provenance.sources];
   provenance.sources.unshift(...base.sources);
   rawProvenance = JSON.stringify(
-    { ...base, acquiredAt: new Date().toISOString(), sources: provenance.sources },
+    { ...base, acquiredAt: new Date().toISOString(), sources: combined },
     null,
     2,
   );

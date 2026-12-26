@@ -435,3 +435,36 @@ test("append verifies published evidence without original downloads and never re
   await expect(prepare(f.cwd, options)).rejects.toThrow("checksum mismatch");
   expect(await manifest(f.cwd)).toEqual(current);
 });
+
+test("appended releases reference long request histories directly and detect a damaged archive", async () => {
+  const f = await fixture();
+  const [first, second, third] = f.sources;
+  if (!first || !second || !third) throw Error("Missing fixture source");
+  first.requests = Array.from({ length: 80 }, () => ({
+    url: "https://example.org/request",
+    sha256: first.sha256,
+  }));
+  f.sources.splice(1);
+  await f.save();
+  await prepare(f.cwd);
+  const path = resolve(f.rawRoot, "next.json");
+  const options = ["--append", "next.json"];
+  await writeFile(path, JSON.stringify({ sources: [second] }));
+  await prepare(f.cwd, options);
+  const current = await manifest(f.cwd);
+  const link = `releases/${current.datasets[0]?.release}/provenance.json`;
+  const file = resolve(f.cwd, "public/data", link);
+  const bytes = await readFile(file, "utf8");
+  const base = await readFile(resolve(f.cwd, "public/data", current.provenance), "utf8");
+  expect(base.length).toBeLessThan(bytes.length);
+  expect(JSON.parse(base)).toMatchObject({
+    sources: [{ id: "vienna", requestsFile: { file: link, sha256: digest(bytes) } }, second],
+  });
+  await writeFile(path, JSON.stringify({ sources: [third] }));
+  await writeFile(file, bytes + " ");
+  await expect(prepare(f.cwd, options)).rejects.toThrow("reference mismatch");
+  expect(await manifest(f.cwd)).toEqual(current);
+  await writeFile(file, bytes);
+  await prepare(f.cwd, options);
+  expect((await manifest(f.cwd)).datasets.map((d) => d.id)).toEqual(["vienna", "geneva", "porto"]);
+}, 30000);
