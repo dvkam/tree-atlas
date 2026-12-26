@@ -6,14 +6,24 @@ Publish immutable snapshots and switch the catalogue only when every source is r
 
 The static site serves the complete inventory. Splitting text search from geometry lets people use the list when maps fail or load slowly. A preview can show positions before search is ready, so it must say that filters are pending. A partial count would be misleading. The [progressive loading journeys](../tests/browser/progressive.spec.ts) exercise the handoff.
 
+## Interfaces
+
+- **Import** uses [`importInventory(datasetId, raw)`](../src/import.ts) to validate publisher records. [Preparation](../scripts/prepare.ts) binds the resulting trees to source evidence and publishes a release.
+- **Query** uses [`loadInventory(base, dataset, signal)`](../src/inventory.ts) for one verified release. The worker and conformance tests share its `query`, `suggest`, `detail` and `dispose` methods. The [worker protocol](../src/inventory-protocol.ts) keeps React independent of the index implementation.
+- **Use the app** through the [controls or `window.treeAtlas`](ui-components.md). Both dispatch the same actions. The [explorer](../src/city-explorer.tsx) publishes the committed view, results and selection together. The snapshot reports state to observers.
+
 ## Ownership
 
-| State                                | Owner and contract                                                                                                                                                                                       |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Published snapshot                   | [Preparation](../scripts/prepare.ts) and [schemas](../src/domain.ts) bind source evidence, records and release identity.                                                                                 |
-| Committed search, area and selection | [Navigation](../src/navigation.ts) and the [explorer](../src/app.tsx) restore URL state. The [field](../src/inventory-search.tsx) owns the draft.                                                        |
-| Query results and geometry           | The [worker](../src/inventory.worker.ts) answers the [typed protocol](../src/inventory-protocol.ts). The [client](../src/inventory-client.ts) retires stale requests.                                    |
-| Viewport and map groups              | [Map](../src/map.tsx) and [viewport](../src/viewport.ts) control the camera. Panning alone leaves the list filter unchanged. [Group tests](../tests/browser/map-groups.spec.ts) verify exact membership. |
+| State                                | Owner and lifetime                                                                                                                                                                                                                                      |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Active release                       | [App](../src/app.tsx) resolves the saved release or the current catalogue entry. An unavailable pin requires explicit recovery.                                                                                                                         |
+| Committed search, area and selection | [Navigation](../src/navigation.ts) reads the URL on history traversal. [Explorer navigation](../src/use-explorer-navigation.ts) writes it and retains the opener for return focus. The [field](../src/inventory-search.tsx) owns the unsubmitted draft. |
+| Search session                       | [Inventory](../src/use-inventory.ts) opens one worker per visit or retry. Aborting the [client](../src/inventory-client.ts) retires pending requests. The [preview](../src/use-progressive-map.ts) closes after the first exact result.                 |
+| Viewport and list                    | [TreeMap](../src/map.tsx) reports the settled camera. [Results](../src/use-results.ts) scope groups and pages to the release and filters. Panning alone leaves that scope intact.                                                                       |
+| Local controls                       | [Near me](../src/location-button.tsx) discards a pending answer on navigation or a newer request. [Source notes](../src/source-footer.tsx) owns the disclosure.                                                                                         |
+| Offline storage                      | [Verified assets](../src/verified-asset.ts) checks hashes on cache reads and bounds Cache Storage writes. Eviction or denied storage falls back to the network. The static site offers no guaranteed offline pack.                                      |
+
+The [Carbon pilot and its frozen comparison data](history/carbon-pilot/milestone.md) remain separate from the public build. The static app has no dependency on either.
 
 ## Invariants
 
