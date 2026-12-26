@@ -824,14 +824,16 @@ h1 em {
   .leaflet-control-zoom {
     margin: 14px !important;
   }
-  .tree-detail dl {
-    grid-template-columns: 1fr 1fr 1fr;
-  }
   .source-footer {
     padding-bottom: 20px;
   }
   .tree-list button {
     min-height: 70px;
+  }
+}
+@media (430px <= width <= 700px) {
+  .tree-detail dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (prefers-reduced-motion: reduce) {
