@@ -162,6 +162,7 @@ enum CacheKey {
     Term(i32, String),
     Area(i32, String, [u64; 4]),
     Map(Box<MapScope>),
+    Layout(Box<MapScope>),
 }
 
 #[derive(Debug, Clone)]
@@ -170,6 +171,24 @@ enum CacheValue {
     Geometry(Arc<Vec<f64>>),
     Ordinals(Arc<Vec<u32>>),
     Map(MapCounts),
+    Layout(Arc<MapLayout>),
+}
+
+// Only occupied cells and release-local ordinals survive the scan. Row summaries are
+// still fetched for the requested page and singletons, never borrowed from another page.
+#[derive(Debug, Default, Clone)]
+struct Cell {
+    index: usize,
+    first: u32,
+    count: i64,
+    sum: [f64; 2],
+    bounds: [f64; 4],
+}
+
+#[derive(Debug)]
+struct MapLayout {
+    counts: MapCounts,
+    cells: Box<[Cell]>,
 }
 
 fn weigh(key: &CacheKey, value: &CacheValue) -> u32 {
@@ -177,6 +196,13 @@ fn weigh(key: &CacheKey, value: &CacheValue) -> u32 {
         CacheValue::Release(r) => r.weight(),
         CacheValue::Geometry(g) => u32::try_from(g.len() * 8 + 64).unwrap_or(u32::MAX),
         CacheValue::Ordinals(o) => u32::try_from(o.len() * 4 + 64).unwrap_or(u32::MAX),
+        CacheValue::Layout(layout) => {
+            let CacheKey::Layout(scope) = key else {
+                unreachable!("map layout requires a scope")
+            };
+            u32::try_from(512 + scope.term.capacity() + std::mem::size_of_val(&*layout.cells))
+                .unwrap_or(u32::MAX)
+        }
         CacheValue::Map(_) => {
             let CacheKey::Map(scope) = key else {
                 unreachable!("map counts require a scope")
@@ -236,6 +262,42 @@ impl Selection {
         });
         counts
     }
+    fn layout(&self, geometry: &[f64], grid: GridParams) -> MapLayout {
+        let mut cells = vec![Cell::default(); grid.cols as usize * grid.rows as usize];
+        let mut counts = MapCounts::default();
+        self.for_each(|o| {
+            let (lon, lat) = (geometry[o as usize * 2], geometry[o as usize * 2 + 1]);
+            if lon.is_nan() {
+                return;
+            }
+            counts.located_total += 1;
+            if !grid.inside(lon, lat) {
+                return;
+            }
+            counts.viewport_total += 1;
+            let (gx, gy) = grid.cell_of(lon, lat);
+            let index = gx as usize * grid.rows as usize + gy as usize;
+            let cell = &mut cells[index];
+            if cell.count == 0 {
+                cell.index = index;
+                cell.first = o;
+                cell.bounds = [lon, lat, lon, lat];
+            } else {
+                counts.map_aggregated = true;
+                let b = &mut cell.bounds;
+                *b = [b[0].min(lon), b[1].min(lat), b[2].max(lon), b[3].max(lat)];
+            }
+            cell.count += 1;
+            cell.sum[0] += lon;
+            cell.sum[1] += lat;
+        });
+        cells.retain(|c| c.count > 0);
+        MapLayout {
+            counts,
+            cells: cells.into_boxed_slice(),
+        }
+    }
+
     fn for_each(&self, mut f: impl FnMut(u32)) {
         match self {
             Selection::All(n) => (0..*n).for_each(f),
@@ -248,6 +310,7 @@ impl Selection {
 pub struct Stats {
     pub searches: AtomicU64,
     pub geometry_loads: AtomicU64,
+    pub map_scans: AtomicU64,
     pub overloaded: AtomicU64,
     pub cancelled_statements: AtomicU64,
 }
@@ -713,23 +776,22 @@ impl AtlasDb {
 
         // A null viewport (no part of the world visible) has no markers; totals are unchanged.
         let grid = req.viewport.map(|v| GridParams::from_viewport(v, req.zoom));
-        let cells = grid.map_or(0, |g| g.cols as usize * g.rows as usize);
         let page = selection.page(req.offset, req.limit);
 
         let scope = req.viewport.map(|viewport| {
-            CacheKey::Map(Box::new(MapScope {
+            Box::new(MapScope {
                 release: rel.key,
                 term,
                 area: req.area.map(|a| a.map(f64::to_bits)),
                 viewport: viewport.map(f64::to_bits),
                 zoom: req.zoom.to_bits(),
-            }))
+            })
         });
         if !req.include_markers || grid.is_none() {
             let counts = if let (Some(key), Some(grid)) = (scope, grid) {
                 let value = self
                     .cache
-                    .get_with(key, async {
+                    .get_with(CacheKey::Map(key), async {
                         CacheValue::Map(selection.map_counts(&geometry, grid))
                     })
                     .await;
@@ -773,96 +835,60 @@ impl AtlasDb {
             });
         }
 
-        let mut counts = vec![0i64; cells];
-        let mut sums = vec![(0.0f64, 0.0f64); cells];
-        let mut boxes = vec![
-            [
-                f64::INFINITY,
-                f64::INFINITY,
-                f64::NEG_INFINITY,
-                f64::NEG_INFINITY
-            ];
-            cells
-        ];
-        let mut first = vec![0u32; cells];
-        let mut located_total = 0i64;
-        let mut viewport_total = 0i64;
-        selection.for_each(|o| {
-            let (lon, lat) = (geometry[o as usize * 2], geometry[o as usize * 2 + 1]);
-            if lon.is_nan() {
-                return;
-            }
-            located_total += 1;
-            let Some(grid) = grid.filter(|g| g.inside(lon, lat)) else {
-                return;
-            };
-            viewport_total += 1;
-            let (gx, gy) = grid.cell_of(lon, lat);
-            let cell = gx as usize * grid.rows as usize + gy as usize;
-            if counts[cell] == 0 {
-                first[cell] = o;
-            }
-            counts[cell] += 1;
-            sums[cell].0 += lon;
-            sums[cell].1 += lat;
-            let b = &mut boxes[cell];
-            *b = [b[0].min(lon), b[1].min(lat), b[2].max(lon), b[3].max(lat)];
-        });
-        if let Selection::All(_) = selection {
-            located_total = rel.expected_located;
-        }
-
-        let singles: Vec<u32> = (0..cells)
-            .filter(|c| counts[*c] == 1)
-            .map(|c| first[c])
-            .collect();
-        let wanted: Vec<u32> = page.iter().chain(&singles).copied().collect();
+        let (Some(scope), Some(grid)) = (scope, grid) else {
+            unreachable!("queries without a viewport returned above")
+        };
+        // Coalesce identical in-flight scans. Never cache response bodies or elapsed times.
+        let value = self
+            .cache
+            .get_with(CacheKey::Layout(scope.clone()), async {
+                self.stats.map_scans.fetch_add(1, Ordering::Relaxed);
+                let layout = selection.layout(&geometry, grid);
+                self.cache
+                    .insert(CacheKey::Map(scope), CacheValue::Map(layout.counts.clone()))
+                    .await;
+                CacheValue::Layout(Arc::new(layout))
+            })
+            .await;
+        let CacheValue::Layout(layout) = value else {
+            unreachable!("layout cache holds map layouts")
+        };
+        let singles = layout
+            .cells
+            .iter()
+            .filter(|c| c.count == 1)
+            .map(|c| c.first);
+        let wanted: Vec<u32> = page.iter().copied().chain(singles).collect();
         let summaries = self.summaries(&rel, &wanted).await?;
         let summary = |o: &u32| summaries.get(o).cloned().unwrap_or(Value::Null);
 
-        let mut markers = Vec::new();
-        let mut map_aggregated = false;
-        if let Some(grid) = grid {
-            for cell in 0..cells {
-                let count = counts[cell];
-                if count == 0 {
-                    continue;
-                }
-                let gx = (cell / grid.rows as usize) as i32;
-                let gy = (cell % grid.rows as usize) as i32;
-                if count == 1 {
-                    markers.push(Marker::Tree {
-                        tree: summary(&first[cell]),
-                    });
-                } else {
-                    map_aggregated = true;
-                    let n = count as f64;
-                    let [w, s, e, n_] = boxes[cell];
-                    markers.push(Marker::Cluster {
-                        id: gy * 32 + gx + 1,
-                        cell: format!("{gx}:{gy}"),
-                        position: grid.badge_of(sums[cell].0 / n, sums[cell].1 / n, gx, gy),
-                        count,
-                        zoom: grid.next_zoom,
-                        members: req.zoom.floor() as i32 >= crate::grid::MAX_MAP_ZOOM
-                            || crate::grid::inseparable(w, s, e, n_),
-                    });
-                }
+        let mut markers = Vec::with_capacity(layout.cells.len());
+        for cell in &layout.cells {
+            if cell.count == 1 {
+                markers.push(Marker::Tree {
+                    tree: summary(&cell.first),
+                });
+            } else {
+                let gx = (cell.index / grid.rows as usize) as i32;
+                let gy = (cell.index % grid.rows as usize) as i32;
+                let n = cell.count as f64;
+                let [w, s, e, n_] = cell.bounds;
+                markers.push(Marker::Cluster {
+                    id: gy * 32 + gx + 1,
+                    cell: format!("{gx}:{gy}"),
+                    position: grid.badge_of(cell.sum[0] / n, cell.sum[1] / n, gx, gy),
+                    count: cell.count,
+                    zoom: grid.next_zoom,
+                    members: req.zoom.floor() as i32 >= crate::grid::MAX_MAP_ZOOM
+                        || crate::grid::inseparable(w, s, e, n_),
+                });
             }
         }
-
-        if let Some(key) = scope {
-            self.cache
-                .insert(
-                    key,
-                    CacheValue::Map(MapCounts {
-                        located_total,
-                        viewport_total,
-                        map_aggregated,
-                    }),
-                )
-                .await;
-        }
+        let MapCounts {
+            located_total,
+            viewport_total,
+            map_aggregated,
+        } = layout.counts;
         Ok(QueryResponse {
             dataset: rel.dataset.clone(),
             release: rel.release.clone(),
@@ -981,6 +1007,7 @@ impl AtlasDb {
             "cacheEntries": self.cache.entry_count(),
             "cacheBytes": self.cache.weighted_size(),
             "searches": self.stats.searches.load(Ordering::Relaxed),
+            "mapScans": self.stats.map_scans.load(Ordering::Relaxed),
             "geometryLoads": self.stats.geometry_loads.load(Ordering::Relaxed),
             "overloaded": self.stats.overloaded.load(Ordering::Relaxed),
             "cancelledStatements": self.stats.cancelled_statements.load(Ordering::Relaxed),

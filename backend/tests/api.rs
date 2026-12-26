@@ -1255,3 +1255,40 @@ async fn manifest_and_release_support_etag_conditional_get() {
     );
     db.drop_database().await;
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn identical_cameras_share_a_scan_but_not_page_summaries() {
+    let Some(db) = setup().await else { return };
+    let (service, router) = db.service(Settings::default(), HttpSettings::default());
+    let release = &release::read_manifest(&fixture_dir()).unwrap().datasets[1].release;
+    let base = json!({"dataset":"geneva","release":release,"q":"tilia","area":null,
+        "viewport":[5.95,46.12,6.31,46.37],"zoom":11,"offset":0,"limit":1});
+    let mut second = base.clone();
+    second["offset"] = json!(1);
+    second["q"] = json!("TÍLIA");
+    let (a, b) = tokio::join!(
+        post(&router, "/api/v1/query", &base),
+        post(&router, "/api/v1/query", &second)
+    );
+    assert_eq!(a.status, StatusCode::OK);
+    assert_eq!(b.status, StatusCode::OK);
+    assert_ne!(a.json["items"], b.json["items"]);
+    assert_eq!(a.json["markers"], b.json["markers"]);
+    assert_eq!(service.stats_snapshot()["mapScans"], 1);
+    for (i, (field, value)) in [
+        ("viewport", json!([5.95, 46.12, 6.310001, 46.37])),
+        ("zoom", json!(11.1)),
+        ("area", json!([6.0, 46.2, 6.2, 46.3])),
+        ("q", json!("acer")),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let mut changed = base.clone();
+        changed[field] = value;
+        let response = post(&router, "/api/v1/query", &changed).await;
+        assert_eq!(response.status, StatusCode::OK);
+        assert_eq!(service.stats_snapshot()["mapScans"], i + 2);
+    }
+    db.drop_database().await;
+}
