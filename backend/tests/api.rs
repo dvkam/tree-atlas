@@ -4,8 +4,8 @@ mod common;
 
 use axum::body::Body;
 use axum::http::header::{
-    ACCEPT_ENCODING, CACHE_CONTROL, CONTENT_ENCODING, CONTENT_LENGTH, ETAG, IF_NONE_MATCH,
-    RETRY_AFTER, VARY,
+    ACCEPT_ENCODING, ACCESS_CONTROL_EXPOSE_HEADERS, CACHE_CONTROL, CONTENT_ENCODING,
+    CONTENT_LENGTH, ETAG, IF_NONE_MATCH, RETRY_AFTER, VARY,
 };
 use axum::http::{Request, StatusCode};
 use common::{TestDb, expected, fixture_dir, get, post, post_raw};
@@ -928,6 +928,7 @@ async fn query_omits_markers_when_include_markers_is_false() {
         }),
     )
     .await;
+    assert!(!full.headers.contains_key(ACCESS_CONTROL_EXPOSE_HEADERS));
     let slim = post(
         &router,
         "/api/v1/query",
@@ -1049,6 +1050,7 @@ async fn manifest_and_release_support_etag_conditional_get() {
     let router = db.router();
     let manifest = get(&router, "/api/v1/manifest").await;
     assert_eq!(manifest.status, StatusCode::OK);
+    assert_eq!(manifest.headers[ACCESS_CONTROL_EXPOSE_HEADERS], "etag");
     let etag = manifest.headers[ETAG].to_str().unwrap().to_owned();
     assert!(etag.starts_with("W/\"") && etag.ends_with('"'));
     let strong_form = etag.strip_prefix("W/").unwrap().to_owned();
@@ -1071,6 +1073,7 @@ async fn manifest_and_release_support_etag_conditional_get() {
             .await
             .unwrap();
         assert_eq!(response.status(), StatusCode::NOT_MODIFIED);
+        assert_eq!(response.headers()[ACCESS_CONTROL_EXPOSE_HEADERS], "etag");
         assert_eq!(response.headers()[ETAG], etag.as_str());
         assert_eq!(
             response.headers().get_all(VARY),
@@ -1121,6 +1124,7 @@ async fn manifest_and_release_support_etag_conditional_get() {
         .await
         .unwrap();
     assert_eq!(rel_304.status(), StatusCode::NOT_MODIFIED);
+    assert_eq!(rel_304.headers()[ACCESS_CONTROL_EXPOSE_HEADERS], "etag");
     assert_eq!(rel_304.headers()[ETAG], rel_etag.as_str());
     assert_eq!(rel_304.headers().get_all(VARY), rel.headers.get_all(VARY));
     assert!(!rel_304.headers().contains_key(CONTENT_LENGTH));
