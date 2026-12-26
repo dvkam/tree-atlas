@@ -137,6 +137,34 @@ impl ReleaseData {
     }
 }
 
+// A common fragment in unique survey tags can match almost every dictionary entry.
+// Keep small lists indexable. Bound the number of array elements PostgreSQL must plan
+// across four ANY clauses, and use one bit per dictionary entry for the broad case.
+const MAX_INDEX_PROBES: usize = 8192;
+
+enum WordMatches {
+    Sparse(Vec<i32>),
+    Dense(Vec<u8>),
+}
+
+fn matching_words(dictionary: &[String], term: &str) -> WordMatches {
+    let mut matching = dictionary
+        .iter()
+        .enumerate()
+        .filter_map(|(i, word)| word.contains(term).then_some(i as i32));
+    let head: Vec<_> = matching.by_ref().take(MAX_INDEX_PROBES + 1).collect();
+    if head.len() <= MAX_INDEX_PROBES {
+        return WordMatches::Sparse(head);
+    }
+    let mut bits = vec![0u8; dictionary.len().div_ceil(8)];
+    for index in head.into_iter().chain(matching) {
+        let i = index as usize;
+        // PostgreSQL get_bit(bytea, index) starts at the low bit of each byte.
+        bits[i / 8] |= 1 << (i % 8);
+    }
+    WordMatches::Dense(bits)
+}
+
 /// Page offsets and limits change the summaries, never these counts. Match the exact
 /// camera (including fractional zoom), normalized search and immutable release.
 #[derive(Debug, Clone, Hash, PartialEq, Eq)]
@@ -626,15 +654,9 @@ impl AtlasDb {
         let value = self
             .cache
             .try_get_with(CacheKey::Term(rel.key, term.to_owned()), async {
-                let words: Vec<i32> = rel
-                    .normalized
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, w)| w.contains(term))
-                    .map(|(i, _)| i as i32)
-                    .collect();
+                let matches = matching_words(&rel.normalized, term);
                 let ids = rel.ids_may_contain(term);
-                if words.is_empty() && !ids {
+                if !ids && matches!(&matches, WordMatches::Sparse(words) if words.is_empty()) {
                     // Nothing can match; no database work at all (this is what punctuation-only
                     // or otherwise trigram-free terms usually hit).
                     return Ok(CacheValue::Ordinals(Arc::new(Vec::new())));
@@ -642,25 +664,37 @@ impl AtlasDb {
                 self.limited(async {
                     self.stats.searches.fetch_add(1, Ordering::Relaxed);
                     let mut conditions = Vec::new();
-                    if !words.is_empty() {
-                        conditions.push(
-                            "tag_ref = ANY($1) OR scientific_ref = ANY($1) OR common_ref = ANY($1) \
-                             OR location_ref = ANY($1)",
-                        );
-                    }
+                    let (kind, words): (&str, &(dyn ToSql + Sync)) = match &matches {
+                        WordMatches::Sparse(indices) => {
+                            if !indices.is_empty() {
+                                conditions.push(
+                                    "tag_ref = ANY($1) OR scientific_ref = ANY($1) OR common_ref = ANY($1) \
+                                     OR location_ref = ANY($1)",
+                                );
+                            }
+                            ("int4[]", indices)
+                        }
+                        WordMatches::Dense(bits) => {
+                            conditions.push(
+                                "get_bit($1, tag_ref) = 1 OR get_bit($1, scientific_ref) = 1 \
+                                 OR get_bit($1, common_ref) = 1 OR get_bit($1, location_ref) = 1",
+                            );
+                            ("bytea", bits)
+                        }
+                    };
                     if ids {
                         conditions.push("search_id LIKE $2 ESCAPE '\\'");
                     }
                     let sql = format!(
                         "SELECT coalesce(array_agg(ordinal ORDER BY ordinal), '{{}}')
-                         FROM atlas.records_{} WHERE ($1::int4[] IS NOT NULL) AND ($2::text IS NOT NULL)
+                         FROM atlas.records_{} WHERE ($1::{kind} IS NOT NULL) AND ($2::text IS NOT NULL)
                            AND ({})",
                         rel.key,
                         conditions.join(" OR ")
                     );
                     let pattern = like_pattern(term);
                     let mut session = self.session().await?;
-                    let row = session.query_one(&sql, &[&words, &pattern]).await?;
+                    let row = session.query_one(&sql, &[words, &pattern]).await?;
                     let ordinals: Vec<i32> = row.get(0);
                     Ok(CacheValue::Ordinals(Arc::new(
                         ordinals.into_iter().map(|o| o as u32).collect(),
@@ -1028,4 +1062,31 @@ fn parse_cell(cell: &str, cols: i32, rows: i32) -> Option<(i32, i32)> {
     let x: i32 = xs.parse().ok()?;
     let y: i32 = ys.parse().ok()?;
     (x >= 0 && x < cols && y >= 0 && y < rows).then_some((x, y))
+}
+
+#[cfg(test)]
+mod search_tests {
+    use super::*;
+
+    #[test]
+    fn frequent_tags_switch_to_an_exact_bitmap_including_the_partial_last_byte() {
+        let mut words = vec![String::from("a"); MAX_INDEX_PROBES];
+        let WordMatches::Sparse(ordinals) = matching_words(&words, "a") else {
+            panic!("unexpected bitmap")
+        };
+        assert_eq!(ordinals.len(), MAX_INDEX_PROBES);
+        words.extend(["a", "a", "b", "a", "b", "b", "b", "a", "a", "b", "a"].map(String::from));
+        let WordMatches::Dense(bits) = matching_words(&words, "a") else {
+            panic!("expected bitmap")
+        };
+        assert_eq!(bits.len(), words.len().div_ceil(8));
+        assert_eq!(&bits[MAX_INDEX_PROBES / 8..], &[0b10001011, 0b00000101]);
+        for (i, s) in words.iter().enumerate() {
+            assert_eq!(bits[i / 8] & (1 << (i % 8)) != 0, s == "a");
+        }
+        let WordMatches::Sparse(few) = matching_words(&words, "b") else {
+            panic!("expected list")
+        };
+        assert_eq!(few.len(), 5);
+    }
 }
