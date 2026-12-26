@@ -13,6 +13,8 @@ import {
 } from "../src/domain.ts";
 import { loadSourceTrees } from "./source-loader.ts";
 import { locationDefinition } from "../src/datasets.ts";
+import { collector } from "./quality.ts";
+import { qualityCard } from "../src/quality-card.ts";
 import { packInventory } from "./pack.ts";
 import {
   distanceToBoundsKm,
@@ -119,8 +121,11 @@ async function prepareSource(source: Source) {
     coverage: source.coverage,
     scope: source.scope ?? "study",
   });
+  const quality = collector(dataset);
+  quality.add(trees);
   return {
     dataset,
+    card: quality.finish(),
     bytes,
     files,
     sourceProvenance: JSON.stringify(evidence),
@@ -185,7 +190,8 @@ async function prepareSource(source: Source) {
     },
   };
 }
-await mkdir(output, { recursive: true });
+const qualityDirectory = resolve(output, "quality-v1");
+await mkdir(qualityDirectory, { recursive: true });
 async function writeImmutable(path: string, content: string | Buffer) {
   try {
     await writeFile(path, content, { flag: "wx" });
@@ -234,12 +240,16 @@ for (const source of provenance.sources) {
         for await (const bytes of raw) digest.update(bytes);
         if (digest.digest("hex") !== source.sha256)
           throw new Error(`Raw checksum mismatch: ${source.id}`);
+        qualityCard(
+          JSON.parse(await readFile(resolve(qualityDirectory, existing.release + ".json"), "utf8")),
+          existing,
+        );
         datasets.push(existing);
         continue;
       }
     }
   }
-  const { dataset, bytes, report, sourceProvenance, files } = await prepareSource(source);
+  const { dataset, bytes, report, sourceProvenance, files, card } = await prepareSource(source);
   const dir = resolve(output, "releases", dataset.release);
   await mkdir(dir, { recursive: true });
   for (const file of files) await writeImmutable(resolve(dir, file.name), file.bytes);
@@ -253,6 +263,10 @@ for (const source of provenance.sources) {
     const path = resolve(dir, name);
     await writeImmutable(path, content);
   }
+  await writeImmutable(
+    resolve(qualityDirectory, dataset.release + ".json"),
+    JSON.stringify(card) + "\n",
+  );
   datasets.push(dataset);
   process.stdout.write(`Prepared ${dataset.city}: ${dataset.count} records\n`);
 }

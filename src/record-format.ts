@@ -1,0 +1,18 @@
+import type { Summary } from "./index-format.ts";
+
+export const number = new Intl.NumberFormat("en");
+const plural = new Intl.PluralRules("en");
+/** "1 record", "2,676 records". */
+export function recordCount(count: number): string {
+  return `${number.format(count)} ${plural.select(count) === "one" ? "record" : "records"}`;
+}
+export function treeTitle(tree: Summary): string {
+  return tree.commonName ?? tree.scientificName ?? "Unidentified tree";
+}
+/** The scientific name, unless it is already the title. */
+export function treeLatin(tree: Summary): string | null {
+  const title = treeTitle(tree);
+  return tree.scientificName !== null && tree.scientificName.toLowerCase() !== title.toLowerCase()
+    ? tree.scientificName
+    : null;
+}
