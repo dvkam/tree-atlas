@@ -1,3 +1,4 @@
+import { relatedInventories } from "./related-inventories.ts";
 import { contains } from "./domain.ts";
 import type { Bounds, Dataset, Position } from "./domain.ts";
 
@@ -27,7 +28,20 @@ function smallest(candidates: readonly Dataset[]): Dataset | undefined {
  * A position inside an opening view wins. Otherwise a position is accepted when it lies inside
  * the published extent and near the opening view, so records just beyond the view stay reachable.
  */
-export function inventoryAt(datasets: readonly Dataset[], position: Position): Dataset | undefined {
+export function inventoryAt(
+  datasets: readonly Dataset[],
+  position: Position,
+  selected?: string,
+): Dataset | undefined {
+  // A city rectangle is not a municipal boundary. In an overlap, respect the
+  // chosen jurisdiction instead of silently abandoning the County inventory.
+  const region = selected ? relatedInventories(datasets, selected) : null;
+  if (
+    region &&
+    region.choices.length > 1 &&
+    contains(region.active.dataset.viewBounds ?? region.active.dataset.bounds, position)
+  )
+    return region.active.dataset;
   return (
     smallest(
       datasets.filter((dataset) => contains(dataset.viewBounds ?? dataset.bounds, position)),

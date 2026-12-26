@@ -179,6 +179,7 @@ export type AtlasSnapshot = {
   phase: AtlasPhase;
   fatalError: string | null;
   availableCities: DatasetId[];
+  communitySearches: readonly string[];
   countryBrowser: { country: string | null; countries: string[]; choices: DatasetId[] } | null;
   view: ViewState;
   invalidLink: InvalidLink;
@@ -400,6 +401,7 @@ export function createInitialSnapshot(): AtlasSnapshot {
     phase: "loading",
     fatalError: null,
     availableCities: [],
+    communitySearches: [],
     countryBrowser: null,
     view: {
       city: "vienna",

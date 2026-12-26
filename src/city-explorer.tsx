@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 import { cityDirectory } from "./city-directory.ts";
+import { countyRelease } from "./related-inventories.ts";
+import { CommunitySearch } from "./community-search.tsx";
 import { treeKey } from "./domain.ts";
 import { projectUrl, useAtlasController } from "./interaction-api.ts";
 import { InventorySearch } from "./inventory-search.tsx";
@@ -210,7 +212,7 @@ export function CityExplorer(props: ExplorerProps & { dataBase: string }) {
             ]}
           />
         )}
-        <LocationPicker directory={directory} selected={dataset.id} />
+        <LocationPicker directory={directory} selected={dataset.id} archived={archived} />
         <div className="search-section">
           <InventorySearch
             scope={session.key}
@@ -229,6 +231,7 @@ export function CityExplorer(props: ExplorerProps & { dataBase: string }) {
             busy={searchNote !== null}
           />
           <LocationButton manifest={manifest} view={view} navigate={navigate} />
+          {dataset.release === countyRelease && <CommunitySearch />}
         </div>
         {session.error !== null && (
           <Notice

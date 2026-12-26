@@ -2,6 +2,8 @@ import { useEffect, useEffectEvent, useState } from "react";
 import type { ReactNode } from "react";
 import type { CityDirectory } from "./city-directory.ts";
 import type { Dataset, DatasetId } from "./domain.ts";
+import { number } from "./record-format.ts";
+import { relatedInventories } from "./related-inventories.ts";
 import { ChevronIcon } from "./icons.tsx";
 import type { AtlasHandlerOutcome } from "./interaction-api.ts";
 import { useAtlasController } from "./interaction-api.ts";
@@ -10,6 +12,7 @@ type Props = {
   directory: CityDirectory<Dataset>;
   /** Null shows an empty choice, e.g. when a link named an unknown inventory. */
   selected: DatasetId | null;
+  archived?: boolean;
 };
 
 // Native selects clip long labels on small screens. Wrap the visible value while the real select
@@ -26,7 +29,7 @@ function PickerValue({ text, children }: { text: string; children: ReactNode }) 
   );
 }
 
-export function LocationPicker({ directory, selected }: Props) {
+export function LocationPicker({ directory, selected, archived }: Props) {
   const controller = useAtlasController();
   const { cities, countries, groups } = directory;
   const active = cities.find((item) => item.dataset.id === selected);
@@ -39,6 +42,14 @@ export function LocationPicker({ directory, selected }: Props) {
   const country = browse?.country ?? active?.dataset.country ?? null;
   const choices = country === null ? undefined : groups.get(country);
   const current = split && country !== active?.dataset.country ? undefined : active;
+  const area =
+    !archived && current && choices
+      ? relatedInventories(
+          choices.map((item) => item.dataset),
+          current.dataset.id,
+        )
+      : null;
+  const paired = area && area.choices.length > 1;
   const pending = active !== undefined && current === undefined;
 
   const handleBrowse = useEffectEvent((name: string): AtlasHandlerOutcome => {
@@ -131,7 +142,7 @@ export function LocationPicker({ directory, selected }: Props) {
                 </bdi>
               )}
             </span>
-            <PickerValue text={current?.label ?? "Choose an inventory"}>
+            <PickerValue text={paired ? area.label : (current?.label ?? "Choose an inventory")}>
               <select
                 id="inventory-location"
                 disabled={split && !choices}
@@ -173,6 +184,33 @@ export function LocationPicker({ directory, selected }: Props) {
             <span className="visually-hidden" id="country-help">
               Changing country filters the inventory list. Choose an inventory to update the map.
             </span>
+          )}
+          {area && (
+            <div className="area-inventories">
+              {paired && (
+                <fieldset aria-label={area.label + " inventories"}>
+                  {area.choices.map(({ dataset, name }) => (
+                    <button
+                      key={dataset.id}
+                      aria-pressed={dataset.id === selected}
+                      onClick={() => {
+                        if (dataset.id !== selected)
+                          void controller.dispatch(
+                            { type: "city.select", city: dataset.id },
+                            { source: "human" },
+                          );
+                      }}
+                    >
+                      {name}
+                      <span>{number.format(dataset.count)} records</span>
+                    </button>
+                  ))}
+                </fieldset>
+              )}
+              <p className="small" aria-live="polite">
+                {area.active.note}
+              </p>
+            </div>
           )}
           {pending && (
             <span className="small" id="picker-current" aria-live="polite">

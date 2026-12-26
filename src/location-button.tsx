@@ -62,7 +62,7 @@ export function LocationButton({
         position = found;
       }
 
-      const place = inventoryAt(manifest.datasets, position);
+      const place = inventoryAt(manifest.datasets, position, view.city);
       if (place === undefined)
         return failure(
           "not_found",
@@ -88,7 +88,7 @@ export function LocationButton({
       setStatus({
         key: JSON.stringify(viewParams(next)),
         busy: false,
-        message: "Showing published records around your location.",
+        message: "Showing published records around your location in " + place.city + ".",
       });
       return { ok: true, waitForRender: true };
     },

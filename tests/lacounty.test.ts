@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { expect, test } from "vitest";
 import { parkway } from "../scripts/download-lacounty.ts";
 import { auditMunicipal } from "../scripts/download-municipal.ts";
@@ -74,3 +75,29 @@ test("County pages reject changes to key order, coordinate system and status dom
     parkway({ attributes: { ...attributes, Status: "New label" }, geometry }, 1),
   ).toThrow(/Status/u);
 });
+
+test("county text shortcuts exactly cover every named community in the audited snapshot", async () => {
+  const { readFile, readdir } = await import("node:fs/promises");
+  const { gunzipSync } = await import("node:zlib");
+  const { default: names } = await import("../src/lacounty-communities.json");
+  const { countyRelease } = await import("../src/related-inventories.ts");
+  const directory = "public/data/releases/" + countyRelease;
+  const counts = new Map<string, number>();
+  let unnamed = 0;
+  for (const file of await readdir(directory)) {
+    if (!/^detail-\d+\.bin$/u.test(file)) continue;
+    const { trees } = z
+      .object({ trees: z.array(z.object({ location: z.string().nullable() })) })
+      .parse(JSON.parse(gunzipSync(await readFile(directory + "/" + file)).toString()));
+    for (const tree of trees) {
+      const label = tree.location?.split(" · ").at(-1);
+      if (label && (tree.location?.includes(" · ") || names.includes(label)))
+        counts.set(label, (counts.get(label) ?? 0) + 1);
+      else unnamed++;
+    }
+  }
+  expect([...counts.keys()].sort()).toEqual(names);
+  expect(names).toHaveLength(117);
+  expect(unnamed).toBe(1662);
+  expect(counts.get("ALTADENA")).toBe(14325);
+}, 30000);

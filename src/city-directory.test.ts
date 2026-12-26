@@ -73,3 +73,36 @@ describe("inventory discovery", () => {
     expect(cityShortcuts(namesakes, "San José, Costa Rica").total).toBe(1);
   });
 });
+
+describe("regional inventory shortcuts", () => {
+  const d = cityDirectory([
+    { id: "lacounty", city: "Los Angeles County (unincorporated)", country: "United States" },
+    { id: "losangeles", city: "Los Angeles", country: "United States" },
+    { id: "bratislava", city: "Bratislava", country: "Slovakia" },
+    { id: "southdublin", city: "South Dublin County", country: "Ireland" },
+    { id: "dunlaoghaire", city: "Dún Laoghaire-Rathdown", country: "Ireland" },
+    { id: "buenosaires", city: "Buenos Aires (2017–18)", country: "Argentina" },
+    { id: "sanfrancisco", city: "San Francisco", country: "United States" },
+    { id: "cambridge", city: "Cambridge, MA", country: "United States" },
+  ]);
+  it.each([
+    ["LA", ["losangeles", "lacounty"]],
+    ["LA County", ["lacounty"]],
+    ["City of Los Angeles", ["losangeles"]],
+    ["Los Angeles", ["losangeles", "lacounty"]],
+    ["Slovensko", ["bratislava"]],
+    ["CABA", ["buenosaires"]],
+    ["Cambridge MA", ["cambridge"]],
+    ["SF", ["sanfrancisco"]],
+    ["DLR", ["dunlaoghaire"]],
+    ["SDCC", ["southdublin"]],
+    ["Baile Átha Cliath Theas", ["southdublin"]],
+    ["Dublin, Éire", ["dunlaoghaire", "southdublin"]],
+  ] as const)("offers %s in the expected order", (q, expected) => {
+    expect(
+      cityShortcuts(d, q)
+        .matches.map((v) => v.dataset.id)
+        .slice(0, expected.length),
+    ).toEqual(expected);
+  });
+});
