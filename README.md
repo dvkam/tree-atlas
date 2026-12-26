@@ -1,6 +1,6 @@
 # Tree Atlas
 
-Explore **44 public tree inventories across Europe**, with **7,613,318 source records** and an optional **Copernicus 2021 tree-cover overlay**. Choose a country and inventory in the location picker. These records describe what each publisher supplies, not every physical tree in those places.
+Explore **45 public tree inventories across Europe**, with **7,681,630 source records** and an optional **Copernicus 2021 tree-cover overlay**. Choose a country and inventory in the location picker. These records describe what each publisher supplies, not every physical tree in those places.
 
 [Open Tree Atlas](https://dvkam.github.io/tree-atlas/)
 
@@ -21,7 +21,7 @@ The checked-in data makes the app usable without running imports, registering fo
 
 ## Explore
 
-Choose a country and inventory, then type a species, recorded street label, tag or city name in the single search field. Search starts when the page opens and never waits for the map. Until the complete index answers, the map shows early markers that are not filtered by your query, and you can already open tree details. For London and the 34 new inventories, complete text search becomes available before all geometry has loaded. Suggestions and text totals cover every source record. Exact area filtering waits for geometry and shows a pending state without a partial count. Selecting a text result loads its detail record; pending coordinates are not labelled as missing. A geometry failure leaves text search available and offers a retry. If the map itself cannot load, the record list keeps working and the map region offers a retry. Full address and landmark geocoding is not included. Porto's source has no street-label field.
+Choose a country and inventory, then type a species, recorded street label, tag or city name in the single search field. Search starts when the page opens and never waits for the map. Until the complete index answers, the map shows early markers that are not filtered by your query, and you can already open tree details. For London and 35 other inventories, complete text search becomes available before all geometry has loaded. Suggestions and text totals cover every source record. Exact area filtering waits for geometry and shows a pending state without a partial count. Selecting a text result loads its detail record; pending coordinates are not labelled as missing. A geometry failure leaves text search available and offers a retry. If the map itself cannot load, the record list keeps working and the map region offers a retry. Full address and landmark geocoding is not included. Porto's source has no street-label field.
 
 Matching ignores letter case, accents and the browser language. It also treats `ß` as `ss`, `æ` as `ae`, `ø` as `o`, `ł` as `l` and the hybrid sign `×` as `x`; the rules and test cases are in [`tests/fixtures/normalize-golden.json`](tests/fixtures/normalize-golden.json). Suggestions list exact and prefix matches first, then values used by more records, and say whether a value is a species, location or tag.
 
@@ -33,7 +33,7 @@ Links retain the city, filters, selected record, layer choice and source release
 
 ## Sources
 
-The inventories come from 11 countries; the interface is in English and source names stay in their original languages. They were retrieved on 26–27 October 2026; Rotterdam was retrieved again on 15 December 2026. Retrieval dates are not survey dates. The [source register](docs/source-apis/index.md) lists every inventory with its record count, licence, retrieval date and current release, and links one page per source with its interface, fields, identity rules, terms and limits.
+The inventories come from 12 countries; the interface is in English and source names stay in their original languages. Downloads span October to December 2026. Retrieval dates are not survey dates. The [source register](docs/source-apis/index.md) lists every inventory with its record count, licence, retrieval date and current release, and links one page per source with its interface, fields, identity rules, terms and limits.
 
 Luxembourg City, Gdańsk, Wrocław, Poznań, Warsaw and Nottingham remain unpublished. The [Nottingham register](docs/source-apis/nottingham.md) distinguishes the restricted council map from a separate Open Government Licence service awaiting field and attribution review.
 
