@@ -143,9 +143,13 @@ export function createApiQuery(
       await post(
         "query",
         {
-          ...scope,
-          offset,
-          limit,
+          // Match the v1 JSON defaults. Keep the complete scope in the reuse key above.
+          zoom: scope.zoom,
+          q: scope.q || undefined,
+          area: scope.area ?? undefined,
+          viewport: scope.viewport ?? undefined,
+          offset: offset || undefined,
+          limit: limit === 30 ? undefined : limit,
           ...(previous ? { includeMarkers: false } : {}),
         },
         signal,

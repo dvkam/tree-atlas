@@ -160,6 +160,24 @@ describe("opt-in inventory client", () => {
     client.dispose();
   });
 
+  it("uses the service defaults for an unfiltered first page without a viewport", async () => {
+    const calls = serve(() =>
+      Response.json({
+        ...answer,
+        viewportLocatedTotal: 0,
+        mapAggregated: false,
+        markers: [],
+        items: [item, { ...item, sourceId: "1" }],
+      }),
+    );
+    const worker = makeWorker();
+    const client = await openApiInventory(base, dataset, worker);
+    await client.query({ ...query, limit: 30, viewport: null });
+    expect(calls[0]?.body).toEqual({ ...pin, zoom: 13 });
+    expect(worker).not.toHaveBeenCalled();
+    client.dispose();
+  });
+
   it("omits a paging flag that costs more than an empty marker array", async () => {
     const calls = serve(({ body }) =>
       Response.json({
@@ -167,7 +185,7 @@ describe("opt-in inventory client", () => {
         viewportLocatedTotal: 0,
         mapAggregated: false,
         markers: [],
-        items: [{ ...item, sourceId: String(body["offset"]) }],
+        items: [{ ...item, sourceId: String(z.number().parse(body["offset"] ?? 0)) }],
       }),
     );
     const worker = makeWorker();
@@ -186,7 +204,7 @@ describe("opt-in inventory client", () => {
     const calls = serve(({ body }) =>
       Response.json({
         ...answer,
-        ...(body["viewport"] === null
+        ...(body["viewport"] == null
           ? { viewportLocatedTotal: 0, mapAggregated: false, markers: [] }
           : {}),
         ...(body["includeMarkers"] === false
@@ -220,7 +238,15 @@ describe("opt-in inventory client", () => {
       true,
       true,
     ]);
-    expect(calls[0]?.body).toEqual({ ...pin, ...query });
+    expect(calls[0]?.body).toEqual({ ...pin, viewport: query.viewport, zoom: 13, limit: 1 });
+    expect(calls[1]?.body).toEqual({
+      ...pin,
+      viewport: query.viewport,
+      zoom: 13,
+      limit: 1,
+      offset: 1,
+      includeMarkers: false,
+    });
     expect(worker).not.toHaveBeenCalled();
     client.dispose();
   });
@@ -228,7 +254,10 @@ describe("opt-in inventory client", () => {
   it("pages the original cell after zoom or pan, even when the new grid reuses ID zero", async () => {
     const calls = serve(({ path, body }) => {
       if (path.endsWith("cluster-members"))
-        return Response.json({ ...page, items: [{ ...item, sourceId: String(body["offset"]) }] });
+        return Response.json({
+          ...page,
+          items: [{ ...item, sourceId: String(z.number().parse(body["offset"] ?? 0)) }],
+        });
       return Response.json({
         ...answer,
         markers: [{ ...cluster, cell: body["zoom"] === 19 ? "1:2" : "0:0" }],
