@@ -411,3 +411,39 @@ test("London revalidates the same record without dropping the detail sheet or st
     unblock();
   }
 });
+
+test("returning to London reuses exact geometry even with the HTTP cache disabled", async ({
+  page,
+}) => {
+  const transfers: string[] = [];
+  await page.context().route("**/data/**", (route) => route.continue());
+  page.context().on("request", (item) => {
+    if (item.url().endsWith("/geometry.bin")) transfers.push(item.url());
+  });
+  async function exact() {
+    await page.waitForFunction(() => {
+      const state = window.treeAtlas?.getState();
+      return (
+        state?.results.total === 1111784 &&
+        state.map.ready &&
+        !state.map.preview &&
+        state.map.markerCount > 0
+      );
+    });
+  }
+  await page.goto("/?city=london");
+  await exact();
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const cache = await caches.open("tree-atlas-verified-assets-v1");
+        return (await cache.keys()).some((key) =>
+          new URL(key.url).pathname.endsWith("/geometry.bin"),
+        );
+      }),
+    )
+    .toBe(true);
+  await page.reload();
+  await exact();
+  expect(transfers).toHaveLength(1);
+});

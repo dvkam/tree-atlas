@@ -66,7 +66,7 @@ describe("verified immutable asset storage", () => {
     await expect(readVerifiedAsset(url, "0".repeat(64), signal())).rejects.toThrow("integrity");
     expect(saved.size).toBe(0);
   });
-  it("returns verified assets above 8 MiB without persisting them", async () => {
+  it("returns regular assets above 8 MiB without persisting them", async () => {
     const saved = storage();
     const oversized = new Uint8Array(8 * 1024 * 1024 + 1);
     const expected = createHash("sha256").update(oversized).digest("hex");
@@ -78,6 +78,22 @@ describe("verified immutable asset storage", () => {
     expect(loaded.byteLength).toBe(oversized.byteLength);
     await waitForAssetCache();
     expect(saved.size).toBe(0);
+  });
+  it("persists verified London-sized geometry but refuses oversized geometry", async () => {
+    const saved = storage();
+    const geometry = new URL("geometry.bin", url);
+    for (const size of [13_034_179, 13 * 1024 * 1024 + 1]) {
+      const buffer = new Uint8Array(size);
+      const expected = createHash("sha256").update(buffer).digest("hex");
+      const fetcher = vi.fn(async () => new Response(buffer));
+      vi.stubGlobal("fetch", fetcher);
+      await readVerifiedAsset(geometry, expected, signal());
+      await waitForAssetCache();
+      await readVerifiedAsset(geometry, expected, signal());
+      await waitForAssetCache();
+      expect(fetcher).toHaveBeenCalledTimes(size === 13_034_179 ? 1 : 2);
+    }
+    expect(saved.size).toBe(1);
   });
   it("bounds retained bytes and entries while retaining the newest fetched assets", async () => {
     const saved = storage();
@@ -178,6 +194,20 @@ it("limits pending buffer bytes and drops cancelled queued writes", async () => 
   const controller = new AbortController();
   try {
     await readVerifiedAsset(new URL(`${url.href}?large=1`), largeHash, signal());
+    const geometry = new Uint8Array(13_034_179);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(geometry)),
+    );
+    await readVerifiedAsset(
+      new URL("geometry.bin", url),
+      createHash("sha256").update(geometry).digest("hex"),
+      signal(),
+    );
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(large)),
+    );
     await readVerifiedAsset(new URL(`${url.href}?large=2`), largeHash, controller.signal);
     vi.stubGlobal(
       "fetch",

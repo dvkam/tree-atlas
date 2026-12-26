@@ -1,6 +1,9 @@
 const CACHE_NAME = "tree-atlas-verified-assets-v1";
 const MAX_BYTES = 32 * 1024 * 1024;
 const MAX_ASSET_BYTES = 8 * 1024 * 1024;
+// A London geometry download exceeds 13 MB. Only start this write on an
+// idle writer. Never queue another large buffer behind an in-flight one.
+const MAX_GEOMETRY_BYTES = 13 * 1024 * 1024;
 const MAX_ENTRIES = 18;
 const MAX_PENDING_BYTES = 8 * 1024 * 1024;
 const MAX_PENDING_WRITES = 2;
@@ -10,11 +13,15 @@ let pendingBytes = 0;
 let persistence: Promise<void> | null = null;
 
 function enqueueWrite(write: CacheWrite) {
+  const large = write.bytes.byteLength > MAX_ASSET_BYTES;
   if (
     write.signal.aborted ||
-    write.bytes.byteLength > MAX_ASSET_BYTES ||
+    (large &&
+      (persistence !== null ||
+        write.bytes.byteLength > MAX_GEOMETRY_BYTES ||
+        !new URL(write.key).pathname.endsWith("/geometry.bin"))) ||
     pendingWrites.length >= MAX_PENDING_WRITES ||
-    pendingBytes + write.bytes.byteLength > MAX_PENDING_BYTES
+    (!large && pendingBytes + write.bytes.byteLength > MAX_PENDING_BYTES)
   )
     return;
   pendingWrites.push(write);
@@ -53,7 +60,6 @@ async function openCache(): Promise<Cache | null> {
 }
 
 async function remember(cache: Cache, key: string, bytes: ArrayBuffer, signal: AbortSignal) {
-  if (bytes.byteLength > MAX_ASSET_BYTES) return;
   try {
     signal.throwIfAborted();
     // Only newly fetched bytes are written; cache hits never rewrite multi-megabyte assets.
