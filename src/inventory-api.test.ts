@@ -160,6 +160,28 @@ describe("opt-in inventory client", () => {
     client.dispose();
   });
 
+  it("omits a paging flag that costs more than an empty marker array", async () => {
+    const calls = serve(({ body }) =>
+      Response.json({
+        ...answer,
+        viewportLocatedTotal: 0,
+        mapAggregated: false,
+        markers: [],
+        items: [{ ...item, sourceId: String(body["offset"]) }],
+      }),
+    );
+    const worker = makeWorker();
+    const client = await openApiInventory(base, dataset, worker);
+    const empty = { ...query, viewport: [1, 2, 3, 4] as [number, number, number, number] };
+    await client.query(empty);
+    const nextPage = await client.query({ ...empty, offset: 1 });
+    expect(nextPage.items[0]?.sourceId).toBe("1");
+    expect(nextPage.markers).toEqual([]);
+    expect(calls[1]?.body["includeMarkers"]).toBeUndefined();
+    expect(worker).not.toHaveBeenCalled();
+    client.dispose();
+  });
+
   it("keeps the previous markers only for an exact release, filter and camera match", async () => {
     const calls = serve(({ body }) =>
       Response.json({

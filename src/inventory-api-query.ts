@@ -137,7 +137,8 @@ export function createApiQuery(
   async function load(scope: Scope, offset: number, limit: number, signal: AbortSignal) {
     // Dataset and release are immutable for this entire client.
     const key = JSON.stringify(scope);
-    const previous = cached?.key === key ? cached : undefined;
+    // The opt-out parameter costs more than an empty array for an empty viewport.
+    const previous = cached?.key === key && cached.markers.length > 0 ? cached : undefined;
     const result = resultSchema.parse(
       await post(
         "query",
