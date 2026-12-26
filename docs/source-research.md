@@ -1,6 +1,6 @@
 # Source expansion research
 
-The [December rechecks](#26-december-2026-rechecks) update selected findings from the October 2026 survey below. Check the current distribution and terms again before publishing a new inventory. The [source register](source-apis/index.md) has the 44 published inventories, counts and attribution. This file covers prospects outside that register and the six withheld locations.
+The [December rechecks](#26-december-2026-rechecks) update selected findings from the October 2026 survey below. Check the current distribution and terms again before publishing a new inventory. The [source register](source-apis/index.md) has the 47 candidate inventories, counts and attribution. This file covers prospects outside that register and the five withheld locations.
 
 ## What counts as an inventory
 
@@ -10,9 +10,9 @@ There was no customer survey, traffic forecast, revenue study or commercial mark
 
 ## 26 December 2026 rechecks
 
-Issue #15 tracks expansion. The strongest candidates for another acquisition test are Helsinki and Copenhagen. Both public WFS downloads matched independent counts and provided a unique key in this snapshot. Neither catalogue establishes that the key persists or how each position was determined.
+Issue #15 tracks expansion. The local candidate includes [Helsinki](source-apis/helsinki.md) and [Copenhagen](source-apis/copenhagen.md). Both WFS downloads matched independent counts. Keys are scoped to one release.
 
-The [six withheld locations](source-apis/index.md#not-published) have separate notes under #14. [Nottingham](source-apis/nottingham.md) has a distinct OGL distribution with a successful full retrieval. [Gdańsk](source-apis/gdansk.md) returned a schema and count. Both remain outside the build.
+The [five withheld locations](source-apis/index.md#not-published) have separate notes under #14. [Nottingham](source-apis/nottingham.md) uses the separate public OGL distribution. The restricted map service remains excluded.
 
 ### Complete files and services
 

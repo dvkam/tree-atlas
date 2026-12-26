@@ -19,5 +19,5 @@ Reviewed against [main at bc97fffe4](https://github.com/dvkam/tree-atlas/commit/
 
 - **#4** separates exploration, results, session and navigation logic. [Component contracts](ui-components.md) have negative type and lint fixtures. The two builds still need joint device checks.
 - **#11 and #16** have a [London paging and SQL probe](../backend/tests/differential/london.ts). A local restore of London and Porto matched 1,183,418 records. A separate host still needs load, recovery, storage and cost checks for the [Rust and PostgreSQL service](../backend/README.md). The static frontend makes no API calls.
-- **#14 and #15** have December checks for specific distributions, including the licensed alternative in Nottingham. Import and attribution decisions remain open. See the [source register](source-apis/index.md) and [survey](source-research.md).
+- **#14 and #15** include three local additions. Nottingham uses its separate licensed service. Copenhagen covers street trees and Helsinki covers street trees and some parks. Five registered places remain withheld. See the [source register](source-apis/index.md) and [survey](source-research.md).
 - **#10 and #12** concern the four-inventory Carbon pilot in draft #1. Pilot-specific acceptance cases in #3, #5, #9 and #18 remain separate from the public checks.

@@ -21,7 +21,7 @@ The production map is isolated behind `src/map-region.tsx` and implemented in `s
 
 - Leaflet 1.9.4, raster OpenStreetMap tiles, optional Copernicus WMS canopy overlay, Supercluster grouping, canvas tree dots, custom nearest-dot hit testing, keyboard-focusable cluster badges, and a selection pane.
 - The map is lazy-loaded behind an error boundary, so search and record browsing still work when map code or tiles fail.
-- The checked-in assets are static files on GitHub Pages. `docs/operations.md` records a 995 MB public-asset budget and current use of 953.4 MB, leaving 41.6 MB.
+- The checked-in assets are static files on GitHub Pages. `docs/operations.md` records a 995 MB public-asset budget and candidate use of 966.8 MB, leaving 28.2 MB.
 - The public site currently has no application API key, billing account, analytics, or application accounts. [README](../README.md) explicitly warns that direct OpenStreetMap tiles are best-effort and that a provider must be chosen before wider deployment.
 - [ADR 0002](adr/0002-rust-postgresql-backend.md) keeps the public site, Pages deployment, browser engine, offline use, and saved links static for now. The Rust + PostgreSQL service is an evaluation track with a planning ceiling of €30/month; the frontend does not call it yet.
 
@@ -55,7 +55,7 @@ Using the 19 December 2026 Protomaps planet build, city extracts bounded around 
 | Berlin       |  79.5 MB |
 | London       | 125.8 MB |
 
-The six listed extracts total **324.0 MB**. Even Vienna + Porto is **43.8 MB**, more than the 41.6 MB left in the Pages asset budget. GitHub Pages did return HTTP 206 partial content for a range request in the probe, so PMTiles range reads technically work there, but the budget makes hosting city basemap archives in the current static release impractical. External object storage or a tile service is required.
+The six listed extracts total **324.0 MB**. Even Vienna + Porto is **43.8 MB**, more than the 28.2 MB left in the Pages asset budget. GitHub Pages did return HTTP 206 partial content for a range request in the probe, so PMTiles range reads technically work there, but the budget makes hosting city basemap archives in the current static release impractical. External object storage or a tile service is required.
 
 Cloudflare R2 is representative of that object-storage path: as of this evaluation, standard storage includes 10 GB-month, 1 million Class A operations, and 10 million Class B operations per month free, with no Internet egress charge; beyond that, Class B reads cost $0.36/million. [Cloudflare’s pricing schedule](https://developers.cloudflare.com/r2/pricing/) lists $0.015/GB-month for Standard storage on the evaluation date. The $0.0185 rate starts on 1 January 2027 for new subscriptions and 15 March 2027 for continuing subscriptions. That makes self-hosted PMTiles plausibly **$0-5/month** at moderate traffic, but this is an infrastructure assumption to verify, not a measured production bill.
 
