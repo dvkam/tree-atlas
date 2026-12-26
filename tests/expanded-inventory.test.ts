@@ -141,3 +141,23 @@ describe("expanded published catalogue conformance", () => {
     }, 90_000);
   }
 });
+
+it("filters by publisher community rather than street or a similar name, including prior to geometry", async () => {
+  const manifest = manifestSchema.parse(
+    JSON.parse(await readFile("public/data/manifest.json", "utf8")),
+  );
+  const county = manifest.datasets.find((d) => d.id === "lacounty");
+  if (!county) throw new Error("Missing LA County");
+  const catalogue = await loadInventory(base, county);
+  try {
+    const exact = { ...world, q: "Community: Los Angeles" };
+    expect(catalogue.query(exact).total).toBe(2);
+    await catalogue.spatialReady;
+    expect(catalogue.query(exact).total).toBe(2);
+    expect(catalogue.query({ ...world, q: "LOS ANGELES" }).total).toBe(13645);
+    expect(catalogue.query({ ...world, q: "community: whittier" }).total).toBe(676);
+    expect(catalogue.query({ ...world, q: "community: ittier" }).total).toBe(0);
+  } finally {
+    catalogue.dispose();
+  }
+}, 30000);

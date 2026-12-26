@@ -5,6 +5,7 @@ import Supercluster from "supercluster";
 import type { PointFeature } from "supercluster";
 import { contains, releaseSchema } from "./domain.ts";
 import type { Bounds, Dataset, Tree } from "./domain.ts";
+import { countyRelease } from "./related-inventories.ts";
 import { normalizeText } from "./normalize-text.ts";
 import { rankSuggestions, suggestionStats } from "./suggest.ts";
 import { searchProfile } from "./search-profile.ts";
@@ -228,7 +229,22 @@ function engine(
     }
     // Test each dictionary string once, then each record by reference.
     const textMatch = new Uint8Array(index.strings.length);
-    if (term !== "")
+    const community = index.release === countyRelease && term.startsWith("community: ");
+    if (community) {
+      // This release encodes location as "street · community" or a single field.
+      // Every valid community also occurs with a street. A lone street cannot qualify.
+      const label = term.slice("community: ".length);
+      let named = false;
+      let standalone = -1;
+      const suffix = " · " + label;
+      for (const [i, text] of normalized.entries()) {
+        if (text.endsWith(suffix)) {
+          textMatch[i] = 1;
+          named = true;
+        } else if (text === label) standalone = i;
+      }
+      if (named && standalone >= 0) textMatch[standalone] = 1;
+    } else if (term !== "")
       for (let i = 0; i < normalized.length; i++)
         if (normalized[i]?.includes(term) === true) textMatch[i] = 1;
     const matches = (reference: number) => reference >= 0 && textMatch[reference] === 1;
@@ -246,12 +262,14 @@ function engine(
           if (lon === undefined || lat === undefined || !contains(area, [lon, lat])) continue;
         }
         if (
-          term !== "" &&
-          !matches(index.scientific[i] ?? -1) &&
-          !matches(index.common[i] ?? -1) &&
-          !matches(index.location[i] ?? -1) &&
-          !matches(index.tag[i] ?? -1) &&
-          !searchIds?.[i]?.includes(term)
+          community
+            ? !matches(index.location[i] ?? -1)
+            : term !== "" &&
+              !matches(index.scientific[i] ?? -1) &&
+              !matches(index.common[i] ?? -1) &&
+              !matches(index.location[i] ?? -1) &&
+              !matches(index.tag[i] ?? -1) &&
+              !searchIds?.[i]?.includes(term)
         )
           continue;
         selected[count++] = i;

@@ -9,7 +9,6 @@
 use icu_properties::CodePointMapData;
 use icu_properties::props::{GeneralCategory, GeneralCategoryGroup};
 use serde::Serialize;
-use std::collections::HashMap;
 
 pub const MAX_SUGGESTIONS: usize = 8;
 /// Field bits per dictionary string, as `suggestionStats` computes them.
@@ -59,8 +58,6 @@ pub fn match_tier(value: &str, term: &str) -> Option<u8> {
 struct Candidate {
     /// Dictionary index of the spelling shown.
     index: usize,
-    /// Lowest dictionary index of a used spelling: the stable tie-break.
-    first: usize,
     tier: u8,
     records: u32,
     fields: u8,
@@ -81,52 +78,55 @@ pub fn rank(
     if crate::normalize::utf16_len(term) < 2 {
         return Vec::new();
     }
-    let mut candidates: Vec<Candidate> = Vec::new();
-    // The value's candidate, or None when its text does not contain the term.
-    let mut by_value: HashMap<&str, Option<usize>> = HashMap::new();
+    // A normalized value has the same tier and record count for every spelling.
+    // Once displaced, it can never re-enter: ties favor earlier dictionary entries.
+    // Keep only the best eight and merge later spellings of those retained values.
+    let mut candidates: Vec<Candidate> = Vec::with_capacity(MAX_SUGGESTIONS);
     for (index, text) in normalized.iter().enumerate() {
         let spelling = spelling_uses.get(index).copied().unwrap_or(0);
         if spelling == 0 {
             continue;
         }
-        let kinds = fields.get(index).copied().unwrap_or(0);
-        match by_value.get(text.as_str()) {
-            Some(Some(known)) => {
-                let known = &mut candidates[*known];
-                if spelling > known.spelling {
-                    known.index = index;
-                    known.spelling = spelling;
-                }
-                known.fields |= kinds;
-            }
-            Some(None) => {}
-            None => {
-                let slot = match_tier(text, term).map(|tier| {
-                    candidates.push(Candidate {
-                        index,
-                        first: index,
-                        tier,
-                        records: value_records.get(index).copied().unwrap_or(0),
-                        fields: kinds,
-                        spelling,
-                    });
-                    candidates.len() - 1
-                });
-                by_value.insert(text, slot);
+        let Some(tier) = match_tier(text, term) else {
+            continue;
+        };
+        let records = value_records.get(index).copied().unwrap_or(0);
+        if candidates.len() == MAX_SUGGESTIONS {
+            let last = &candidates[MAX_SUGGESTIONS - 1];
+            if tier > last.tier || (tier == last.tier && records < last.records) {
+                continue;
             }
         }
+        let kinds = fields.get(index).copied().unwrap_or(0);
+        if let Some(known) = candidates.iter_mut().find(|c| normalized[c.index] == *text) {
+            if spelling > known.spelling {
+                known.index = index;
+                known.spelling = spelling;
+            }
+            known.fields |= kinds;
+            continue;
+        }
+        let slot = candidates
+            .partition_point(|c| c.tier < tier || (c.tier == tier && c.records >= records));
+        if slot == MAX_SUGGESTIONS {
+            continue;
+        }
+        if candidates.len() == MAX_SUGGESTIONS {
+            candidates.pop();
+        }
+        candidates.insert(
+            slot,
+            Candidate {
+                index,
+                tier,
+                records,
+                fields: kinds,
+                spelling,
+            },
+        );
     }
-    // The JavaScript keeps a sorted top eight; tier, records and the distinct first index form a
-    // total order, so sorting every candidate gives the same eight in the same order.
-    candidates.sort_by(|a, b| {
-        a.tier
-            .cmp(&b.tier)
-            .then(b.records.cmp(&a.records))
-            .then(a.first.cmp(&b.first))
-    });
     candidates
         .into_iter()
-        .take(MAX_SUGGESTIONS)
         .map(|c| Suggestion {
             text: values.get(c.index).cloned().unwrap_or_default(),
             field: if c.fields & SPECIES != 0 {
@@ -203,5 +203,27 @@ mod tests {
         );
         let texts: Vec<&str> = ranked.iter().map(|s| s.text.as_str()).collect();
         assert_eq!(texts, ["AB TWO", "Ab one"]);
+    }
+
+    #[test]
+    fn late_spellings_merge_at_the_cutoff_without_reinstating_evicted_values() {
+        let values = [
+            "oak a", "oak b", "oak c", "oak d", "oak e", "oak f", "oak g", "oak h", "oak i", "oak",
+            "OAK G", "OAK H", "OAK I", "OAK G ",
+        ]
+        .map(String::from);
+        let normalized = values.clone().map(|s| s.trim().to_lowercase());
+        let mut uses = [1; 14];
+        uses[10..].fill(12);
+        let mut fields = [TAG; 14];
+        fields[13] = SPECIES;
+        let result = rank(&values, &normalized, &uses, &fields, &[1; 14], "oak");
+        assert_eq!(
+            result.iter().map(|s| s.text.as_str()).collect::<Vec<_>>(),
+            [
+                "oak", "oak a", "oak b", "oak c", "oak d", "oak e", "oak f", "OAK G"
+            ]
+        );
+        assert_eq!(result[7].field, "species");
     }
 }

@@ -16,7 +16,7 @@ const areas = [
       {
         id: "lacounty",
         name: "County",
-        note: "Unincorporated areas only, including vacant sites. Community searches can also match streets.",
+        note: "Unincorporated areas only, including vacant sites. Filter by the recorded community label.",
       },
     ],
   },
