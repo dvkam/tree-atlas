@@ -231,7 +231,7 @@ export function CityExplorer(props: ExplorerProps & { dataBase: string }) {
             busy={searchNote !== null}
           />
           <LocationButton manifest={manifest} view={view} navigate={navigate} />
-          {dataset.release === countyRelease && <CommunitySearch />}
+          {dataset.release === countyRelease && <CommunitySearch query={view.q} />}
         </div>
         {session.error !== null && (
           <Notice

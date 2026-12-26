@@ -9,8 +9,8 @@ async function loadNames() {
   return (await import("./lacounty-communities.json")).default;
 }
 
-// Release-specific text shortcuts, never a boundary filter. Other cities do not load this list.
-export function CommunitySearch() {
+// Exact publisher labels, independent of the current map extent.
+export function CommunitySearch({ query }: { query: string }) {
   const controller = useAtlasController();
   const { data: names, isError } = useQuery({
     queryKey: ["community-searches", countyRelease],
@@ -23,33 +23,38 @@ export function CommunitySearch() {
     controller.updateState((state) => ({ ...state, communitySearches: names }));
     return () => controller.updateState((state) => ({ ...state, communitySearches: [] }));
   }, [controller, names]);
-  if (isError) return <span className="small">Type a community name in the search field.</span>;
+  if (isError) return <span className="small">Use “Community: NAME” in the search field.</span>;
+  const active = names?.find((name) => query === "Community: " + name) ?? "";
   return (
     <label className="community-search">
       <span aria-hidden="true">
-        Community search <ChevronIcon />
+        Community filter <ChevronIcon />
       </span>
       <select
-        aria-label="Search for a community name"
+        aria-label="Filter by community"
         aria-describedby="community-help"
-        value=""
+        value={active}
         disabled={!names}
         onChange={(event) => {
           void controller.dispatch(
-            { type: "search.submit", query: event.target.value },
+            {
+              type: "search.submit",
+              query: event.target.value ? "Community: " + event.target.value : "",
+            },
             { source: "human" },
           );
         }}
       >
-        <option value="" disabled>
-          Search by name
+        <option value="" disabled={!active}>
+          {active ? "All County records" : "Choose a community"}
         </option>
         {names?.map((name) => (
           <option key={name}>{name}</option>
         ))}
       </select>
       <span id="community-help" className="visually-hidden">
-        Searches text, including streets and similar community names.
+        Matches the publisher’s community label exactly. Select All County records to clear the
+        filter.
       </span>
     </label>
   );

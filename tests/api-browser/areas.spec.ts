@@ -9,7 +9,7 @@ test("County community shortcuts use the same search and reset on a jurisdiction
   page,
 }) => {
   await page.goto("/?city=lacounty");
-  const community = page.getByRole("combobox", { name: "Search for a community name" });
+  const community = page.getByRole("combobox", { name: "Filter by community" });
   await expect(community).toBeEnabled();
   const names = await community.locator("option:enabled").allTextContents();
   expect(names).toHaveLength(117);
@@ -24,25 +24,41 @@ test("County community shortcuts use the same search and reset on a jurisdiction
   await expect(page.locator("nav select").first()).toHaveCSS("font-size", "16px");
   await community.selectOption({ label: "ALTADENA" });
   const field = page.getByRole("combobox", { name: "Find a tree or place" });
-  await expect(field).toHaveValue("ALTADENA");
+  await expect(field).toHaveValue("Community: ALTADENA");
   await page.waitForFunction(
     () =>
       window.treeAtlas?.getState().results.items.length === 30 &&
       !window.treeAtlas.getState().results.loading,
   );
   const hits = await page.evaluate(() => window.treeAtlas?.getState().results.total);
-  expect(hits).toBeGreaterThan(30);
-  expect(hits).toBeLessThan(196623);
+  expect(hits).toBe(14325);
   await page.evaluate(async () => {
     await window.treeAtlas?.actions.submitSearch("ACTON");
   });
   await expect(field).toHaveValue("ACTON");
   await page.evaluate(async () => {
-    await window.treeAtlas?.actions.submitSearch("ALTADENA");
+    await window.treeAtlas?.actions.submitSearch("Community: ALTADENA");
   });
   await expect
     .poll(() => page.evaluate(() => window.treeAtlas?.getState().results.total))
     .toEqual(hits);
+  await page.evaluate(async () => {
+    await window.treeAtlas?.actions.submitSearch("Community: WHITTIER");
+  });
+  await expect
+    .poll(() => page.evaluate(() => window.treeAtlas?.getState().results.total))
+    .toBe(676);
+  await expect(community).toHaveValue("WHITTIER");
+  await page.reload();
+  await expect(community).toHaveValue("WHITTIER");
+  await expect
+    .poll(() => page.evaluate(() => window.treeAtlas?.getState().results.total))
+    .toBe(676);
+  await community.selectOption({ label: "All County records" });
+  await expect(field).toHaveValue("");
+  await expect
+    .poll(() => page.evaluate(() => window.treeAtlas?.getState().results.total))
+    .toBe(196623);
   await page.evaluate(async () => {
     await window.treeAtlas?.actions.selectCity("southdublin");
   });

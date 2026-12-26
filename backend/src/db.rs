@@ -142,6 +142,25 @@ impl ReleaseData {
 // across four ANY clauses, and use one bit per dictionary entry for the broad case.
 const MAX_INDEX_PROBES: usize = 8192;
 
+// This pinned release stores "street · community", a street alone or a community alone.
+// Every named community has at least one two-field row. Reject street-only queries.
+fn community_refs(dictionary: &[String], label: &str) -> Vec<i32> {
+    let suffix = format!(" · {label}");
+    let mut standalone = None;
+    let mut refs = Vec::new();
+    for (i, text) in dictionary.iter().enumerate() {
+        if text.ends_with(&suffix) {
+            refs.push(i as i32);
+        } else if text == label {
+            standalone = Some(i as i32);
+        }
+    }
+    if !refs.is_empty() {
+        refs.extend(standalone);
+    }
+    refs
+}
+
 enum WordMatches {
     Sparse(Vec<i32>),
     Dense(Vec<u8>),
@@ -649,13 +668,17 @@ impl AtlasDb {
         Ok(geometry)
     }
 
-    /// Ordinals of the records whose source ID or any dictionary field contains `term`.
+    /// Matching record ordinals in publisher order.
     async fn term_matches(&self, rel: &ReleaseData, term: &str) -> Result<Arc<Vec<u32>>, ApiError> {
         let value = self
             .cache
             .try_get_with(CacheKey::Term(rel.key, term.to_owned()), async {
-                let matches = matching_words(&rel.normalized, term);
-                let ids = rel.ids_may_contain(term);
+                let community = term.strip_prefix("community: ").filter(|_|rel.release=="lacounty-d95bbc8e9486b331");
+                let matches=match community {
+                    Some(label)=>WordMatches::Sparse(community_refs(&rel.normalized,label)),
+                    None=>matching_words(&rel.normalized,term),
+                };
+                let ids = community.is_none() && rel.ids_may_contain(term);
                 if !ids && matches!(&matches, WordMatches::Sparse(words) if words.is_empty()) {
                     // Nothing can match; no database work at all (this is what punctuation-only
                     // or otherwise trigram-free terms usually hit).
@@ -666,7 +689,7 @@ impl AtlasDb {
                     let mut conditions = Vec::new();
                     let (kind, words): (&str, &(dyn ToSql + Sync)) = match &matches {
                         WordMatches::Sparse(indices) => {
-                            if !indices.is_empty() {
+                            if community.is_some() {conditions.push("location_ref = ANY($1)");} else if !indices.is_empty() {
                                 conditions.push(
                                     "tag_ref = ANY($1) OR scientific_ref = ANY($1) OR common_ref = ANY($1) \
                                      OR location_ref = ANY($1)",
@@ -1088,5 +1111,18 @@ mod search_tests {
             panic!("expected list")
         };
         assert_eq!(few.len(), 5);
+    }
+    #[test]
+    fn exact_county_label_ignores_street_and_other_communities() {
+        let dictionary = [
+            "whittier",
+            "whittier · west whittier",
+            "first st · whittier",
+            "main st",
+        ]
+        .map(String::from);
+        assert_eq!(community_refs(&dictionary, "whittier"), [2, 0]);
+        assert!(community_refs(&dictionary, "main st").is_empty());
+        assert!(community_refs(&dictionary, "ittier").is_empty());
     }
 }
