@@ -36,9 +36,9 @@ test("Nottingham labels a planting pit as a site and flags an extraordinary repo
   await expect(details).toContainText("does not confirm a standing live tree");
   await expect(details.locator("dt", { hasText: "Height" })).toHaveCount(0);
   const selected = await page.evaluate(() =>
-    window.treeAtlas.actions.selectTree("nottingham:788109"),
+    window.treeAtlas?.actions.selectTree("nottingham:788109"),
   );
-  expect(selected.ok).toBe(true);
+  expect(selected?.ok).toBe(true);
   await expect(details).toContainText("84222 m (suspect source value)");
   await expect(details).toContainText("55 cm (estimated)");
   const diameter = details.locator("dt", { hasText: "Trunk diameter at breast height" });
