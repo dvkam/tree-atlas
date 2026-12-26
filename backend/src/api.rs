@@ -10,7 +10,8 @@ use crate::types::{
 use axum::body::{Body, Bytes};
 use axum::extract::{DefaultBodyLimit, FromRequest, Path, Query, Request, State};
 use axum::http::header::{
-    ACCEPT_ENCODING, CACHE_CONTROL, CONTENT_TYPE, ETAG, IF_NONE_MATCH, RETRY_AFTER, VARY,
+    ACCEPT_ENCODING, ACCESS_CONTROL_EXPOSE_HEADERS, CACHE_CONTROL, CONTENT_TYPE, ETAG,
+    IF_NONE_MATCH, RETRY_AFTER, VARY,
 };
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode};
 use axum::middleware::{self, Next};
@@ -197,6 +198,8 @@ fn cached_with_etag<T: serde::Serialize>(
     let headers = response.headers_mut();
     // CompressionLayer skips 304 responses. Keep the same cache key as the 200.
     headers.insert(VARY, ACCEPT_ENCODING.into());
+    // Only responses with a validator need to expose one to cross-origin clients.
+    headers.insert(ACCESS_CONTROL_EXPOSE_HEADERS, ETAG.into());
     headers.insert(ETAG, etag_header);
     headers.insert(CACHE_CONTROL, HeaderValue::from_static(cache_control));
     response
@@ -298,7 +301,6 @@ pub fn build_router(state: AppState, http: &HttpSettings) -> Router {
                 .allow_origin(Any)
                 .allow_methods([Method::GET, Method::POST])
                 .allow_headers([CONTENT_TYPE, IF_NONE_MATCH])
-                .expose_headers([ETAG])
                 .max_age(Duration::from_secs(3600)),
         );
     let router = if http.compression {

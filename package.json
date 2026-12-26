@@ -17,6 +17,7 @@
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test",
     "data:download": "node scripts/download-all-sources.mjs",
     "data:prepare": "node scripts/prepare.ts",
+    "data:refresh": "node scripts/refresh.ts",
     "benchmark": "node scripts/benchmark.ts"
   },
   "dependencies": {

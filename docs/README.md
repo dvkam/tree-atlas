@@ -12,7 +12,7 @@
 | [Operations](operations.md)                         | Refresh, charset rules, re-normalisation, preparation, review, deployment and rollback                                |
 | [Verification](verification.md)                     | What the current releases contain and what the automated checks prove                                                 |
 | [Source register](source-apis/index.md)             | One page per source: interface, fields, identity, terms, limits; every published and withheld location                |
-| [Source research](source-research.md)               | October 2026 survey of candidate inventories outside the register (Europe, East Asia, the Americas, Nepal)            |
+| [Source research](source-research.md)               | October 2026 survey and December rechecks of public distribution access, coverage, identifiers and terms              |
 | [Copernicus](copernicus.md)                         | The Street Tree Layer 2021 overlay: access, attribution, the unvalidated vector importer                              |
 | [Search performance](search-performance.md)         | Current client measurements: split text index and geometry, London timings; raw results in the JSON file              |
 | [Map imagery evaluation](map-imagery-evaluation.md) | Google, vector basemap, and street-level imagery options, with measurements, costs, terms, and a recommendation       |

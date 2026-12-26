@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { loadDataset, loadManifest } from "./catalog.ts";
 import { CityExplorer } from "./city-explorer.tsx";
@@ -170,45 +170,67 @@ export function App() {
   );
 }
 
-/**
- * Back and Forward replace what is on screen. When the focused control went with it, focus the
- * heading of what replaced it: an open record, a notice about the link, or the results. Every
- * notice, including a page-level one about a saved link, lives inside the page's `main`.
- */
-function useFocusAfterHistory() {
-  useEffect(() => {
-    let frame = 0;
-    function restore() {
+/** Restore focus when history navigation or a link recovery removes the active control. */
+function useFocusAfterNavigation(navigate: Navigate): Navigate {
+  const cancel = useRef<(() => void) | null>(null);
+  const restore = useCallback(() => {
+    cancel.current?.();
+    const origin = document.activeElement;
+    const started = performance.now();
+    const observer = new MutationObserver(attempt);
+    let frame = requestAnimationFrame(attempt);
+    function stop() {
+      cancel.current = null;
       cancelAnimationFrame(frame);
-      const started = performance.now();
-      const attempt = () => {
-        const active = document.activeElement;
-        const lost = active === null || active === document.body || !active.isConnected;
-        // The restored view renders over a few frames (and loads, after a city change).
-        if (!lost) {
-          if (performance.now() - started < 1000) frame = requestAnimationFrame(attempt);
-          return;
-        }
-        const target = document.querySelector<HTMLElement>(
-          ".tree-detail h2, main .notice h2, #results-heading",
-        );
-        if (target !== null) target.focus();
-        else if (performance.now() - started < 10_000) frame = requestAnimationFrame(attempt);
-      };
-      frame = requestAnimationFrame(attempt);
+      observer.disconnect();
+      document.removeEventListener("focusin", stop);
     }
+    function attempt() {
+      const active = document.activeElement;
+      if (active && active !== document.body && active.isConnected) {
+        // Wait for the old view to leave, but respect a new focus choice while data loads.
+        if (active === origin && performance.now() - started < 1000)
+          frame = requestAnimationFrame(attempt);
+        else stop();
+        return;
+      }
+      const target = document.querySelector<HTMLElement>(
+        '.tree-detail h2, main:not([aria-busy="true"]) .notice h2[tabindex], #results-heading',
+      );
+      if (target !== null) {
+        stop();
+        target.focus();
+        return;
+      }
+      // A slow release can outlive a timer. Wait for its content without polling every frame.
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributeFilter: ["aria-busy"],
+      });
+    }
+    document.addEventListener("focusin", stop);
+    cancel.current = stop;
+  }, []);
+
+  useEffect(() => {
     addEventListener("popstate", restore);
     return () => {
-      cancelAnimationFrame(frame);
+      cancel.current?.();
       removeEventListener("popstate", restore);
     };
-  }, []);
+  }, [restore]);
+
+  return (next, options) => {
+    if (document.activeElement?.closest(".notice")) restore();
+    return navigate(next, options);
+  };
 }
 
 function Explorer({ manifest, onResetHome }: { manifest: Manifest; onResetHome: () => void }) {
-  useFocusAfterHistory();
   const controller = useAtlasController();
-  const [view, navigate, invalid, canonical] = useView();
+  const [view, changeView, invalid, canonical] = useView();
+  const navigate = useFocusAfterNavigation(changeView);
   const current = manifest.datasets.find((item) => item.id === view.city);
   const archived = view.release !== null && view.release !== current?.release;
   const archive = useQuery({
@@ -342,7 +364,7 @@ function Explorer({ manifest, onResetHome }: { manifest: Manifest; onResetHome: 
     );
   if (archived && archive.isPending)
     return (
-      <main className="page-notice">
+      <main className="page-notice" aria-busy="true">
         <Notice
           title="Opening the saved release"
           tone="info"

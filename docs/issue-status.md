@@ -6,7 +6,7 @@ Reviewed against [main at bc97fffe4](https://github.com/dvkam/tree-atlas/commit/
 
 - **#2 and #3** need physical Android and iOS baselines, VoiceOver and TalkBack walkthroughs, and confirmation of the proposed thresholds. Record the [device evidence](verification.md#physical-devices).
 - **#9** has recovery and location-race coverage on main. The [archive suite](../tests/browser/archives.spec.ts) adds the remaining saved-link sweep on this branch.
-- **#13** has a refresh procedure and a failed-write test. The [rollback drill](verification.md#rollback-rehearsal) rejected the older catalogue. Verify a compatible target and required status checks before release.
+- **#13** has [offline staging](operations.md), a change report that accounts for ID stability and a coverage card per release. The first unattended acquisition and activation still need verification. The [rollback drill](verification.md#rollback-rehearsal) rejected the older catalogue. Verify a compatible target and required status checks before release.
 
 ## Completed public-site work
 
@@ -17,7 +17,7 @@ Reviewed against [main at bc97fffe4](https://github.com/dvkam/tree-atlas/commit/
 
 ## Later work
 
-- **#4** needs explicit state ownership and smaller explorer components. **#13** has a coverage card for each release. Scheduled refresh and change reporting remain open.
-- **#11 and #16** need target-host query timings, storage sizing, a separate-host restore and operating costs for the [Rust and PostgreSQL service](../backend/README.md). The static frontend makes no API calls.
-- **#14 and #15** require distribution-specific access, terms and coverage checks. See the [source register](source-apis/index.md) and [survey](source-research.md).
+- **#4** separates exploration, results, session and navigation logic. [Component contracts](ui-components.md) have negative type and lint fixtures. The two builds still need joint device checks.
+- **#11 and #16** have a [London paging and SQL probe](../backend/tests/differential/london.ts). A local restore of London and Porto matched 1,183,418 records. A separate host still needs load, recovery, storage and cost checks for the [Rust and PostgreSQL service](../backend/README.md). The static frontend makes no API calls.
+- **#14 and #15** have December checks for specific distributions, including the licensed alternative in Nottingham. Import and attribution decisions remain open. See the [source register](source-apis/index.md) and [survey](source-research.md).
 - **#10 and #12** concern the four-inventory Carbon pilot in draft #1. Pilot-specific acceptance cases in #3, #5, #9 and #18 remain separate from the public checks.

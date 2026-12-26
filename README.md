@@ -35,7 +35,7 @@ Links retain the city, filters, selected record, layer choice and source release
 
 The inventories come from 11 countries; the interface is in English and source names stay in their original languages. They were retrieved on 26–27 October 2026; Rotterdam was retrieved again on 15 December 2026. Retrieval dates are not survey dates. The [source register](docs/source-apis/index.md) lists every inventory with its record count, licence, retrieval date and current release, and links one page per source with its interface, fields, identity rules, terms and limits.
 
-Six registered locations are not published because access or redistribution terms are not verified: Luxembourg City, Gdańsk, Wrocław, Poznań, Warsaw and Nottingham. The register records each blocker.
+Luxembourg City, Gdańsk, Wrocław, Poznań, Warsaw and Nottingham remain unpublished. The [Nottingham register](docs/source-apis/nottingham.md) distinguishes the restricted council map from a separate Open Government Licence service awaiting field and attribution review.
 
 Exact attribution and licence for every inventory are in [NOTICE](NOTICE). The [manifest](public/data/manifest.json) points to immutable provenance with requests, licences, transformations and limitations.
 
