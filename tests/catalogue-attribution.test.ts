@@ -11,7 +11,7 @@ const ROOT = resolve(import.meta.dirname, "..");
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
 /** Registered locations without verified access or redistribution terms. */
-const WITHHELD = ["luxembourg", "gdansk", "wroclaw", "poznan", "warsaw", "nottingham"];
+const WITHHELD = ["luxembourg", "gdansk", "wroclaw", "poznan", "warsaw"];
 
 // Deliberately looser than the app's manifestSchema: ids are plain strings so a copy can carry a
 // withheld id that the app's enum would reject before the check runs.
@@ -89,7 +89,7 @@ function withheldProblems(
       problems.push(`${id}: dataset.json in ${directory}`);
   }
   // The provenance list must name exactly the withheld sources that a downloader touches.
-  const expectedBlocked = WITHHELD.filter((id) => id !== "nottingham").toSorted();
+  const expectedBlocked = WITHHELD.toSorted();
   if (JSON.stringify(provenanceBlocked.toSorted()) !== JSON.stringify(expectedBlocked))
     problems.push(`provenance blocked list ${JSON.stringify(provenanceBlocked)} ≠ withheld list`);
   return problems;
@@ -187,7 +187,7 @@ describe("published catalogue", () => {
   const releases = repositoryReleases();
 
   it("credits every inventory in NOTICE with the manifest's exact attribution and licence", () => {
-    expect(catalogue.datasets).toHaveLength(44);
+    expect(catalogue.datasets).toHaveLength(45);
     expect(attributionProblems(catalogue, notice)).toEqual([]);
   });
 
@@ -289,8 +289,8 @@ describe("catalogue checks reject altered copies", () => {
 
   it("reports a withheld id in the manifest, a release directory or a dataset file", () => {
     const releases = { directories: [], datasetIds: new Map<string, string>() };
-    expect(withheldProblems(altered({ id: "nottingham" }), releases, provenanceBlocked)).toEqual([
-      "nottingham: in the manifest",
+    expect(withheldProblems(altered({ id: "poznan" }), releases, provenanceBlocked)).toEqual([
+      "poznan: in the manifest",
     ]);
     const directory = {
       directories: ["gdansk-0123456789abcdef"],
@@ -348,4 +348,19 @@ describe("catalogue checks reject altered copies", () => {
       .join("\n");
     expect(registerProblems(catalogue, withoutRow)).toEqual([`${first.id}: no register row`]);
   });
+});
+
+it("uses only the licensed Nottingham service and layer 63", () => {
+  const dataset = catalogue.datasets.find((d) => d.id === "nottingham");
+  expect(dataset?.license).toBe("Open Government Licence v3.0");
+  const evidence = z
+    .object({ requests: z.array(z.object({ url: z.url() })).min(6) })
+    .parse(JSON.parse(read(`public/data/releases/${dataset?.release}/provenance.json`)));
+  const allowed = new Set([
+    "https://www.arcgis.com/sharing/rest/content/items/854f59402043403eabce650cc7ab1150",
+  ]);
+  const base =
+    "https://services.arcgis.com/yvqphKcf9bBSnjX1/arcgis/rest/services/Trees__NCC_Maintained_/FeatureServer";
+  for (const suffix of ["", "/63", "/63/query"]) allowed.add(base + suffix);
+  expect(new Set(evidence.requests.map(({ url }) => url.split("?")[0]))).toEqual(allowed);
 });

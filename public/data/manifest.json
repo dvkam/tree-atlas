@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "publishedAt": "2026-12-15T13:29:41.905Z",
-  "provenance": "provenance/1f0afc15b9e71c116c4e18d23079774e94396dcdfcb88a69bbcddb05723501ca.json",
+  "publishedAt": "2026-12-26T10:53:49.231Z",
+  "provenance": "provenance/c1e859f6784cb7c45928f013ed5640c2a0ce9ae40e8be2d604ced5c41effb510.json",
   "datasets": [
     {
       "id": "vienna",
@@ -1377,6 +1377,37 @@
       "license": "Datenlizenz Deutschland — Namensnennung 2.0",
       "licenseUrl": "https://www.govdata.de/dl-de/by-2-0",
       "coverage": "Complete official CSV snapshot dated 1 August 2024, published February 2025. Newer changes in the public map are not implied.",
+      "scope": "full"
+    },
+    {
+      "id": "nottingham",
+      "city": "Nottingham",
+      "country": "United Kingdom",
+      "center": [
+        -1.1668482651057497,
+        52.9538723359432
+      ],
+      "bounds": [
+        -1.246916486091612,
+        52.889276205422,
+        -1.0867800441198874,
+        53.01846846646441
+      ],
+      "map": {
+        "file": "releases/nottingham-1ea8a083c6e1404e/map.bin",
+        "sha256": "39926a41ddeb3e9f3c897349ef68c269e9992c47df8834ed14f8362805245bed"
+      },
+      "release": "nottingham-1ea8a083c6e1404e",
+      "file": "releases/nottingham-1ea8a083c6e1404e/nottingham.json",
+      "sha256": "3a50148b3deb2525fc48cdf527a5f81a88e5c5df7f65e41a1ca9517974e7274b",
+      "count": 45810,
+      "locatedCount": 45810,
+      "fetchedAt": "2026-12-26T10:40:23.000Z",
+      "sourceUrl": "https://www.arcgis.com/sharing/rest/content/items/854f59402043403eabce650cc7ab1150?f=json",
+      "attribution": "Nottingham City Council. Contains OS data © Crown copyright and database right 2026. Coordinates transformed and fields adapted by Tree Atlas.",
+      "license": "Open Government Licence v3.0",
+      "licenseUrl": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      "coverage": "Council-maintained inventory including stumps, groups, planting pits and replacement sites. Height and spread are approximate (nearest 2 m per publisher), breast-height diameter estimated to 10 cm. Positions transformed from British National Grid, approximate to several metres. No inspection dates supplied.",
       "scope": "full"
     }
   ]
