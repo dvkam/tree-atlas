@@ -86,7 +86,14 @@ export function useInventory(dataBase: string, dataset: Dataset, view: ViewState
   const controller = useAtlasController();
   const releaseKey = datasetKey(dataset);
   const [handoff, setHandoff] = useState<string | null>(null);
-  const preview = useProgressiveMap(dataBase, dataset, handoff !== progressiveMapKey(dataset));
+  const session = useInventorySession(dataBase, dataset);
+  // A healthy service returns exact markers with the result page. Downloading a
+  // separate preview would compete with it, especially on a single mobile link.
+  const preview = useProgressiveMap(
+    dataBase,
+    dataset,
+    (!apiBuild || session.fallback) && handoff !== progressiveMapKey(dataset),
+  );
   const [camera, setCamera] = useState<{
     key: string;
     bounds: Bounds | null;
@@ -106,8 +113,7 @@ export function useInventory(dataBase: string, dataset: Dataset, view: ViewState
     placeholderData: (previous, query) =>
       query?.queryKey[1] === preview.session ? previous : undefined,
   });
-  // Search starts at once; it never waits for the optional early map (issue #5).
-  const session = useInventorySession(dataBase, dataset);
+
   const cache = useQueryClient();
   const sessionKey = session.key;
   useEffect(() => {

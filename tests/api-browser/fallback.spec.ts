@@ -85,3 +85,26 @@ test("a missing archive stays on the saved version", async ({ page }) => {
   await expect(page.locator("#results-heading")).toContainText("2,328");
   await expect(page).toHaveURL(/release=porto-ac49bc8ef867a843/u);
 });
+
+test("the API returns exact London markers without the large worker payloads", async ({ page }) => {
+  const assets: string[] = [];
+  page.on("request", (r) => {
+    if (new URL(r.url()).pathname.endsWith(".bin")) assets.push(r.url());
+  });
+  await page.goto("/?city=london&q=Acer");
+  await page.waitForFunction(() => {
+    const state = window.treeAtlas?.getState();
+    return (
+      state?.results.total === 150303 &&
+      state.map.ready &&
+      !state.map.preview &&
+      !state.results.loading
+    );
+  });
+  await expect(page.locator(".source-fallback")).toHaveCount(0);
+  expect(assets).toEqual([]);
+  await expect(page.locator(".tree-list button")).toHaveCount(30);
+  expect(await page.evaluate(() => window.treeAtlas?.getState().results.items[0]?.sourceId)).toBe(
+    "100",
+  );
+});
