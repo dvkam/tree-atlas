@@ -63,7 +63,7 @@ function useExplorerSnapshot(
       },
       detail: {
         selectedKey: view.tree,
-        loading: selectedId !== null && detail.isPending,
+        loading: selectedId !== null && (detail.isPending || detail.isPlaceholderData),
         error: detail.isError ? detail.error.message : null,
         tree: view.tree !== null ? (detail.data ?? null) : null,
       },
@@ -84,6 +84,7 @@ function useExplorerSnapshot(
     detail.error,
     detail.isError,
     detail.isPending,
+    detail.isPlaceholderData,
     findings.data,
     findings.error,
     findings.isError,

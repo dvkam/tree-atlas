@@ -116,6 +116,16 @@ export function useInventory(dataBase: string, dataset: Dataset, view: ViewState
       if (early !== null && early !== undefined) return early;
       return session.client?.detail(selectedId, signal) ?? null;
     },
+    // Geometry completion triggers exact revalidation. Keep only the same release's
+    // selected sheet mounted while it runs, without caching a preview as an exact result.
+    placeholderData: (record, previous) =>
+      exactDetails &&
+      previous?.queryKey[1] === releaseKey &&
+      previous.queryKey[2] === view.tree &&
+      previous.queryKey[3] === false &&
+      record != null
+        ? record
+        : undefined,
     enabled:
       selectedId !== null &&
       (session.client !== null || preview.client?.detail(selectedId) != null),
