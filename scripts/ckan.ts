@@ -16,7 +16,15 @@ export function point(
   fields: Partial<Fields>,
 ): MunicipalFeature {
   if (!contains(area, coordinates)) throw Error(`Unexpected coordinates for record ${sourceId}`);
-  const atlas: MunicipalFeature["properties"]["atlas"] = {
+  const atlas = atlasFields(sourceId, fields);
+  return { type: "Feature", geometry: { type: "Point", coordinates }, properties: { atlas } };
+}
+
+export function atlasFields(
+  sourceId: string,
+  fields: Partial<Fields>,
+): MunicipalFeature["properties"]["atlas"] {
+  return {
     sourceId,
     idScope: "release",
     tag: null,
@@ -33,7 +41,6 @@ export function point(
     status: "unknown",
     ...fields,
   };
-  return { type: "Feature", geometry: { type: "Point", coordinates }, properties: { atlas } };
 }
 
 export const ccBy = "https://creativecommons.org/licenses/by/4.0/";
