@@ -55,7 +55,7 @@ Using the 19 December 2026 Protomaps planet build, city extracts bounded around 
 | Berlin       |  79.5 MB |
 | London       | 125.8 MB |
 
-The six listed extracts total **324.9 MB**. Even Vienna + Porto is **43.8 MB**, more than the 41.6 MB left in the Pages asset budget. GitHub Pages did return HTTP 206 partial content for a range request in the probe, so PMTiles range reads technically work there, but the budget makes hosting city basemap archives in the current static release impractical. External object storage or a tile service is required.
+The six listed extracts total **324.0 MB**. Even Vienna + Porto is **43.8 MB**, more than the 41.6 MB left in the Pages asset budget. GitHub Pages did return HTTP 206 partial content for a range request in the probe, so PMTiles range reads technically work there, but the budget makes hosting city basemap archives in the current static release impractical. External object storage or a tile service is required.
 
 Cloudflare R2 is representative of that object-storage path: as of this evaluation, standard storage includes 10 GB-month, 1 million Class A operations, and 10 million Class B operations per month free, with no Internet egress charge; beyond that, Class B reads cost $0.36/million. [Cloudflare’s pricing schedule](https://developers.cloudflare.com/r2/pricing/) lists $0.015/GB-month for Standard storage on the evaluation date. The $0.0185 rate starts on 1 January 2027 for new subscriptions and 15 March 2027 for continuing subscriptions. That makes self-hosted PMTiles plausibly **$0-5/month** at moderate traffic, but this is an infrastructure assumption to verify, not a measured production bill.
 
