@@ -220,6 +220,8 @@ export type AtlasSnapshot = {
   };
   map: {
     ready: boolean;
+    /** Matches the map panel's aria-busy state in the same snapshot as its viewport. */
+    updating: boolean;
     loadError: boolean;
     earlyMapError: boolean;
     preview: boolean;
@@ -448,6 +450,7 @@ export function createInitialSnapshot(): AtlasSnapshot {
     },
     map: {
       ready: false,
+      updating: false,
       loadError: false,
       earlyMapError: false,
       preview: false,
