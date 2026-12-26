@@ -1,0 +1,87 @@
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => {
+  await page.route("https://**", (route) => route.abort());
+});
+
+async function ready(page: Page) {
+  const request = page.waitForResponse(
+    (response) => response.url().endsWith("/api/v1/query") && response.ok(),
+  );
+  await page.goto("/?city=porto");
+  await request;
+  await page.waitForFunction(() => {
+    const state = window.treeAtlas?.getState();
+    return state?.results.total === 71634 && state.map.ready && !state.results.loading;
+  });
+  await expect(page.locator(".source-fallback")).toHaveCount(0);
+}
+
+test("later pages reuse markers and a failed search opens the pinned worker", async ({ page }) => {
+  const workers: string[] = [];
+  page.on("worker", (worker) => workers.push(worker.url()));
+  await ready(page);
+  const next = page.waitForRequest(
+    (request) =>
+      request.url().endsWith("/api/v1/query") &&
+      request.postData()?.includes('"includeMarkers":false') === true,
+  );
+  await page.evaluate(async () => {
+    await window.treeAtlas?.actions.nextResultsPage();
+  });
+  await next;
+  await page.waitForFunction(
+    () =>
+      window.treeAtlas?.getState().results.offset === 30 &&
+      !window.treeAtlas.getState().results.loading,
+  );
+  expect(workers).toHaveLength(0);
+  await page.route("**/api/v1/query", (route) => route.fulfill({ status: 503, json: {} }));
+  await page.evaluate(async () => {
+    await window.treeAtlas?.actions.submitSearch("Acer");
+  });
+  await expect(page.locator(".source-fallback")).toBeVisible();
+  await expect(page.locator("#results-heading")).toContainText("8,639");
+  expect(workers).toHaveLength(1);
+});
+
+test("a failed server group cannot open an unrelated worker cluster", async ({ page }) => {
+  await ready(page);
+  await page.evaluate(async () => {
+    await window.treeAtlas?.actions.setMapCenterZoom([-8.62756, 41.14788], 19);
+  });
+  await page.waitForFunction(() => {
+    const state = window.treeAtlas?.getState();
+    return (
+      state?.map.zoom === 19 &&
+      !state.results.loading &&
+      state.map.markers.some((m) => m.kind === "cluster" && m.members)
+    );
+  });
+  await page.route("**/api/v1/cluster-members", (route) =>
+    route.fulfill({ status: 503, json: {} }),
+  );
+  await page.evaluate(async () => {
+    const marker = window.treeAtlas
+      ?.getState()
+      .map.markers.find((m) => m.kind === "cluster" && m.members);
+    if (marker?.kind !== "cluster") throw new Error("Missing test cluster");
+    await window.treeAtlas?.actions.openGroup({ id: marker.id, part: marker.part ?? null });
+  });
+  await expect(page.locator(".source-fallback")).toBeVisible();
+  await page.waitForFunction(() => {
+    const state = window.treeAtlas?.getState();
+    return state?.group.active === null && state.results.total === 71634 && !state.results.loading;
+  });
+});
+
+test("a missing archive stays on the saved version", async ({ page }) => {
+  await page.route("**/api/v1/datasets/porto/porto-ac49bc8ef867a843", (route) =>
+    route.fulfill({ status: 404, json: {} }),
+  );
+  await page.goto("/?city=porto&release=porto-ac49bc8ef867a843");
+  await expect(page.locator(".source-fallback")).toBeVisible();
+  await expect(page.locator("#results-heading")).toContainText("2,328");
+  await expect(page).toHaveURL(/release=porto-ac49bc8ef867a843/u);
+});

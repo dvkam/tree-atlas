@@ -286,6 +286,8 @@ Run `pnpm build:api` in the repository root, then set `STATIC_DIR` to the absolu
 
 The API build generates `data/profiles-v1/<release>.json` from the worker for search help. The browser checks the release, counts and record hash before using the service. It sends search terms, viewport, pages and selections to this host, omits unchanged markers on later pages, and resolves grid groups through the members endpoint. When the release is missing or the service fails, a notice appears and the same release opens locally. Switching engines clears the old group because grid cells and worker clusters have different identifiers. Reload to try the service again.
 
+With current Porto imported and the API build served at `127.0.0.1:8080`, run `pnpm test:api-browser` from the repository root. Set `ATLAS_TEST_PORT` to test another local port. The suite simulates a missing archive and service errors in the browser without changing the database.
+
 ## Limits, timeouts and overload
 
 - Every statement runs with `statement_timeout` (`STATEMENT_TIMEOUT_MS`).
