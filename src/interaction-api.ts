@@ -8,6 +8,11 @@ import type { InvalidLink, ViewState } from "./navigation.ts";
 import type { SuggestionField } from "./suggest.ts";
 import type { Activation } from "./trigger-motion.ts";
 
+export const projectUrl = "https://github.com/dvkam/tree-atlas";
+export const basemapUrl = "https://www.openstreetmap.org/copyright";
+export const canopyUrl =
+  "https://land.copernicus.eu/en/products/urban-atlas/street-tree-layer-stl-2021";
+
 export type AtlasPhase =
   | "loading"
   | "error"
@@ -89,8 +94,30 @@ export const ATLAS_ACTION_SCHEMAS = {
     group: mapGroupSchema,
   }),
   "group.close": z.object({ type: z.literal("group.close") }),
-  "map.zoomIn": z.object({ type: z.literal("map.zoomIn") }),
-  "map.zoomOut": z.object({ type: z.literal("map.zoomOut") }),
+  "sourceNotes.set": z.object({ type: z.literal("sourceNotes.set"), open: z.boolean() }),
+  "link.open": z.object({
+    type: z.literal("link.open"),
+    target: z.enum(["project", "source", "license", "leaflet", "basemap", "canopy"]),
+  }),
+  "map.hoverTree": z.object({
+    type: z.literal("map.hoverTree"),
+    treeKey: z.string().min(1).nullable(),
+  }),
+  "map.panBy": z.object({ type: z.literal("map.panBy"), x: z.number(), y: z.number() }),
+  "map.zoomAround": z.object({
+    type: z.literal("map.zoomAround"),
+    x: z.number(),
+    y: z.number(),
+    zoom: z.number().int().min(0).max(maxMapZoom),
+  }),
+  "map.zoomIn": z.object({
+    type: z.literal("map.zoomIn"),
+    levels: z.int().min(1).max(maxMapZoom).optional(),
+  }),
+  "map.zoomOut": z.object({
+    type: z.literal("map.zoomOut"),
+    levels: z.int().min(1).max(maxMapZoom).optional(),
+  }),
   "map.setViewport": z.object({
     type: z.literal("map.setViewport"),
     bounds: boundsSchema,
@@ -143,6 +170,11 @@ export const atlasActionSchema = z.discriminatedUnion("type", [
   ATLAS_ACTION_SCHEMAS["detail.retry"],
   ATLAS_ACTION_SCHEMAS["group.open"],
   ATLAS_ACTION_SCHEMAS["group.close"],
+  ATLAS_ACTION_SCHEMAS["sourceNotes.set"],
+  ATLAS_ACTION_SCHEMAS["link.open"],
+  ATLAS_ACTION_SCHEMAS["map.hoverTree"],
+  ATLAS_ACTION_SCHEMAS["map.panBy"],
+  ATLAS_ACTION_SCHEMAS["map.zoomAround"],
   ATLAS_ACTION_SCHEMAS["map.zoomIn"],
   ATLAS_ACTION_SCHEMAS["map.zoomOut"],
   ATLAS_ACTION_SCHEMAS["map.setViewport"],
@@ -189,6 +221,11 @@ export const ATLAS_ACTION_TYPES: readonly AtlasActionType[] = [
   "detail.retry",
   "group.open",
   "group.close",
+  "sourceNotes.set",
+  "link.open",
+  "map.hoverTree",
+  "map.panBy",
+  "map.zoomAround",
   "map.zoomIn",
   "map.zoomOut",
   "map.setViewport",
@@ -222,6 +259,8 @@ export type AtlasSnapshot = {
   archivedRelease: boolean;
   activeCity: DatasetId | null;
   activeRelease: string | null;
+  sourceNotesOpen: boolean;
+  links: Partial<Record<AtlasActionOf<"link.open">["target"], string>>;
   session: {
     ready: boolean;
     loading: boolean;
@@ -263,6 +302,8 @@ export type AtlasSnapshot = {
     area: Bounds | null;
     canSearchArea: boolean;
     hasViewBounds: boolean;
+    hoveredTreeKey: string | null;
+    size: [number, number] | null;
     markerCount: number;
     markers: MapItem[];
   };
@@ -343,8 +384,13 @@ export type AtlasConvenienceActions = {
   retryDetail: () => Promise<AtlasActionResult>;
   openGroup: (group: MapGroup) => Promise<AtlasActionResult>;
   closeGroup: () => Promise<AtlasActionResult>;
-  zoomIn: () => Promise<AtlasActionResult>;
-  zoomOut: () => Promise<AtlasActionResult>;
+  setSourceNotesOpen: (open: boolean) => Promise<AtlasActionResult>;
+  openLink: (target: AtlasActionOf<"link.open">["target"]) => Promise<AtlasActionResult>;
+  hoverTree: (treeKey: string | null) => Promise<AtlasActionResult>;
+  panMapBy: (x: number, y: number) => Promise<AtlasActionResult>;
+  zoomMapAround: (x: number, y: number, zoom: number) => Promise<AtlasActionResult>;
+  zoomIn: (levels?: number) => Promise<AtlasActionResult>;
+  zoomOut: (levels?: number) => Promise<AtlasActionResult>;
   setMapViewport: (bounds: Bounds, zoom?: number) => Promise<AtlasActionResult>;
   setMapCenterZoom: (center: Position, zoom: number) => Promise<AtlasActionResult>;
   zoomCluster: (position: Position, zoom: number) => Promise<AtlasActionResult>;
@@ -403,8 +449,13 @@ const ACTION_DESCRIPTIONS: Record<AtlasActionType, string> = {
   "detail.retry": "Retry loading the selected tree's full details.",
   "group.open": "Open the member list for an unsplit map group or cluster.",
   "group.close": "Close the active map group listing and return to all matching results.",
-  "map.zoomIn": "Zoom the map in by one level.",
-  "map.zoomOut": "Zoom the map out by one level.",
+  "sourceNotes.set": "Open or close the inventory source notes.",
+  "link.open": "Follow a project, inventory, licence or map attribution link on the current page.",
+  "map.hoverTree": "Show a visible tree dot’s tooltip by dataset:sourceId, or hide it with null.",
+  "map.panBy": "Pan the map in CSS pixels. Positive x moves east and positive y moves south.",
+  "map.zoomAround": "Zoom around a point in CSS pixels from the top left of the map.",
+  "map.zoomIn": "Zoom the map in by the specified number of levels (default 1).",
+  "map.zoomOut": "Zoom the map out by the specified number of levels (default 1).",
   "map.setViewport": "Fit the map viewport to geographic bounds [west, south, east, north].",
   "map.setCenterZoom": "Move the map to a geographic center [lon, lat] and zoom level.",
   "map.zoomCluster": "Zoom the map into a cluster marker's geographic position and target zoom.",
@@ -432,6 +483,8 @@ export function createInitialSnapshot(): AtlasSnapshot {
     archivedRelease: false,
     activeCity: null,
     activeRelease: null,
+    sourceNotesOpen: false,
+    links: { project: projectUrl },
     session: {
       ready: false,
       loading: true,
@@ -473,6 +526,8 @@ export function createInitialSnapshot(): AtlasSnapshot {
       area: null,
       canSearchArea: false,
       hasViewBounds: false,
+      hoveredTreeKey: null,
+      size: null,
       markerCount: 0,
       markers: [],
     },
@@ -543,6 +598,11 @@ function createEmptyHandlerStacks(): HandlerStacks {
     "detail.retry": [],
     "group.open": [],
     "group.close": [],
+    "sourceNotes.set": [],
+    "link.open": [],
+    "map.hoverTree": [],
+    "map.panBy": [],
+    "map.zoomAround": [],
     "map.zoomIn": [],
     "map.zoomOut": [],
     "map.setViewport": [],
@@ -634,6 +694,16 @@ function invokeRegisteredHandler(
       return callTop(stacks["group.open"], action, meta);
     case "group.close":
       return callTop(stacks["group.close"], action, meta);
+    case "sourceNotes.set":
+      return callTop(stacks["sourceNotes.set"], action, meta);
+    case "link.open":
+      return callTop(stacks["link.open"], action, meta);
+    case "map.hoverTree":
+      return callTop(stacks["map.hoverTree"], action, meta);
+    case "map.panBy":
+      return callTop(stacks["map.panBy"], action, meta);
+    case "map.zoomAround":
+      return callTop(stacks["map.zoomAround"], action, meta);
     case "map.zoomIn":
       return callTop(stacks["map.zoomIn"], action, meta);
     case "map.zoomOut":
@@ -786,6 +856,21 @@ export function createAtlasController(initial?: AtlasSnapshot): AtlasController 
         case "group.close":
           pushHandler(stacks[key], handlers[key], cleanups);
           break;
+        case "sourceNotes.set":
+          pushHandler(stacks[key], handlers[key], cleanups);
+          break;
+        case "link.open":
+          pushHandler(stacks[key], handlers[key], cleanups);
+          break;
+        case "map.hoverTree":
+          pushHandler(stacks[key], handlers[key], cleanups);
+          break;
+        case "map.panBy":
+          pushHandler(stacks[key], handlers[key], cleanups);
+          break;
+        case "map.zoomAround":
+          pushHandler(stacks[key], handlers[key], cleanups);
+          break;
         case "map.zoomIn":
           pushHandler(stacks[key], handlers[key], cleanups);
           break;
@@ -827,7 +912,17 @@ export function createAtlasController(initial?: AtlasSnapshot): AtlasController 
 
   function updateState(updater: (current: AtlasSnapshot) => AtlasSnapshot): void {
     const next = updater(state);
-    state = { ...next, availableActions: availableActions() };
+    const links = { ...next.links };
+    if (next.map.ready) {
+      links.leaflet = "https://leafletjs.com/";
+      links.basemap = basemapUrl;
+    } else {
+      delete links.leaflet;
+      delete links.basemap;
+    }
+    if (next.map.ready && next.view.canopy) links.canopy = canopyUrl;
+    else delete links.canopy;
+    state = { ...next, links, availableActions: availableActions() };
     emit({ kind: "state", state });
   }
 
@@ -977,8 +1072,13 @@ export function createAtlasController(initial?: AtlasSnapshot): AtlasController 
     retryDetail: () => dispatch({ type: "detail.retry" }),
     openGroup: (group) => dispatch({ type: "group.open", group }),
     closeGroup: () => dispatch({ type: "group.close" }),
-    zoomIn: () => dispatch({ type: "map.zoomIn" }),
-    zoomOut: () => dispatch({ type: "map.zoomOut" }),
+    setSourceNotesOpen: (open) => dispatch({ type: "sourceNotes.set", open }),
+    openLink: (target) => dispatch({ type: "link.open", target }),
+    hoverTree: (treeKey) => dispatch({ type: "map.hoverTree", treeKey }),
+    panMapBy: (x, y) => dispatch({ type: "map.panBy", x, y }),
+    zoomMapAround: (x, y, zoom) => dispatch({ type: "map.zoomAround", x, y, zoom }),
+    zoomIn: (levels = 1) => dispatch({ type: "map.zoomIn", levels }),
+    zoomOut: (levels = 1) => dispatch({ type: "map.zoomOut", levels }),
     setMapViewport: (bounds, zoom) =>
       dispatch(
         zoom === undefined
