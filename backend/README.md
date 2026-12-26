@@ -83,6 +83,22 @@ TEST_DATABASE_URL=postgres://$USER@127.0.0.1:5432/postgres cargo test
 
 `TEST_DATABASE_URL` must point to a server where the user may create databases; each integration test creates and drops its own. Without it the integration tests are skipped (CI sets `REQUIRE_TEST_DATABASE=1` so that skipping fails instead).
 
+### Pagination bytes
+
+Run `cargo test --locked --test api pagination_wire_bytes -- --nocapture` with `TEST_DATABASE_URL` set to measure compressed response bodies through the router. The synthetic Brussels fixture has 1,100 records. Each session requests three pages of 30 results with no search filter. Both paths fetch markers on page one. The second path adds `&includeMarkers=false` to pages two and three.
+
+At zoom 13 with viewport `4.24,50.76,4.48,50.92`, retaining markers cut encoded body bytes by 50–51%. The table includes HTTP/1.1 requests, response headers, chunk framing and bodies, excluding TCP and TLS. Each value is the median of 11 local sessions per path after warmup, alternating the order. Each GET used a fresh connection with `Host: localhost`, `Accept-Encoding` set to the listed codec and `Connection: close`.
+
+| Encoding | Markers every page | Markers once | Saved |
+| -------- | -----------------: | -----------: | ----: |
+| gzip     |           21,662 B |     11,552 B | 46.7% |
+| br       |           20,323 B |     11,049 B | 45.6% |
+| zstd     |           22,169 B |     11,788 B | 46.8% |
+
+Savings depend on how many markers the map needs. The same viewport at zoom 12 saved 36–38% of HTTP bytes. A world viewport at zoom 10 saved only 1.7–1.8%. These figures describe API clients that opt in to retaining markers. The static browser engine does its own local pagination.
+
+### Differential tests
+
 The **differential test** compares the API with the browser engine on published releases, and every stored record with the release files. From the repository root, after `pnpm install` and a release build:
 
 ```sh
@@ -151,6 +167,8 @@ All responses are JSON. Errors have one shape, with a stable `code`:
 
 Caching: release-scoped `GET` responses are `Cache-Control: public, max-age=86400, stale-while-revalidate=3600`: a release's content never changes, but it can be retired, so shared caches keep its answers for at most a day (plus an hour while revalidating; see [Retiring a release](#retiring-a-release)). Content-addressed static files served with `STATIC_DIR` (`/assets/`, `/data/releases/`) stay `immutable`; the manifest is `public, max-age=60, must-revalidate`; `POST` responses, health checks and errors are `no-store`. CORS allows any origin for `GET` and `POST` without credentials: this is a public, read-only API.
 
+The manifest and dataset metadata endpoints return a weak `ETag`. Send its value in `If-None-Match` to revalidate cached metadata. A match returns `304 Not Modified` with no body. The same tag works across gzip, Brotli, zstd and uncompressed responses.
+
 ### `GET /api/health/live` and `GET /api/health`
 
 `/api/health/live` answers `200 {"status":"up"}` whenever the process runs: the server binds before it touches the database, so liveness answers even when PostgreSQL accepts connections but never replies. In the background it verifies the schema and normalisation versions, each attempt bounded by `STATEMENT_TIMEOUT_MS`, retrying every 2 s. Until that succeeds, `/api/health` answers `503 {"status":"starting"}` (or `"schema_mismatch"`) and every `/api/v1/*` request answers 503 `not_ready` (or `schema_mismatch`): a mismatched database is never served. After that, `/api/health` is `200` only when PostgreSQL answers.
@@ -192,6 +210,8 @@ The `dataset.json` of any servable release, active or archived (saved links). 40
 ```
 
 `q` (≤ 500 UTF-16 units, default empty), `area` (optional bounds; only located records inside, edges inclusive), `viewport` and `zoom` (0–24) for the markers, `offset` (≥ 0) and `limit` (1–100, default 30). The `GET` form takes `viewport` and `area` as `w,s,e,n`: `/api/v1/query?dataset=porto&release=…&q=tilia&viewport=-8.69,41.14,-8.55,41.19&zoom=13`.
+
+To page through a list while keeping the map unchanged, request the first page with markers (the default). For subsequent pages, send `"includeMarkers": false` in the JSON body or `&includeMarkers=false` on a GET. The server omits the `markers` field and preserves all counts and `mapAggregated`. Keep the previous markers until the dataset, release, search text, area, viewport or zoom changes. Then request markers again.
 
 ```json
 {

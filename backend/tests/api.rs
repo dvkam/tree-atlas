@@ -3,7 +3,10 @@
 mod common;
 
 use axum::body::Body;
-use axum::http::header::{CACHE_CONTROL, ETAG, IF_NONE_MATCH, RETRY_AFTER};
+use axum::http::header::{
+    ACCEPT_ENCODING, CACHE_CONTROL, CONTENT_ENCODING, CONTENT_LENGTH, ETAG, IF_NONE_MATCH,
+    RETRY_AFTER, VARY,
+};
 use axum::http::{Request, StatusCode};
 use common::{TestDb, expected, fixture_dir, get, post, post_raw};
 use http_body_util::BodyExt;
@@ -956,13 +959,6 @@ async fn query_omits_markers_when_include_markers_is_false() {
     ] {
         assert_eq!(slim.json[field], full.json[field], "field {field}");
     }
-    let full_bytes = serde_json::to_vec(&full.json).unwrap().len();
-    let slim_bytes = serde_json::to_vec(&slim.json).unwrap().len();
-    assert!(
-        slim_bytes < full_bytes,
-        "expected slim ({slim_bytes}) < full ({full_bytes})"
-    );
-
     let slim_get = get(
         &router,
         &format!(
@@ -991,6 +987,62 @@ async fn query_omits_markers_when_include_markers_is_false() {
     db.drop_database().await;
 }
 
+/// Count actual encoded bodies from the HTTP stack. Include the first map request in both
+/// totals, then compare reloading markers with retaining them for pages two and three.
+#[tokio::test(flavor = "multi_thread")]
+async fn pagination_wire_bytes() {
+    let Some(db) = setup().await else { return };
+    let router = db.router();
+    let manifest = get(&router, "/api/v1/manifest").await;
+    let release = manifest.json["datasets"][3]["release"].as_str().unwrap();
+
+    for (viewport, zoom) in [
+        ("-180,-90,180,90", 10),
+        ("4.24,50.76,4.48,50.92", 12),
+        ("4.24,50.76,4.48,50.92", 13),
+    ] {
+        for encoding in ["gzip", "br", "zstd"] {
+            let page_bytes = async |offset: usize, markers: bool| {
+                let option = if markers { "" } else { "&includeMarkers=false" };
+                let url = format!(
+                    "/api/v1/query?dataset=brussels&release={release}&viewport={viewport}&zoom={zoom}&offset={offset}&limit=30{option}"
+                );
+                let response = router
+                    .clone()
+                    .oneshot(
+                        Request::get(url)
+                            .header(ACCEPT_ENCODING, encoding)
+                            .body(Body::empty())
+                            .unwrap(),
+                    )
+                    .await
+                    .unwrap();
+                assert_eq!(response.status(), StatusCode::OK);
+                assert_eq!(response.headers()[CONTENT_ENCODING], encoding);
+                response
+                    .into_body()
+                    .collect()
+                    .await
+                    .unwrap()
+                    .to_bytes()
+                    .len()
+            };
+            let first = page_bytes(0, true).await;
+            let full = first + page_bytes(30, true).await + page_bytes(60, true).await;
+            let slim = first + page_bytes(30, false).await + page_bytes(60, false).await;
+            eprintln!("Brussels zoom {zoom} {encoding}: {full} -> {slim} bytes");
+            assert!(slim < full);
+            if zoom == 13 {
+                // Leave headroom for elapsedMs and codec variation. A ratio alone can hide a
+                // regression that increases the size of both the full and slim responses.
+                assert!(slim * 100 <= full * 55, "{encoding}: {full} -> {slim}");
+                assert!(slim < 11_000, "{encoding}: {slim} bytes");
+            }
+        }
+    }
+    db.drop_database().await;
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn manifest_and_release_support_etag_conditional_get() {
     let Some(db) = setup().await else { return };
@@ -1011,6 +1063,7 @@ async fn manifest_and_release_support_etag_conditional_get() {
             .clone()
             .oneshot(
                 Request::get("/api/v1/manifest")
+                    .header(ACCEPT_ENCODING, "gzip")
                     .header(IF_NONE_MATCH, candidate)
                     .body(Body::empty())
                     .unwrap(),
@@ -1019,6 +1072,12 @@ async fn manifest_and_release_support_etag_conditional_get() {
             .unwrap();
         assert_eq!(response.status(), StatusCode::NOT_MODIFIED);
         assert_eq!(response.headers()[ETAG], etag.as_str());
+        assert_eq!(
+            response.headers().get_all(VARY),
+            manifest.headers.get_all(VARY)
+        );
+        assert!(!response.headers().contains_key(CONTENT_ENCODING));
+        assert!(!response.headers().contains_key(CONTENT_LENGTH));
         assert_eq!(
             response.headers()[CACHE_CONTROL],
             "public, max-age=60, must-revalidate"
@@ -1031,6 +1090,7 @@ async fn manifest_and_release_support_etag_conditional_get() {
         .clone()
         .oneshot(
             Request::get("/api/v1/manifest")
+                .header(ACCEPT_ENCODING, "gzip")
                 .header(IF_NONE_MATCH, "\"stale-etag\"")
                 .body(Body::empty())
                 .unwrap(),
@@ -1039,6 +1099,8 @@ async fn manifest_and_release_support_etag_conditional_get() {
         .unwrap();
     assert_eq!(miss.status(), StatusCode::OK);
     assert_eq!(miss.headers()[ETAG], etag.as_str());
+    assert_eq!(miss.headers()[CONTENT_ENCODING], "gzip");
+    assert_eq!(miss.headers().get_all(VARY), manifest.headers.get_all(VARY));
 
     let porto = manifest.json["datasets"][2]["release"]
         .as_str()
@@ -1060,6 +1122,8 @@ async fn manifest_and_release_support_etag_conditional_get() {
         .unwrap();
     assert_eq!(rel_304.status(), StatusCode::NOT_MODIFIED);
     assert_eq!(rel_304.headers()[ETAG], rel_etag.as_str());
+    assert_eq!(rel_304.headers().get_all(VARY), rel.headers.get_all(VARY));
+    assert!(!rel_304.headers().contains_key(CONTENT_LENGTH));
     assert_eq!(
         rel_304.headers()[CACHE_CONTROL],
         "public, max-age=86400, stale-while-revalidate=3600"
