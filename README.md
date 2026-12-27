@@ -1,6 +1,6 @@
 # Tree Atlas
 
-Explore **378 tree inventories and local studies**, with **14,390,270 source records** and an optional **Copernicus 2021 tree-cover overlay**. Choose a country and inventory in the location picker. These records describe what each publisher supplies, not every physical tree in those places.
+Explore **688 tree inventories and local studies**, with **14,529,552 source records** and an optional **Copernicus 2021 tree-cover overlay**. Choose a country and inventory in the location picker. These records describe what each publisher supplies, not every physical tree in those places.
 
 [Open the public Pages site](https://dvkam.github.io/tree-atlas/). Its deployed catalogue can differ from this branch.
 
@@ -33,7 +33,7 @@ Links retain the city, filters, selected record, layer choice and source release
 
 ## Sources
 
-The inventories come from 236 countries and territories. The interface is in English and source names stay in their original languages. Downloads span October to December 2026. Retrieval dates are not survey dates. The [source register](docs/source-apis/index.md) lists every inventory with its record count, licence, retrieval date and current release, and links one page per source with its interface, fields, identity rules, terms and limits.
+The inventories come from 237 countries and territories. The interface is in English and source names stay in their original languages. Downloads span October to December 2026. Retrieval dates are not survey dates. The [source register](docs/source-apis/index.md) lists every inventory with its record count, licence, retrieval date and current release, and links one page per source with its interface, fields, identity rules, terms and limits.
 
 The original municipal sources for Luxembourg City, Gdańsk, Wrocław, Poznań and Warsaw remain withheld. Separate licensed studies can cover the same places. [Nottingham](docs/source-apis/nottingham.md) uses the separate openly licensed council inventory. The restricted map service is excluded.
 

@@ -1031,5 +1031,1067 @@
     "Visakhapatnam",
     "విశాఖపట్నం",
     "Vizag"
+  ],
+  "dubaiosm": [
+    "Dubai",
+    "دبي"
+  ],
+  "heratosm": [
+    "Herat"
+  ],
+  "lubangoosm": [
+    "Lubango"
+  ],
+  "cabindaosm": [
+    "Cabinda"
+  ],
+  "mendozaosm": [
+    "Mendoza"
+  ],
+  "cordobaosm": [
+    "Cordoba"
+  ],
+  "sydneyosm": [
+    "Sydney"
+  ],
+  "brisbaneosm": [
+    "Brisbane"
+  ],
+  "perthosm": [
+    "Perth"
+  ],
+  "khulnaosm": [
+    "Khulna"
+  ],
+  "savarosm": [
+    "Savar"
+  ],
+  "sylhetosm": [
+    "Sylhet"
+  ],
+  "bobodioulassoosm": [
+    "Bobo-Dioulasso"
+  ],
+  "santacruzdelasierraosm": [
+    "Santa Cruz de la Sierra"
+  ],
+  "cochabambaosm": [
+    "Cochabamba"
+  ],
+  "manausosm": [
+    "Manaus"
+  ],
+  "belemosm": [
+    "Belém"
+  ],
+  "goianiaosm": [
+    "Goiânia"
+  ],
+  "portoalegreosm": [
+    "Porto Alegre"
+  ],
+  "curitibaosm": [
+    "Curitiba"
+  ],
+  "campinasosm": [
+    "Campinas"
+  ],
+  "saopauloosm": [
+    "São Paulo"
+  ],
+  "saoluisosm": [
+    "São Luís"
+  ],
+  "santososm": [
+    "Santos"
+  ],
+  "belohorizonteosm": [
+    "Belo Horizonte"
+  ],
+  "riodejaneiroosm": [
+    "Rio de Janeiro"
+  ],
+  "saogoncaloosm": [
+    "Sao Goncalo"
+  ],
+  "vitoriaosm": [
+    "Vitória"
+  ],
+  "fortalezaosm": [
+    "Fortaleza"
+  ],
+  "salvadorosm": [
+    "Salvador"
+  ],
+  "maceioosm": [
+    "Maceió"
+  ],
+  "natalosm": [
+    "Natal"
+  ],
+  "recifeosm": [
+    "Recife"
+  ],
+  "joaopessoaosm": [
+    "João Pessoa"
+  ],
+  "torontoosm": [
+    "Toronto"
+  ],
+  "kanangaosm": [
+    "Kananga"
+  ],
+  "mbujimayikasaiorientalosm": [
+    "Mbuji-Mayi (Kasaï-Oriental)"
+  ],
+  "lubumbashiosm": [
+    "Lubumbashi"
+  ],
+  "pointenoireosm": [
+    "Pointe-Noire"
+  ],
+  "doualaosm": [
+    "Douala"
+  ],
+  "shenyangosm": [
+    "Shenyang",
+    "沈阳"
+  ],
+  "ziboosm": [
+    "Zibo",
+    "淄博"
+  ],
+  "nanningosm": [
+    "Nanning",
+    "南宁"
+  ],
+  "liuzhouosm": [
+    "Liuzhou",
+    "柳州"
+  ],
+  "dalianosm": [
+    "Dalian",
+    "大连"
+  ],
+  "changshaosm": [
+    "Changsha",
+    "长沙"
+  ],
+  "qingdaoosm": [
+    "Qingdao",
+    "青岛"
+  ],
+  "hefeiosm": [
+    "Hefei",
+    "合肥"
+  ],
+  "xiuyingdistrictosm": [
+    "Xiuying District",
+    "秀英区"
+  ],
+  "huaiyindistrictosm": [
+    "Huaiyin District",
+    "淮阴区"
+  ],
+  "nanchangosm": [
+    "Nanchang",
+    "南昌"
+  ],
+  "nanjingosm": [
+    "Nanjing",
+    "南京"
+  ],
+  "ganzhouosm": [
+    "Ganzhou",
+    "赣州"
+  ],
+  "zhongshanosm": [
+    "Zhongshan",
+    "中山"
+  ],
+  "shenzhenosm": [
+    "Shenzhen",
+    "深圳"
+  ],
+  "changzhouosm": [
+    "Changzhou",
+    "常州"
+  ],
+  "huizhouosm": [
+    "Huizhou",
+    "惠州"
+  ],
+  "wuxiosm": [
+    "Wuxi",
+    "无锡"
+  ],
+  "nantongosm": [
+    "Nantong",
+    "南通"
+  ],
+  "suzhouosm": [
+    "Suzhou",
+    "苏州"
+  ],
+  "hangzhouosm": [
+    "Hangzhou",
+    "杭州"
+  ],
+  "shanghaiosm": [
+    "Shanghai",
+    "上海"
+  ],
+  "chaozhouosm": [
+    "Chaozhou",
+    "潮州"
+  ],
+  "puningosm": [
+    "Puning",
+    "普宁"
+  ],
+  "cixiosm": [
+    "Cixi",
+    "慈溪"
+  ],
+  "zhangzhouosm": [
+    "Zhangzhou",
+    "漳州"
+  ],
+  "ningboosm": [
+    "Ningbo",
+    "宁波"
+  ],
+  "xiamencityosm": [
+    "Xiamen City",
+    "厦门"
+  ],
+  "fuzhouosm": [
+    "Fuzhou",
+    "福州"
+  ],
+  "quanzhouosm": [
+    "Quanzhou",
+    "泉州"
+  ],
+  "wenzhouosm": [
+    "Wenzhou",
+    "温州"
+  ],
+  "urumqiosm": [
+    "Ürümqi",
+    "乌鲁木齐"
+  ],
+  "xiningosm": [
+    "Xining",
+    "西宁"
+  ],
+  "lanzhouosm": [
+    "Lanzhou",
+    "兰州"
+  ],
+  "baotouosm": [
+    "Baotou",
+    "包头"
+  ],
+  "hohhotosm": [
+    "Hohhot",
+    "呼和浩特"
+  ],
+  "chengduosm": [
+    "Chengdu",
+    "成都"
+  ],
+  "kunmingosm": [
+    "Kunming",
+    "昆明"
+  ],
+  "xianosm": [
+    "Xi'an",
+    "西安"
+  ],
+  "chongqingosm": [
+    "Chongqing",
+    "重庆"
+  ],
+  "shijiazhuangosm": [
+    "Shijiazhuang",
+    "石家庄"
+  ],
+  "tianjinosm": [
+    "Tianjin",
+    "天津"
+  ],
+  "tangshanosm": [
+    "Tangshan",
+    "唐山"
+  ],
+  "zhengzhouosm": [
+    "Zhengzhou",
+    "郑州"
+  ],
+  "binhainewareaosm": [
+    "Binhai New Area",
+    "滨海新区"
+  ],
+  "kaifengosm": [
+    "Kaifeng",
+    "开封"
+  ],
+  "harbinosm": [
+    "Harbin",
+    "哈尔滨"
+  ],
+  "yichangosm": [
+    "Yichang",
+    "宜昌"
+  ],
+  "luoheosm": [
+    "Luohe",
+    "漯河"
+  ],
+  "jinanosm": [
+    "Jinan",
+    "济南"
+  ],
+  "changchunosm": [
+    "Changchun",
+    "长春"
+  ],
+  "medellinosm": [
+    "Medellín"
+  ],
+  "cartagenaosm": [
+    "Cartagena"
+  ],
+  "barranquillaosm": [
+    "Barranquilla"
+  ],
+  "caliosm": [
+    "Cali"
+  ],
+  "munichosm": [
+    "Munich",
+    "München"
+  ],
+  "essenosm": [
+    "Essen"
+  ],
+  "oranosm": [
+    "Oran"
+  ],
+  "guayaquilosm": [
+    "Guayaquil"
+  ],
+  "alexandriaosm": [
+    "Alexandria",
+    "الإسكندرية"
+  ],
+  "elmansuraosm": [
+    "El Mansura",
+    "المنصورة"
+  ],
+  "alzaqaziqosm": [
+    "Al Zaqaziq",
+    "الزقازيق"
+  ],
+  "luxorosm": [
+    "Luxor",
+    "الأقصر"
+  ],
+  "liverpoolosm": [
+    "Liverpool"
+  ],
+  "manchesterosm": [
+    "Manchester"
+  ],
+  "birminghamosm": [
+    "Birmingham"
+  ],
+  "leedsosm": [
+    "Leeds"
+  ],
+  "sekonditakoradiosm": [
+    "Sekondi-Takoradi"
+  ],
+  "kumasiosm": [
+    "Kumasi"
+  ],
+  "serrekundaosm": [
+    "Serrekunda"
+  ],
+  "coyahconacryosm": [
+    "Coyah (Conacry)"
+  ],
+  "tuenmunosm": [
+    "Tuen Mun"
+  ],
+  "sanpedrosulaosm": [
+    "San Pedro Sula"
+  ],
+  "medanosm": [
+    "Medan"
+  ],
+  "padangosm": [
+    "Padang"
+  ],
+  "pekanbaruosm": [
+    "Pekanbaru"
+  ],
+  "bandungosm": [
+    "Bandung"
+  ],
+  "tarogongosm": [
+    "Tarogong"
+  ],
+  "tasikmalayaosm": [
+    "Tasikmalaya"
+  ],
+  "cirebonosm": [
+    "Cirebon"
+  ],
+  "purwokertoosm": [
+    "Purwokerto"
+  ],
+  "yogyakartaosm": [
+    "Yogyakarta"
+  ],
+  "semarangosm": [
+    "Semarang"
+  ],
+  "surakartaosm": [
+    "Surakarta"
+  ],
+  "surabayaosm": [
+    "Surabaya"
+  ],
+  "malangosm": [
+    "Malang"
+  ],
+  "denpasarosm": [
+    "Denpasar"
+  ],
+  "samarindaosm": [
+    "Samarinda"
+  ],
+  "makassarosm": [
+    "Makassar"
+  ],
+  "telavivosm": [
+    "Tel Aviv"
+  ],
+  "prayagrajosm": [
+    "Prayagraj"
+  ],
+  "gorakhpurosm": [
+    "Gorakhpur"
+  ],
+  "tiruchirappalliosm": [
+    "Tiruchirappalli"
+  ],
+  "varanasiosm": [
+    "Varanasi"
+  ],
+  "hajipurosm": [
+    "Hajipur"
+  ],
+  "patnaosm": [
+    "Patna"
+  ],
+  "maldaosm": [
+    "Malda"
+  ],
+  "berhamporeosm": [
+    "Berhampore"
+  ],
+  "ludhianaosm": [
+    "Ludhiana"
+  ],
+  "saharanpurosm": [
+    "Saharanpur"
+  ],
+  "nashikosm": [
+    "Nashik"
+  ],
+  "agraosm": [
+    "Agra"
+  ],
+  "gwaliorosm": [
+    "Gwalior"
+  ],
+  "kanpurosm": [
+    "Kanpur"
+  ],
+  "lucknowosm": [
+    "Lucknow"
+  ],
+  "erbilosm": [
+    "Erbil"
+  ],
+  "kirkukosm": [
+    "Kirkuk"
+  ],
+  "karbalaosm": [
+    "Karbala"
+  ],
+  "alnajafosm": [
+    "Al-Najaf"
+  ],
+  "basraosm": [
+    "Basra"
+  ],
+  "tabrizosm": [
+    "Tabriz",
+    "تبریز"
+  ],
+  "ahwazosm": [
+    "Ahwaz",
+    "اهواز"
+  ],
+  "karajosm": [
+    "Karaj",
+    "کرج"
+  ],
+  "isfahanosm": [
+    "Isfahan",
+    "اصفهان"
+  ],
+  "mashhadosm": [
+    "Mashhad",
+    "مشهد"
+  ],
+  "kitakyushuosm": [
+    "Kitakyushu",
+    "北九州"
+  ],
+  "hiroshimaosm": [
+    "Hiroshima",
+    "広島"
+  ],
+  "sapporoosm": [
+    "Sapporo",
+    "札幌"
+  ],
+  "osakaosm": [
+    "Osaka",
+    "大阪",
+    "Ōsaka"
+  ],
+  "nahaosm": [
+    "Naha",
+    "那覇"
+  ],
+  "nagoyaosm": [
+    "Nagoya",
+    "名古屋"
+  ],
+  "sendaiosm": [
+    "Sendai",
+    "仙台"
+  ],
+  "fukuokaosm": [
+    "Fukuoka",
+    "福岡"
+  ],
+  "mombasaosm": [
+    "Mombasa"
+  ],
+  "daejeonosm": [
+    "Daejeon",
+    "대전"
+  ],
+  "gwangjuosm": [
+    "Gwangju",
+    "광주"
+  ],
+  "daeguosm": [
+    "Daegu",
+    "대구"
+  ],
+  "busanosm": [
+    "Busan",
+    "부산"
+  ],
+  "shymkentosm": [
+    "Shymkent"
+  ],
+  "almatyosm": [
+    "Almaty"
+  ],
+  "marrakeshosm": [
+    "Marrakesh"
+  ],
+  "casablancaosm": [
+    "Casablanca"
+  ],
+  "tangierosm": [
+    "Tangier"
+  ],
+  "fezosm": [
+    "Fez"
+  ],
+  "mandalayosm": [
+    "Mandalay"
+  ],
+  "yangonosm": [
+    "Yangon",
+    "ရန်ကုန်",
+    "Rangoon"
+  ],
+  "guadalajaraosm": [
+    "Guadalajara"
+  ],
+  "leonosm": [
+    "León"
+  ],
+  "torreonosm": [
+    "Torreón"
+  ],
+  "tijuanaosm": [
+    "Tijuana"
+  ],
+  "tolucaosm": [
+    "Toluca"
+  ],
+  "pueblaosm": [
+    "Puebla"
+  ],
+  "monterreyosm": [
+    "Monterrey"
+  ],
+  "lagososm": [
+    "Lagos"
+  ],
+  "ilorinosm": [
+    "Ilorin"
+  ],
+  "onitshaosm": [
+    "Onitsha"
+  ],
+  "portharcourtosm": [
+    "Port Harcourt"
+  ],
+  "kadunaosm": [
+    "Kaduna"
+  ],
+  "enuguosm": [
+    "Enugu"
+  ],
+  "kanoosm": [
+    "Kano"
+  ],
+  "maiduguriosm": [
+    "Maiduguri"
+  ],
+  "aucklandosm": [
+    "Auckland"
+  ],
+  "angelesosm": [
+    "Angeles"
+  ],
+  "cebucityosm": [
+    "Cebu City"
+  ],
+  "davaocityosm": [
+    "Davao City"
+  ],
+  "karachiosm": [
+    "Karachi"
+  ],
+  "mingoraosm": [
+    "Mingora"
+  ],
+  "lahoreosm": [
+    "Lahore"
+  ],
+  "gujranwalaosm": [
+    "Gujranwala"
+  ],
+  "sialkotosm": [
+    "Sialkot"
+  ],
+  "gazaosm": [
+    "Gaza"
+  ],
+  "nizhnynovgorodosm": [
+    "Nizhny Novgorod",
+    "Нижний Новгород"
+  ],
+  "rostovondonosm": [
+    "Rostov-on-Don",
+    "Ростов-на-Дону"
+  ],
+  "saintpetersburgosm": [
+    "Saint Petersburg",
+    "Санкт-Петербург"
+  ],
+  "kazanosm": [
+    "Kazan",
+    "Казань"
+  ],
+  "yekaterinburgosm": [
+    "Yekaterinburg",
+    "Екатеринбург"
+  ],
+  "novosibirskosm": [
+    "Novosibirsk",
+    "Новосибирск"
+  ],
+  "jeddahosm": [
+    "Jeddah",
+    "جدة"
+  ],
+  "meccaosm": [
+    "Mecca"
+  ],
+  "dammamosm": [
+    "Dammam"
+  ],
+  "medinaosm": [
+    "Medina"
+  ],
+  "toubaosm": [
+    "Touba"
+  ],
+  "hargeisaosm": [
+    "Hargeisa"
+  ],
+  "aleppoosm": [
+    "Aleppo"
+  ],
+  "izmirosm": [
+    "Izmir"
+  ],
+  "istanbulosm": [
+    "Istanbul"
+  ],
+  "bursaosm": [
+    "Bursa"
+  ],
+  "antalyaosm": [
+    "Antalya"
+  ],
+  "sincanosm": [
+    "Sincan"
+  ],
+  "gazianteposm": [
+    "Gaziantep"
+  ],
+  "taichungosm": [
+    "Taichung",
+    "臺中",
+    "台中"
+  ],
+  "kaohsiungosm": [
+    "Kaohsiung",
+    "高雄"
+  ],
+  "kharkivosm": [
+    "Kharkiv",
+    "Харків"
+  ],
+  "oaklandosm": [
+    "Oakland"
+  ],
+  "losangelesosm": [
+    "Los Angeles"
+  ],
+  "sandiegoosm": [
+    "San Diego"
+  ],
+  "sacramentoosm": [
+    "Sacramento"
+  ],
+  "lasvegasosm": [
+    "Las Vegas"
+  ],
+  "phoenixosm": [
+    "Phoenix"
+  ],
+  "mesaosm": [
+    "Mesa"
+  ],
+  "portlandosm": [
+    "Portland"
+  ],
+  "seattleosm": [
+    "Seattle"
+  ],
+  "sanantonioosm": [
+    "San Antonio"
+  ],
+  "denverosm": [
+    "Denver"
+  ],
+  "houstonosm": [
+    "Houston"
+  ],
+  "dallasosm": [
+    "Dallas"
+  ],
+  "miamiosm": [
+    "Miami"
+  ],
+  "minneapolissaintpaulosm": [
+    "Minneapolis–Saint Paul"
+  ],
+  "fortlauderdaleosm": [
+    "Fort Lauderdale"
+  ],
+  "chicagoosm": [
+    "Chicago"
+  ],
+  "baltimoreosm": [
+    "Baltimore"
+  ],
+  "philadelphiaosm": [
+    "Philadelphia"
+  ],
+  "maracaiboosm": [
+    "Maracaibo"
+  ],
+  "valenciaveosm": [
+    "Valencia"
+  ],
+  "haiphongosm": [
+    "Hải Phòng"
+  ],
+  "canthoosm": [
+    "Cần Thơ"
+  ],
+  "hochiminhcityosm": [
+    "Ho Chi Minh City",
+    "Thành phố Hồ Chí Minh",
+    "Saigon"
+  ],
+  "danangosm": [
+    "Đà Nẵng"
+  ],
+  "johannesburgosm": [
+    "Johannesburg"
+  ],
+  "klipgatosm": [
+    "Klipgat"
+  ],
+  "durbanosm": [
+    "Durban"
+  ],
+  "saleosm": [
+    "Salé"
+  ],
+  "matolaosm": [
+    "Matola"
+  ],
+  "nampulaosm": [
+    "Nampula"
+  ],
+  "pikineosm": [
+    "Pikine"
+  ],
+  "edmontonosm": [
+    "Edmonton"
+  ],
+  "santodomingoesteosm": [
+    "Santo Domingo Este"
+  ],
+  "guarulhososm": [
+    "Guarulhos"
+  ],
+  "arequipaosm": [
+    "Arequipa"
+  ],
+  "trujilloosm": [
+    "Trujillo"
+  ],
+  "qomosm": [
+    "Qom",
+    "قم"
+  ],
+  "shirazosm": [
+    "Shiraz",
+    "شیراز"
+  ],
+  "kawasakiosm": [
+    "Kawasaki",
+    "川崎"
+  ],
+  "kobeosm": [
+    "Kobe",
+    "神戸"
+  ],
+  "kyotoosm": [
+    "Kyoto",
+    "京都",
+    "Kyōto"
+  ],
+  "saitamaosm": [
+    "Saitama",
+    "さいたま"
+  ],
+  "yokohamaosm": [
+    "Yokohama",
+    "横浜"
+  ],
+  "kajangosm": [
+    "Kajang"
+  ],
+  "rawalpindiosm": [
+    "Rawalpindi"
+  ],
+  "caloocanosm": [
+    "Caloocan"
+  ],
+  "quezoncityosm": [
+    "Quezon City"
+  ],
+  "changwonosm": [
+    "Changwon",
+    "창원"
+  ],
+  "incheonosm": [
+    "Incheon",
+    "인천"
+  ],
+  "ulsanosm": [
+    "Ulsan",
+    "울산"
+  ],
+  "chelyabinskosm": [
+    "Chelyabinsk",
+    "Челябинск"
+  ],
+  "krasnoyarskosm": [
+    "Krasnoyarsk",
+    "Красноярск"
+  ],
+  "omskosm": [
+    "Omsk",
+    "Омск"
+  ],
+  "permosm": [
+    "Perm",
+    "Пермь"
+  ],
+  "samaraosm": [
+    "Samara",
+    "Samarskaya oblast",
+    "Самара"
+  ],
+  "ufaosm": [
+    "Ufa",
+    "Уфа"
+  ],
+  "volgogradosm": [
+    "Volgograd",
+    "Волгоград"
+  ],
+  "fortworthosm": [
+    "Fort Worth"
+  ],
+  "jacksonvilleosm": [
+    "Jacksonville"
+  ],
+  "newtaipeicityosm": [
+    "New Taipei City",
+    "新北市"
+  ],
+  "tainanosm": [
+    "Tainan",
+    "臺南",
+    "台南"
+  ],
+  "thaneosm": [
+    "Thane"
+  ],
+  "navimumbaiosm": [
+    "Navi Mumbai"
+  ],
+  "pimprichinchwadosm": [
+    "Pimpri-Chinchwad"
+  ],
+  "ghaziabadosm": [
+    "Ghaziabad"
+  ],
+  "faridabadosm": [
+    "Faridabad"
+  ],
+  "dongguanosm": [
+    "Dongguan",
+    "东莞"
+  ],
+  "foshanosm": [
+    "Foshan",
+    "佛山"
+  ],
+  "linyiosm": [
+    "Linyi",
+    "临沂"
+  ],
+  "weifangosm": [
+    "Weifang",
+    "潍坊"
+  ],
+  "jiningosm": [
+    "Jining",
+    "济宁"
+  ],
+  "yantaiosm": [
+    "Yantai",
+    "烟台"
+  ],
+  "shantouosm": [
+    "Shantou",
+    "汕头"
+  ],
+  "shaoxingosm": [
+    "Shaoxing",
+    "绍兴"
+  ],
+  "hengyangosm": [
+    "Hengyang",
+    "衡阳"
+  ],
+  "taianosm": [
+    "Tai’an",
+    "泰安"
+  ],
+  "yangzhouosm": [
+    "Yangzhou",
+    "扬州"
+  ],
+  "liaochengosm": [
+    "Liaocheng",
+    "聊城"
+  ],
+  "yueyangosm": [
+    "Yueyang",
+    "岳阳"
+  ],
+  "nanchongosm": [
+    "Nanchong",
+    "南充"
+  ],
+  "zhangjiakouosm": [
+    "Zhangjiakou",
+    "张家口"
+  ],
+  "guilinosm": [
+    "Guilin",
+    "桂林"
+  ],
+  "qiqiharosm": [
+    "Qiqihar",
+    "齐齐哈尔"
+  ],
+  "qinhuangdaoosm": [
+    "Qinhuangdao",
+    "秦皇岛"
+  ],
+  "yiwuosm": [
+    "Yiwu",
+    "义乌"
+  ],
+  "zhanjiangosm": [
+    "Zhanjiang",
+    "湛江"
   ]
 }
