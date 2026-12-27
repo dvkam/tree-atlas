@@ -5,6 +5,7 @@ import { z } from "zod";
 import { contains } from "../src/domain.ts";
 import type { Bounds, DatasetId, Position, Tree } from "../src/domain.ts";
 import { auditMunicipal } from "./download-municipal.ts";
+import type { MunicipalRecord } from "./download-municipal.ts";
 import type { MunicipalFeature } from "./municipal.ts";
 import { sha256Bytes } from "./http-body.ts";
 
@@ -63,7 +64,9 @@ export type Source = {
   distribution: string;
   format: "GPKG" | "CSV";
   count?: (get: (url: string) => Promise<unknown>) => Promise<number>;
-  parse: (bytes: Uint8Array, date: string) => MunicipalFeature[];
+  /** Reviewed dictionary and licence files whose contents affect interpretation. */
+  supportingFiles?: readonly { url: string; sha256: string }[];
+  parse: (bytes: Uint8Array, date: string) => MunicipalRecord[];
 };
 
 function resource(source: Source, input: unknown) {
@@ -114,6 +117,10 @@ export async function acquire(
   }
   const { catalogue, parse, count, ...info } = source;
   const asset = resource(source, await json(catalogue.url));
+  for (const reference of source.supportingFiles ?? []) {
+    if (sha256Bytes(await get(reference.url)) !== reference.sha256)
+      throw Error(`Recheck supporting file for ${source.id}: ${reference.url}`);
+  }
   const before = await count?.(json);
   const bytes = await get(source.distribution);
   const retrievedAt = z.iso.datetime().parse(requests.at(-1)?.retrievedAt);

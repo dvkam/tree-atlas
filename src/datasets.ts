@@ -75,6 +75,11 @@ export const locations = [
   { id: "dunlaoghaire", city: "Dún Laoghaire-Rathdown", country: "Ireland" },
   { id: "beijing", city: "Beijing (mapped sample)", country: "China" },
   { id: "guangzhou", city: "Guangzhou (mapped sample)", country: "China" },
+  { id: "rosario", city: "Rosario (2015)", country: "Argentina" },
+  { id: "sanjosedemayo", city: "San José de Mayo", country: "Uruguay" },
+  { id: "bogota", city: "Bogotá heritage and public-interest trees", country: "Colombia" },
+  { id: "ladorada", city: "La Dorada", country: "Colombia" },
+  { id: "pereira", city: "Pereira (2025 captures)", country: "Colombia" },
 ] as const;
 export const datasetIdSchema = z.enum(locations.map((location) => location.id));
 export type DatasetId = z.infer<typeof datasetIdSchema>;

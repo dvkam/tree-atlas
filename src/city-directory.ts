@@ -7,6 +7,7 @@ const cityNames = new Map([
   ["basel", ["Bâle", "Basilea"]],
   ["beijing", ["北京", "北京市", "Běijīng", "Peking"]],
   ["bern", ["Berne"]],
+  ["bogota", ["Bogotá D.C.", "Árbol patrimonial o de interés público"]],
   ["brussels", ["Bruxelles", "Brussel"]],
   ["buenosaires", ["CABA", "Ciudad Autónoma de Buenos Aires"]],
   ["cambridge", ["Cambridge MA", "Cambridge Massachusetts"]],

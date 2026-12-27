@@ -43,6 +43,8 @@ export type SocrataInventory = {
   /** Socrata sorts text IDs lexicographically, including numeric-looking strings. */
   textKey?: boolean;
   positionField?: string;
+  /** A non-null placeholder in a text coordinate field that must stay unlocated. */
+  positionSentinel?: string;
   allowUnlocated?: boolean;
   fields: string;
   checkTerms?: (get: (url: string) => Promise<string>) => Promise<void>;
@@ -98,9 +100,16 @@ export async function acquireInventory(
     return revision.parse(info);
   };
   const geometryField = source.positionField ?? "location";
+  let positionCount = `count(${geometryField})`;
+  if (source.positionSentinel !== undefined) {
+    // SoQL case() yields null for the placeholder, keeping the row in count(*).
+    const value = encodeURIComponent(source.positionSentinel.replaceAll("'", "''"));
+    const located = `case(${geometryField}!='${value}',${geometryField})`;
+    positionCount = `count(${located})%20as%20count_${geometryField}`;
+  }
   const countRows = async (suffix = "") => {
     const result = await json(
-      resource + `$select=count(*),count(distinct%20${key}),count(${geometryField})` + suffix,
+      resource + `$select=count(*),count(distinct%20${key}),${positionCount}` + suffix,
     );
     const [stats] = z.tuple([z.record(z.string(), positive)]).parse(result);
     const count = stats["count"];
