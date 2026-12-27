@@ -428,6 +428,39 @@ Licence: Open Government Licence – Winnipeg
 Licence URL: https://data.winnipeg.ca/stories/s/Open-Data-Licence/rwzh-4ijx/
 Source: https://data.winnipeg.ca/d/hfwk-jp4h
 
+rosario
+Attribution: Municipalidad de Rosario, Secretaría de Ambiente y Espacio Público, Dirección General de Parques y Paseos. Censo Arbolado 2015. Tree Atlas selected and adapted fields under ODbL 1.0.
+Licence: ODbL 1.0
+Licence URL: https://opendatacommons.org/licenses/odbl/1-0/
+Source: https://datosabiertos.rosario.gob.ar/dataset/censo-arbolado-2015
+This separate adapted database is made available under the Open Database Licence 1.0.
+
+sanjosedemayo
+Attribution: Intendencia de San José, Arbolado San José, Censo de arbolado de veredas. Licencia de Datos Abiertos – Uruguay. Tree Atlas selected San José de Mayo, omitted fields and formatted names, measurements and condition codes.
+Licence: Licencia de Datos Abiertos – Uruguay v0.1
+Licence URL: https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf
+Source: https://catalogodatos.gub.uy/dataset/intendencia-san-jose-arbolado-san-jose
+
+bogota
+Attribution: Jardín Botánico de Bogotá - José Celestino Mutis. Árbol patrimonial o de interés público. Bogotá D.C. Tree Atlas selected and formatted fields and requested WGS84 positions.
+Licence: CC BY 4.0
+Licence URL: https://creativecommons.org/licenses/by/4.0/
+Source: https://datosabiertos.bogota.gov.co/dataset/arboles-patrimoniales
+
+ladorada
+Attribution: Alcaldía de La Dorada, Caldas. ARBOLES_PLANAS. Fields selected and adapted by Tree Atlas under CC BY-SA 4.0.
+Licence: CC BY-SA 4.0
+Licence URL: https://creativecommons.org/licenses/by-sa/4.0/
+Source: https://www.datos.gov.co/d/sfv6-4uvg
+The separate adapted inventory is available under CC BY-SA 4.0.
+
+pereira
+Attribution: Alcaldía de Pereira, Risaralda. Inventario de Arboles Georeferenciado Pereira. Fields selected and adapted by Tree Atlas under CC BY-SA 4.0.
+Licence: CC BY-SA 4.0
+Licence URL: https://creativecommons.org/licenses/by-sa/4.0/
+Source: https://www.datos.gov.co/d/re2w-tnph
+The separate adapted inventory is available under CC BY-SA 4.0.
+
 OTHER SOURCES
 
 Copernicus: European Union's Copernicus Land Monitoring Service information,

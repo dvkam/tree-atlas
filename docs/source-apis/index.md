@@ -6,7 +6,7 @@ The table below matches the [manifest](../../public/data/manifest.json) prepared
 
 ## Published inventories
 
-73 inventories in 22 countries, **11,359,012 records**: 11,275,558 with a position and 83,454 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
+78 inventories in 23 countries, **11,649,795 records**: 11,565,658 with a position and 84,137 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
 
 | Inventory                                            | Country        |   Records | Without position | Licence                                                  | Retrieved  | Current release                       |
 | ---------------------------------------------------- | -------------- | --------: | ---------------: | -------------------------------------------------------- | ---------- | ------------------------------------- |
@@ -83,6 +83,11 @@ The table below matches the [manifest](../../public/data/manifest.json) prepared
 | [Bloomington, IN](bloomington.md)                    | United States  |    31,137 |                0 | ODC PDDL 1.0                                             | 2026-12-27 | `bloomington-76000ab09e236691`        |
 | [Providence, RI](providence.md)                      | United States  |    27,250 |                0 | ODC Attribution License 1.0                              | 2026-12-27 | `providence-eeccdb5e2f25df28`         |
 | [Winnipeg](winnipeg.md)                              | Canada         |   310,005 |                0 | Open Government Licence – Winnipeg                       | 2026-12-27 | `winnipeg-808413b5cab2b15a`           |
+| [Rosario (2015)](rosario.md)                         | Argentina      |   220,696 |                0 | ODbL 1.0                                                 | 2026-12-27 | `rosario-291cb5b931fe4686`            |
+| [San José de Mayo](sanjosedemayo.md)                 | Uruguay        |    10,882 |              681 | Licencia de Datos Abiertos – Uruguay v0.1                | 2026-12-27 | `sanjosedemayo-62dc22d0efaf6e3c`      |
+| [Bogotá (heritage and public interest)](bogota.md)   | Colombia       |       214 |                0 | CC BY 4.0                                                | 2026-12-27 | `bogota-dacbd938adfc7e82`             |
+| [La Dorada](ladorada.md)                             | Colombia       |    13,683 |                0 | CC BY-SA 4.0                                             | 2026-12-27 | `ladorada-33e736ad944b2861`           |
+| [Pereira (2025 captures)](pereira.md)                | Colombia       |    45,308 |                2 | CC BY-SA 4.0                                             | 2026-12-27 | `pereira-e14571ba12c66228`            |
 
 ## Not published
 
@@ -119,6 +124,7 @@ The five source blockers appear in the acquisition provenance. The council’s r
 | `download-europe.ts`           | Bratislava, South Dublin, Linz, Grenoble, Vejle, Mulhouse and Dún Laoghaire-Rathdown                                                                             | Two Irish county areas and five cities                                                     |
 | `download-chinastudy.ts`       | Beijing and Guangzhou                                                                                                                                            | Pinned community mapping samples                                                           |
 | `download-north-america.ts`    | Saguenay, Repentigny, Bloomington, Providence and Winnipeg                                                                                                       | Données Québec CSV exports and three municipal Socrata views                               |
+| `download-south-america.ts`    | Rosario, San José de Mayo, Bogotá, La Dorada and Pereira                                                                                                         | Two censuses, one heritage and public-interest register and two municipal inventories      |
 
 ## Reuse terms that need care
 
@@ -128,8 +134,8 @@ NOTICE carries each inventory's exact attribution and licence. Beyond that:
 - **Amsterdam**: published as "openbaar, tenzij anders aangegeven"; not a standard licence and not CC0.
 - **Brussels**: custom publisher terms with attribution; only factual fields are used, no photographs or narrative text.
 - **Basel-Stadt**: CC BY 4.0; the linked OpenStreetMap waiver allows import into OSM. These records are not an OSM extract.
-- **Utrecht**: CC BY-SA 4.0 for the current service distribution; share-alike applies to adapted records.
-- **Paris, Rennes, Montpellier**: ODbL 1.0, a share-alike database licence.
+- **Utrecht, Bucaramanga, La Dorada and Pereira**: CC BY-SA 4.0 for the current service distribution; share-alike applies to adapted records.
+- **Paris, Rennes, Montpellier, Grenoble and Rosario**: ODbL 1.0, a share-alike database licence.
 - **Hamburg, Leipzig, Frankfurt** (DL-DE-BY 2.0) and the CC BY 4.0 sources: attribution and an indication of changes. Releases reduce source fields and keep measurement meanings; provenance records each transformation.
 - [Providence](providence.md) requires attribution and the ODC Attribution License 1.0 on the adapted database.
 - [Winnipeg](winnipeg.md) specifies its own Open Government Licence and acknowledgement in addition to the generic portal field.
@@ -139,7 +145,7 @@ No upstream photographs, narrative descriptions, staff details or personal conta
 
 ## Rules for every source
 
-- Acquire the complete published collection without geographic filtering. A full release must account for every acquired row and fails if its bounds would exclude one.
+- Acquire the complete published collection without geographic filtering. For a city partition such as San José de Mayo, account for every row using the publisher’s locality field, including records without coordinates. A full release fails if its bounds would exclude a record.
 - Check what the interface allows: before/after counts, complete object-ID sets, strictly increasing keys, unique IDs. Equal counts catch truncation and many paging errors; they cannot prove that no same-count edit happened during the download.
 - Hash the response bytes as received and decode them with a verified charset ([operations](../operations.md#character-sets)).
 - Keep rows without a position: searchable, never placed on the map, never given an invented coordinate. Keep distant positions with a quality note rather than moving them.
