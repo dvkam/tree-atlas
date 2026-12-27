@@ -1426,3 +1426,65 @@ async fn asset_variants_respect_negotiation_and_do_not_shadow_data() {
     std::fs::remove_dir_all(&app).unwrap();
     db.drop_database().await;
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn ordered_projections_match_uncached_pages_across_releases_and_overlapping_markers() {
+    let Some(db) = setup().await else { return };
+    let (_, cold) = db.service(
+        Settings {
+            cache_bytes: 0,
+            ..Default::default()
+        },
+        HttpSettings::default(),
+    );
+    let (_, warm) = db.service(
+        Settings {
+            cache_bytes: 4 << 20,
+            ..Default::default()
+        },
+        HttpSettings::default(),
+    );
+    let mut cases = Vec::new();
+    for d in release::read_manifest(&fixture_dir())
+        .unwrap()
+        .datasets
+        .into_iter()
+        .take(3)
+    {
+        for (limit, offset, markers, zoom) in [
+            (7, 0, true, 19),
+            (5, 2, true, 19),
+            (7, 0, false, 19),
+            (7, 0, true, 0),
+            (1, 0, true, 19),
+        ] {
+            let req = json!({"dataset":d.id,"release":d.release,"viewport":WORLD,"zoom":zoom,"includeMarkers":markers,"offset":offset,"limit":limit});
+            let mut answer = post(&cold, "/api/v1/query", &req).await;
+            assert_eq!(answer.status, StatusCode::OK);
+            assert!(
+                answer
+                    .json
+                    .as_object_mut()
+                    .unwrap()
+                    .remove("elapsedMs")
+                    .is_some()
+            );
+            cases.push((req, answer.json));
+        }
+    }
+    assert!(cases.len() >= 10);
+    for (req, expected) in cases.iter().chain(cases.iter().rev()) {
+        let mut reply = post(&warm, "/api/v1/query", req).await;
+        assert_eq!(reply.status, StatusCode::OK);
+        assert!(
+            reply
+                .json
+                .as_object_mut()
+                .unwrap()
+                .remove("elapsedMs")
+                .is_some()
+        );
+        assert_eq!(reply.json, *expected);
+    }
+    db.drop_database().await;
+}

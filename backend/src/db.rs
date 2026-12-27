@@ -207,6 +207,7 @@ enum CacheKey {
     Area(i32, String, [u64; 4]),
     Map(Box<MapScope>),
     Layout(Box<MapScope>),
+    Summaries(i32, Box<[u32]>, Box<[u32]>),
 }
 
 #[derive(Debug, Clone)]
@@ -216,10 +217,26 @@ enum CacheValue {
     Ordinals(Arc<Vec<u32>>),
     Map(MapCounts),
     Layout(Arc<MapLayout>),
+    Summaries(Arc<SummaryRows>),
 }
 
-// Only occupied cells and release-local ordinals survive the scan. Row summaries are
-// still fetched for the requested page and singletons, never borrowed from another page.
+// Store the ordered projections separately from the map layout. A pan that leaves
+// the page and its singletons unchanged needs no new database reads.
+type SummaryRows = (Vec<Summary>, Vec<Summary>);
+
+fn summary_bytes(s: &Summary) -> usize {
+    let labels = [&s.tag, &s.scientific_name, &s.common_name, &s.location];
+    // Include the owned ordinal in the key and allocator overhead for up to six strings.
+    std::mem::size_of::<u32>()
+        + 96
+        + s.dataset.capacity()
+        + s.source_id.capacity()
+        + labels
+            .into_iter()
+            .flatten()
+            .map(String::capacity)
+            .sum::<usize>()
+}
 #[derive(Debug, Default, Clone)]
 struct Cell {
     index: usize,
@@ -238,6 +255,16 @@ struct MapLayout {
 fn weigh(key: &CacheKey, value: &CacheValue) -> u32 {
     match value {
         CacheValue::Release(r) => r.weight(),
+        CacheValue::Summaries(rows) => {
+            let storage = (rows.0.capacity() + rows.1.capacity()) * std::mem::size_of::<Summary>();
+            let owned = rows
+                .0
+                .iter()
+                .chain(&rows.1)
+                .map(summary_bytes)
+                .sum::<usize>();
+            u32::try_from(512 + storage + owned).unwrap_or(u32::MAX)
+        }
         CacheValue::Geometry(g) => u32::try_from(g.len() * 8 + 64).unwrap_or(u32::MAX),
         CacheValue::Ordinals(o) => u32::try_from(o.len() * 4 + 64).unwrap_or(u32::MAX),
         CacheValue::Layout(layout) => {
@@ -849,17 +876,40 @@ impl AtlasDb {
         Ok(Selection::Some(ordinals))
     }
 
-    /// Return summaries in request order. The visible page and singletons may
-    /// contain the same record, but SQL ANY returns just one row for that ordinal.
+    /// Only immutable projections are shared. The order and split between the
+    /// requested page and map singletons are part of the key, even when they overlap.
     async fn summaries(
         &self,
         rel: &ReleaseData,
         page: &[u32],
         singles: &[u32],
-    ) -> Result<(Vec<Summary>, Vec<Summary>), ApiError> {
+    ) -> Result<SummaryRows, ApiError> {
         if page.is_empty() && singles.is_empty() {
             return Ok((Vec::new(), Vec::new()));
         }
+        let key = CacheKey::Summaries(rel.key, page.into(), singles.into());
+        let value = self
+            .cache
+            .try_get_with(key, async {
+                let rows = self.fetch_summaries(rel, page, singles).await?;
+                Ok::<_, ApiError>(CacheValue::Summaries(Arc::new(rows)))
+            })
+            .await
+            .map_err(|e| (*e).clone())?;
+        let CacheValue::Summaries(rows) = value else {
+            unreachable!("summary cache holds only ordered projections")
+        };
+        Ok(Arc::unwrap_or_clone(rows))
+    }
+
+    /// Return summaries in request order. The visible page and singletons may
+    /// contain the same record, but SQL ANY returns just one row for that ordinal.
+    async fn fetch_summaries(
+        &self,
+        rel: &ReleaseData,
+        page: &[u32],
+        singles: &[u32],
+    ) -> Result<SummaryRows, ApiError> {
         let wanted: Vec<i32> = page.iter().chain(singles).map(|o| *o as i32).collect();
         let mut session = self.session().await?;
         let rows = session
