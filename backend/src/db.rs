@@ -199,6 +199,66 @@ struct MapCounts {
     map_aggregated: bool,
 }
 
+/// A query can revisit a small result long after a large dictionary has been evicted.
+/// The validated owner AND release form the immutable namespace. Keep the viewport
+/// and pagination exact, including the distinction between absent and empty markers.
+#[derive(Debug, Clone, Hash, PartialEq, Eq)]
+struct PageKey {
+    dataset: String,
+    release: String,
+    term: String,
+    area: Option<[u64; 4]>,
+    viewport: Option<[u64; 4]>,
+    zoom: u64,
+    offset: i64,
+    limit: i64,
+    markers: bool,
+}
+
+impl From<&QueryRequest> for PageKey {
+    fn from(r: &QueryRequest) -> Self {
+        Self {
+            dataset: r.dataset.clone(),
+            release: r.release.clone(),
+            term: r.q.clone(),
+            area: r.area.map(|b| b.map(f64::to_bits)),
+            viewport: r.viewport.map(|b| b.map(f64::to_bits)),
+            zoom: r.zoom.to_bits(),
+            offset: r.offset,
+            limit: r.limit,
+            markers: r.include_markers,
+        }
+    }
+}
+
+/// No transport headers, encoded responses, request clocks or errors are retained.
+#[derive(Debug, Clone)]
+struct Page {
+    total: i64,
+    counts: MapCounts,
+    items: Vec<Summary>,
+    markers: Option<Vec<Marker>>,
+}
+
+fn page_weight(key: &PageKey, page: &Arc<Page>) -> u32 {
+    let owned = 768
+        + key.dataset.capacity()
+        + key.release.capacity()
+        + key.term.capacity()
+        + page.items.capacity() * std::mem::size_of::<Summary>()
+        + page.items.iter().map(summary_bytes).sum::<usize>();
+    let markers = page.markers.as_ref().map_or(0, |v| {
+        v.capacity() * std::mem::size_of::<Marker>()
+            + v.iter()
+                .map(|marker| match marker {
+                    Marker::Tree { tree } => summary_bytes(tree),
+                    Marker::Cluster { cell, .. } => cell.capacity() + 16,
+                })
+                .sum::<usize>()
+    });
+    u32::try_from(owned + markers).unwrap_or(u32::MAX)
+}
+
 #[derive(Debug, Clone, Hash, PartialEq, Eq)]
 enum CacheKey {
     Release(String),
@@ -424,6 +484,7 @@ pub struct AtlasDb {
     settings: Arc<Settings>,
     permits: Arc<Semaphore>,
     cache: Cache<CacheKey, CacheValue>,
+    pages: Cache<PageKey, Arc<Page>>,
     pub stats: Arc<Stats>,
 }
 
@@ -573,8 +634,14 @@ impl AtlasDb {
         Ok(Self {
             pool,
             permits: Arc::new(Semaphore::new(settings.search_concurrency.max(1))),
+            // Reserve a small part of the existing budget for fast revisits across
+            // releases. Large dictionaries must not evict these pages in one load.
+            pages: Cache::builder()
+                .max_capacity(settings.cache_bytes / 8)
+                .weigher(page_weight)
+                .build(),
             cache: Cache::builder()
-                .max_capacity(settings.cache_bytes)
+                .max_capacity(settings.cache_bytes - settings.cache_bytes / 8)
                 .weigher(weigh)
                 .build(),
             settings: Arc::new(settings),
@@ -961,6 +1028,33 @@ impl AtlasDb {
 
     pub async fn query(&self, req: &QueryRequest) -> Result<QueryResponse, ApiError> {
         let started = Instant::now();
+        let data = if self.settings.cache_bytes < 8 {
+            self.query_page(req).await?
+        } else {
+            let page = self
+                .pages
+                .try_get_with(PageKey::from(req), async {
+                    self.query_page(req).await.map(Arc::new)
+                })
+                .await
+                .map_err(|e| (*e).clone())?;
+            Arc::unwrap_or_clone(page)
+        };
+        Ok(QueryResponse {
+            dataset: req.dataset.clone(),
+            release: req.release.clone(),
+            total: data.total,
+            located_total: data.counts.located_total,
+            viewport_located_total: data.counts.viewport_total,
+            items: data.items,
+            markers: data.markers,
+            map_aggregated: data.counts.map_aggregated,
+            spatial_ready: true,
+            elapsed_ms: elapsed_ms(started),
+        })
+    }
+
+    async fn query_page(&self, req: &QueryRequest) -> Result<Page, ApiError> {
         let rel = self.release(&req.dataset, &req.release).await?;
         let geometry = self.geometry(&rel).await?;
         let term = normalize_text(&req.q);
@@ -1012,17 +1106,11 @@ impl AtlasDb {
                 }
             };
             let (items, _) = self.summaries(&rel, &page, &[]).await?;
-            return Ok(QueryResponse {
-                dataset: rel.dataset.clone(),
-                release: rel.release.clone(),
+            return Ok(Page {
                 total: selection.len() as i64,
-                located_total: counts.located_total,
-                viewport_located_total: counts.viewport_total,
+                counts,
                 items,
                 markers: req.include_markers.then(Vec::new),
-                map_aggregated: counts.map_aggregated,
-                spatial_ready: true,
-                elapsed_ms: elapsed_ms(started),
             });
         }
 
@@ -1075,22 +1163,11 @@ impl AtlasDb {
                 });
             }
         }
-        let MapCounts {
-            located_total,
-            viewport_total,
-            map_aggregated,
-        } = layout.counts;
-        Ok(QueryResponse {
-            dataset: rel.dataset.clone(),
-            release: rel.release.clone(),
+        Ok(Page {
             total: selection.len() as i64,
-            located_total,
-            viewport_located_total: viewport_total,
+            counts: layout.counts.clone(),
             items,
             markers: Some(markers),
-            map_aggregated,
-            spatial_ready: true,
-            elapsed_ms: elapsed_ms(started),
         })
     }
 
@@ -1192,8 +1269,10 @@ impl AtlasDb {
             "poolWaiting": status.waiting,
             "poolMax": status.max_size,
             "searchPermitsAvailable": self.permits.available_permits(),
-            "cacheEntries": self.cache.entry_count(),
-            "cacheBytes": self.cache.weighted_size(),
+            "cacheEntries": self.cache.entry_count() + self.pages.entry_count(),
+            "pageEntries": self.pages.entry_count(),
+            "pageBytes": self.pages.weighted_size(),
+            "cacheBytes": self.cache.weighted_size() + self.pages.weighted_size(),
             "searches": self.stats.searches.load(Ordering::Relaxed),
             "mapScans": self.stats.map_scans.load(Ordering::Relaxed),
             "geometryLoads": self.stats.geometry_loads.load(Ordering::Relaxed),

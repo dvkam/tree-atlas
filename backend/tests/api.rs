@@ -1488,3 +1488,71 @@ async fn ordered_projections_match_uncached_pages_across_releases_and_overlappin
     }
     db.drop_database().await;
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn repeated_pages_preserve_exact_keys_and_reject_wrong_owners() {
+    let Some(db) = setup().await else { return };
+    let (_, reference) = db.service(
+        Settings {
+            cache_bytes: 0,
+            ..Settings::default()
+        },
+        HttpSettings::default(),
+    );
+    let budget = 8 << 20;
+    let (service, router) = db.service(
+        Settings {
+            cache_bytes: budget,
+            ..Settings::default()
+        },
+        HttpSettings::default(),
+    );
+    let release = release::read_manifest(&fixture_dir())
+        .unwrap()
+        .datasets
+        .into_iter()
+        .find(|r| r.id == "geneva")
+        .unwrap()
+        .release;
+    let base = json!({"dataset":"geneva","release":release,"q":"","area":null,
+        "viewport":WORLD,"zoom":10.25,"offset":0,"limit":5,"includeMarkers":true});
+    for (field, value) in [
+        ("q", json!("")),
+        ("q", json!("tilia")),
+        ("q", json!("TÍLIA")),
+        ("q", json!("unfindablefragment")),
+        ("area", json!([6.0, 46.2, 6.2, 46.3])),
+        ("viewport", json!(null)),
+        ("viewport", json!([6.0, 46.2, 6.2, 46.3])),
+        ("zoom", json!(18.25)),
+        ("offset", json!(5)),
+        ("limit", json!(3)),
+        ("includeMarkers", json!(false)),
+        ("dataset", json!("porto")),
+        ("release", json!("geneva-0000000000000000")),
+        ("offset", json!(-1)),
+    ] {
+        let mut req = base.clone();
+        req[field] = value;
+        let expected = post(&reference, "/api/v1/query", &req).await;
+        for _ in 0..3 {
+            let actual = post(&router, "/api/v1/query", &req).await;
+            assert_eq!(actual.status, expected.status, "{req}");
+            if field == "dataset" || field == "release" {
+                assert_eq!(actual.status, StatusCode::NOT_FOUND);
+            }
+            if actual.status.is_success() {
+                assert!(actual.json["elapsedMs"].is_number());
+            }
+            let stable = |mut v: Value| {
+                v.as_object_mut().unwrap().remove("elapsedMs");
+                v
+            };
+            assert_eq!(stable(actual.json), stable(expected.json.clone()), "{req}");
+        }
+    }
+    let stats = service.stats_snapshot();
+    assert!(stats["pageBytes"].as_u64().unwrap() <= budget / 8);
+    assert!(stats["cacheBytes"].as_u64().unwrap() <= budget);
+    db.drop_database().await;
+}
