@@ -601,6 +601,7 @@ h1 em {
   background: #e9edde;
 }
 .map {
+  contain: layout paint style;
   height: 100%;
   width: 100%;
   isolation: isolate;

@@ -1,7 +1,7 @@
 import { StrictMode, Component } from "react";
 import type { ReactNode, ErrorInfo } from "react";
 import { createRoot } from "react-dom/client";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { notifyManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { App } from "./app.tsx";
 import { AtlasControllerContext, createAtlasController } from "./interaction-api.ts";
 import type { AtlasController } from "./interaction-api.ts";
@@ -58,6 +58,7 @@ class ErrorBoundary extends Component<
   }
 }
 
+if (import.meta.env.VITE_INVENTORY_API === "1") notifyManager.setScheduler(queueMicrotask);
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: Infinity, refetchOnWindowFocus: false } },
 });

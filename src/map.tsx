@@ -10,6 +10,13 @@ import { hitRadius, mouseHitRadius, nearestDot } from "./map-hit.ts";
 
 import "leaflet/dist/leaflet.css";
 
+// "843", "4.1K", "46K", "1.1M": four characters at most, so the count fits its 44 px badge.
+const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+const compactWhole = new Intl.NumberFormat("en", {
+  notation: "compact",
+  maximumFractionDigits: 0,
+});
+
 type Props = {
   dataset: Dataset;
   markers: readonly MapItem[];
@@ -68,13 +75,15 @@ export function TreeMap({
 
   useEffect(() => {
     if (host.current === null) return undefined;
+    // Let the first fitBounds set the camera. Starting at a fixed city also
+    // downloads a full set of unrelated tiles on every link and retry.
     const map = L.map(host.current, {
       preferCanvas: true,
       scrollWheelZoom: true,
       zoomControl: false,
       maxZoom: maxMapZoom,
       worldCopyJump: true,
-    }).setView([48.207, 16.394], 15);
+    });
     mapRef.current = map;
     setMapReady(true);
 
@@ -342,12 +351,6 @@ export function TreeMap({
     if (map === null) return;
     const layers = visibleLayers.current;
     const next = new Set<string>();
-    // "843", "4.1K", "46K", "1.1M": four characters at most, so the count fits its 44 px badge.
-    const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
-    const compactWhole = new Intl.NumberFormat("en", {
-      notation: "compact",
-      maximumFractionDigits: 0,
-    });
     for (const item of markers) {
       // Cluster IDs are local to a filtered index. Include their rendered content and action.
       const key = `${dataset.release}:${JSON.stringify(item)}`;
