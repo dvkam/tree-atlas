@@ -283,19 +283,59 @@ impl Selection {
             Selection::Some(v) => v[start..end].to_vec(),
         }
     }
+    // With no term or area, compare the camera to eight consecutive pairs
+    // without branching on each coordinate. Visit only set lanes, in source
+    // order, so floating-point cluster sums and the first ordinal stay exact.
+    fn visible(
+        &self,
+        geometry: &[f64],
+        grid: GridParams,
+        located: i64,
+        mut visit: impl FnMut(u32, f64, f64),
+    ) -> i64 {
+        match self {
+            Selection::All(n) => {
+                let (blocks, tail) = geometry.as_chunks::<16>();
+                debug_assert_eq!(geometry.len(), *n as usize * 2);
+                for (i, pairs) in blocks.iter().enumerate() {
+                    let mut lanes = u64::from_le_bytes(std::array::from_fn(|j| {
+                        let (x, y) = (pairs[2 * j], pairs[2 * j + 1]);
+                        u8::from((x >= grid.w) & (x <= grid.e) & (y >= grid.s) & (y <= grid.n))
+                    }));
+                    while lanes != 0 {
+                        let j = lanes.trailing_zeros() as usize / 8;
+                        visit((i * 8 + j) as u32, pairs[2 * j], pairs[2 * j + 1]);
+                        lanes &= lanes - 1;
+                    }
+                }
+                for (j, pair) in tail.as_chunks::<2>().0.iter().enumerate() {
+                    if grid.inside(pair[0], pair[1]) {
+                        visit((blocks.len() * 8 + j) as u32, pair[0], pair[1]);
+                    }
+                }
+                located
+            }
+            Selection::Some(ordinals) => {
+                let mut count = 0;
+                for &o in ordinals.iter() {
+                    let (x, y) = (geometry[o as usize * 2], geometry[o as usize * 2 + 1]);
+                    if !x.is_nan() {
+                        count += 1;
+                    }
+                    if grid.inside(x, y) {
+                        visit(o, x, y);
+                    }
+                }
+                count
+            }
+        }
+    }
+
     /// Compute just the totals for a page requested without a preceding map response.
-    fn map_counts(&self, geometry: &[f64], grid: GridParams) -> MapCounts {
+    fn map_counts(&self, geometry: &[f64], grid: GridParams, located: i64) -> MapCounts {
         let mut seen = vec![false; grid.cols as usize * grid.rows as usize];
         let mut counts = MapCounts::default();
-        self.for_each(|o| {
-            let (lon, lat) = (geometry[o as usize * 2], geometry[o as usize * 2 + 1]);
-            if lon.is_nan() {
-                return;
-            }
-            counts.located_total += 1;
-            if !grid.inside(lon, lat) {
-                return;
-            }
+        counts.located_total = self.visible(geometry, grid, located, |_, lon, lat| {
             counts.viewport_total += 1;
             if !counts.map_aggregated {
                 let (gx, gy) = grid.cell_of(lon, lat);
@@ -306,18 +346,10 @@ impl Selection {
         });
         counts
     }
-    fn layout(&self, geometry: &[f64], grid: GridParams) -> MapLayout {
+    fn layout(&self, geometry: &[f64], grid: GridParams, located: i64) -> MapLayout {
         let mut cells = vec![Cell::default(); grid.cols as usize * grid.rows as usize];
         let mut counts = MapCounts::default();
-        self.for_each(|o| {
-            let (lon, lat) = (geometry[o as usize * 2], geometry[o as usize * 2 + 1]);
-            if lon.is_nan() {
-                return;
-            }
-            counts.located_total += 1;
-            if !grid.inside(lon, lat) {
-                return;
-            }
+        counts.located_total = self.visible(geometry, grid, located, |o, lon, lat| {
             counts.viewport_total += 1;
             let (gx, gy) = grid.cell_of(lon, lat);
             let index = gx as usize * grid.rows as usize + gy as usize;
@@ -899,7 +931,7 @@ impl AtlasDb {
                 let value = self
                     .cache
                     .get_with(CacheKey::Map(key), async {
-                        CacheValue::Map(selection.map_counts(&geometry, grid))
+                        CacheValue::Map(selection.map_counts(&geometry, grid, rel.expected_located))
                     })
                     .await;
                 let CacheValue::Map(counts) = value else {
@@ -949,7 +981,7 @@ impl AtlasDb {
             .cache
             .get_with(CacheKey::Layout(scope.clone()), async {
                 self.stats.map_scans.fetch_add(1, Ordering::Relaxed);
-                let layout = selection.layout(&geometry, grid);
+                let layout = selection.layout(&geometry, grid, rel.expected_located);
                 self.cache
                     .insert(CacheKey::Map(scope), CacheValue::Map(layout.counts.clone()))
                     .await;
@@ -1174,5 +1206,106 @@ mod search_tests {
         assert_eq!(community_refs(&dictionary, "WHITTIER"), [2, 0]);
         assert!(community_refs(&dictionary, "MAIN ST").is_empty());
         assert!(community_refs(&dictionary, "ITTIER").is_empty());
+    }
+}
+
+#[cfg(test)]
+mod viewport_batches {
+    use super::*;
+
+    #[test]
+    fn every_lane_pattern_and_short_tail_preserves_the_original_scan_order() {
+        let grid = GridParams::from_viewport([-1.0, -0.5, 1.0, 0.5], 5.0);
+        for mask in 0..256 {
+            let mut geometry = Vec::new();
+            for i in 0..24 {
+                let p = if mask & (1 << (i % 8)) == 0 {
+                    match i / 8 {
+                        0 => [f64::NAN, f64::NAN],
+                        1 => [1.0f64.next_up(), 0.0],
+                        _ => [0.0, (-0.5f64).next_down()],
+                    }
+                } else {
+                    [[1.0, -0.5], [-1.0, 0.5], [0.0, 0.0]][i % 3]
+                };
+                geometry.extend(p);
+            }
+            for n in 0..=24 {
+                let pairs = &geometry[..n * 2];
+                let located = pairs
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
+                    .filter(|p| !p[0].is_nan())
+                    .count() as i64;
+                let mut expected = Vec::new();
+                for (i, p) in pairs.as_chunks::<2>().0.iter().enumerate() {
+                    if grid.inside(p[0], p[1]) {
+                        expected.push((i as u32, p[0].to_bits(), p[1].to_bits()));
+                    }
+                }
+                let mut actual = Vec::new();
+                let selection = Selection::All(n as u32);
+                assert_eq!(
+                    selection.visible(pairs, grid, located, |o, x, y| actual.push((
+                        o,
+                        x.to_bits(),
+                        y.to_bits()
+                    ))),
+                    located
+                );
+                assert_eq!(actual, expected);
+            }
+        }
+    }
+
+    #[test]
+    fn batched_and_filtered_scans_agree_on_counts_singletons_and_aggregates() {
+        let points: Vec<_> = (0..4099)
+            .flat_map(|i| match i % 23 {
+                0 => [f64::NAN, f64::NAN],
+                1 => [-0.0, 0.0],
+                2 => [1e-298, 1e-298],
+                _ => [
+                    ((i * 71) % 1301) as f64 / 500. - 1.,
+                    ((i * 89) % 509) as f64 / 100. - 2.,
+                ],
+            })
+            .collect();
+        let n = (points.len() / 2) as u32;
+        let located = points
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .filter(|p| !p[0].is_nan())
+            .count() as i64;
+        let fast = Selection::All(n);
+        let reference = Selection::Some(Arc::new((0..n).collect()));
+        for bounds in [
+            [-180., -90., 180., 90.],
+            [-0.1, -0.04, 0.2, 0.5],
+            [0., 0., 0., 0.],
+            [0., 0., 1e-295, 1e-295],
+            [2., 2., 3., 3.],
+        ] {
+            for zoom in [0., 3.6, 11., 18.] {
+                let grid = GridParams::from_viewport(bounds, zoom);
+                let a = fast.layout(&points, grid, located);
+                let b = reference.layout(&points, grid, located);
+                let c = fast.map_counts(&points, grid, located);
+                let d = reference.map_counts(&points, grid, located);
+                for other in [&b.counts, &c, &d] {
+                    assert_eq!(a.counts.located_total, other.located_total);
+                    assert_eq!(a.counts.viewport_total, other.viewport_total);
+                    assert_eq!(a.counts.map_aggregated, other.map_aggregated);
+                }
+                assert_eq!(a.cells.len(), b.cells.len());
+                for (x, y) in a.cells.iter().zip(b.cells.iter()) {
+                    assert_eq!((x.index, x.first, x.count), (y.index, y.first, y.count));
+                    assert_eq!(x.sum.map(f64::to_bits), y.sum.map(f64::to_bits));
+                    assert_eq!(x.bounds.map(f64::to_bits), y.bounds.map(f64::to_bits));
+                }
+            }
+        }
     }
 }
