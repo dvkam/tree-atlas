@@ -32,6 +32,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 use tokio::sync::Semaphore;
+use tokio_postgres::binary_copy::{BinaryCopyOutRow, BinaryCopyOutStream};
 use tokio_postgres::error::SqlState;
 use tokio_postgres::types::{ToSql, Type};
 use tokio_postgres::{NoTls, Row};
@@ -415,15 +416,17 @@ impl Session {
 
     // Consume big dictionaries as rows arrive. The cancellation guard stays armed
     // through the last row, including when a client disconnects mid-stream.
-    async fn query_each(
+    async fn dictionary_rows(
         &mut self,
-        sql: &str,
         key: i32,
-        mut consume: impl FnMut(Row),
+        mut consume: impl FnMut(BinaryCopyOutRow),
     ) -> Result<(), tokio_postgres::Error> {
         self.busy = true;
         let result = async {
-            let stream = self.client().query_raw(sql, [&key]).await?;
+            // Only the database's own signed integer key is interpolated. No
+            // request text or identifier becomes part of the COPY command.
+            let sql = format!("COPY (SELECT value, normalized, spelling_uses, fields, value_records FROM atlas.dictionary WHERE release_key = {key} ORDER BY ordinal) TO STDOUT (FORMAT BINARY)");
+            let stream = BinaryCopyOutStream::new(self.client().copy_out(&sql).await?, &[Type::TEXT,Type::TEXT,Type::INT4,Type::INT2,Type::INT4]);
             let mut rows = std::pin::pin!(stream);
             while let Some(row) = rows.try_next().await? {
                 consume(row);
@@ -640,16 +643,15 @@ impl AtlasDb {
         let mut spelling_uses = Vec::with_capacity(count);
         let mut fields = Vec::with_capacity(count);
         let mut value_records = Vec::with_capacity(count);
-        session.query_each(
-                "SELECT value, normalized, spelling_uses, fields, value_records FROM atlas.dictionary
-                 WHERE release_key = $1 ORDER BY ordinal",
-                key, |word| {
-            values.push(word.get(0));
-            normalized.push(word.get::<_, &str>(1));
-            spelling_uses.push(u32::try_from(word.get::<_, i32>(2)).unwrap_or(0));
-            fields.push(u8::try_from(word.get::<_, i16>(3)).unwrap_or(0));
-            value_records.push(u32::try_from(word.get::<_, i32>(4)).unwrap_or(0));
-        }).await?;
+        session
+            .dictionary_rows(key, |word| {
+                values.push(word.get(0));
+                normalized.push(word.get::<&str>(1));
+                spelling_uses.push(u32::try_from(word.get::<i32>(2)).unwrap_or(0));
+                fields.push(u8::try_from(word.get::<i16>(3)).unwrap_or(0));
+                value_records.push(u32::try_from(word.get::<i32>(4)).unwrap_or(0));
+            })
+            .await?;
         Ok(ReleaseData {
             key,
             dataset: row.get(1),
