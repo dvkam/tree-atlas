@@ -137,12 +137,11 @@ export function CityExplorer(props: ExplorerProps & { dataBase: string }) {
         : findings.data?.spatialReady === false && session.spatialError === null
           ? "All records are searchable. The map is not filtered by your search yet."
           : null;
-  const helpText = searchHelp(
-    session.client?.profile,
-    dataset.city,
-    dataset.count,
-    new Set(directory.cities.flatMap((item) => item.names)),
+  const cityTerms = useMemo(
+    () => new Set(directory.cities.flatMap((item) => item.names)),
+    [directory],
   );
+  const helpText = searchHelp(session.client?.profile, dataset.city, dataset.count, cityTerms);
   // One polite live region for search state. Map movement keeps the text, so it is not re-read.
   const searchStatus =
     session.error !== null

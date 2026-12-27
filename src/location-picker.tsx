@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
 import type { ReactNode } from "react";
 import type { CityDirectory } from "./city-directory.ts";
 import type { Place } from "./places.ts";
@@ -32,10 +32,8 @@ function PickerValue({ text, children }: { text: string; children: ReactNode }) 
 
 export function LocationPicker({ directory, selected, archived }: Props) {
   const controller = useAtlasController();
-  const { cities, countries, groups } = directory;
+  const { cities, countries, groups, split } = directory;
   const active = cities.find((item) => item.dataset.id === selected);
-  // Many group headings are hard to scan even before the list reaches 100 inventories.
-  const split = countries.length > 20 || (cities.length > 100 && countries.length > 1);
   const [browse, setBrowse] = useState<{ selected: DatasetId | null; country: string } | null>(
     null,
   );
@@ -51,12 +49,16 @@ export function LocationPicker({ directory, selected, archived }: Props) {
         )
       : null;
   const paired = area && area.choices.length > 1;
+  const prompt =
+    choices && choices.length > 1
+      ? `Choose from ${number.format(choices.length)}`
+      : "Choose an inventory";
   // Keep the full jurisdiction in the native option and explain its coverage below.
   const visibleLocation = paired
     ? area.label
     : area?.active.dataset.id === "lacounty"
       ? "Los Angeles County"
-      : (current?.label ?? "Choose an inventory");
+      : (current?.label ?? prompt);
   const pending = active !== undefined && current === undefined;
 
   const handleBrowse = useEffectEvent((name: string): AtlasHandlerOutcome => {
@@ -79,7 +81,7 @@ export function LocationPicker({ directory, selected, archived }: Props) {
       controller.updateState((state) => ({ ...state, countryBrowser: null }));
     };
   }, [controller, split]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (split)
       controller.updateState((state) => ({
         ...state,
@@ -112,10 +114,18 @@ export function LocationPicker({ directory, selected, archived }: Props) {
           ))}
         </div>
       ) : (
-        <div className="inventory-picker">
+        <div
+          className="inventory-picker"
+          data-long={(split && visibleLocation.length + (country?.length ?? 0) > 40) || undefined}
+        >
           {split && (
             <label>
-              Country
+              <span>
+                Country{" "}
+                <span aria-hidden="true" className="small">
+                  ({number.format(countries.length)})
+                </span>
+              </span>
               <PickerValue text={country ?? "Choose a country"}>
                 <select
                   aria-controls="inventory-location"
@@ -166,7 +176,7 @@ export function LocationPicker({ directory, selected, archived }: Props) {
               >
                 {!current && (
                   <option value="" disabled>
-                    Choose an inventory
+                    {prompt}
                   </option>
                 )}
                 {split
@@ -189,7 +199,8 @@ export function LocationPicker({ directory, selected, archived }: Props) {
           </label>
           {split && (
             <span className="visually-hidden" id="country-help">
-              Changing country filters the inventory list. Choose an inventory to update the map.
+              {number.format(countries.length)} countries and territories. Changing country filters
+              the inventory list. Choose an inventory to update the map.
             </span>
           )}
           {area && (
@@ -219,9 +230,23 @@ export function LocationPicker({ directory, selected, archived }: Props) {
               </p>
             </div>
           )}
-          {pending && (
-            <span className="small" id="picker-current" aria-live="polite">
-              Still viewing {active.label}, {active.dataset.country}.
+          {split && (
+            <span
+              className={pending ? "small" : "visually-hidden"}
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              {browse && choices && (
+                <span className="visually-hidden">
+                  {number.format(choices.length)}{" "}
+                  {choices.length === 1 ? "inventory" : "inventories"} in {country}.
+                </span>
+              )}
+              {pending && (
+                <span id="picker-current">
+                  Still viewing <bdi>{active.label}</bdi>, <bdi>{active.dataset.country}</bdi>.
+                </span>
+              )}
             </span>
           )}
         </div>
