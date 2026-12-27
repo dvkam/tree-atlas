@@ -158,6 +158,19 @@ describe("world catalogue", () => {
     expect(cityShortcuts(directory, query).matches[0]?.dataset.id).toBe(expected);
   });
 
+  it("distinguishes coverage qualifiers from place names", () => {
+    const city = "Bern (nearby mapped sample)";
+    const places = cityDirectory([
+      { id: "bernosm", city, country: "Switzerland", aliases: ["Bern"] },
+    ]);
+    for (const term of ["nearby", "sample", "map"]) {
+      expect(cityShortcuts(places, term).total).toBe(0);
+    }
+    for (const term of ["Bern", city, "Bern Switzerland"]) {
+      expect(cityShortcuts(places, term).matches[0]?.label).toBe(city);
+    }
+  });
+
   it("explains the typed alias and keeps sample labels on shortcuts", () => {
     expect(cityShortcuts(directory, "中国西安").matches[0]?.label).toBe(
       "Xi'an (mapped sample) (西安)",

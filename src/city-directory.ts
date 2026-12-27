@@ -172,10 +172,14 @@ export function cityDirectory<T extends Location>(datasets: readonly T[]) {
     const sameName = (other: T | undefined) => other?.city === city && other.country === country;
     const duplicate = sameName(ordered[index - 1]) || sameName(ordered[index + 1]);
     // Keep the coverage warning visible. "ma" should not match every mapped sample.
-    const name = city.replace(/ \((?:mapped sample|SeasonWatch)\)$/u, "");
+    const name = city.replace(
+      / \((?:(?:nearby )?mapped sample|SeasonWatch|tree observation)\)$/u,
+      "",
+    );
     const aliases = [...new Set([name, ...(dataset.aliases ?? []), ...(cityNames.get(id) ?? [])])];
     return {
       dataset,
+      countryTerms: terms.get(country) ?? [],
       label: duplicate ? city + " (" + id + ")" : city,
       aliases,
       fullTitle: city === name ? undefined : placeKey(city),
@@ -205,19 +209,21 @@ function matchRank(
   // Accent folding can merge distinct names. Prefer exact spellings.
   if (spellings.includes(exact)) return 0;
   if (names.includes(term) || fullTitle === term) return 1;
-  if (names[0]?.startsWith(term)) return 2;
-  if (names.some((name) => name.startsWith(term))) return 3;
-  if (names[0]?.includes(term)) return 4;
+  let substring = -1;
+  for (let i = 0; i < names.length; i++) {
+    const index = names[i]?.indexOf(term);
+    if (index === 0) return i === 0 ? 2 : 3;
+    if (index !== undefined && index > 0 && substring < 0) substring = i === 0 ? 4 : 6;
+  }
+  if (substring === 4) return 4;
   if (countries.includes(term)) return 5;
-  if (names.some((name) => name.includes(term))) return 6;
-  if (
-    words.every(
-      (word) =>
-        names.some((name) => name.includes(word)) || countries.some((name) => name.includes(word)),
-    )
-  )
-    return 7;
-  return -1;
+  if (substring === 6) return 6;
+  // For a single unchanged word we just checked every city alias.
+  for (const word of words) {
+    if (word !== term && names.some((name) => name.includes(word))) continue;
+    if (!countries.some((name) => name.includes(word))) return -1;
+  }
+  return 7;
 }
 
 // Keep the publisher's name. Accept an optional 市 (city) after a Han name.
@@ -263,7 +269,7 @@ export function cityShortcuts<T extends Location>(directory: CityDirectory<T>, t
   const foldedCountry = country !== undefined && normalizeText(exact) !== exact;
   for (const entry of directory.cities) {
     const label = entry.dataset.country;
-    const qualified = namesByCountry.get(label);
+    const qualified = namesByCountry.size ? namesByCountry.get(label) : undefined;
     // Keep US, UK and DRC useful even with hundreds of partial hits like "Australia".
     if (acronym && country !== label && !entry.names.includes(term)) continue;
     // A full country name should not leak into a longer one, e.g. Republic of the Congo
@@ -277,7 +283,7 @@ export function cityShortcuts<T extends Location>(directory: CityDirectory<T>, t
             exact,
             qualified ?? cityTerm,
             words,
-            otherCountry ? [] : (directory.terms.get(label) ?? []),
+            otherCountry ? [] : entry.countryTerms,
           );
     const bucket = buckets[rank];
     if (bucket === undefined) continue;
