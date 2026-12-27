@@ -1,5 +1,7 @@
 # Chinese tree inventories and research samples
 
+[Follow-up on government registers, access routes and request wording](china-access.md) · [Evidence register](china-register.csv)
+
 Checked on 26 December 2026. A city name on a paper can refer to a field site, a group of parks or a raster. Count individual records only when the publisher supplies tree observations, a usable location system and redistribution rights for the proposed use. Keep the study’s actual scope visible. A failed transfer describes access during this review, not permanent unavailability.
 
 ## Beijing and Guangzhou pilot releases
