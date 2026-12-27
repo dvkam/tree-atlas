@@ -226,6 +226,7 @@ export type AtlasSnapshot = {
     loadError: boolean;
     earlyMapError: boolean;
     preview: boolean;
+    filterReady: boolean;
     aggregated: boolean;
     viewport: Bounds | null;
     zoom: number;
@@ -455,6 +456,7 @@ export function createInitialSnapshot(): AtlasSnapshot {
       loadError: false,
       earlyMapError: false,
       preview: false,
+      filterReady: false,
       aggregated: false,
       viewport: null,
       zoom: 12,

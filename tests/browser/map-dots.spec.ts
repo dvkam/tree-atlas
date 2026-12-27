@@ -120,3 +120,17 @@ test("the API and pointer show the same tree tooltip without opening a record", 
   await expect(tooltip).toHaveCount(0);
   expect(selected(page)).toBeNull();
 });
+
+test("the map clears a hover when a pointer leaves during a redraw or is cancelled", async ({
+  page,
+}) => {
+  await openMap(page);
+  const target = page.locator(".map");
+  for (const event of ["pointerleave", "pointercancel"]) {
+    await page.evaluate(async (id) => window.treeAtlas?.actions.hoverTree(id), tree.id);
+    await expect(page.locator(".tree-tooltip")).toBeVisible();
+    await target.dispatchEvent(event);
+    await expect(page.locator(".tree-tooltip")).toHaveCount(0);
+    expect(await page.evaluate(() => window.treeAtlas?.getState().map.hoveredTreeKey)).toBeNull();
+  }
+});

@@ -472,3 +472,28 @@ test("corrupt compact geometry falls back to the original London release", async
   expect(compact).toBeLessThanOrEqual(1);
   expect(await page.evaluate(() => window.treeAtlas?.getState().results.total)).toBe(1111784);
 });
+
+test("filter readiness stays false before both the early map and index arrive", async ({
+  page,
+}) => {
+  const { promise, resolve } = Promise.withResolvers<void>();
+  await page
+    .context()
+    .route(/\/london-[^/]+\/(?:map|text|geometry|index)\.bin$/u, async (route) => {
+      await promise;
+      await route.continue();
+    });
+  const map = page.getByRole("region", { name: "Tree map" });
+  try {
+    await page.goto("/?city=london");
+    await expect(map).toBeVisible();
+    await expect(map).toHaveAttribute("data-filter-ready", "false", { timeout: 2500 });
+    expect(await page.evaluate(() => window.treeAtlas?.getState().map.filterReady)).toBe(false);
+  } finally {
+    resolve();
+  }
+  await expect(map).toHaveAttribute("data-filter-ready", "true", { timeout: 60000 });
+  await expect
+    .poll(() => page.evaluate(() => window.treeAtlas?.getState().map.filterReady))
+    .toBe(true);
+});

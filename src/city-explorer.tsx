@@ -309,6 +309,7 @@ export function CityExplorer(props: ExplorerProps & { dataBase: string }) {
                 ? (previewQuery.data ?? [])
                 : (findings.data?.markers ?? previewQuery.data ?? [])
             }
+            filterReady={findings.data !== undefined && findings.data.spatialReady !== false}
             aggregated={findings.data?.mapAggregated ?? false}
             preview={
               (findings.data === undefined || findings.data.spatialReady === false) &&

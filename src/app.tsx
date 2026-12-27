@@ -34,6 +34,7 @@ function clearExplorerSnapshot(current: AtlasSnapshot): AtlasSnapshot {
       ready: false,
       earlyMapError: false,
       preview: false,
+      filterReady: false,
       aggregated: false,
       viewport: null,
       area: null,

@@ -22,6 +22,7 @@ type Props = {
   markers: readonly MapItem[];
   aggregated: boolean;
   preview: boolean;
+  filterReady: boolean;
   loading: boolean;
   updating: boolean;
   selectedTree: Summary | null;
@@ -42,6 +43,7 @@ export function TreeMap({
   markers,
   aggregated,
   preview,
+  filterReady,
   loading,
   updating,
   selectedTree,
@@ -240,10 +242,15 @@ export function TreeMap({
       if (treeKey !== hoveredTreeKey)
         void controller.dispatch({ type: "map.hoverTree", treeKey }, { source: "human" });
     });
-    map.on("mouseout", () => {
+    function leaveMap() {
       if (hoveredTreeKey !== null)
         void controller.dispatch({ type: "map.hoverTree", treeKey: null }, { source: "human" });
-    });
+    }
+    // A redraw can replace the hovered Leaflet layer before mouseout bubbles.
+    const container = map.getContainer();
+    container.addEventListener("pointerleave", leaveMap);
+    container.addEventListener("pointercancel", leaveMap);
+    map.on("mouseout", leaveMap);
     map.on("movestart", clearTooltip);
     map.on("layerremove", (event: L.LayerEvent) => {
       if (
@@ -286,6 +293,8 @@ export function TreeMap({
       narrow.removeEventListener("change", placeZoom);
       controls.removeEventListener("keydown", activateButton);
       unregister();
+      container.removeEventListener("pointerleave", leaveMap);
+      container.removeEventListener("pointercancel", leaveMap);
       clearTooltip();
       observer.disconnect();
       placement.disconnect();
@@ -301,6 +310,7 @@ export function TreeMap({
         map: {
           ...state.map,
           ready: false,
+          filterReady: false,
           canSearchArea: false,
           size: null,
           markerCount: 0,
@@ -471,6 +481,7 @@ export function TreeMap({
         ready: mapReady,
         earlyMapError,
         preview,
+        filterReady,
         aggregated,
         viewport: liveViewport.bounds,
         zoom: liveViewport.zoom,
@@ -492,6 +503,7 @@ export function TreeMap({
     mapReady,
     markers,
     preview,
+    filterReady,
   ]);
 
   const handleZoomIn = useEffectEvent((levels = 1) => {
@@ -635,7 +647,7 @@ export function TreeMap({
       aria-label="Tree map"
       aria-busy={loading || updating}
       data-city={dataset.id}
-      data-filter-ready={!preview}
+      data-filter-ready={filterReady}
       data-marker-count={markers.length}
     >
       <div
