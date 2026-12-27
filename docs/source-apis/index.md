@@ -2,11 +2,11 @@
 
 One page per source: official interface, acquisition checks, field meanings and units, identity rules, reuse terms and known limits. The browser reads immutable Tree Atlas releases; it never calls these upstream services. Counts describe acquired source records, not physical trees.
 
-The table below matches the [manifest](../../public/data/manifest.json) prepared on 26 December 2026. A unit test fails if a count or licence here drifts from it. Exact attribution strings are in [NOTICE](../../NOTICE).
+The table below matches the [manifest](../../public/data/manifest.json) prepared on 27 December 2026. A unit test fails if a count or licence here drifts from it. Exact attribution strings are in [NOTICE](../../NOTICE).
 
 ## Published inventories
 
-68 inventories in 22 countries, **10,701,447 records**: 10,617,993 with a position and 83,454 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
+73 inventories in 24 countries, **10,941,885 records**: 10,858,382 with a position and 83,503 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
 
 | Inventory                                            | Country        |   Records | Without position | Licence                                                  | Retrieved  | Current release                       |
 | ---------------------------------------------------- | -------------- | --------: | ---------------: | -------------------------------------------------------- | ---------- | ------------------------------------- |
@@ -78,6 +78,11 @@ The table below matches the [manifest](../../public/data/manifest.json) prepared
 | [Dún Laoghaire-Rathdown](dunlaoghaire.md)            | Ireland        |    16,235 |                0 | CC BY 4.0                                                | 2026-12-26 | `dunlaoghaire-9cae1c964c82ac0b`       |
 | [Beijing (mapped sample)](beijing.md)                | China          |       369 |                0 | ODbL 1.0                                                 | 2026-12-26 | `beijing-0b09d418d4f770c4`            |
 | [Guangzhou (mapped sample)](guangzhou.md)            | China          |       695 |                0 | ODbL 1.0                                                 | 2026-12-26 | `guangzhou-85c2b608d5b4d13d`          |
+| [Prague protected trees](prague.md)                  | Czechia        |       195 |                0 | CC BY 4.0                                                | 2026-12-27 | `prague-db68c59a7904c25b`             |
+| [Reykjavík notable trees](reykjavik.md)              | Iceland        |        38 |                0 | LUKR open data terms (respect moral rights)              | 2026-12-27 | `reykjavik-5e1ed746559de144`          |
+| [Namur](namur.md)                                    | Belgium        |    12,261 |                0 | CC BY 4.0                                                | 2026-12-27 | `namur-f2cddbe5adb083eb`              |
+| [Neuss](neuss.md)                                    | Germany        |    72,352 |               49 | CC0 1.0                                                  | 2026-12-27 | `neuss-85c33d80d6640d4b`              |
+| [Dortmund](dortmund.md)                              | Germany        |   155,592 |                0 | Datenlizenz Deutschland — Zero 2.0                       | 2026-12-27 | `dortmund-76293e25f9d9ceaf`           |
 
 ## Not published
 

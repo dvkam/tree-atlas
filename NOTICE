@@ -397,6 +397,40 @@ Licence URL: https://opendatacommons.org/licenses/odbl/1-0/
 Source: https://www.openstreetmap.org/copyright
 This separate adapted database is made available under the Open Database Licence 1.0.
 
+prague
+Attribution: (c) AOPK ČR, 2026, Památné stromy, Ústřední seznam ochrany přírody. Tree Atlas selected individual points within Praha using the RÚIAN boundary (ČÚZK, 2026, ČÚZK – on-line), transformed coordinates and adapted fields.
+Licence: CC BY 4.0
+Licence URL: https://creativecommons.org/licenses/by/4.0/
+Source: https://data.nature.cz/ds/56
+Boundary metadata: https://ags.cuzk.gov.cz/arcgis/rest/services/RUIAN/MapServer/12
+Boundary terms: https://cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-prostorovych-dat-CUZK.aspx
+Network service terms: https://cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-sitovych-sluzeb-CUZK.aspx
+
+reykjavik
+Attribution: ©Reykjavíkurborg - LUKR, Merk tré í Reykjavík. Sources include Skógræktarfélag Reykjavíkur and Borgarskógar. Tree Atlas selected factual fields and converted coordinates. Respect moral rights and check for updates.
+Licence: LUKR open data terms (respect moral rights)
+Licence URL: https://www.arcgis.com/sharing/rest/content/items/3b32e7f72cee4250906593558a1034a3?f=json
+Source: https://www.arcgis.com/sharing/rest/content/items/3b32e7f72cee4250906593558a1034a3?f=json
+Engar takmarkanir á notkun þegar tekið hefur verið tillit til sæmdarréttar. Notendur bera sjálfir ábyrgð á því að fylgjast með breytingum á gögnum.
+
+namur
+Attribution: Ville de Namur, Inventaire des arbres sur le domaine public. Fields selected and adapted by Tree Atlas.
+Licence: CC BY 4.0
+Licence URL: https://creativecommons.org/licenses/by/4.0/
+Source: https://data.namur.be/explore/dataset/namur-arbres/
+
+neuss
+Attribution: Stadt Neuss, Stadtgrün Neuss, Baumbestand via Rhein-Kreis Neuss. Fields selected and adapted by Tree Atlas.
+Licence: CC0 1.0
+Licence URL: https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opendata.rhein-kreis-neuss.de/explore/dataset/stadt-neuss-baumbestand/
+
+dortmund
+Attribution: Stadt Dortmund, Baumkataster, Vermessungs- und Katasteramt and Grünflächenamt. Fields selected and adapted by Tree Atlas.
+Licence: Datenlizenz Deutschland — Zero 2.0
+Licence URL: https://www.govdata.de/dl-de/zero-2-0
+Source: https://open-data.dortmund.de/explore/dataset/baumkataster/
+
 OTHER SOURCES
 
 Copernicus: European Union's Copernicus Land Monitoring Service information,

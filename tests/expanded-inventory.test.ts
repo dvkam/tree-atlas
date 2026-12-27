@@ -27,6 +27,10 @@ afterAll(() => server.close());
 // These deliberately do not derive expectations from the manifest or generated indexes.
 const audited = [
   ["bratislava", 302439, 302438],
+  ["prague", 195, 195],
+  ["namur", 12261, 12261],
+  ["neuss", 72352, 72303],
+  ["dortmund", 155592, 155592],
   ["linz", 27004, 27004],
   ["grenoble", 31670, 31669],
   ["vejle", 11206, 11206],
@@ -161,3 +165,37 @@ it("filters by publisher community rather than street or a similar name, includi
     catalogue.dispose();
   }
 }, 30000);
+
+// Publisher IDs and coordinates from the five city exports. Include a repeated
+// Neuss tag and the Reykjavík selection, which only has 38 records.
+it.each([
+  ["prague", "53469", "na cibulkach", 14.350659010824158, 50.064582759373515, 195],
+  ["reykjavik", "166128", "thingvidir", -21.85321457637174, 64.12697993357166, 38],
+  ["namur", "11442", "rue van opre", 4.8712471601, 50.4575674238, 12261],
+  ["neuss", "172833:2", "rosengarten", 6.694867014884939, 51.19234537064438, 72352],
+  ["dortmund", "00008100:000a0000", "wickede dorf", 7.603687360233009, 51.53386185714599, 155592],
+] as const)(
+  "%s retains native labels and positions for %s",
+  async (id, key, q, x, y, count) => {
+    const manifest = manifestSchema.parse(
+      JSON.parse(await readFile("public/data/manifest.json", "utf8")),
+    );
+    const dataset = manifest.datasets.find((item) => item.id === id);
+    if (!dataset) throw Error("Missing inventory " + id);
+    const catalogue = await loadInventory(base, dataset);
+    try {
+      await catalogue.spatialReady;
+      expect(catalogue.query(world).total).toBe(count);
+      const hits = catalogue.query({
+        ...world,
+        q,
+        area: [x - 0.00001, y - 0.00001, x + 0.00001, y + 0.00001],
+      });
+      expect(hits.items.map((r) => r.sourceId)).toContain(key);
+      expect((await catalogue.detail(key))?.position).toEqual([x, y]);
+    } finally {
+      catalogue.dispose();
+    }
+  },
+  30000,
+);

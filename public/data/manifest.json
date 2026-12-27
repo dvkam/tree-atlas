@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "publishedAt": "2026-12-26T22:06:04.591Z",
-  "provenance": "provenance/42c82284caae01c52d0bd0dddee21e68a3c5fb24a496c94bd4c0c09f24382a6f.json",
+  "publishedAt": "2026-12-27T04:41:27.416Z",
+  "provenance": "provenance/1ef45319a8be1d707fa7a2d5acee1b6f4ed2c8a7db29717955b4978da62e8f12.json",
   "datasets": [
     {
       "id": "vienna",
@@ -2122,6 +2122,161 @@
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "coverage": "Community map sample inside the mapped Guangzhou boundary. Most points come from a few densely mapped sites. Only individual tree nodes with a species label are included. These are contributor identifications, not a city census. No survey date or condition is inferred.",
       "scope": "study"
+    },
+    {
+      "id": "prague",
+      "city": "Prague protected trees",
+      "country": "Czechia",
+      "center": [
+        14.465393486814389,
+        50.06842816016687
+      ],
+      "bounds": [
+        14.263111484016669,
+        49.971942605232634,
+        14.667675489612106,
+        50.1649137151011
+      ],
+      "map": {
+        "file": "releases/prague-db68c59a7904c25b/map.bin",
+        "sha256": "54231dcdf851e29e0a4f5650928cc8641efbb9510e552a1ffb07e6a6f1a3f9c7"
+      },
+      "release": "prague-db68c59a7904c25b",
+      "file": "releases/prague-db68c59a7904c25b/prague.json",
+      "sha256": "9eeb28e490602616ef189fbf6b90e92788c4ebd75737beab3dea75ba433bfdc1",
+      "count": 195,
+      "locatedCount": 195,
+      "fetchedAt": "2026-12-27T04:40:13.676Z",
+      "sourceUrl": "https://data.nature.cz/ds/56",
+      "attribution": "(c) AOPK ČR, 2026, Památné stromy, Ústřední seznam ochrany přírody. Tree Atlas selected individual points within Praha using the RÚIAN boundary (ČÚZK, 2026, ČÚZK – on-line), transformed coordinates and adapted fields.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "National protected-tree register, individual points inside Prague only. Includes members of groups and avenues. Search by listing name, Czech tree name or listing code. Excludes unlocated, multipoint parent, line and polygon features. No survey dates, dimensions or position method supplied.",
+      "scope": "full"
+    },
+    {
+      "id": "reykjavik",
+      "city": "Reykjavík notable trees",
+      "country": "Iceland",
+      "center": [
+        -21.834774769928174,
+        64.1703258045993
+      ],
+      "bounds": [
+        -21.96271862208068,
+        64.09979449496427,
+        -21.70683091777567,
+        64.24085711423433
+      ],
+      "map": {
+        "file": "releases/reykjavik-5e1ed746559de144/map.bin",
+        "sha256": "39d4ed6c891bb703ed0cd1df21d94da12959ff392f43d31ee6978f82765fb34e"
+      },
+      "release": "reykjavik-5e1ed746559de144",
+      "file": "releases/reykjavik-5e1ed746559de144/reykjavik.json",
+      "sha256": "edf1d7263978a2695faf543e64a45e7f5d1703ebcf0b8e0e1aca37d973384866",
+      "count": 38,
+      "locatedCount": 38,
+      "fetchedAt": "2026-12-27T04:40:29.770Z",
+      "sourceUrl": "https://www.arcgis.com/sharing/rest/content/items/3b32e7f72cee4250906593558a1034a3?f=json",
+      "attribution": "©Reykjavíkurborg - LUKR, Merk tré í Reykjavík. Sources include Skógræktarfélag Reykjavíkur and Borgarskógar. Tree Atlas selected factual fields and converted coordinates. Respect moral rights and check for updates.",
+      "license": "LUKR open data terms (respect moral rights)",
+      "licenseUrl": "https://www.arcgis.com/sharing/rest/content/items/3b32e7f72cee4250906593558a1034a3?f=json",
+      "coverage": "Selected notable trees, including neighbourhood and award selections and a grove. Publisher status gives the selection category. Year codes do not establish planting or survey dates. No dimensions, street labels or positioning method supplied.",
+      "scope": "full"
+    },
+    {
+      "id": "namur",
+      "city": "Namur",
+      "country": "Belgium",
+      "center": [
+        4.852101783149999,
+        50.45985203915
+      ],
+      "bounds": [
+        4.729019715,
+        50.3904950351,
+        4.9751838513,
+        50.5292090432
+      ],
+      "map": {
+        "file": "releases/namur-f2cddbe5adb083eb/map.bin",
+        "sha256": "3a8eec2c24b6ee46821ef4528dd6e3878d6a679f8b9c0306693a55c6b784ab10"
+      },
+      "release": "namur-f2cddbe5adb083eb",
+      "file": "releases/namur-f2cddbe5adb083eb/namur.json",
+      "sha256": "7cbf89449d21c288bc0ed985bf59f56e4c43254e2ccb21d18c69e2e374517c3e",
+      "count": 12261,
+      "locatedCount": 12261,
+      "fetchedAt": "2026-12-27T04:40:35.654Z",
+      "sourceUrl": "https://data.namur.be/explore/dataset/namur-arbres/",
+      "attribution": "Ville de Namur, Inventaire des arbres sur le domaine public. Fields selected and adapted by Tree Atlas.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Ongoing inventory of trees on public land. The city may also include remarkable trees on private land. Observation is the latest dated measurement. Age is a developmental stage. Measurement units and position method unconfirmed.",
+      "scope": "full"
+    },
+    {
+      "id": "neuss",
+      "city": "Neuss",
+      "country": "Germany",
+      "center": [
+        6.710199824031268,
+        51.17681625468355
+      ],
+      "bounds": [
+        6.62607664220475,
+        51.11814250000002,
+        6.794323005857787,
+        51.23549000936708
+      ],
+      "map": {
+        "file": "releases/neuss-85c33d80d6640d4b/map.bin",
+        "sha256": "6c8596a7553390888b35c53f9ee17f53dcb25788bf0bc9943d29bb2f5e6d8a57"
+      },
+      "release": "neuss-85c33d80d6640d4b",
+      "file": "releases/neuss-85c33d80d6640d4b/neuss.json",
+      "sha256": "8515df074e64293461e7724f540314b01c0411ef21b28f72cc58ab76dfefa1fe",
+      "count": 72352,
+      "locatedCount": 72303,
+      "fetchedAt": "2026-12-27T04:40:45.129Z",
+      "sourceUrl": "https://opendata.rhein-kreis-neuss.de/explore/dataset/stadt-neuss-baumbestand/",
+      "attribution": "Stadt Neuss, Stadtgrün Neuss, Baumbestand via Rhein-Kreis Neuss. Fields selected and adapted by Tree Atlas.",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "coverage": "Partial Stadtgrün Neuss inventory including shrubs. Repeated tree numbers and unlocated rows retained. Many planting years are round decades and may be estimates. No observation dates. Measurement units and position method unconfirmed.",
+      "scope": "full"
+    },
+    {
+      "id": "dortmund",
+      "city": "Dortmund",
+      "country": "Germany",
+      "center": [
+        7.470645049409184,
+        51.503908051589704
+      ],
+      "bounds": [
+        7.308645194971679,
+        51.418238949809165,
+        7.632644903846689,
+        51.589577153370236
+      ],
+      "map": {
+        "file": "releases/dortmund-76293e25f9d9ceaf/map.bin",
+        "sha256": "72ebec25c4fd111988462052e7fc6700406f2a924527396403c01f054b9c8401"
+      },
+      "release": "dortmund-76293e25f9d9ceaf",
+      "file": "releases/dortmund-76293e25f9d9ceaf/dortmund.json",
+      "sha256": "6894e4f4c3698ce634756ac1b6e2a88e4cb65a12de947b686e0634da156f43bd",
+      "count": 155592,
+      "locatedCount": 155592,
+      "fetchedAt": "2026-12-27T04:41:03.116Z",
+      "sourceUrl": "https://open-data.dortmund.de/explore/dataset/baumkataster/",
+      "attribution": "Stadt Dortmund, Baumkataster, Vermessungs- und Katasteramt and Grünflächenamt. Fields selected and adapted by Tree Atlas.",
+      "license": "Datenlizenz Deutschland — Zero 2.0",
+      "licenseUrl": "https://www.govdata.de/dl-de/zero-2-0",
+      "coverage": "Municipal trees. Locations are district names. The city combines existing records and aerial imagery, with some older planting years carried forward. No observation dates. Measurement units unconfirmed.",
+      "scope": "full"
     }
   ]
 }

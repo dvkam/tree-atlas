@@ -1,5 +1,9 @@
 # European capital coverage
 
+**27 December 2026 UTC.** The local catalogue now covers **15 of 44** core capitals. [Prague](../source-apis/prague.md) adds 195 individual protected-tree points inside the municipal boundary. [Reykjavík](../source-apis/reykjavik.md) adds 38 notable-tree entries, including a grove. The dated register below preserves the earlier evidence and priorities.
+
+## Audit on 26 December 2026
+
 **26 December 2026 UTC.** Nine of 44 European capitals have a release in the [public manifest](https://dvkam.github.io/tree-atlas/data/manifest.json) checked at 10:59 UTC. Eight have broader inventories and Brussels has a selected heritage inventory. The local build adds Copenhagen, Helsinki, Riga and Bratislava for **13 of 44**. It leaves 31 core capitals and all seven additional cases without a capital-specific release.
 
 | Snapshot                                             | Inventories | Source records | Capitals represented |
