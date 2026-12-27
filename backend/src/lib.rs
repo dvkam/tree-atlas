@@ -3,6 +3,7 @@
 
 pub mod api;
 pub mod db;
+pub mod dictionary;
 pub mod grid;
 pub mod import;
 pub mod jsjson;

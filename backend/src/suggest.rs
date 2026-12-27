@@ -6,6 +6,7 @@
 //! lowest dictionary index among its used spellings. A value is shown in its most used spelling
 //! (ties: lowest index) and labelled species, location or tag. At most eight values.
 
+use crate::dictionary::Dictionary;
 use icu_properties::CodePointMapData;
 use icu_properties::props::{GeneralCategory, GeneralCategoryGroup};
 use serde::Serialize;
@@ -69,7 +70,7 @@ struct Candidate {
 /// importer (`value_records` is the same for every spelling of a value).
 pub fn rank(
     values: &[String],
-    normalized: &[String],
+    normalized: &Dictionary,
     spelling_uses: &[u32],
     fields: &[u8],
     value_records: &[u32],
@@ -82,7 +83,7 @@ pub fn rank(
     // Once displaced, it can never re-enter: ties favor earlier dictionary entries.
     // Keep only the best eight and merge later spellings of those retained values.
     let mut candidates: Vec<Candidate> = Vec::with_capacity(MAX_SUGGESTIONS);
-    for (index, text) in normalized.iter().enumerate() {
+    for (index, text) in normalized.candidates(term) {
         let spelling = spelling_uses.get(index).copied().unwrap_or(0);
         if spelling == 0 {
             continue;
@@ -98,7 +99,10 @@ pub fn rank(
             }
         }
         let kinds = fields.get(index).copied().unwrap_or(0);
-        if let Some(known) = candidates.iter_mut().find(|c| normalized[c.index] == *text) {
+        if let Some(known) = candidates
+            .iter_mut()
+            .find(|c| normalized.word(c.index) == text)
+        {
             if spelling > known.spelling {
                 known.index = index;
                 known.spelling = spelling;
@@ -177,7 +181,14 @@ mod tests {
         let uses = [5, 2, 9, 3, 1, 5, 0];
         let fields = [LOCATION, SPECIES, SPECIES, TAG, TAG, LOCATION, SPECIES];
         let records = [4, 3, 9, 3, 1, 5, 3];
-        let ranked = rank(&values, &normalized, &uses, &fields, &records, "oak");
+        let ranked = rank(
+            &values,
+            &Dictionary::from(normalized.as_slice()),
+            &uses,
+            &fields,
+            &records,
+            "oak",
+        );
         let texts: Vec<&str> = ranked.iter().map(|s| s.text.as_str()).collect();
         // "oak" exact (shown as "OAK", its most used spelling; the unused "Oak" is ignored), then
         // prefixes by records: "Oakwood" (5) before "Oak road" (4), then "Red oak" (word start),
@@ -186,7 +197,17 @@ mod tests {
         assert_eq!(ranked[0].field, "species");
         assert_eq!(ranked[2].field, "location");
         assert_eq!(ranked[4].field, "tag");
-        assert!(rank(&values, &normalized, &uses, &fields, &records, "o").is_empty());
+        assert!(
+            rank(
+                &values,
+                &Dictionary::from(normalized.as_slice()),
+                &uses,
+                &fields,
+                &records,
+                "o"
+            )
+            .is_empty()
+        );
     }
 
     #[test]
@@ -195,7 +216,7 @@ mod tests {
         let normalized: Vec<String> = ["ab two", "ab one", "ab two"].map(String::from).to_vec();
         let ranked = rank(
             &values,
-            &normalized,
+            &Dictionary::from(normalized.as_slice()),
             &[1, 4, 6],
             &[TAG; 3],
             &[7, 7, 7],
@@ -217,7 +238,14 @@ mod tests {
         uses[10..].fill(12);
         let mut fields = [TAG; 14];
         fields[13] = SPECIES;
-        let result = rank(&values, &normalized, &uses, &fields, &[1; 14], "oak");
+        let result = rank(
+            &values,
+            &Dictionary::from(normalized.as_slice()),
+            &uses,
+            &fields,
+            &[1; 14],
+            "oak",
+        );
         assert_eq!(
             result.iter().map(|s| s.text.as_str()).collect::<Vec<_>>(),
             [

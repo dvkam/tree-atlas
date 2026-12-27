@@ -14,6 +14,7 @@
 //! (searches and geometry loads) is limited to `search_concurrency` at a time with a bounded
 //! queue. Requests that cannot be served in time get 503 with `Retry-After`.
 
+use crate::dictionary::Dictionary;
 use crate::grid::GridParams;
 use crate::normalize::{like_pattern, normalize_text};
 use crate::types::{
@@ -110,7 +111,7 @@ pub struct ReleaseData {
     pub expected_located: i64,
     pub dataset_meta: Value,
     pub values: Vec<String>,
-    pub normalized: Vec<String>,
+    pub normalized: Dictionary,
     spelling_uses: Vec<u32>,
     fields: Vec<u8>,
     value_records: Vec<u32>,
@@ -120,13 +121,9 @@ pub struct ReleaseData {
 
 impl ReleaseData {
     fn weight(&self) -> u32 {
-        let strings: usize = self
-            .values
-            .iter()
-            .chain(&self.normalized)
-            .map(|s| s.len() + 24)
-            .sum();
-        u32::try_from(strings + 9 * self.values.len() + 4096).unwrap_or(u32::MAX)
+        let strings: usize = self.values.iter().map(|s| s.len() + 24).sum();
+        u32::try_from(strings + self.normalized.bytes() + 9 * self.values.len() + 4096)
+            .unwrap_or(u32::MAX)
     }
 
     /// Whether `term` can occur in some normalised source ID of this release.
@@ -167,10 +164,9 @@ enum WordMatches {
     Dense(Vec<u8>),
 }
 
-fn matching_words(dictionary: &[String], term: &str) -> WordMatches {
+fn matching_words(dictionary: &Dictionary, term: &str) -> WordMatches {
     let mut matching = dictionary
-        .iter()
-        .enumerate()
+        .candidates(term)
         .filter_map(|(i, word)| word.contains(term).then_some(i as i32));
     let head: Vec<_> = matching.by_ref().take(MAX_INDEX_PROBES + 1).collect();
     if head.len() <= MAX_INDEX_PROBES {
@@ -640,7 +636,7 @@ impl AtlasDb {
         let mut id_alphabet: Vec<char> = alphabet.chars().collect();
         id_alphabet.sort_unstable();
         let mut values = Vec::with_capacity(count);
-        let mut normalized = Vec::with_capacity(count);
+        let mut normalized = Dictionary::with_capacity(count);
         let mut spelling_uses = Vec::with_capacity(count);
         let mut fields = Vec::with_capacity(count);
         let mut value_records = Vec::with_capacity(count);
@@ -649,7 +645,7 @@ impl AtlasDb {
                  WHERE release_key = $1 ORDER BY ordinal",
                 key, |word| {
             values.push(word.get(0));
-            normalized.push(word.get(1));
+            normalized.push(word.get::<_, &str>(1));
             spelling_uses.push(u32::try_from(word.get::<_, i32>(2)).unwrap_or(0));
             fields.push(u8::try_from(word.get::<_, i16>(3)).unwrap_or(0));
             value_records.push(u32::try_from(word.get::<_, i32>(4)).unwrap_or(0));
@@ -1144,12 +1140,15 @@ mod search_tests {
     #[test]
     fn frequent_tags_switch_to_an_exact_bitmap_including_the_partial_last_byte() {
         let mut words = vec![String::from("a"); MAX_INDEX_PROBES];
-        let WordMatches::Sparse(ordinals) = matching_words(&words, "a") else {
+        let WordMatches::Sparse(ordinals) =
+            matching_words(&Dictionary::from(words.as_slice()), "a")
+        else {
             panic!("unexpected bitmap")
         };
         assert_eq!(ordinals.len(), MAX_INDEX_PROBES);
         words.extend(["a", "a", "b", "a", "b", "b", "b", "a", "a", "b", "a"].map(String::from));
-        let WordMatches::Dense(bits) = matching_words(&words, "a") else {
+        let WordMatches::Dense(bits) = matching_words(&Dictionary::from(words.as_slice()), "a")
+        else {
             panic!("expected bitmap")
         };
         assert_eq!(bits.len(), words.len().div_ceil(8));
@@ -1157,7 +1156,8 @@ mod search_tests {
         for (i, s) in words.iter().enumerate() {
             assert_eq!(bits[i / 8] & (1 << (i % 8)) != 0, s == "a");
         }
-        let WordMatches::Sparse(few) = matching_words(&words, "b") else {
+        let WordMatches::Sparse(few) = matching_words(&Dictionary::from(words.as_slice()), "b")
+        else {
             panic!("expected list")
         };
         assert_eq!(few.len(), 5);
