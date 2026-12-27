@@ -18,21 +18,21 @@ use crate::grid::GridParams;
 use crate::normalize::{like_pattern, normalize_text};
 use crate::types::{
     Bounds, ClusterMembersRequest, ClusterMembersResponse, DetailResponse, Marker, QueryRequest,
-    QueryResponse, SuggestResponse, UNMATCHABLE,
+    QueryResponse, SuggestResponse, Summary, UNMATCHABLE,
 };
 use deadpool_postgres::{
     Manager, ManagerConfig, Object, Pool, PoolError, RecyclingMethod, Runtime,
 };
 use futures_util::TryStreamExt;
 use moka::future::Cache;
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 use tokio::sync::Semaphore;
 use tokio_postgres::error::SqlState;
-use tokio_postgres::types::ToSql;
+use tokio_postgres::types::{ToSql, Type};
 use tokio_postgres::{NoTls, Row};
 
 #[derive(Debug, Clone)]
@@ -397,6 +397,22 @@ impl Session {
     ) -> Result<Vec<Row>, tokio_postgres::Error> {
         self.busy = true;
         let result = self.client().query(sql, params).await;
+        self.busy = false;
+        result
+    }
+
+    // One exchange for this hot path. Passing the array type avoids a separate
+    // prepare round trip without accumulating per-partition statements in the pool.
+    async fn summary_rows(
+        &mut self,
+        sql: &str,
+        ordinals: &[i32],
+    ) -> Result<Vec<Row>, tokio_postgres::Error> {
+        self.busy = true;
+        let result = self
+            .client()
+            .query_typed(sql, &[(&ordinals, Type::INT4_ARRAY)])
+            .await;
         self.busy = false;
         result
     }
@@ -802,52 +818,64 @@ impl AtlasDb {
         Ok(Selection::Some(ordinals))
     }
 
-    /// Summaries (`Summary` in src/index-format.ts) of the given records.
+    /// Return summaries in request order. The visible page and singletons may
+    /// contain the same record, but SQL ANY returns just one row for that ordinal.
     async fn summaries(
         &self,
         rel: &ReleaseData,
-        ordinals: &[u32],
-    ) -> Result<HashMap<u32, Value>, ApiError> {
-        if ordinals.is_empty() {
-            return Ok(HashMap::new());
+        page: &[u32],
+        singles: &[u32],
+    ) -> Result<(Vec<Summary>, Vec<Summary>), ApiError> {
+        if page.is_empty() && singles.is_empty() {
+            return Ok((Vec::new(), Vec::new()));
         }
-        let wanted: Vec<i32> = ordinals.iter().map(|o| *o as i32).collect();
+        let wanted: Vec<i32> = page.iter().chain(singles).map(|o| *o as i32).collect();
         let mut session = self.session().await?;
         let rows = session
-            .query(
+            .summary_rows(
                 &format!(
                     "SELECT ordinal, source_id, lon, lat, tag_ref, scientific_ref, common_ref, location_ref
                      FROM atlas.records_{} WHERE ordinal = ANY($1)",
                     rel.key
                 ),
-                &[&wanted],
+                &wanted,
             )
             .await?;
-        let word = |r: Option<i32>| -> Value {
-            r.and_then(|i| rel.values.get(i as usize))
-                .map_or(Value::Null, |s| Value::String(s.clone()))
-        };
+        drop(session);
+        let word = |r: Option<i32>| r.and_then(|i| rel.values.get(i as usize)).cloned();
         let mut out = HashMap::with_capacity(rows.len());
         for row in rows {
             let lon: Option<f64> = row.get(2);
             let lat: Option<f64> = row.get(3);
-            let mut summary = Map::new();
-            summary.insert("dataset".into(), Value::String(rel.dataset.clone()));
-            summary.insert("sourceId".into(), Value::String(row.get(1)));
-            summary.insert(
-                "position".into(),
-                match (lon, lat) {
-                    (Some(lon), Some(lat)) => json!([lon, lat]),
-                    _ => Value::Null,
-                },
-            );
-            summary.insert("tag".into(), word(row.get(4)));
-            summary.insert("scientificName".into(), word(row.get(5)));
-            summary.insert("commonName".into(), word(row.get(6)));
-            summary.insert("location".into(), word(row.get(7)));
-            out.insert(row.get::<_, i32>(0) as u32, Value::Object(summary));
+            let summary = Summary {
+                dataset: rel.dataset.clone(),
+                source_id: row.get(1),
+                position: lon.zip(lat).map(|(x, y)| [x, y]),
+                tag: word(row.get(4)),
+                scientific_name: word(row.get(5)),
+                common_name: word(row.get(6)),
+                location: word(row.get(7)),
+            };
+            out.insert(row.get::<_, i32>(0) as u32, summary);
         }
-        Ok(out)
+        let missing = || ApiError::Unavailable("Missing record in the selected release.".into());
+        let overlap = out.len() != wanted.len();
+        let markers = singles
+            .iter()
+            .map(|o| {
+                if overlap {
+                    out.get(o).cloned()
+                } else {
+                    out.remove(o)
+                }
+                .ok_or_else(missing)
+            })
+            .collect::<Result<_, _>>()?;
+        let items = page
+            .iter()
+            .map(|o| out.remove(o).ok_or_else(missing))
+            .collect::<Result<_, _>>()?;
+        Ok((items, markers))
     }
 
     pub async fn query(&self, req: &QueryRequest) -> Result<QueryResponse, ApiError> {
@@ -902,15 +930,14 @@ impl AtlasDb {
                     ..Default::default()
                 }
             };
-            let summaries = self.summaries(&rel, &page).await?;
-            let summary = |o: &u32| summaries.get(o).cloned().unwrap_or(Value::Null);
+            let (items, _) = self.summaries(&rel, &page, &[]).await?;
             return Ok(QueryResponse {
                 dataset: rel.dataset.clone(),
                 release: rel.release.clone(),
                 total: selection.len() as i64,
                 located_total: counts.located_total,
                 viewport_located_total: counts.viewport_total,
-                items: page.iter().map(summary).collect(),
+                items,
                 markers: req.include_markers.then(Vec::new),
                 map_aggregated: counts.map_aggregated,
                 spatial_ready: true,
@@ -936,20 +963,20 @@ impl AtlasDb {
         let CacheValue::Layout(layout) = value else {
             unreachable!("layout cache holds map layouts")
         };
-        let singles = layout
+        let singles: Vec<u32> = layout
             .cells
             .iter()
             .filter(|c| c.count == 1)
-            .map(|c| c.first);
-        let wanted: Vec<u32> = page.iter().copied().chain(singles).collect();
-        let summaries = self.summaries(&rel, &wanted).await?;
-        let summary = |o: &u32| summaries.get(o).cloned().unwrap_or(Value::Null);
+            .map(|c| c.first)
+            .collect();
+        let (items, trees) = self.summaries(&rel, &page, &singles).await?;
+        let mut trees = trees.into_iter();
 
         let mut markers = Vec::with_capacity(layout.cells.len());
         for cell in &layout.cells {
             if cell.count == 1 {
                 markers.push(Marker::Tree {
-                    tree: summary(&cell.first),
+                    tree: trees.next().expect("one summary per singleton"),
                 });
             } else {
                 let gx = (cell.index / grid.rows as usize) as i32;
@@ -978,7 +1005,7 @@ impl AtlasDb {
             total: selection.len() as i64,
             located_total,
             viewport_located_total: viewport_total,
-            items: page.iter().map(summary).collect(),
+            items,
             markers: Some(markers),
             map_aggregated,
             spatial_ready: true,
@@ -1008,13 +1035,10 @@ impl AtlasDb {
         });
         let members = Selection::Some(Arc::new(members));
         let page = members.page(req.offset, req.limit);
-        let summaries = self.summaries(&rel, &page).await?;
+        let (items, _) = self.summaries(&rel, &page, &[]).await?;
         Ok(ClusterMembersResponse {
             total: members.len() as i64,
-            items: page
-                .iter()
-                .map(|o| summaries.get(o).cloned().unwrap_or(Value::Null))
-                .collect(),
+            items,
             elapsed_ms: elapsed_ms(started),
         })
     }

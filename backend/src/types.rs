@@ -103,11 +103,25 @@ pub fn default_include_markers() -> bool {
     true
 }
 
+/// The seven fields shared by a result row and an individual map marker.
+/// Their order also determines the serialized JSON field order.
+#[derive(Debug, Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct Summary {
+    pub dataset: String,
+    pub source_id: String,
+    pub position: Option<[f64; 2]>,
+    pub tag: Option<String>,
+    pub scientific_name: Option<String>,
+    pub common_name: Option<String>,
+    pub location: Option<String>,
+}
+
 #[derive(Debug, Serialize, Clone)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum Marker {
     Tree {
-        tree: Value,
+        tree: Summary,
     },
     Cluster {
         id: i32,
@@ -129,7 +143,7 @@ pub struct QueryResponse {
     pub total: i64,
     pub located_total: i64,
     pub viewport_located_total: i64,
-    pub items: Vec<Value>,
+    pub items: Vec<Summary>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub markers: Option<Vec<Marker>>,
     pub map_aggregated: bool,
@@ -159,7 +173,7 @@ pub struct ClusterMembersRequest {
 #[serde(rename_all = "camelCase")]
 pub struct ClusterMembersResponse {
     pub total: i64,
-    pub items: Vec<Value>,
+    pub items: Vec<Summary>,
     pub elapsed_ms: f64,
 }
 
