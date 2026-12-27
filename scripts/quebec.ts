@@ -87,6 +87,23 @@ export function quebecRecord(input: unknown, asOf: string) {
   });
 }
 
+export function quebecCount(resourceId: string): NonNullable<Source["count"]> {
+  return async (get) => {
+    const url = `https://www.donneesquebec.ca/recherche/api/3/action/datastore_search?resource_id=${resourceId}&limit=1`;
+    return z
+      .object({
+        success: z.literal(true),
+        result: z.object({
+          resource_id: z.literal(resourceId),
+          total_estimation_threshold: z.null(),
+          total_was_estimated: z.literal(false),
+          total: z.int().positive(),
+        }),
+      })
+      .parse(await get(url)).result.total;
+  };
+}
+
 const resource = "13a51853-a5b5-4add-8791-02ccba5c1be7";
 export const quebec: Source = {
   id: "quebec",
@@ -109,20 +126,7 @@ export const quebec: Source = {
   },
   distribution: `https://www.donneesquebec.ca/recherche/dataset/34103a43-3712-4a29-92e1-039e9188e915/resource/${resource}/download/vdq-arbrerepertorie.csv`,
   format: "CSV",
-  async count(get) {
-    const url = `https://www.donneesquebec.ca/recherche/api/3/action/datastore_search?resource_id=${resource}&limit=1`;
-    return z
-      .object({
-        success: z.literal(true),
-        result: z.object({
-          resource_id: z.literal(resource),
-          total_estimation_threshold: z.null(),
-          total_was_estimated: z.literal(false),
-          total: z.int().positive(),
-        }),
-      })
-      .parse(await get(url)).result.total;
-  },
+  count: quebecCount(resource),
   parse(bytes, asOf) {
     return Array.from(records(new TextDecoder("utf-8", { fatal: true }).decode(bytes)), (r) =>
       quebecRecord(r, asOf),

@@ -26,6 +26,11 @@ afterAll(() => server.close());
 // Independent references from the complete official acquisitions, before publication.
 // These deliberately do not derive expectations from the manifest or generated indexes.
 const audited = [
+  ["saguenay", 28241, 28241],
+  ["repentigny", 260932, 260932],
+  ["bloomington", 31137, 31137],
+  ["providence", 27250, 27250],
+  ["winnipeg", 310005, 310005],
   ["bratislava", 302439, 302438],
   ["linz", 27004, 27004],
   ["grenoble", 31670, 31669],
@@ -161,3 +166,37 @@ it("filters by publisher community rather than street or a similar name, includi
     catalogue.dispose();
   }
 }, 30000);
+
+// Source records captured before packing, including opaque and park-qualified keys.
+it.each([
+  ["saguenay", "72659:park:1", "parc des veterans", -71.18233702182819, 48.42920327649498],
+  ["saguenay", "72659:park:2", "parc de la coulee joule", -71.18233702182819, 48.42920327649498],
+  ["repentigny", "100648", "erable de norvege", -73.47039, 45.75288],
+  ["bloomington", "24368", "honeylocust", -86.523538768698, 39.17535991068],
+  ["providence", "row-ux3c-2cxc_mv9s", "metropolitan rd", -71.45214670730408, 41.8365405522219],
+  ["winnipeg", "296729", "siberian elm", -97.12795738057504, 49.93649179942883],
+] as const)(
+  "%s record %s retains its search label and full-precision position",
+  async (id, key, q, x, y) => {
+    const manifest = manifestSchema.parse(
+      JSON.parse(await readFile("public/data/manifest.json", "utf8")),
+    );
+    const dataset = manifest.datasets.find((item) => item.id === id);
+    if (!dataset) throw new Error("Missing inventory " + id);
+    const catalogue = await loadInventory(base, dataset);
+    try {
+      await catalogue.spatialReady;
+      const result = catalogue.query({
+        ...world,
+        q,
+        area: [x - 0.00001, y - 0.00001, x + 0.00001, y + 0.00001],
+      });
+      expect(result.items.map((item) => item.sourceId)).toContain(key);
+      const detail = await catalogue.detail(key);
+      expect(detail?.position).toEqual([x, y]);
+    } finally {
+      catalogue.dispose();
+    }
+  },
+  30000,
+);

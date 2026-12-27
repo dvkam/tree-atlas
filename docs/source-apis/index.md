@@ -2,11 +2,11 @@
 
 One page per source: official interface, acquisition checks, field meanings and units, identity rules, reuse terms and known limits. The browser reads immutable Tree Atlas releases; it never calls these upstream services. Counts describe acquired source records, not physical trees.
 
-The table below matches the [manifest](../../public/data/manifest.json) prepared on 26 December 2026. A unit test fails if a count or licence here drifts from it. Exact attribution strings are in [NOTICE](../../NOTICE).
+The table below matches the [manifest](../../public/data/manifest.json) prepared on 27 December 2026. A unit test fails if a count or licence here drifts from it. Exact attribution strings are in [NOTICE](../../NOTICE).
 
 ## Published inventories
 
-68 inventories in 22 countries, **10,701,447 records**: 10,617,993 with a position and 83,454 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
+73 inventories in 22 countries, **11,359,012 records**: 11,275,558 with a position and 83,454 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
 
 | Inventory                                            | Country        |   Records | Without position | Licence                                                  | Retrieved  | Current release                       |
 | ---------------------------------------------------- | -------------- | --------: | ---------------: | -------------------------------------------------------- | ---------- | ------------------------------------- |
@@ -78,6 +78,11 @@ The table below matches the [manifest](../../public/data/manifest.json) prepared
 | [Dún Laoghaire-Rathdown](dunlaoghaire.md)            | Ireland        |    16,235 |                0 | CC BY 4.0                                                | 2026-12-26 | `dunlaoghaire-9cae1c964c82ac0b`       |
 | [Beijing (mapped sample)](beijing.md)                | China          |       369 |                0 | ODbL 1.0                                                 | 2026-12-26 | `beijing-0b09d418d4f770c4`            |
 | [Guangzhou (mapped sample)](guangzhou.md)            | China          |       695 |                0 | ODbL 1.0                                                 | 2026-12-26 | `guangzhou-85c2b608d5b4d13d`          |
+| [Saguenay](saguenay.md)                              | Canada         |    28,241 |                0 | CC BY 4.0                                                | 2026-12-27 | `saguenay-42244335f88929f8`           |
+| [Repentigny](repentigny.md)                          | Canada         |   260,932 |                0 | CC BY 4.0                                                | 2026-12-27 | `repentigny-1a00f319fbe33f36`         |
+| [Bloomington, IN](bloomington.md)                    | United States  |    31,137 |                0 | ODC PDDL 1.0                                             | 2026-12-27 | `bloomington-76000ab09e236691`        |
+| [Providence, RI](providence.md)                      | United States  |    27,250 |                0 | ODC Attribution License 1.0                              | 2026-12-27 | `providence-eeccdb5e2f25df28`         |
+| [Winnipeg](winnipeg.md)                              | Canada         |   310,005 |                0 | Open Government Licence – Winnipeg                       | 2026-12-27 | `winnipeg-808413b5cab2b15a`           |
 
 ## Not published
 
@@ -113,6 +118,7 @@ The five source blockers appear in the acquisition provenance. The council’s r
 | `download-americas.ts`         | Buenos Aires, Vancouver, Bucaramanga, Cambridge and San Francisco                                                                                                | Five independent city releases                                                             |
 | `download-europe.ts`           | Bratislava, South Dublin, Linz, Grenoble, Vejle, Mulhouse and Dún Laoghaire-Rathdown                                                                             | Two Irish county areas and five cities                                                     |
 | `download-chinastudy.ts`       | Beijing and Guangzhou                                                                                                                                            | Pinned community mapping samples                                                           |
+| `download-north-america.ts`    | Saguenay, Repentigny, Bloomington, Providence and Winnipeg                                                                                                       | Données Québec CSV exports and three municipal Socrata views                               |
 
 ## Reuse terms that need care
 
@@ -125,6 +131,8 @@ NOTICE carries each inventory's exact attribution and licence. Beyond that:
 - **Utrecht**: CC BY-SA 4.0 for the current service distribution; share-alike applies to adapted records.
 - **Paris, Rennes, Montpellier**: ODbL 1.0, a share-alike database licence.
 - **Hamburg, Leipzig, Frankfurt** (DL-DE-BY 2.0) and the CC BY 4.0 sources: attribution and an indication of changes. Releases reduce source fields and keep measurement meanings; provenance records each transformation.
+- [Providence](providence.md) requires attribution and the ODC Attribution License 1.0 on the adapted database.
+- [Winnipeg](winnipeg.md) specifies its own Open Government Licence and acknowledgement in addition to the generic portal field.
 - **Cascais**: Creative Commons Attribution with no version stated.
 
 No upstream photographs, narrative descriptions, staff details or personal contact fields are published. Raw responses stay outside Git.

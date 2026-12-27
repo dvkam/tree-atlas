@@ -397,6 +397,37 @@ Licence URL: https://opendatacommons.org/licenses/odbl/1-0/
 Source: https://www.openstreetmap.org/copyright
 This separate adapted database is made available under the Open Database Licence 1.0.
 
+saguenay
+Attribution: Ville de Saguenay, Inventaire des arbres répertoriés via Données Québec. Fields selected and adapted by Tree Atlas.
+Licence: CC BY 4.0
+Licence URL: https://creativecommons.org/licenses/by/4.0/
+Source: https://www.donneesquebec.ca/recherche/dataset/sag_inventaire-des-arbres-repertories
+
+repentigny
+Attribution: Ville de Repentigny, Arbres via Données Québec. Fields selected and adapted by Tree Atlas.
+Licence: CC BY 4.0
+Licence URL: https://creativecommons.org/licenses/by/4.0/
+Source: https://www.donneesquebec.ca/recherche/dataset/vrep-arbres
+
+bloomington
+Attribution: City of Bloomington, Indiana, Parks Department and GIS Department, TreeKeeper Inventory. Fields selected and adapted by Tree Atlas.
+Licence: ODC PDDL 1.0
+Licence URL: https://opendatacommons.org/licenses/pddl/1-0/
+Source: https://data.bloomington.in.gov/d/ndfd-h5qf
+
+providence
+Attribution: City of Providence, Forestry Division. Contains information from Providence Tree Dataset which is made available under the ODC Attribution License. Fields selected and adapted by Tree Atlas under the same licence.
+Licence: ODC Attribution License 1.0
+Licence URL: https://opendatacommons.org/licenses/by/1-0/
+Source: https://data.providenceri.gov/d/b77h-59tz
+This separate adapted database is made available under the ODC Attribution License 1.0.
+
+winnipeg
+Attribution: City of Winnipeg, Public Works, Tree Inventory. Contains information licensed under the Open Government Licence – Winnipeg. Fields selected and adapted by Tree Atlas.
+Licence: Open Government Licence – Winnipeg
+Licence URL: https://data.winnipeg.ca/stories/s/Open-Data-Licence/rwzh-4ijx/
+Source: https://data.winnipeg.ca/d/hfwk-jp4h
+
 OTHER SOURCES
 
 Copernicus: European Union's Copernicus Land Monitoring Service information,

@@ -105,7 +105,7 @@ export async function acquireInventory(
     const [stats] = z.tuple([z.record(z.string(), positive)]).parse(result);
     const count = stats["count"];
     const positions = stats["count_" + geometryField];
-    if (!count || count !== stats["count_distinct_" + key])
+    if (!count || count !== stats["count_distinct_" + (key === ":id" ? "id" : key)])
       throw Error("Incomplete or repeated IDs");
     if (!positions || positions > count || (!source.allowUnlocated && positions !== count))
       throw Error("Unexpected position count");
@@ -117,6 +117,9 @@ export async function acquireInventory(
   const asOf = timestamp().slice(0, 10);
   const bbox: Bounds = [180, 90, -180, -90];
   const hash = createHash("sha256");
+  // Socrata orders system :id values by an internal identifier. Their encoded strings
+  // have no public sort order, so reconcile the full set with the distinct count.
+  const rowIds = key === ":id" ? new Set<string>() : null;
   let previous: string | number | undefined;
   let located = 0;
   await mkdir(root, { recursive: true });
@@ -135,10 +138,15 @@ export async function acquireInventory(
       if (rows.length !== Math.min(limit, total - offset)) throw Error(`Incomplete ${id} page`);
       const features = rows.map((row) => {
         const { position, ...atlas } = source.parse(row, asOf);
-        const current = source.textKey ? atlas.sourceId : positive.parse(atlas.sourceId);
-        if (!current || (previous !== undefined && current <= previous))
-          throw Error(`Unordered or duplicate ${id} ID`);
-        previous = current;
+        if (rowIds) {
+          if (!atlas.sourceId || rowIds.has(atlas.sourceId)) throw Error(`Duplicate ${id} row ID`);
+          rowIds.add(atlas.sourceId);
+        } else {
+          const current = source.textKey ? atlas.sourceId : positive.parse(atlas.sourceId);
+          if (!current || (previous !== undefined && current <= previous))
+            throw Error(`Unordered or duplicate ${id} ID`);
+          previous = current;
+        }
         if (position) {
           const [x, y] = position;
           bbox[0] = Math.min(bbox[0], x);
@@ -156,6 +164,7 @@ export async function acquireInventory(
     await fileHandle.close();
     const final = await countRows("&$limit=1");
     if (
+      (rowIds !== null && rowIds.size !== total) ||
       positions !== located ||
       positions !== final.positions ||
       total !== final.count ||

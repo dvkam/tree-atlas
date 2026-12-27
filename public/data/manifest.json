@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "publishedAt": "2026-12-26T22:06:04.591Z",
-  "provenance": "provenance/42c82284caae01c52d0bd0dddee21e68a3c5fb24a496c94bd4c0c09f24382a6f.json",
+  "publishedAt": "2026-12-27T04:25:51.149Z",
+  "provenance": "provenance/fc9454ac0ba4d0ec49b20ceeeb015006539a1cea0e571675beec666b61281a9f.json",
   "datasets": [
     {
       "id": "vienna",
@@ -2122,6 +2122,161 @@
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "coverage": "Community map sample inside the mapped Guangzhou boundary. Most points come from a few densely mapped sites. Only individual tree nodes with a species label are included. These are contributor identifications, not a city census. No survey date or condition is inferred.",
       "scope": "study"
+    },
+    {
+      "id": "saguenay",
+      "city": "Saguenay",
+      "country": "Canada",
+      "center": [
+        -71.08163367055822,
+        48.40809537880569
+      ],
+      "bounds": [
+        -71.40726734107363,
+        48.303261380135986,
+        -70.7560000000428,
+        48.512929377475395
+      ],
+      "map": {
+        "file": "releases/saguenay-42244335f88929f8/map.bin",
+        "sha256": "96a15cc3c1ebb9714a6841a1a4ce35b522dc8ab076aea36fde46f7789135431c"
+      },
+      "release": "saguenay-42244335f88929f8",
+      "file": "releases/saguenay-42244335f88929f8/saguenay.json",
+      "sha256": "ad86891b2c7410a8e9158223049221ae40e7fd3016d8f02787a61444592148de",
+      "count": 28241,
+      "locatedCount": 28241,
+      "fetchedAt": "2026-12-27T04:23:53.317Z",
+      "sourceUrl": "https://www.donneesquebec.ca/recherche/dataset/sag_inventaire-des-arbres-repertories",
+      "attribution": "Ville de Saguenay, Inventaire des arbres répertoriés via Données Québec. Fields selected and adapted by Tree Atlas.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Municipal rights-of-way and city land. Some rows are marked privé. Street and park labels are restricted to public sites. Two park records share an ID and position. Survey dates are reported by the city. Diameter unit and position accuracy unspecified.",
+      "scope": "full"
+    },
+    {
+      "id": "repentigny",
+      "city": "Repentigny",
+      "country": "Canada",
+      "center": [
+        -73.463525,
+        45.759755
+      ],
+      "bounds": [
+        -73.52753,
+        45.701,
+        -73.39952,
+        45.81851
+      ],
+      "map": {
+        "file": "releases/repentigny-1a00f319fbe33f36/map.bin",
+        "sha256": "55b5674bef390ecc30389934271c353fdc5862d7f5561cc8d1852e71b5ab6d37"
+      },
+      "release": "repentigny-1a00f319fbe33f36",
+      "file": "releases/repentigny-1a00f319fbe33f36/repentigny.json",
+      "sha256": "bee8be00c89c1ebe9f9f50628dbb0284d9aebff4388bca7260e09514caa06ae8",
+      "count": 260932,
+      "locatedCount": 260932,
+      "fetchedAt": "2026-12-27T04:23:57.619Z",
+      "sourceUrl": "https://www.donneesquebec.ca/recherche/dataset/vrep-arbres",
+      "attribution": "Ville de Repentigny, Arbres via Données Québec. Fields selected and adapted by Tree Atlas.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Trees visible from public lots outside forest zones, including private land, stumps and missing trees. Most records lack species. Street names shown only on municipal land. Relevé dates may reflect batch updates. Diameter unit and position accuracy unspecified.",
+      "scope": "full"
+    },
+    {
+      "id": "bloomington",
+      "city": "Bloomington, IN",
+      "country": "United States",
+      "center": [
+        -86.5317621484175,
+        39.1588095548495
+      ],
+      "bounds": [
+        -86.591787681122,
+        39.107472378496,
+        -86.471736615713,
+        39.210146731203
+      ],
+      "map": {
+        "file": "releases/bloomington-76000ab09e236691/map.bin",
+        "sha256": "9bcebee3fe42340023ad61c5407e47e879b4f8f19ff1d7afe21dd0e3726f4516"
+      },
+      "release": "bloomington-76000ab09e236691",
+      "file": "releases/bloomington-76000ab09e236691/bloomington.json",
+      "sha256": "f46cc2c30f912a614d98eb48e57ed19a68515ebd19264987a9f68a5af3d76d32",
+      "count": 31137,
+      "locatedCount": 31137,
+      "fetchedAt": "2026-12-27T04:24:09.163Z",
+      "sourceUrl": "https://data.bloomington.in.gov/d/ndfd-h5qf",
+      "attribution": "City of Bloomington, Indiana, Parks Department and GIS Department, TreeKeeper Inventory. Fields selected and adapted by Tree Atlas.",
+      "license": "ODC PDDL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/pddl/1-0/",
+      "coverage": "Municipal inventory includes trees, stumps, vacant sites and removals. Recorded condition may refer to a former tree. Some sites have park names. No street names, observation dates or position accuracy supplied.",
+      "scope": "full"
+    },
+    {
+      "id": "providence",
+      "city": "Providence, RI",
+      "country": "United States",
+      "center": [
+        -71.42564012488177,
+        41.81687528511283
+      ],
+      "bounds": [
+        -71.47102484278024,
+        41.77369686248395,
+        -71.38025540698328,
+        41.86005370774171
+      ],
+      "map": {
+        "file": "releases/providence-eeccdb5e2f25df28/map.bin",
+        "sha256": "315981c73bc51d48e951a1ee9c5273fc680e5cc8e9f7c3dcec2019ff22f3cca8"
+      },
+      "release": "providence-eeccdb5e2f25df28",
+      "file": "releases/providence-eeccdb5e2f25df28/providence.json",
+      "sha256": "fa6f6fdd7e1cd164428efc5f2e3aceef16678f305d07e4835d52944079df7bb7",
+      "count": 27250,
+      "locatedCount": 27250,
+      "fetchedAt": "2026-12-27T04:24:19.088Z",
+      "sourceUrl": "https://data.providenceri.gov/d/b77h-59tz",
+      "attribution": "City of Providence, Forestry Division. Contains information from Providence Tree Dataset which is made available under the ODC Attribution License. Fields selected and adapted by Tree Atlas under the same licence.",
+      "license": "ODC Attribution License 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/by/1-0/",
+      "coverage": "Historical Providence street inventory. The catalogue describes a 2006 survey excluding parks. The published rows were updated in 2021. No individual survey dates, position accuracy or current condition supplied.",
+      "scope": "full"
+    },
+    {
+      "id": "winnipeg",
+      "city": "Winnipeg",
+      "country": "Canada",
+      "center": [
+        -97.14957658584987,
+        49.84573158889256
+      ],
+      "bounds": [
+        -97.338661186788,
+        49.71514103971869,
+        -96.96049198491174,
+        49.97632213806643
+      ],
+      "map": {
+        "file": "releases/winnipeg-808413b5cab2b15a/map.bin",
+        "sha256": "c5c74827badfa6243245b4c9c9785516dc9e48088d1c09ef9d464014f12bf5ff"
+      },
+      "release": "winnipeg-808413b5cab2b15a",
+      "file": "releases/winnipeg-808413b5cab2b15a/winnipeg.json",
+      "sha256": "485f1789b8486579a84902007cb2467214abf4a44bf9d2fd000914c4523c542f",
+      "count": 310005,
+      "locatedCount": 310005,
+      "fetchedAt": "2026-12-27T04:24:55.408Z",
+      "sourceUrl": "https://data.winnipeg.ca/d/hfwk-jp4h",
+      "attribution": "City of Winnipeg, Public Works, Tree Inventory. Contains information licensed under the Open Government Licence – Winnipeg. Fields selected and adapted by Tree Atlas.",
+      "license": "Open Government Licence – Winnipeg",
+      "licenseUrl": "https://data.winnipeg.ca/stories/s/Open-Data-Licence/rwzh-4ijx/",
+      "coverage": "Public inventory, including parks, boulevards and sites marked Not Suitable. Some points coincide. Planting dates do not date observations. Current condition and position accuracy unspecified.",
+      "scope": "full"
     }
   ]
 }
