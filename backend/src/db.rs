@@ -779,7 +779,7 @@ impl AtlasDb {
                         conditions.push("search_id LIKE $2 ESCAPE '\\'");
                     }
                     let sql = format!(
-                        "SELECT coalesce(array_agg(ordinal ORDER BY ordinal), '{{}}')
+                        "SELECT coalesce(array_agg(ordinal), '{{}}')
                          FROM atlas.records_{} WHERE ($1::{kind} IS NOT NULL) AND ($2::text IS NOT NULL)
                            AND ({})",
                         rel.key,
@@ -788,7 +788,10 @@ impl AtlasDb {
                     let pattern = like_pattern(term);
                     let mut session = self.session().await?;
                     let row = session.query_one(&sql, &[words, &pattern]).await?;
-                    let ordinals: Vec<i32> = row.get(0);
+                    // PostgreSQL may combine partial aggregates in any order.
+                    // Restore publisher order on the compact array before caching or paging.
+                    let mut ordinals: Vec<i32> = row.get(0);
+                    ordinals.sort_unstable();
                     Ok(CacheValue::Ordinals(Arc::new(
                         ordinals.into_iter().map(|o| o as u32).collect(),
                     )))
