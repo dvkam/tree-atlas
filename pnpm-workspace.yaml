@@ -3,7 +3,4 @@
 minimumReleaseAge: 1440
 
 # What dependencies may do (pnpm 12.11+). No dependency needs a build script.
-permissions:
-  # TanStack Router ships agent skills; do not link them into the repository.
-  "@tanstack/react-router":
-    skills: false
+permissions: {}

@@ -1,4 +1,4 @@
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useSyncExternalStore } from "react";
 import { boundsSchema, datasetIdSchema } from "./domain.ts";
 import type { Bounds, DatasetId } from "./domain.ts";
 
@@ -119,15 +119,31 @@ export function linkParams(raw: Record<string, unknown>): Record<string, string>
 }
 
 export type Navigate = (view: ViewState, options?: { replace?: boolean }) => Promise<void>;
+
+// The atlas has one document. Back and Forward fire popstate. Local pushes
+// only notify subscribers to the query, so they cannot trigger focus restoration.
+const listeners = new Set<() => void>();
+function subscribe(notify: () => void) {
+  listeners.add(notify);
+  window.addEventListener("popstate", notify);
+  return () => {
+    listeners.delete(notify);
+    window.removeEventListener("popstate", notify);
+  };
+}
+const search = () => window.location.search;
+const navigate: Navigate = async (next, options) => {
+  const url = new URL(window.location.href);
+  url.search = new URLSearchParams(viewParams(next)).toString();
+  if (url.href === window.location.href) return;
+  if (options?.replace) window.history.replaceState(window.history.state, "", url);
+  else window.history.pushState(null, "", url);
+  for (const notify of listeners) notify();
+};
+
 export function useView(): [ViewState, Navigate, InvalidLink, boolean] {
-  const raw = useSearch({ strict: false });
-  const navigate = useNavigate();
+  const query = useSyncExternalStore(subscribe, search);
+  const raw = linkParams(Object.fromEntries(new URLSearchParams(query)));
   const { view, invalid, canonical } = parseView(raw);
-  return [
-    view,
-    (next, options) =>
-      navigate({ to: "/", search: viewParams(next), replace: options?.replace === true }),
-    invalid,
-    canonical,
-  ];
+  return [view, navigate, invalid, canonical];
 }

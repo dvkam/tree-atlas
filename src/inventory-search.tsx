@@ -233,7 +233,9 @@ export function InventorySearch({
     setHighlight(null);
     if (choice.kind === "city") onCity(choice.city);
     else {
-      setDraft(choice.text);
+      // New queries reset the draft during the navigation render. A second,
+      // lower-priority state update could otherwise replay over an immediate Back.
+      if (choice.text === query && draft !== query) setDraft(query);
       onSearch(choice.text);
     }
   }
