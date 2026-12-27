@@ -186,12 +186,19 @@ test.describe("small phone", () => {
     await page.goto("/?city=vienna");
     const field = page.getByRole("combobox", { name: "Find a tree or place" });
     await expect(field).toBeVisible();
-    const box = await field.boundingBox();
-    expect(box?.y ?? Infinity).toBeGreaterThanOrEqual(0);
-    expect((box?.y ?? Infinity) + (box?.height ?? 0)).toBeLessThanOrEqual(740);
-    // Search progress sits right under the field, not a screen below it.
-    const help = await page.locator("#search-help").boundingBox();
-    expect((help?.y ?? Infinity) - ((box?.y ?? 0) + (box?.height ?? 0))).toBeLessThan(24);
+    // Read both boxes in the same frame. The status above them changes when
+    // the inventory opens and can otherwise move between Playwright calls.
+    const { top, bottom, gap } = await field.evaluate((input) => {
+      const fieldBox = input.getBoundingClientRect();
+      const help = document.getElementById("search-help");
+      if (!help) throw Error("Missing progress message");
+      const helpBox = help.getBoundingClientRect();
+      return { top: fieldBox.top, bottom: fieldBox.bottom, gap: helpBox.top - fieldBox.bottom };
+    });
+    expect(top).toBeGreaterThanOrEqual(0);
+    expect(bottom).toBeLessThanOrEqual(740);
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThan(24);
   });
 });
 

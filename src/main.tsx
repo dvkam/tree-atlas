@@ -2,17 +2,9 @@ import { StrictMode, Component } from "react";
 import type { ReactNode, ErrorInfo } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-  createRootRoute,
-  createRoute,
-  createRouter,
-  Outlet,
-  RouterProvider,
-} from "@tanstack/react-router";
 import { App } from "./app.tsx";
 import { AtlasControllerContext, createAtlasController } from "./interaction-api.ts";
 import type { AtlasController } from "./interaction-api.ts";
-import { linkParams } from "./navigation.ts";
 import "./style.css";
 
 const atlasController = createAtlasController();
@@ -69,25 +61,6 @@ class ErrorBoundary extends Component<
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: Infinity, refetchOnWindowFocus: false } },
 });
-const rootRoute = createRootRoute({ component: Outlet });
-const route = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/",
-  // Keep the link's text: the explorer explains invalid values instead of dropping them.
-  validateSearch: (raw: Record<string, unknown>) => linkParams(raw),
-  component: App,
-});
-const router = createRouter({
-  routeTree: rootRoute.addChildren([route]),
-  basepath: window.location.pathname,
-  parseSearch: (raw) => Object.fromEntries(new URLSearchParams(raw)),
-  stringifySearch: (raw) => `?${new URLSearchParams(linkParams(raw)).toString()}`,
-});
-declare module "@tanstack/react-router" {
-  interface Register {
-    router: typeof router;
-  }
-}
 const root = document.getElementById("root");
 if (root === null) throw new Error("Application mount point is missing.");
 createRoot(root).render(
@@ -95,7 +68,7 @@ createRoot(root).render(
     <AtlasControllerContext.Provider value={atlasController}>
       <ErrorBoundary controller={atlasController}>
         <QueryClientProvider client={queryClient}>
-          <RouterProvider router={router} />
+          <App />
         </QueryClientProvider>
       </ErrorBoundary>
     </AtlasControllerContext.Provider>

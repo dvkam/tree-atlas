@@ -1,6 +1,7 @@
 import type { InventoryColumns } from "./index-codec.ts";
-import { decodeColumns, decodeCoordinates, inventoryColumns, inventoryRow } from "./index-codec.ts";
+import { decodeColumns, inventoryColumns, inventoryRow } from "./index-codec.ts";
 import { readVerifiedAsset } from "./verified-asset.ts";
+import { fetchCoordinates } from "./grid-geometry.ts";
 import Supercluster from "supercluster";
 import type { PointFeature } from "supercluster";
 import { contains, releaseSchema } from "./domain.ts";
@@ -485,9 +486,7 @@ export async function loadInventory(
     );
     const geometry = descriptor.geometry;
     const positions =
-      geometry === undefined
-        ? undefined
-        : readVerifiedAsset(new URL(geometry.file, base), geometry.sha256, controller.signal);
+      geometry === undefined ? undefined : fetchCoordinates(base, geometry, controller.signal);
     // Observe early rejections even when the text decoder subsequently throws.
     void positions?.catch(() => undefined);
     const unpacked = new Uint8Array(
@@ -582,15 +581,9 @@ export async function loadInventory(
     if (!split) return active;
     const spatialReady = (async () => {
       if (positions === undefined) throw new Error("Missing geometry asset.");
-      const bytes = await positions;
-      const decoded = new Uint8Array(
-        await new Response(
-          new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")),
-        ).arrayBuffer(),
-      );
+      const coordinates = await positions;
       controller.signal.throwIfAborted();
-      const count = index.ids.length;
-      const coordinates = decodeCoordinates(decoded, count);
+      if (coordinates.length !== index.ids.length * 2) throw new Error("Invalid geometry length.");
       const located = validatePositions(coordinates, dataset.bounds);
       if (dataset.locatedCount !== undefined && located !== dataset.locatedCount)
         throw new Error("Geometry count does not match catalogue.");

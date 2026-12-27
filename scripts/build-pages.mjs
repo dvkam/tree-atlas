@@ -6,7 +6,9 @@ import { dataBudget } from "./data-budget.ts";
 import snapshot from "./pages-v1.json" with { type: "json" };
 
 const sha = (data) => createHash("sha256").update(data).digest("hex");
-const outDir = ".tmp/pages";
+const offline = process.argv.includes("--offline");
+const outDir = offline ? ".tmp/offline" : ".tmp/pages";
+process.env.VITE_COMPACT_GEOMETRY = offline ? "1" : "0";
 const dest = outDir + "/data";
 const releases = [...snapshot.current, ...snapshot.archives];
 if (new Set(releases).size !== releases.length || releases.some((r) => !/^[a-zA-Z0-9-]+$/u.test(r)))
@@ -42,9 +44,12 @@ for (const name of releases) {
   await cp(`public/data/quality-v1/${name}.json`, `${dest}/quality-v1/${name}.json`);
 }
 const data = await dataBudget(dest);
+// Pages keeps its existing 995 MB data ceiling. An independent offline
+// mirror can include both encodings and must still fit a 1 GB site.
+if (offline) await cp("public/data/accelerators", dest + "/accelerators", { recursive: true });
 const site = await dataBudget(outDir);
 if (data.exceeded || site.bytes > 1_000_000_000)
   throw Error("Pages site exceeds the publication budget");
 console.log(
-  `Pages v1: ${datasets.length} inventories, ${snapshot.archives.length} archives, ${site.bytes} bytes`,
+  `${offline ? "Offline mirror" : "Pages v1"}: ${datasets.length} inventories, ${snapshot.archives.length} archives, ${site.bytes} bytes`,
 );

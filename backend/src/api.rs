@@ -296,7 +296,7 @@ pub fn build_router(state: AppState, http: &HttpSettings) -> Router {
             // The archive cannot shadow the app manifest, profiles, API or SPA.
             let mut assets = Router::new().fallback_service(data);
             if let Some(archive) = &http.archive_dir {
-                for part in ["releases", "provenance"] {
+                for part in ["releases", "provenance", "accelerators"] {
                     assets = assets.nest_service(
                         &format!("/{part}"),
                         ServeDir::new(archive.join(part))
@@ -399,7 +399,10 @@ async fn static_cache_headers(request: Request, next: Next) -> Response {
     }
     let value = if !response.status().is_success() {
         NO_STORE
-    } else if path.starts_with("/assets/") || path.starts_with("/data/releases/") {
+    } else if path.starts_with("/assets/")
+        || path.starts_with("/data/releases/")
+        || path.starts_with("/data/accelerators/")
+    {
         IMMUTABLE
     } else if path.starts_with("/data/") {
         MANIFEST

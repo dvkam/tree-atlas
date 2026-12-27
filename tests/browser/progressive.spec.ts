@@ -291,10 +291,9 @@ test("London complete text search and exact details work before geometry; area r
 
 test("failed exact geometry keeps complete text search and can be retried", async ({ page }) => {
   test.setTimeout(120_000);
-  let failed = false;
+  let unavailable = true;
   await page.context().route(/\/london-[^/]+\/geometry\.bin$/u, async (route) => {
-    if (!failed) {
-      failed = true;
+    if (unavailable) {
       await route.fulfill({ status: 503, body: "Unavailable" });
     } else await route.continue();
   });
@@ -302,6 +301,7 @@ test("failed exact geometry keeps complete text search and can be retried", asyn
   const error = page.getByRole("heading", { name: "Exact map search could not load" });
   await expect(error).toBeVisible();
   await expect(page.getByRole("list", { name: "Tree records" })).toBeVisible();
+  unavailable = false;
   await page.getByRole("button", { name: "Try again", exact: true }).click();
   await expect(error).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Tree map" })).toHaveAttribute(
@@ -446,4 +446,29 @@ test("returning to London reuses exact geometry even with the HTTP cache disable
   await page.reload();
   await exact();
   expect(transfers).toHaveLength(1);
+});
+
+test("corrupt compact geometry falls back to the original London release", async ({ page }) => {
+  test.setTimeout(120_000);
+  let archives = 0;
+  let compact = 0;
+  await page.context().route(/\/london-[^/]+\/geometry\.bin$/u, async (route) => {
+    if (route.request().url().includes("/accelerators/")) {
+      compact++;
+      await route.fulfill({ status: 200, body: "Wrong bytes" });
+    } else {
+      archives++;
+      await route.continue();
+    }
+  });
+  await page.goto("/?city=london");
+  await expect(page.getByRole("region", { name: "Tree map" })).toHaveAttribute(
+    "data-filter-ready",
+    "true",
+    { timeout: 90000 },
+  );
+  expect(archives).toBe(1);
+  // A Pages build intentionally omits the duplicate geometry.
+  expect(compact).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => window.treeAtlas?.getState().results.total)).toBe(1111784);
 });

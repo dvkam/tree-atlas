@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import * as router from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { resolveConfig } from "vite";
 import { describe, expect, it, vi } from "vitest";
@@ -24,7 +23,6 @@ function readRepoFile(relativePath: string): string {
 describe("repository architecture", () => {
   it("renders the application under React StrictMode", async () => {
     const render = vi.fn<(root: unknown) => void>();
-    vi.doMock("@tanstack/react-router", () => ({ ...router, createRouter: () => ({}) }));
     vi.doMock("react-dom/client", () => ({ createRoot: () => ({ render }) }));
     vi.doMock("../src/app.tsx", () => ({ App: () => null }));
     vi.stubGlobal("document", { getElementById: () => ({}) });
@@ -34,7 +32,6 @@ describe("repository architecture", () => {
       expect(render).toHaveBeenCalledWith(expect.objectContaining({ type: StrictMode }));
     } finally {
       vi.unstubAllGlobals();
-      vi.doUnmock("@tanstack/react-router");
       vi.doUnmock("react-dom/client");
       vi.doUnmock("../src/app.tsx");
     }
