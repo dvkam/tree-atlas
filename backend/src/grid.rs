@@ -45,17 +45,22 @@ pub fn grid_divisions(span: f64, pixel_degrees: f64) -> i32 {
     }
 }
 
+// The common case is a finite point inside the viewport. Keep the
+// projection's evaluation order even on exact cell boundaries. Conversion
+// to i32 truncates toward zero and is already floor for a positive value.
+#[inline]
 pub fn grid_cell(point: f64, lo: f64, hi: f64, divisions: i32) -> i32 {
     if divisions <= 1 || point <= lo {
-        0
-    } else if point >= hi {
-        divisions - 1
-    } else if (point - lo) * f64::from(divisions) < hi - lo {
+        return 0;
+    }
+    let extent = hi - lo;
+    let offset = point - lo;
+    let slots = f64::from(divisions);
+    let cell = (offset / extent * slots) as i32;
+    if cell == 1 && offset * slots < extent {
         0
     } else {
-        (((point - lo) / (hi - lo)) * f64::from(divisions))
-            .floor()
-            .min(f64::from(divisions - 1)) as i32
+        cell.min(divisions - 1)
     }
 }
 
@@ -136,6 +141,46 @@ impl GridParams {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn reference_cell(point: f64, lo: f64, hi: f64, divisions: i32) -> i32 {
+        if divisions <= 1 || point <= lo {
+            0
+        } else if point >= hi {
+            divisions - 1
+        } else if (point - lo) * f64::from(divisions) < hi - lo {
+            0
+        } else {
+            (((point - lo) / (hi - lo)) * f64::from(divisions))
+                .floor()
+                .min(f64::from(divisions - 1)) as i32
+        }
+    }
+
+    #[test]
+    fn edges_neighbors_and_near_zero_match_the_reference() {
+        for (lo, hi) in [
+            (-180., 180.),
+            (0., 0.),
+            (0., f64::MIN_POSITIVE),
+            (-0.2, 0.12),
+            (51.229, 51.58),
+            (-118.36, -117.9),
+            (-0.000000001, 0.000000001),
+        ] {
+            for n in 1..=32 {
+                for step in 0..=n {
+                    let x = lo + (hi - lo) * f64::from(step) / f64::from(n);
+                    for p in [x.next_down(), x, x.next_up()] {
+                        assert_eq!(
+                            grid_cell(p, lo, hi, n),
+                            reference_cell(p, lo, hi, n),
+                            "p={p} [{lo},{hi}] divisions={n}"
+                        );
+                    }
+                }
+            }
+        }
+    }
 
     #[test]
     fn handles_tiny_and_equatorial_viewports() {
