@@ -1,6 +1,6 @@
 # Tokyo metropolitan road trees, 23 wards
 
-[東京都建設局, 街路樹（都道：23区）](https://catalog.data.metro.tokyo.lg.jp/dataset/t000014d2000000029) covers surveyed roads in Tokyo’s 23 special wards in Japanese fiscal years 2020–23. The file includes medium and tall plantings, shrubs, mixed labels and possible duplicate records. The separate Tama survey is excluded. It has different fields, seven implausible longitudes and some positions shared with the ward file.
+[東京都建設局, 街路樹（都道：23区）](https://catalog.data.metro.tokyo.lg.jp/dataset/t000014d2000000029) covers surveyed roads in Tokyo’s 23 special wards in Japanese fiscal years 2020–23. The file includes medium and tall plantings, shrubs, mixed labels and possible duplicate records. Tama has separate selections for [Hachiōji](hachioji.md) and [Machida](machida.md). It has different fields, seven implausible longitudes and some positions shared with the ward file.
 
 Tree Atlas selects and formats data from the Tokyo Metropolitan Government, Bureau of Construction, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja). See [Tokyo Open Data terms](https://portal.data.metro.tokyo.lg.jp/terms/) and [NOTICE](../../NOTICE) for credit and changes.
 

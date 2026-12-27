@@ -2,11 +2,11 @@
 
 One page per source: official interface, acquisition checks, field meanings and units, identity rules, reuse terms and known limits. The browser reads immutable Tree Atlas releases; it never calls these upstream services. Counts describe acquired source records, not physical trees.
 
-The table below matches the [manifest](../../public/data/manifest.json) prepared on 26 December 2026. A unit test fails if a count or licence here drifts from it. Exact attribution strings are in [NOTICE](../../NOTICE).
+The table below matches the [manifest](../../public/data/manifest.json) prepared on 27 December 2026. A unit test fails if a count or licence here drifts from it. Exact attribution strings are in [NOTICE](../../NOTICE).
 
 ## Published inventories
 
-68 inventories in 22 countries, **10,701,447 records**: 10,617,993 with a position and 83,454 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
+78 inventories in 25 countries, **11,018,735 records**: 10,934,921 with a position and 83,814 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
 
 | Inventory                                            | Country        |   Records | Without position | Licence                                                  | Retrieved  | Current release                       |
 | ---------------------------------------------------- | -------------- | --------: | ---------------: | -------------------------------------------------------- | ---------- | ------------------------------------- |
@@ -78,6 +78,16 @@ The table below matches the [manifest](../../public/data/manifest.json) prepared
 | [Dún Laoghaire-Rathdown](dunlaoghaire.md)            | Ireland        |    16,235 |                0 | CC BY 4.0                                                | 2026-12-26 | `dunlaoghaire-9cae1c964c82ac0b`       |
 | [Beijing (mapped sample)](beijing.md)                | China          |       369 |                0 | ODbL 1.0                                                 | 2026-12-26 | `beijing-0b09d418d4f770c4`            |
 | [Guangzhou (mapped sample)](guangzhou.md)            | China          |       695 |                0 | ODbL 1.0                                                 | 2026-12-26 | `guangzhou-85c2b608d5b4d13d`          |
+| [Seoul (street sites)](seoul.md)                     | South Korea    |   287,636 |                1 | Seoul Open Data Plaza · attribution                      | 2026-12-27 | `seoul-1edb99d385d18144`              |
+| [Taipei protected trees](taipei.md)                  | Taiwan         |     3,874 |                1 | Open Government Data License 1.0                         | 2026-12-27 | `taipei-79193d229048827a`             |
+| [Taoyuan protected trees](taoyuan.md)                | Taiwan         |       595 |                0 | Open Government Data License 1.0                         | 2026-12-27 | `taoyuan-aa505b87cf8ff708`            |
+| [Hachiōji (metropolitan roads)](hachioji.md)         | Japan          |    12,638 |                0 | CC BY 4.0                                                | 2026-12-27 | `hachioji-60b188008b9dce06`           |
+| [Machida (metropolitan roads)](machida.md)           | Japan          |     5,298 |                0 | CC BY 4.0                                                | 2026-12-27 | `machida-e68634784ff46c3a`            |
+| [Hyderabad (2024 survey)](hyderabad.md)              | India          |       753 |              355 | CC BY 4.0                                                | 2026-12-27 | `hyderabad-7cb14ed342c5670b`          |
+| [Bengaluru (SeasonWatch)](bengaluru.md)              | India          |     2,732 |                2 | CC BY 4.0                                                | 2026-12-27 | `bengaluru-0f05d3a7cf939a08`          |
+| [Chennai (SeasonWatch)](chennai.md)                  | India          |       516 |                1 | CC BY 4.0                                                | 2026-12-27 | `chennai-9a7bcdd38572d231`            |
+| [Mumbai (SeasonWatch)](mumbai.md)                    | India          |     1,460 |                0 | CC BY 4.0                                                | 2026-12-27 | `mumbai-fdc58e3ae436332a`             |
+| [Pune (SeasonWatch)](pune.md)                        | India          |     1,786 |                0 | CC BY 4.0                                                | 2026-12-27 | `pune-69e83c03687f3d72`               |
 
 ## Not published
 
@@ -113,6 +123,7 @@ The five source blockers appear in the acquisition provenance. The council’s r
 | `download-americas.ts`         | Buenos Aires, Vancouver, Bucaramanga, Cambridge and San Francisco                                                                                                | Five independent city releases                                                             |
 | `download-europe.ts`           | Bratislava, South Dublin, Linz, Grenoble, Vejle, Mulhouse and Dún Laoghaire-Rathdown                                                                             | Two Irish county areas and five cities                                                     |
 | `download-chinastudy.ts`       | Beijing and Guangzhou                                                                                                                                            | Pinned community mapping samples                                                           |
+| `download-asia.py`             | Seoul, Taipei, Taoyuan, Hachiōji, Machida, Hyderabad, Bengaluru, Chennai, Mumbai and Pune                                                                        | Python 3.12, Shapely 2.2.0 and [selection checks](../expansion/asia.md)                    |
 
 ## Reuse terms that need care
 
@@ -131,7 +142,7 @@ No upstream photographs, narrative descriptions, staff details or personal conta
 
 ## Rules for every source
 
-- Acquire the complete published collection without geographic filtering. A full release must account for every acquired row and fails if its bounds would exclude one.
+- Acquire the complete source before applying any documented [city selection](../expansion/asia.md#selecting-city-records). A full release must account for every acquired row and fails if its bounds would exclude one.
 - Check what the interface allows: before/after counts, complete object-ID sets, strictly increasing keys, unique IDs. Equal counts catch truncation and many paging errors; they cannot prove that no same-count edit happened during the download.
 - Hash the response bytes as received and decode them with a verified charset ([operations](../operations.md#character-sets)).
 - Keep rows without a position: searchable, never placed on the map, never given an invented coordinate. Keep distant positions with a quality note rather than moving them.
@@ -149,5 +160,6 @@ No upstream photographs, narrative descriptions, staff details or personal conta
 - Nantes includes empty planting sites. Brussels and the Luxembourg national collection contain selected remarkable trees only. Edinburgh and Camden rows can describe groups of trees.
 - Berlin's `existing` status is inferred from the layer name, not from a record field.
 - Valencia record 4844209 carries publisher-side double-encoded text, kept verbatim.
+- Seoul includes empty street sites. Taipei and Taoyuan cover protected trees. The Tama road and Indian studies are partial selections. See the [coverage and position checks](../expansion/asia.md).
 
 The Copernicus canopy overlay is a separate live service with no individual-tree records; see [Copernicus](../copernicus.md).

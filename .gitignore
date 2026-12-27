@@ -9,3 +9,4 @@ data/raw/
 test-results/
 playwright-report/
 backend/target/
+__pycache__/

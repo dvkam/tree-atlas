@@ -9,9 +9,9 @@ One entry per inventory in public/data/manifest.json, in catalogue order. The
 Attribution and Licence lines match the manifest exactly; a unit test checks
 this. Source fields are reduced and measurement meanings retained. Retrieval
 dates, exact source requests and processing details are in the immutable
-provenance file referenced by the manifest. Apart from the London exclusion
-noted below, current extracts retain complete acquired inventories. Original
-saved releases remain available.
+provenance file referenced by the manifest. The source register documents
+the scope of each release, including geographic selections and field studies.
+Original saved releases remain available.
 
 UK inventories contain public sector information licensed under the Open
 Government Licence v3.0.
@@ -397,7 +397,98 @@ Licence URL: https://opendatacommons.org/licenses/odbl/1-0/
 Source: https://www.openstreetmap.org/copyright
 This separate adapted database is made available under the Open Database Licence 1.0.
 
+seoul
+Attribution: 서울특별시 공공데이터 · 서울특별시 정원도시국 조경과, 서울시 가로수 위치 정보 (2026). Adapted by Tree Atlas.
+Licence: Seoul Open Data Plaza · attribution
+Licence URL: https://data.seoul.go.kr/etc/accessTerms.do
+Source: https://data.seoul.go.kr/dataList/OA-23040/S/1/datasetView.do
+Boundary check: This data is derived from administrative-dong boundaries released by Statistics Korea SGIS (https://sgis.kostat.go.kr) under KOGL Type 1, modified by vuski/admdongkor (https://github.com/vuski/admdongkor), distributed under CC BY 4.0.
+https://raw.githubusercontent.com/vuski/admdongkor/3bc00489b76696db864bdbea4b19985cdfa8b403/ver20261001/HangJeongDong_ver20261001.geojson
+https://creativecommons.org/licenses/by/4.0/
+
+taipei
+Attribution: 臺北市政府文化局 [2026] [臺北市受保護樹木 · 121274, CSV 9d5e16c85958] 此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。
+Licence: Open Government Data License 1.0
+Licence URL: https://data.gov.tw/license
+Source: https://data.gov.tw/dataset/121274
+政府資料開放授權條款：https://data.gov.tw/license
+
+taoyuan
+Attribution: 桃園市政府農業局 [2026] [桃園市受保護樹木資料 · 26129, CSV 0806e55515ba] 此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。
+Licence: Open Government Data License 1.0
+Licence URL: https://data.gov.tw/license
+Source: https://data.gov.tw/dataset/26129
+政府資料開放授權條款：https://data.gov.tw/license
+
+hachioji
+Attribution: Tree Atlas は以下の著作物を編集・加工して利用しています。街路樹（都道：多摩地域）（東京都・東京都建設局）、国土数値情報（行政区域データ 2026年・八王子市、国土交通省）。
+Licence: CC BY 4.0
+Licence URL: https://creativecommons.org/licenses/by/4.0/deed.ja
+Source: https://catalog.data.metro.tokyo.lg.jp/dataset/t000014d2000000029
+Boundary selection: 出典：国土交通省国土数値情報ダウンロードサイト https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html (CC BY 4.0)
+
+machida
+Attribution: Tree Atlas は以下の著作物を編集・加工して利用しています。街路樹（都道：多摩地域）（東京都・東京都建設局）、国土数値情報（行政区域データ 2026年・町田市、国土交通省）。
+Licence: CC BY 4.0
+Licence URL: https://creativecommons.org/licenses/by/4.0/deed.ja
+Source: https://catalog.data.metro.tokyo.lg.jp/dataset/t000014d2000000029
+Boundary selection: 出典：国土交通省国土数値情報ダウンロードサイト https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html (CC BY 4.0)
+
+hyderabad
+Attribution: Vaishnav R D, Tampal F (2025). Hyderabad Annual Tree Biodiversity Survey - 2024, v1.2. WWF-India via GBIF. Adapted by Tree Atlas.
+Licence: CC BY 4.0
+Licence URL: https://creativecommons.org/licenses/by/4.0/
+Source: https://doi.org/10.15468/6z2par
+Boundary check: © OpenStreetMap contributors via DataMeet India, relation 7868535 (ODbL 1.0).
+
+bengaluru
+Attribution: SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Selected by Tree Atlas using DataMeet India ward maps.
+Licence: CC BY 4.0
+Licence URL: https://creativecommons.org/licenses/by/4.0/
+Source: https://doi.org/10.15468/kdtw96
+Boundary selection: DataMeet India. CC BY-SA 2.5 India. https://creativecommons.org/licenses/by-sa/2.5/in/
+https://raw.githubusercontent.com/datameet/Municipal_Spatial_Data/9b4d1c2ece54cdeb6f5e8bad9ccad7844f783b17/Bangalore/BBMP_oldWards.geojson
+
+chennai
+Attribution: SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Selected by Tree Atlas using DataMeet India ward maps.
+Licence: CC BY 4.0
+Licence URL: https://creativecommons.org/licenses/by/4.0/
+Source: https://doi.org/10.15468/kdtw96
+Boundary selection: Transparent Chennai and DataMeet India. CC BY-SA 2.5 India. https://creativecommons.org/licenses/by-sa/2.5/in/
+https://raw.githubusercontent.com/datameet/Municipal_Spatial_Data/9b4d1c2ece54cdeb6f5e8bad9ccad7844f783b17/Chennai/Wards.geojson
+
+mumbai
+Attribution: SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Selected by Tree Atlas using DataMeet India ward maps.
+Licence: CC BY 4.0
+Licence URL: https://creativecommons.org/licenses/by/4.0/
+Source: https://doi.org/10.15468/kdtw96
+Boundary selection: DataMeet Trust, Pune chapter. CC BY-SA 2.5 India. https://creativecommons.org/licenses/by-sa/2.5/in/
+https://raw.githubusercontent.com/datameet/Municipal_Spatial_Data/9b4d1c2ece54cdeb6f5e8bad9ccad7844f783b17/Mumbai/BMC_Wards.geojson
+
+pune
+Attribution: SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Selected by Tree Atlas using DataMeet India ward maps.
+Licence: CC BY 4.0
+Licence URL: https://creativecommons.org/licenses/by/4.0/
+Source: https://doi.org/10.15468/kdtw96
+Boundary selection: DataMeet Trust, Pune chapter. PMC maps traced by SeerMaps Technologies Pvt. Ltd., commissioned by Nikhil VJ. CC BY-SA 2.5 India. https://creativecommons.org/licenses/by-sa/2.5/in/
+https://raw.githubusercontent.com/datameet/Municipal_Spatial_Data/9b4d1c2ece54cdeb6f5e8bad9ccad7844f783b17/Pune/pune-electoral-wards_2022.geojson
+
 OTHER SOURCES
+
+Boundary checks for Taipei and Taoyuan: © OpenStreetMap contributors
+via Wambacher and geoBoundaries. https://www.geoboundaries.org/api/current/gbOpen/TWN/ADM1/
+These and the Greater Hyderabad boundary are under ODbL 1.0.
+https://opendatacommons.org/licenses/odbl/1-0/
+No boundary geometry from the Asian city checks or selections is distributed.
+
+Water checks for the ten Asian city inventories in docs/expansion/asia.md:
+© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021)
+processed by ESA WorldCover consortium. https://creativecommons.org/licenses/by/4.0/
+Zanaga, D., Van De Kerchove, R., Daems, D., De Keersmaecker, W., Brockmann, C.,
+Kirches, G., Wevers, J., Cartus, O., Santoro, M., Fritz, S., Lesiv, M., Herold, M.,
+Tsendbazar, N.E., Xu, P., Ramoino, F., Arino, O., 2022. ESA WorldCover 10 m 2021 v200.
+https://doi.org/10.5281/zenodo.7254221
+Tree Atlas sampled the land-cover classes for position checks. No raster is bundled.
 
 Copernicus: European Union's Copernicus Land Monitoring Service information,
 Street Tree Layer 2021. https://doi.org/10.2909/ed0018c3-5ad0-4721-b5e4-0042aeaf9d00

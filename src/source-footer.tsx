@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import type { Dataset } from "./domain.ts";
 import { useAtlasController } from "./interaction-api.ts";
-import { number } from "./record-format.ts";
+import { number, recordCount } from "./record-format.ts";
 
 const InventoryCoverage = lazy(async () => {
   try {
@@ -37,8 +37,8 @@ export function SourceFooter({ dataset }: { dataset: Dataset }) {
       <p>{dataset.coverage}</p>
       {dataset.locatedCount !== undefined && dataset.locatedCount < dataset.count && (
         <p>
-          {number.format(dataset.count - dataset.locatedCount)} records have no recorded position.
-          They are in the list but not on the map.
+          The list includes {recordCount(dataset.count - dataset.locatedCount)} with no mapped
+          position.
         </p>
       )}
       <p className="source-links">

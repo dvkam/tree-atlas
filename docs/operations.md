@@ -16,7 +16,7 @@ Use the Node.js and pnpm versions pinned in `.nvmrc` and `package.json`. Steps 1
 
 ### 1. Acquire
 
-The Wuhan downloader needs Python 3.10 or later. Run `pnpm data:download` for every source, or one downloader for one group or source (see [acquisition groups](source-apis/index.md#acquisition-groups)). Downloads go to `data/raw/` with request URLs, response hashes and counts. The combined `data/raw/provenance.json` is replaced only after all 52 locations are accounted for. There are 47 inventories and five explicit blockers. Nottingham uses only the licensed layer 63.
+The Wuhan downloader needs Python 3.10 or later. The [Asian city downloader](expansion/asia.md#reproduce-the-acquisition) uses Python 3.12 and Shapely 2.2.0. Run `pnpm data:download` for every source, or one downloader for one group or source (see [acquisition groups](source-apis/index.md#acquisition-groups)). Downloads go to `data/raw/` with request URLs, response hashes and counts. The combined `data/raw/provenance.json` is replaced only after all inventories and five explicit blockers are accounted for. Nottingham uses only the licensed layer 63.
 
 A count, ID or decoding check that fails stops the download. Nothing published changes; fix the cause or wait for the provider, then run it again.
 

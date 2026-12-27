@@ -248,7 +248,7 @@ test("returning to an inventory reuses verified bytes with the HTTP cache disabl
 
 test("Amsterdam records without coordinates stay searchable and readable", async ({ page }) => {
   await chooseInventory(page, "amsterdam", "Amsterdam");
-  await expect(page.getByText(/records have no recorded position/u)).toBeVisible();
+  await expect(page.getByText(/records with no mapped position/u)).toBeVisible();
   await expect(page.getByRole("list", { name: "Tree records" })).toBeVisible();
   await page.getByRole("combobox", { name: "Find a tree or place" }).fill("3869075");
   await page.getByRole("combobox", { name: "Find a tree or place" }).press("Enter");
@@ -260,7 +260,7 @@ test("Amsterdam records without coordinates stay searchable and readable", async
   );
   await record.click();
   await expect(page.getByRole("region", { name: "Selected tree details" })).toContainText(
-    "Location not recorded",
+    "Location not mapped",
   );
   await expect(page).toHaveURL(/tree=amsterdam%3A3869075/u);
 });
