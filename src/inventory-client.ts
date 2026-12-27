@@ -8,6 +8,7 @@ import type { InventoryRequest, InventoryResponse } from "./inventory-protocol.t
 declare global {
   interface ImportMetaEnv {
     readonly VITE_INVENTORY_API?: string;
+    readonly VITE_COMPACT_GEOMETRY?: string;
   }
 }
 
