@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from civic import arcgis, canberra, europe, melbourne, seasonwatch, socrata, warsaw
+from civic import arcgis, canberra, europe, melbourne, montreal, seasonwatch, socrata, warsaw
 from civic import require
 
 SOURCES = {
@@ -17,6 +17,7 @@ SOURCES = {
     "melbourne": melbourne.acquire,
     "austin": socrata.austin,
     "calgary": socrata.calgary,
+    "montreal": montreal.acquire,
 }
 CAPITALS = ("canberra", "dublin", "newdelhi", "ottawa", "rome", "warsawregister", "washingtondc")
 ALL = (*SOURCES, *europe.REGIONS, *seasonwatch.CENTERS)

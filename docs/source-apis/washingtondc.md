@@ -6,7 +6,7 @@
 
 - `TBOX_STAT` describes tree boxes. The layer includes 199,805 entries labelled `Plant`, 12,382 `Retired`, 4,668 `Proposed` and 2,783 `Open`, plus conflicts, construction and other statuses. These figures cannot establish how many trees are alive.
 - Each `OBJECTID` is used once within this release. The searchable `FACILITYID` is a site label. For example, `14875-165-3001-0436-000` identifies an entry for sugar maple in Ward 1. Ward and scientific or common name searches include rows without a facility ID.
-- The [adapter](../../scripts/civic/arcgis.py) excludes placeholders such as `Other (See Notes)` from names. It omits free text, photographs, addresses and dates. It preserves 1,512 distant Maryland points as published, with warnings that they are outside the city view.
+- The [adapter](../../scripts/civic/arcgis.py) excludes placeholders such as `Other (See Notes)` from names. The 38 rows marked `No Tree` retain that label as a note. It omits free text, photographs, addresses and dates. It preserves 1,512 distant Maryland points as published, with warnings that they are outside the city view.
 
 ## Acquisition
 

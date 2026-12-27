@@ -119,6 +119,9 @@ def austin(root, compressed=False):
             omissions[name] += 1
             notes.append(f"The inventory lists {name}. No current tree is inferred.")
             name, dbh = None, 0
+        elif name and name.lower().startswith("tbd"):
+            notes.append(f"The species field reads {name}. Identification unresolved.")
+            name = None
         elif name in ("Other Tree", "Unknown", "Unidentifiable Tree"):
             notes.append("The source identifies the tree as " + name + ".")
             name = None

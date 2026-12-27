@@ -1,12 +1,15 @@
 """Small offline regression tests for civic adapters and staging."""
 
+import json
+import runpy
 import tempfile
 import unittest
 from collections import Counter
+from datetime import date
 from pathlib import Path
 from unittest.mock import patch
 
-from . import annotate_shared, canberra, europe, phenology, seasonwatch, stage, tree, warsaw, water
+from . import annotate_shared, canberra, europe, montreal, phenology, seasonwatch, stage, tree, warsaw, water
 from .audit import stream_features
 
 
@@ -17,6 +20,35 @@ class Civic(unittest.TestCase):
         self.root = Path(temp.name)
         self.log = [{"retrievedAt": "2026-12-27T00:00:00Z"}]
         self.extent = (-5, -5, 5, 5)
+
+    def test_coverage_groups(self):
+        downloader = runpy.run_path(str(Path(__file__).parents[1] / "download-civic.py"))
+        first, later = set(downloader["CAPITALS"]), set(downloader["MILLION"])
+        self.assertEqual(first, {"canberra", "dublin", "newdelhi", "ottawa", "rome", "warsawregister", "washingtondc"})
+        self.assertFalse(first & later)
+        self.assertEqual(first | later, set(downloader["ALL"]))
+        self.assertEqual(first & seasonwatch.CENTERS.keys(), {"newdelhi"})
+
+        def fake_study(root, compressed, verify_water, *, only):
+            return [{"id": name} for name in sorted(only)]
+
+        fake = {k: (lambda root, compressed, key=k: {"id": key}) for k in downloader["SOURCES"]}
+        with patch.dict(downloader["SOURCES"], fake), patch.object(seasonwatch, "acquire", fake_study), \
+                patch.object(europe, "italy", lambda root, key, compressed: {"id": key}):
+            for keys in (first, later):
+                downloader["acquire"](self.root, keys)
+                document = json.loads((self.root / "civic-provenance.json").read_bytes())
+                self.assertEqual({row["id"] for row in document["sources"]}, keys)
+            with self.assertRaises(ValueError):
+                downloader["acquire"](self.root, ["newdelhi", "seasonwatch"])
+
+    def test_montreal_dates(self):
+        as_of = date(2026, 12, 27)
+        for planted, surveyed, expected in (("2020-05-01", "2024-06-30", 2020),
+                                            ("0217-05-31", "", None), ("2029-01-01", "", None),
+                                            ("2023-12-01", "2022-10-01", None), ("", "2020-01-01", None)):
+            row = {"Date_Plantation": planted, "Date_Releve": surveyed}
+            self.assertEqual(montreal.planting(row, as_of), expected)
 
     def test_bad_rows_leave_no_files(self):
         for rows in ([tree("a", 0, 0), tree("a", 1, 1)],

@@ -1,7 +1,7 @@
 targetId,id,city,country,source,count,locatedCount,distinctPositions,namedCount
 wup2025-in-6408,ahmedabad,Ahmedabad (SeasonWatch),India,https://doi.org/10.15468/kdtw96,82,82,66,82
 wup2025-in-4483,amritsar,Amritsar (SeasonWatch),India,https://doi.org/10.15468/kdtw96,18,18,15,18
-wup2025-us-6051,austin,Austin (2013–20),United States,https://data.austintexas.gov/d/wrik-xasw,62274,62274,62027,59371
+wup2025-us-6051,austin,Austin (2013–20),United States,https://data.austintexas.gov/d/wrik-xasw,62274,62274,62027,58965
 wup2025-in-9213,bhopal,Bhopal (SeasonWatch),India,https://doi.org/10.15468/kdtw96,130,130,51,130
 wup2025-in-11573,bhubaneshwar,Bhubaneshwar (SeasonWatch),India,https://doi.org/10.15468/kdtw96,117,117,80,117
 wup2025-ca-1126,calgary,Calgary,Canada,https://data.calgary.ca/d/tfs4-3wwa,498899,498899,498507,485672
@@ -29,6 +29,7 @@ wup2025-in-9587,kozhikode,Kozhikode (SeasonWatch),India,https://doi.org/10.15468
 wup2025-in-10301,madurai,Madurai (SeasonWatch),India,https://doi.org/10.15468/kdtw96,23,23,19,23
 wup2025-in-8652,meerut,Meerut (SeasonWatch),India,https://doi.org/10.15468/kdtw96,77,77,21,77
 wup2025-au-1634,melbourne,Melbourne,Australia,https://data.melbourne.vic.gov.au/explore/dataset/trees-with-species-and-dimensions-urban-forest/information/,82064,82064,82060,82059
+wup2025-ca-3645,montreal,Montréal,Canada,https://donnees.montreal.ca/dataset/arbres,340056,329836,329836,339425
 wup2025-in-9769,mysuru,Mysuru (SeasonWatch),India,https://doi.org/10.15468/kdtw96,244,244,169,244
 wup2025-in-9793,nagpur,Nagpur (SeasonWatch),India,https://doi.org/10.15468/kdtw96,7,7,7,7
 wup2025-it-4726,naples,Naples,Italy,https://www.masaf.gov.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/11260,52,52,51,52
@@ -52,4 +53,4 @@ wup2025-in-7917,vasaivirar,Vasai-Virar (SeasonWatch),India,https://doi.org/10.15
 wup2025-in-10677,vijayawada,Vijayawada (SeasonWatch),India,https://doi.org/10.15468/kdtw96,10,10,9,10
 wup2025-in-11255,visakhapatnam,Visakhapatnam (SeasonWatch),India,https://doi.org/10.15468/kdtw96,6,6,4,6
 wup2025-pl-3660,warsawregister,Warsaw (natural monuments),Poland,https://www.gov.pl/web/gdos/dostep-do-danych-geoprzestrzennych,2284,2284,2281,2284
-wup2025-us-8123,washingtondc,"Washington, D.C.",United States,https://www.arcgis.com/home/item.html?id=f6c3c04113944f23a7993f2e603abaf2,224636,224634,224048,204314
+wup2025-us-8123,washingtondc,"Washington, D.C.",United States,https://www.arcgis.com/home/item.html?id=f6c3c04113944f23a7993f2e603abaf2,224636,224634,224048,204276

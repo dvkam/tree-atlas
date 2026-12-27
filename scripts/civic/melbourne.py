@@ -27,7 +27,10 @@ def record(row):
     notes = []
     if "Ÿ??" in common or "Ÿ??" in scientific:
         notes.append("Some characters in the source name appear corrupted. Original spelling retained.")
-    if common.lower() == "unknown":
+    if common.lower() in ("-", "various", "n/a"):
+        notes.append(f"The common name field reads {common}. Only the scientific name is shown.")
+        common = None
+    elif common.lower() == "unknown":
         common = None
     if scientific.lower() == "unknown":
         scientific = None

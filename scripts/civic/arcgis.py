@@ -69,6 +69,11 @@ def washingtondc(root, compressed=False):
             notes = []
             if x is not None and not (-77.14 <= x <= -76.9 and 38.78 <= y <= 39.01):
                 notes.append("This source point is outside the Washington city view. Its position is unchanged.")
+            if scientific == "No Tree" or common == "No Tree":
+                require(scientific in (None, "No Tree") and common in (None, "No Tree"),
+                        "Review conflicting Washington site labels")
+                notes.append("The source identifies this site as No Tree.")
+                scientific = common = None
             if scientific and scientific.lower() in placeholders:
                 notes.append("Source scientific name field contains " + scientific + ".")
                 scientific = None

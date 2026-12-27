@@ -109,7 +109,7 @@ The table below matches the [manifest](../../public/data/manifest.json) prepared
 | [Ottawa–Gatineau (NCC)](ottawa.md)                     | Canada         |       166 |                0 | Open Government Licence – Canada 2.0                     | 2026-12-27 | `ottawa-67feb081efcc9a69`             |
 | [Rome](rome.md)                                        | Italy          |        64 |                0 | CC BY 4.0                                                | 2026-12-27 | `rome-c7a0bbb4eae113da`               |
 | [Warsaw (natural monuments)](warsawregister.md)        | Poland         |     2,284 |                0 | CC0 1.0                                                  | 2026-12-27 | `warsawregister-74059243d7962f86`     |
-| [Washington, D.C.](washingtondc.md)                    | United States  |   224,636 |                2 | CC BY 4.0                                                | 2026-12-27 | `washingtondc-6069337410079d7f`       |
+| [Washington, D.C.](washingtondc.md)                    | United States  |   224,636 |                2 | CC BY 4.0                                                | 2026-12-27 | `washingtondc-e5e7d22f5fb748e2`       |
 
 ## Not published
 

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "publishedAt": "2026-12-27T11:22:43.865Z",
-  "provenance": "provenance/680fc170cc084658259b164814f0986a1e57a7db9d55ec741070d9b02c6f9e12.json",
+  "publishedAt": "2026-12-27T11:50:26.132Z",
+  "provenance": "provenance/0572b99fdeca8d57f8e9e3e985bae716498a1a78336dc8eca29b3841f66ee666.json",
   "datasets": [
     {
       "id": "vienna",
@@ -3105,12 +3105,12 @@
         39.01
       ],
       "map": {
-        "file": "releases/washingtondc-6069337410079d7f/map.bin",
-        "sha256": "462416d27aeb87e5df0a3ac7081cf3cfda1293d7ec8e16e66eeaa30c6fe4ecf8"
+        "file": "releases/washingtondc-e5e7d22f5fb748e2/map.bin",
+        "sha256": "ea865d4a0121eb918e16b6a2d8e458bfa73a65b016f3c80f709cec81306d42c0"
       },
-      "release": "washingtondc-6069337410079d7f",
-      "file": "releases/washingtondc-6069337410079d7f/washingtondc.json",
-      "sha256": "b952989736c43f2dcf9f70aff67fae737eaa126156ba4bf14fd56bd62d6f7380",
+      "release": "washingtondc-e5e7d22f5fb748e2",
+      "file": "releases/washingtondc-e5e7d22f5fb748e2/washingtondc.json",
+      "sha256": "27ebbc172c04bf29f2366a10f6ff506fcad762ecb3eb88273ad7fb94a5d15bc3",
       "count": 224636,
       "locatedCount": 224634,
       "fetchedAt": "2026-12-27T10:52:29.118Z",
