@@ -110,12 +110,19 @@ describe("UI interaction API static parity", () => {
   it("routes Leaflet clicks and pointer tooltips through controller.dispatch", () => {
     const source = readFileSync(path.join(SRC_DIR, "map.tsx"), "utf8");
     const events: string[] = [];
+    const declarations = new Map<string, string[]>();
     new Visitor({
+      FunctionDeclaration(node) {
+        if (!node.id || !node.body) return;
+        const bodies = declarations.get(node.id.name) ?? [];
+        bodies.push(source.slice(node.body.start, node.body.end));
+        declarations.set(node.id.name, bodies);
+      },
       CallExpression(node) {
         if (
           node.callee.type !== "MemberExpression" ||
           node.callee.property.type !== "Identifier" ||
-          node.callee.property.name !== "on"
+          !["on", "addEventListener"].includes(node.callee.property.name)
         )
           return;
         const event = node.arguments.at(-2);
@@ -123,11 +130,16 @@ describe("UI interaction API static parity", () => {
         if (
           event?.type !== "Literal" ||
           typeof event.value !== "string" ||
-          !["click", "mousemove", "mouseout"].includes(event.value)
+          !["click", "mousemove", "mouseout", "pointerleave", "pointercancel"].includes(event.value)
         )
           return;
         events.push(event.value);
-        expect(source.slice(handler?.start, handler?.end)).toContain("controller.dispatch(");
+        const bodies =
+          handler?.type === "Identifier"
+            ? declarations.get(handler.name)
+            : [source.slice(handler?.start, handler?.end)];
+        expect(bodies).toHaveLength(1);
+        expect(bodies?.[0]).toContain("controller.dispatch(");
       },
     }).visit(parseSync("map.tsx", source).program);
     expect(events.toSorted()).toEqual([
@@ -137,6 +149,8 @@ describe("UI interaction API static parity", () => {
       "click",
       "mousemove",
       "mouseout",
+      "pointercancel",
+      "pointerleave",
     ]);
   });
 
