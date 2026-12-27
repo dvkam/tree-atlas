@@ -109,7 +109,7 @@ export function TreeDetails({
       <p className="small">
         {tree.location ?? dataset.city} ·{" "}
         {tree.position === null
-          ? "Location not recorded"
+          ? "Location not mapped"
           : `${tree.position[1].toFixed(5)}, ${tree.position[0].toFixed(5)}`}
       </p>
       <p className="small">

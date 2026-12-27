@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "publishedAt": "2026-12-27T04:45:40.657Z",
-  "provenance": "provenance/c2b016c52c20a619cf708ec61acd23df3f4639fbed9cbb11b13b773d88d7cba6.json",
+  "publishedAt": "2026-12-27T04:47:09.254Z",
+  "provenance": "provenance/3401ba1eb5259095a4e580cba129f42d9635cc129f5cf0172d5a976d2147f5e2.json",
   "datasets": [
     {
       "id": "vienna",
@@ -2587,6 +2587,316 @@
       "licenseUrl": "https://www.govdata.de/dl-de/zero-2-0",
       "coverage": "Municipal trees. Locations are district names. The city combines existing records and aerial imagery, with some older planting years carried forward. No observation dates. Measurement units unconfirmed.",
       "scope": "full"
+    },
+    {
+      "id": "seoul",
+      "city": "Seoul (street sites)",
+      "country": "South Korea",
+      "center": [
+        126.990058448,
+        37.56263725
+      ],
+      "bounds": [
+        126.7973479,
+        37.43100484,
+        127.182768996,
+        37.69426966
+      ],
+      "map": {
+        "file": "releases/seoul-1edb99d385d18144/map.bin",
+        "sha256": "02b3bdd9c53949cdc685e42a26091daf14e2a09a96f2afb0bb14ce3a0ce01fc8"
+      },
+      "release": "seoul-1edb99d385d18144",
+      "file": "releases/seoul-1edb99d385d18144/seoul.json",
+      "sha256": "c1726f4dade685055ee99457d999205c0b81d0a1db22791a2eef6b31553bbf8c",
+      "count": 287636,
+      "locatedCount": 287635,
+      "fetchedAt": "2026-12-27T04:29:27.652Z",
+      "sourceUrl": "https://data.seoul.go.kr/dataList/OA-23040/S/1/datasetView.do",
+      "attribution": "서울특별시 공공데이터 · 서울특별시 정원도시국 조경과, 서울시 가로수 위치 정보 (2026). Adapted by Tree Atlas.",
+      "license": "Seoul Open Data Plaza · attribution",
+      "licenseUrl": "https://data.seoul.go.kr/etc/accessTerms.do",
+      "coverage": "Seoul’s 2026 street-tree workbook includes 5,881 vacant sites, one shade structure and 1,367 records labelled other. The 27 sheets contain 287,636 rows. The catalogue lists 284,071 for text/CSV. Positions and plant labels are approximate.",
+      "scope": "full"
+    },
+    {
+      "id": "taipei",
+      "city": "Taipei protected trees",
+      "country": "Taiwan",
+      "center": [
+        121.5613,
+        25.074599999999997
+      ],
+      "bounds": [
+        121.4632,
+        24.9808,
+        121.6594,
+        25.1684
+      ],
+      "map": {
+        "file": "releases/taipei-79193d229048827a/map.bin",
+        "sha256": "dc8a48dbd71b5803d603805a9b9b4b19885d90bb13ca83e0854f0e4c4a6f821a"
+      },
+      "release": "taipei-79193d229048827a",
+      "file": "releases/taipei-79193d229048827a/taipei.json",
+      "sha256": "c3426fd6671bbd336d1cdeb966b9db063e2cac9c8774cbe6cf31ea1a8e5411cc",
+      "count": 3874,
+      "locatedCount": 3873,
+      "fetchedAt": "2026-12-27T04:29:52.278Z",
+      "sourceUrl": "https://data.gov.tw/dataset/121274",
+      "attribution": "臺北市政府文化局 [2026] [臺北市受保護樹木 · 121274, CSV 9d5e16c85958] 此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。",
+      "license": "Open Government Data License 1.0",
+      "licenseUrl": "https://data.gov.tw/license",
+      "coverage": "Protected trees only, including private sites. Catalogue coverage spans 2011–23. Rounded points can represent several trees. A record does not imply public access.",
+      "scope": "full"
+    },
+    {
+      "id": "taoyuan",
+      "city": "Taoyuan protected trees",
+      "country": "Taiwan",
+      "center": [
+        121.199506,
+        24.94957
+      ],
+      "bounds": [
+        121.02627,
+        24.79976,
+        121.372742,
+        25.09938
+      ],
+      "map": {
+        "file": "releases/taoyuan-aa505b87cf8ff708/map.bin",
+        "sha256": "8059d6b5445cfead8587fdfa89c8ec2048cea8008d54a623bece0b3c0e81b9e7"
+      },
+      "release": "taoyuan-aa505b87cf8ff708",
+      "file": "releases/taoyuan-aa505b87cf8ff708/taoyuan.json",
+      "sha256": "2ce0958f6c24e89db9c25bf233e89c0ed722a9e9873d4598fbdbfb454b5422af",
+      "count": 595,
+      "locatedCount": 595,
+      "fetchedAt": "2026-12-27T04:29:59.031Z",
+      "sourceUrl": "https://data.gov.tw/dataset/26129",
+      "attribution": "桃園市政府農業局 [2026] [桃園市受保護樹木資料 · 26129, CSV 0806e55515ba] 此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。",
+      "license": "Open Government Data License 1.0",
+      "licenseUrl": "https://data.gov.tw/license",
+      "coverage": "Protected trees across 13 districts. Catalogue coverage spans 2018–24. Coordinates are approximate. Some sites are restricted or private.",
+      "scope": "full"
+    },
+    {
+      "id": "hachioji",
+      "city": "Hachiōji (metropolitan roads)",
+      "country": "Japan",
+      "center": [
+        139.33696205,
+        35.65528816
+      ],
+      "bounds": [
+        139.250408,
+        35.6009501,
+        139.4235161,
+        35.70962622
+      ],
+      "map": {
+        "file": "releases/hachioji-60b188008b9dce06/map.bin",
+        "sha256": "a7886a95e1e7bf1fcb000030303d9c1ae0ad982e99b90f1e89f616a98e5fdfd5"
+      },
+      "release": "hachioji-60b188008b9dce06",
+      "file": "releases/hachioji-60b188008b9dce06/hachioji.json",
+      "sha256": "986f218d8b2f1e06a1969e57c2c4ad41b941bc2e0f697dbad6e6f8ed20423c9c",
+      "count": 12638,
+      "locatedCount": 12638,
+      "fetchedAt": "2026-12-27T04:30:50.976Z",
+      "sourceUrl": "https://catalog.data.metro.tokyo.lg.jp/dataset/t000014d2000000029",
+      "attribution": "Tree Atlas は以下の著作物を編集・加工して利用しています。街路樹（都道：多摩地域）（東京都・東京都建設局）、国土数値情報（行政区域データ 2026年・八王子市、国土交通省）。",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+      "coverage": "FY2024 metropolitan road plantings in 八王子市, including shrubs. The selection excludes a narrow strip inside the city boundary. Dimensions have no confirmed units. No planting dates supplied.",
+      "scope": "study"
+    },
+    {
+      "id": "machida",
+      "city": "Machida (metropolitan roads)",
+      "country": "Japan",
+      "center": [
+        139.38553785,
+        35.56655322
+      ],
+      "bounds": [
+        139.287281,
+        35.511524,
+        139.4837947,
+        35.62158244
+      ],
+      "map": {
+        "file": "releases/machida-e68634784ff46c3a/map.bin",
+        "sha256": "1b24bfb8f45d219f2f3e06975b2369bc59cfbb560348698ff60ca94fbfc47170"
+      },
+      "release": "machida-e68634784ff46c3a",
+      "file": "releases/machida-e68634784ff46c3a/machida.json",
+      "sha256": "85ab94f8c72d302248d1010c7b3f76b36535635f9ec69a4942ba9d821501b860",
+      "count": 5298,
+      "locatedCount": 5298,
+      "fetchedAt": "2026-12-27T04:30:50.976Z",
+      "sourceUrl": "https://catalog.data.metro.tokyo.lg.jp/dataset/t000014d2000000029",
+      "attribution": "Tree Atlas は以下の著作物を編集・加工して利用しています。街路樹（都道：多摩地域）（東京都・東京都建設局）、国土数値情報（行政区域データ 2026年・町田市、国土交通省）。",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+      "coverage": "FY2024 metropolitan road plantings in 町田市, including shrubs. The selection excludes a narrow strip inside the city boundary. Dimensions have no confirmed units. No planting dates supplied.",
+      "scope": "study"
+    },
+    {
+      "id": "hyderabad",
+      "city": "Hyderabad (2024 survey)",
+      "country": "India",
+      "center": [
+        78.43637233499999,
+        17.427916189999998
+      ],
+      "bounds": [
+        78.29459553,
+        17.31785071,
+        78.57814914,
+        17.53798167
+      ],
+      "map": {
+        "file": "releases/hyderabad-7cb14ed342c5670b/map.bin",
+        "sha256": "a254c8f17e21c7b669bac8a77caad9b0f3b291d49456b3c14dad9be22d423110"
+      },
+      "release": "hyderabad-7cb14ed342c5670b",
+      "file": "releases/hyderabad-7cb14ed342c5670b/hyderabad.json",
+      "sha256": "b327fab1fec83c976ed243374c8d6339a267d6ddf60a68cffe1831b90e7fdc32",
+      "count": 753,
+      "locatedCount": 398,
+      "fetchedAt": "2026-12-27T04:32:29.152Z",
+      "sourceUrl": "https://doi.org/10.15468/6z2par",
+      "attribution": "Vaishnav R D, Tampal F (2025). Hyderabad Annual Tree Biodiversity Survey - 2024, v1.2. WWF-India via GBIF. Adapted by Tree Atlas.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "WWF-India tree survey on 10 February 2024 across the Hyderabad area, including outlying sites. 134 plants lack a species identification. Locations with missing uncertainty or uncertainty above 100 m are withheld.",
+      "scope": "study"
+    },
+    {
+      "id": "bengaluru",
+      "city": "Bengaluru (SeasonWatch)",
+      "country": "India",
+      "center": [
+        77.61851,
+        12.999984999999999
+      ],
+      "bounds": [
+        77.48268,
+        12.86366,
+        77.75434,
+        13.13631
+      ],
+      "map": {
+        "file": "releases/bengaluru-0f05d3a7cf939a08/map.bin",
+        "sha256": "148d24e887ccb5c817a14dc831e1fc19335fcc56c72599c4b2d21e656c8d0476"
+      },
+      "release": "bengaluru-0f05d3a7cf939a08",
+      "file": "releases/bengaluru-0f05d3a7cf939a08/bengaluru.json",
+      "sha256": "6238bc0031e0b96c8d902a8bc42f040f27569f25fe5a70f35cbf6521969fba22",
+      "count": 2732,
+      "locatedCount": 2730,
+      "fetchedAt": "2026-12-27T04:33:58.114Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Selected by Tree Atlas using DataMeet India ward maps.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations inside the 2012 BBMP wards. One latest date per registered tree. Only positions with 10 m stated uncertainty qualify. Repeated coordinates and duplicate registrations are possible.",
+      "scope": "study"
+    },
+    {
+      "id": "chennai",
+      "city": "Chennai (SeasonWatch)",
+      "country": "India",
+      "center": [
+        80.21628,
+        13.02563
+      ],
+      "bounds": [
+        80.15655,
+        12.89254,
+        80.27601,
+        13.15872
+      ],
+      "map": {
+        "file": "releases/chennai-9a7bcdd38572d231/map.bin",
+        "sha256": "cbbef6ab9672cbe47a6ef782de86e36056dfb56550f21bdb948b55e4d3420758"
+      },
+      "release": "chennai-9a7bcdd38572d231",
+      "file": "releases/chennai-9a7bcdd38572d231/chennai.json",
+      "sha256": "5e1a4abd60247322985ef1618a2ec73a3dcfd2fedd3fa2201525cdb821e35af3",
+      "count": 516,
+      "locatedCount": 515,
+      "fetchedAt": "2026-12-27T04:33:58.806Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Selected by Tree Atlas using DataMeet India ward maps.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations inside the Transparent Chennai ward map. One latest date per registered tree. Only positions with 10 m stated uncertainty qualify. Repeated coordinates and duplicate registrations are possible.",
+      "scope": "study"
+    },
+    {
+      "id": "mumbai",
+      "city": "Mumbai (SeasonWatch)",
+      "country": "India",
+      "center": [
+        72.879095,
+        19.084875
+      ],
+      "bounds": [
+        72.79398,
+        18.90653,
+        72.96421,
+        19.26322
+      ],
+      "map": {
+        "file": "releases/mumbai-fdc58e3ae436332a/map.bin",
+        "sha256": "0cee74ce9f7f2d8a305ae74f58922e604e310a8f3526582e0705fa6d9e65a69f"
+      },
+      "release": "mumbai-fdc58e3ae436332a",
+      "file": "releases/mumbai-fdc58e3ae436332a/mumbai.json",
+      "sha256": "1793cbc72498a2406bcd433524d48ca0a4c17fec1a4017aba02858b390161c69",
+      "count": 1460,
+      "locatedCount": 1460,
+      "fetchedAt": "2026-12-27T04:33:59.330Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Selected by Tree Atlas using DataMeet India ward maps.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations inside the 24 BMC wards. One latest date per registered tree. Only positions with 10 m stated uncertainty qualify. Repeated coordinates and duplicate registrations are possible.",
+      "scope": "study"
+    },
+    {
+      "id": "pune",
+      "city": "Pune (SeasonWatch)",
+      "country": "India",
+      "center": [
+        73.85048499999999,
+        18.500709999999998
+      ],
+      "bounds": [
+        73.74242,
+        18.41722,
+        73.95855,
+        18.5842
+      ],
+      "map": {
+        "file": "releases/pune-69e83c03687f3d72/map.bin",
+        "sha256": "16a2af19ab7d458579f7d6f58346cb2806c76349f94cacc6dcc33ceab0e04b16"
+      },
+      "release": "pune-69e83c03687f3d72",
+      "file": "releases/pune-69e83c03687f3d72/pune.json",
+      "sha256": "6d73586b5a1bc69e121c1411e0757832f9f4860a792ff3f2621016ea2563adc6",
+      "count": 1786,
+      "locatedCount": 1786,
+      "fetchedAt": "2026-12-27T04:33:59.979Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Selected by Tree Atlas using DataMeet India ward maps.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations inside the 2022 electoral wards. One latest date per registered tree. Only positions with 10 m stated uncertainty qualify. Repeated coordinates and duplicate registrations are possible.",
+      "scope": "study"
     }
   ]
 }

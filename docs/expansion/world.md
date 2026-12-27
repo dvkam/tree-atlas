@@ -1,6 +1,6 @@
 # Tree inventories in Asia and the Americas
 
-The [current source register](../source-apis/index.md) supersedes the acquisition plans below. This branch includes Québec City, Boston, Tokyo, New York City, unincorporated Los Angeles County, Buenos Aires, Vancouver, Cambridge in Massachusetts, Bucaramanga and San Francisco. Consult each city page for coverage and licensing.
+The [current source register](../source-apis/index.md) supersedes the acquisition plans below. This branch includes Québec City, Boston, Tokyo, New York City, unincorporated Los Angeles County, Buenos Aires, Vancouver, Cambridge in Massachusetts, Bucaramanga and San Francisco. See the [Asian city acquisition](asia.md) for ten more releases, including selections from the Tama road survey. Consult each city page for coverage and licensing.
 
 ## Initial research snapshot
 

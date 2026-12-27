@@ -6,7 +6,7 @@ The table below matches the [manifest](../../public/data/manifest.json) prepared
 
 ## Published inventories
 
-83 inventories in 25 countries, **11,890,233 records**: 11,806,047 with a position and 84,186 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
+93 inventories in 28 countries, **12,207,521 records**: 12,122,975 with a position and 84,546 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
 
 | Inventory                                            | Country        |   Records | Without position | Licence                                                  | Retrieved  | Current release                       |
 | ---------------------------------------------------- | -------------- | --------: | ---------------: | -------------------------------------------------------- | ---------- | ------------------------------------- |
@@ -93,6 +93,16 @@ The table below matches the [manifest](../../public/data/manifest.json) prepared
 | [Namur](namur.md)                                    | Belgium        |    12,261 |                0 | CC BY 4.0                                                | 2026-12-27 | `namur-f2cddbe5adb083eb`              |
 | [Neuss](neuss.md)                                    | Germany        |    72,352 |               49 | CC0 1.0                                                  | 2026-12-27 | `neuss-85c33d80d6640d4b`              |
 | [Dortmund](dortmund.md)                              | Germany        |   155,592 |                0 | Datenlizenz Deutschland — Zero 2.0                       | 2026-12-27 | `dortmund-76293e25f9d9ceaf`           |
+| [Seoul (street sites)](seoul.md)                     | South Korea    |   287,636 |                1 | Seoul Open Data Plaza · attribution                      | 2026-12-27 | `seoul-1edb99d385d18144`              |
+| [Taipei protected trees](taipei.md)                  | Taiwan         |     3,874 |                1 | Open Government Data License 1.0                         | 2026-12-27 | `taipei-79193d229048827a`             |
+| [Taoyuan protected trees](taoyuan.md)                | Taiwan         |       595 |                0 | Open Government Data License 1.0                         | 2026-12-27 | `taoyuan-aa505b87cf8ff708`            |
+| [Hachiōji (metropolitan roads)](hachioji.md)         | Japan          |    12,638 |                0 | CC BY 4.0                                                | 2026-12-27 | `hachioji-60b188008b9dce06`           |
+| [Machida (metropolitan roads)](machida.md)           | Japan          |     5,298 |                0 | CC BY 4.0                                                | 2026-12-27 | `machida-e68634784ff46c3a`            |
+| [Hyderabad (2024 survey)](hyderabad.md)              | India          |       753 |              355 | CC BY 4.0                                                | 2026-12-27 | `hyderabad-7cb14ed342c5670b`          |
+| [Bengaluru (SeasonWatch)](bengaluru.md)              | India          |     2,732 |                2 | CC BY 4.0                                                | 2026-12-27 | `bengaluru-0f05d3a7cf939a08`          |
+| [Chennai (SeasonWatch)](chennai.md)                  | India          |       516 |                1 | CC BY 4.0                                                | 2026-12-27 | `chennai-9a7bcdd38572d231`            |
+| [Mumbai (SeasonWatch)](mumbai.md)                    | India          |     1,460 |                0 | CC BY 4.0                                                | 2026-12-27 | `mumbai-fdc58e3ae436332a`             |
+| [Pune (SeasonWatch)](pune.md)                        | India          |     1,786 |                0 | CC BY 4.0                                                | 2026-12-27 | `pune-69e83c03687f3d72`               |
 
 ## Not published
 
@@ -131,6 +141,7 @@ The five source blockers appear in the acquisition provenance. The council’s r
 | `download-chinastudy.ts`       | Beijing and Guangzhou                                                                                                                                            | Pinned community mapping samples                                                           |
 | `download-north-america.ts`    | Saguenay, Repentigny, Bloomington, Providence and Winnipeg                                                                                                       | Données Québec CSV exports and three municipal Socrata views                               |
 | `download-south-america.ts`    | Rosario, San José de Mayo, Bogotá, La Dorada and Pereira                                                                                                         | Two censuses, one heritage and public-interest register and two municipal inventories      |
+| `download-asia.py`             | Seoul, Taipei, Taoyuan, Hachiōji, Machida, Hyderabad, Bengaluru, Chennai, Mumbai and Pune                                                                        | Python 3.12, Shapely 2.2.0 and [selection checks](../expansion/asia.md)                    |
 
 ## Reuse terms that need care
 
@@ -152,6 +163,7 @@ No upstream photographs, narrative descriptions, staff details or personal conta
 ## Rules for every source
 
 - Acquire the complete published collection without geographic filtering. For a city partition such as San José de Mayo, account for every row using the publisher’s locality field, including records without coordinates. A full release fails if its bounds would exclude a record.
+- Acquire the complete source before applying any documented [city selection](../expansion/asia.md#selecting-city-records). A full release must account for every acquired row and fails if its bounds would exclude one.
 - Check what the interface allows: before/after counts, complete object-ID sets, strictly increasing keys, unique IDs. Equal counts catch truncation and many paging errors; they cannot prove that no same-count edit happened during the download.
 - Hash the response bytes as received and decode them with a verified charset ([operations](../operations.md#character-sets)).
 - Keep rows without a position: searchable, never placed on the map, never given an invented coordinate. Keep distant positions with a quality note rather than moving them.
@@ -169,5 +181,6 @@ No upstream photographs, narrative descriptions, staff details or personal conta
 - Nantes includes empty planting sites. Brussels and the Luxembourg national collection contain selected remarkable trees only. Edinburgh and Camden rows can describe groups of trees.
 - Berlin's `existing` status is inferred from the layer name, not from a record field.
 - Valencia record 4844209 carries publisher-side double-encoded text, kept verbatim.
+- Seoul includes empty street sites. Taipei and Taoyuan cover protected trees. The Tama road and Indian studies are partial selections. See the [coverage and position checks](../expansion/asia.md).
 
 The Copernicus canopy overlay is a separate live service with no individual-tree records; see [Copernicus](../copernicus.md).

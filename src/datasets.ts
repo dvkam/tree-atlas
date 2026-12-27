@@ -90,6 +90,16 @@ export const locations = [
   { id: "namur", city: "Namur", country: "Belgium" },
   { id: "neuss", city: "Neuss", country: "Germany" },
   { id: "dortmund", city: "Dortmund", country: "Germany" },
+  { id: "seoul", city: "Seoul (street sites)", country: "South Korea" },
+  { id: "taipei", city: "Taipei protected trees", country: "Taiwan" },
+  { id: "taoyuan", city: "Taoyuan protected trees", country: "Taiwan" },
+  { id: "hachioji", city: "Hachiōji (metropolitan roads)", country: "Japan" },
+  { id: "machida", city: "Machida (metropolitan roads)", country: "Japan" },
+  { id: "hyderabad", city: "Hyderabad (2024 survey)", country: "India" },
+  { id: "bengaluru", city: "Bengaluru (SeasonWatch)", country: "India" },
+  { id: "chennai", city: "Chennai (SeasonWatch)", country: "India" },
+  { id: "mumbai", city: "Mumbai (SeasonWatch)", country: "India" },
+  { id: "pune", city: "Pune (SeasonWatch)", country: "India" },
 ] as const;
 export const datasetIdSchema = z.enum(locations.map((location) => location.id));
 export type DatasetId = z.infer<typeof datasetIdSchema>;
