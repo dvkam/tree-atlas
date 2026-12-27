@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { manifestSchema } from "../src/domain.ts";
 import { dataBudget } from "./data-budget.ts";
+import { londonGrid } from "../src/grid-geometry.ts";
 import londonText from "../src/london-text.json" with { type: "json" };
 import snapshot from "./pages-v1.json" with { type: "json" };
 
@@ -50,7 +51,11 @@ await cp("public/data/" + londonText.file, dest + "/" + londonText.file);
 const data = await dataBudget(dest);
 // Pages keeps its existing 995 MB data ceiling. An independent offline
 // mirror can include both encodings and must still fit a 1 GB site.
-if (offline) await cp("public/data/accelerators", dest + "/accelerators", { recursive: true });
+if (offline) {
+  const geometry = await readFile("public/data/" + londonGrid.file);
+  if (sha(geometry) !== londonGrid.hash) throw Error("Compact geometry checksum mismatch");
+  await cp("public/data/" + londonGrid.file, dest + "/" + londonGrid.file);
+}
 const site = await dataBudget(outDir);
 if (data.exceeded || site.bytes > 1_000_000_000)
   throw Error("Pages site exceeds the publication budget");
