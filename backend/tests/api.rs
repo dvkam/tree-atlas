@@ -586,6 +586,12 @@ async fn sheds_load_and_cancels_abandoned_statements() {
     // Timed-out requests cancelled their statements: nothing of ours is still running.
     let mut running = i64::MAX;
     for _ in 0..40 {
+        // The lock must stay open, but PostgreSQL snapshots pg_stat_activity
+        // inside that transaction. Observe cancellation afresh on each poll.
+        locker
+            .batch_execute("SELECT pg_stat_clear_snapshot()")
+            .await
+            .unwrap();
         running = locker
             .query_one(
                 "SELECT count(*) FROM pg_stat_activity
