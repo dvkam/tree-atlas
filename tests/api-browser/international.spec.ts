@@ -4,6 +4,17 @@ import { expect, test } from "@playwright/test";
 // CI imports a small API subset and serves other cities via the pinned static fallback.
 // With the full database loaded, ATLAS_WORLD=1 also requires a successful API detail.
 for (const [city, id, label, position] of [
+  ["austin", "row-7zry-drhj-82cw", "Inventory record", [-97.7401419996486, 30.186985000248303]],
+  ["montreal", "H-6", "Févier Skyline / Skyline Honey-Locust", [-73.715515, 45.535151]],
+  ["calgary", "T-11111", "LINDEN, GREEN SPIRE", [-114.0744431, 50.8774538]],
+  ["ahmedabad", "102858", "Red silk cotton", [72.56197, 23.0456]],
+  ["washingtondc", "118497625", "Sugar maple", [-77.03891410630281, 38.92876221218896]],
+  ["melbourne", "1013381", "Dutch Elm", [144.9506598, -37.81223294]],
+  ["chattogramosm", "4384891046", "Unidentified tree", [91.8435205, 22.3370786]],
+  ["xianyangosm", "14014898343", "Unidentified tree", [108.7384869, 34.3729051]],
+  ["detroitosm", "2384233896", "Unidentified tree", [-83.0509558, 42.3322876]],
+  ["suwonosm", "10934073137", "느티나무", [127.0146904, 37.2819408]],
+  ["adelaideosm", "13273333074", "Hesperocyparis macrocarpa", [138.5970274, -34.9370914]],
   ["seoul", "01-00004", "벚나무류", [126.9659692, 37.56758229]],
   ["seoul", "14-00268", "양버즘나무", null],
   ["taipei", "768", "榕", [121.5056, 25.0232]],
@@ -68,6 +79,15 @@ for (const [city, id, label, position] of [
       await expect(page.locator(".source-footer")).toContainText(
         "1 record with no mapped position",
       );
+    }
+    if (city === "austin") await expect(details).toContainText("Vacant Site");
+    if (city.endsWith("osm")) {
+      expect(tree).toMatchObject({ observedAt: null });
+      await expect(page.getByRole("link", { name: "Community database (JSON)" })).toHaveAttribute(
+        "href",
+        /community\.json$/u,
+      );
+      await expect(page.locator(".source-footer")).toContainText("OpenStreetMap contributors");
     }
     if (city === "seoul") {
       await expect(page.locator(".source-footer")).toContainText("서울특별시 공공데이터");
