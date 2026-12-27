@@ -82,3 +82,31 @@ test("County community shortcuts use the same search and reset on a jurisdiction
   await expect(page.locator("#picker-current")).toContainText("South Dublin");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
+
+test("enlarged County controls reflow and keep pagination reachable", async ({ page }) => {
+  await page.goto("/?city=lacounty");
+  const next = page.locator(".pagination").getByRole("button", { name: "Next" });
+  await expect(next).toBeEnabled();
+  await page.addStyleTag({
+    content: `
+    html { font-size: 200% !important }
+    button, input, select, .picker-value, .small { font-size: 1rem !important }
+  `,
+  });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  const position = await next.boundingBox();
+  expect(position!.x + position!.width).toBeLessThanOrEqual(320);
+  await next.focus();
+  await next.press("Enter");
+  await expect(page.locator(".pagination").getByRole("button", { name: /Prev/ })).toBeEnabled();
+});
+
+test("Berlin source identifiers wrap in narrow results and details", async ({ page }) => {
+  await page.goto("/?city=berlin");
+  const first = page.locator(".tree-list button").first();
+  await expect(first).toContainText("baumbestand:anlagenbaeume:");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await first.click();
+  await expect(page.getByRole("button", { name: "Close tree details" }).first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});

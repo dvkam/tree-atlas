@@ -117,7 +117,7 @@ button {
   min-height: 44px;
   padding: var(--space-2) var(--space-4);
   font-size: var(--text-body);
-  line-height: var(--leading-body);
+  line-height: max(var(--leading-body), 1.25em);
   font-weight: 600;
 }
 button:focus-visible,
@@ -321,7 +321,7 @@ h1 em {
 }
 .small {
   font-size: var(--text-caption);
-  line-height: var(--leading-caption);
+  line-height: max(var(--leading-caption), 1.25em);
   color: var(--color-text-secondary);
 }
 .search-help {
@@ -464,6 +464,7 @@ h1 em {
   overflow-wrap: anywhere;
 }
 .tree-list small {
+  overflow-wrap: anywhere;
   display: block;
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
@@ -482,6 +483,7 @@ h1 em {
   flex-shrink: 0;
 }
 .tree-detail {
+  overflow-wrap: anywhere;
   margin-top: 20px;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-l);
@@ -746,6 +748,7 @@ h1 em {
   background: var(--color-text-label);
 }
 .tree-detail {
+  overflow-wrap: anywhere;
   scroll-margin-top: var(--space-3);
 }
 .fatal {
@@ -915,6 +918,7 @@ h1 em {
 }
 .pagination {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -1006,7 +1010,7 @@ h1 em {
   background: var(--color-surface);
   color: var(--color-action);
   font-size: var(--text-control);
-  line-height: var(--leading-control);
+  line-height: max(var(--leading-control), 1.25em);
 }
 .picker-value .icon {
   rotate: 90deg;
