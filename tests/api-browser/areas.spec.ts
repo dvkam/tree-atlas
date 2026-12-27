@@ -95,7 +95,8 @@ test("enlarged County controls reflow and keep pagination reachable", async ({ p
   });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   const position = await next.boundingBox();
-  expect(position!.x + position!.width).toBeLessThanOrEqual(320);
+  if (!position) throw new Error("Missing next-page control");
+  expect(position.x + position.width).toBeLessThanOrEqual(320);
   await next.focus();
   await next.press("Enter");
   await expect(page.locator(".pagination").getByRole("button", { name: /Prev/ })).toBeEnabled();
