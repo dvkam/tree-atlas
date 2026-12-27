@@ -1,6 +1,6 @@
 # Tree Atlas
 
-Explore **93 tree inventories across Europe, Asia and the Americas**, with **12,207,521 source records** and an optional **Copernicus 2021 tree-cover overlay**. Choose a country and inventory in the location picker. These records describe what each publisher supplies, not every physical tree in those places.
+Explore **100 tree inventories and local studies**, with **13,237,361 source records** and an optional **Copernicus 2021 tree-cover overlay**. Choose a country and inventory in the location picker. These records describe what each publisher supplies, not every physical tree in those places.
 
 [Open the public Pages site](https://dvkam.github.io/tree-atlas/). Its deployed catalogue can differ from this branch.
 
@@ -33,9 +33,9 @@ Links retain the city, filters, selected record, layer choice and source release
 
 ## Sources
 
-The inventories come from 28 countries. The interface is in English and source names stay in their original languages. Downloads span October to December 2026. Retrieval dates are not survey dates. The [source register](docs/source-apis/index.md) lists every inventory with its record count, licence, retrieval date and current release, and links one page per source with its interface, fields, identity rules, terms and limits.
+The inventories come from 30 countries and territories. The interface is in English and source names stay in their original languages. Downloads span October to December 2026. Retrieval dates are not survey dates. The [source register](docs/source-apis/index.md) lists every inventory with its record count, licence, retrieval date and current release, and links one page per source with its interface, fields, identity rules, terms and limits.
 
-Luxembourg City, Gdańsk, Wrocław, Poznań and Warsaw remain unpublished. [Nottingham](docs/source-apis/nottingham.md) uses the separate openly licensed council inventory. The restricted map service is excluded.
+The original municipal sources for Luxembourg City, Gdańsk, Wrocław, Poznań and Warsaw remain withheld. Separate licensed studies can cover the same places. [Nottingham](docs/source-apis/nottingham.md) uses the separate openly licensed council inventory. The restricted map service is excluded.
 
 The [China source review](docs/expansion/china.md) covers the Wuhan study, Beijing and Guangzhou community samples and candidates for broader coverage. The [European capital register](docs/expansion/europe.md) tracks 44 core capitals and seven additional cases. The [Asia and Americas survey](docs/expansion/world.md) records publisher access, licensing and language checks. The [Asian city acquisition](docs/expansion/asia.md) details ten municipal, protected-tree and field-study inventories. Only inventories with a release appear in the picker.
 

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "publishedAt": "2026-12-27T04:47:09.254Z",
-  "provenance": "provenance/3401ba1eb5259095a4e580cba129f42d9635cc129f5cf0172d5a976d2147f5e2.json",
+  "publishedAt": "2026-12-27T11:22:43.865Z",
+  "provenance": "provenance/680fc170cc084658259b164814f0986a1e57a7db9d55ec741070d9b02c6f9e12.json",
   "datasets": [
     {
       "id": "vienna",
@@ -2897,6 +2897,229 @@
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "coverage": "Volunteer observations inside the 2022 electoral wards. One latest date per registered tree. Only positions with 10 m stated uncertainty qualify. Repeated coordinates and duplicate registrations are possible.",
       "scope": "study"
+    },
+    {
+      "id": "canberra",
+      "city": "Canberra (ACT)",
+      "country": "Australia",
+      "center": [
+        149.11610458971,
+        -35.3510400655975
+      ],
+      "bounds": [
+        148.972636281118,
+        -35.562776104862,
+        149.259572898302,
+        -35.139304026333
+      ],
+      "map": {
+        "file": "releases/canberra-913b41c3b5b379c8/map.bin",
+        "sha256": "0732da2e907a4c0c627a0ae03de03d81a7d371b9af944f180c9ef292780ea58b"
+      },
+      "release": "canberra-913b41c3b5b379c8",
+      "file": "releases/canberra-913b41c3b5b379c8/canberra.json",
+      "sha256": "6c2ce322340330c1fc941884b86adb3d466bed8d6b7be6a72a6ed14262cd9f2d",
+      "count": 786582,
+      "locatedCount": 786582,
+      "fetchedAt": "2026-12-27T10:50:30.029Z",
+      "sourceUrl": "https://www.data.act.gov.au/Environment/ACTGOV-Tree-Assets/9qch-rvqr",
+      "attribution": "© Australian Capital Territory. ACTGOV Tree Assets. Adapted by Tree Atlas.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Canberra and the wider Australian Capital Territory. Tree assets managed or owned by City Services and Parks and Conservation Service include sites without a recorded botanical name. Private, federal and other government trees may be missing.",
+      "scope": "full"
+    },
+    {
+      "id": "dublin",
+      "city": "Dublin",
+      "country": "Ireland",
+      "center": [
+        -6.26135046,
+        53.351975100000004
+      ],
+      "bounds": [
+        -6.37904624,
+        53.29866965,
+        -6.14365468,
+        53.40528055
+      ],
+      "map": {
+        "file": "releases/dublin-db251dc34b84f7cd/map.bin",
+        "sha256": "a67e46e59b709af99cb29f90e0ef3a1a6c2357ced8a8e750056197c362c6e48d"
+      },
+      "release": "dublin-db251dc34b84f7cd",
+      "file": "releases/dublin-db251dc34b84f7cd/dublin.json",
+      "sha256": "0c68e6bf147394cb1d4695e1d57b3ef63fac5b7e5090916cdda8b1504977c695",
+      "count": 15911,
+      "locatedCount": 15814,
+      "fetchedAt": "2026-12-27T10:47:20.958Z",
+      "sourceUrl": "https://data.gov.ie/dataset/tree-dcc",
+      "attribution": "Dublin City Council, Tree DCC (2024). Adapted by Tree Atlas.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Dublin City Council’s 2024 Shapefile includes groups, zero counts and a repeated reference. All 97 polygon entries are searchable without markers. The point projection is inferred.",
+      "scope": "full"
+    },
+    {
+      "id": "newdelhi",
+      "city": "New Delhi (SeasonWatch)",
+      "country": "India",
+      "center": [
+        77.20437,
+        28.614505
+      ],
+      "bounds": [
+        77.12024,
+        28.53609,
+        77.2885,
+        28.69292
+      ],
+      "map": {
+        "file": "releases/newdelhi-1514b10aed8f8a5e/map.bin",
+        "sha256": "dca2dcb34061e106d8ce3bac33a9cc32810d392ceb931c9d02176dd225a2a47d"
+      },
+      "release": "newdelhi-1514b10aed8f8a5e",
+      "file": "releases/newdelhi-1514b10aed8f8a5e/newdelhi.json",
+      "sha256": "be68b4a840894f39daf2f9162e5212304e0dd603a8a19692923f9c605372ea05",
+      "count": 197,
+      "locatedCount": 197,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around New Delhi. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "ottawa",
+      "city": "Ottawa–Gatineau (NCC)",
+      "country": "Canada",
+      "center": [
+        -75.78233236511568,
+        45.45360421028927
+      ],
+      "bounds": [
+        -76.05403276375816,
+        45.29212924737861,
+        -75.5106319664732,
+        45.61507917319993
+      ],
+      "map": {
+        "file": "releases/ottawa-67feb081efcc9a69/map.bin",
+        "sha256": "297154fe66eaa24599c84a22be315ef45645dd15209479c8f84e848296baaf17"
+      },
+      "release": "ottawa-67feb081efcc9a69",
+      "file": "releases/ottawa-67feb081efcc9a69/ottawa.json",
+      "sha256": "24d5e0dae85829c1b6603cfc3b5c136970a62f8f5e8b28c830164ecdfd52f7d2",
+      "count": 166,
+      "locatedCount": 166,
+      "fetchedAt": "2026-12-27T10:49:18.086Z",
+      "sourceUrl": "https://www.arcgis.com/home/item.html?id=c60634aad7e84314a4a0431a885474ed",
+      "attribution": "National Capital Commission – Commission de la capitale nationale, NCC Remarkable Trees. Contains information licensed under the Open Government Licence – Canada. Adapted by Tree Atlas.",
+      "license": "Open Government Licence – Canada 2.0",
+      "licenseUrl": "https://open.canada.ca/en/open-government-licence-canada",
+      "coverage": "The National Capital Commission’s selection of remarkable trees in Ottawa and the wider capital region, including sites in Quebec. The original compilation dates to 2020.",
+      "scope": "study"
+    },
+    {
+      "id": "rome",
+      "city": "Rome",
+      "country": "Italy",
+      "center": [
+        12.412763889,
+        41.812983333
+      ],
+      "bounds": [
+        12.288361111,
+        41.663522222,
+        12.537166667,
+        41.962444444
+      ],
+      "map": {
+        "file": "releases/rome-c7a0bbb4eae113da/map.bin",
+        "sha256": "ce29754bb4ce4708a86285a0700c05b4a265d94583aa802769d881d77d59d066"
+      },
+      "release": "rome-c7a0bbb4eae113da",
+      "file": "releases/rome-c7a0bbb4eae113da/rome.json",
+      "sha256": "02242ef2370a6e818ca1154fbaf3fa65af67ab1a0db1e642c7babdb3f3c6755c",
+      "count": 64,
+      "locatedCount": 64,
+      "fetchedAt": "2026-12-27T10:47:13.037Z",
+      "sourceUrl": "https://www.masaf.gov.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/11260",
+      "attribution": "Ministero dell’agricoltura, della sovranità alimentare e delle foreste (MASAF), Elenco degli alberi monumentali d’Italia, Lazio, 23/11/2026. Adapted by Tree Atlas.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Monumental trees in Rome on the Italian register dated 23 November 2026. 6 entries represent groups, each shown at its published position.",
+      "scope": "study"
+    },
+    {
+      "id": "warsawregister",
+      "city": "Warsaw (natural monuments)",
+      "country": "Poland",
+      "center": [
+        21.059377500627583,
+        52.23526316501877
+      ],
+      "bounds": [
+        20.864641025453867,
+        52.111498038350554,
+        21.254113975801296,
+        52.35902829168699
+      ],
+      "map": {
+        "file": "releases/warsawregister-74059243d7962f86/map.bin",
+        "sha256": "3486b7585af1f95081790b37401c9125fe946fdd985ad323fe87218c13ba392d"
+      },
+      "release": "warsawregister-74059243d7962f86",
+      "file": "releases/warsawregister-74059243d7962f86/warsawregister.json",
+      "sha256": "d520c0c60d844591bff0b23e51eb8d0aaef79af1149df16643fd6e20a1bd4c45",
+      "count": 2284,
+      "locatedCount": 2284,
+      "fetchedAt": "2026-12-27T11:00:24.111Z",
+      "sourceUrl": "https://www.gov.pl/web/gdos/dostep-do-danych-geoprzestrzennych",
+      "attribution": "Generalna Dyrekcja Ochrony Środowiska, Centralny Rejestr Form Ochrony Przyrody. Warsaw tree entries selected and adapted by Tree Atlas.",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "coverage": "Trees listed as natural monuments in Warsaw. Individual points belonging to groups or avenues can share a monument reference. This selection omits non-tree objects.",
+      "scope": "study"
+    },
+    {
+      "id": "washingtondc",
+      "city": "Washington, D.C.",
+      "country": "United States",
+      "center": [
+        -76.94371270422172,
+        38.96246636879678
+      ],
+      "bounds": [
+        -77.11419944003627,
+        38.813820695793524,
+        -76.77322596840716,
+        39.11111204180004
+      ],
+      "viewBounds": [
+        -77.14,
+        38.78,
+        -76.9,
+        39.01
+      ],
+      "map": {
+        "file": "releases/washingtondc-6069337410079d7f/map.bin",
+        "sha256": "462416d27aeb87e5df0a3ac7081cf3cfda1293d7ec8e16e66eeaa30c6fe4ecf8"
+      },
+      "release": "washingtondc-6069337410079d7f",
+      "file": "releases/washingtondc-6069337410079d7f/washingtondc.json",
+      "sha256": "b952989736c43f2dcf9f70aff67fae737eaa126156ba4bf14fd56bd62d6f7380",
+      "count": 224636,
+      "locatedCount": 224634,
+      "fetchedAt": "2026-12-27T10:52:29.118Z",
+      "sourceUrl": "https://www.arcgis.com/home/item.html?id=f6c3c04113944f23a7993f2e603abaf2",
+      "attribution": "District Department of Transportation, Urban Forestry Division. Urban Forestry Street Trees via Open Data DC. Adapted by Tree Atlas.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "DDOT street-tree sites include retired, open and proposed sites and some points in Maryland. The publisher status describes the tree box and does not establish that a tree is still there.",
+      "scope": "full"
     }
   ]
 }

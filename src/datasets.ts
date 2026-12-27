@@ -100,6 +100,13 @@ export const locations = [
   { id: "chennai", city: "Chennai (SeasonWatch)", country: "India" },
   { id: "mumbai", city: "Mumbai (SeasonWatch)", country: "India" },
   { id: "pune", city: "Pune (SeasonWatch)", country: "India" },
+  { id: "canberra", city: "Canberra (ACT)", country: "Australia" },
+  { id: "dublin", city: "Dublin", country: "Ireland" },
+  { id: "newdelhi", city: "New Delhi (SeasonWatch)", country: "India" },
+  { id: "ottawa", city: "Ottawa–Gatineau (NCC)", country: "Canada" },
+  { id: "rome", city: "Rome", country: "Italy" },
+  { id: "warsawregister", city: "Warsaw (natural monuments)", country: "Poland" },
+  { id: "washingtondc", city: "Washington, D.C.", country: "United States" },
 ] as const;
 // Vite supplies just the IDs to the application and its worker. Labels come from
 // the catalogue. Local data tools use the same registry directly.

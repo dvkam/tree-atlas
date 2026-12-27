@@ -1,0 +1,55 @@
+targetId,id,city,country,source,count,locatedCount,distinctPositions,namedCount
+wup2025-in-6408,ahmedabad,Ahmedabad (SeasonWatch),India,https://doi.org/10.15468/kdtw96,82,82,66,82
+wup2025-in-4483,amritsar,Amritsar (SeasonWatch),India,https://doi.org/10.15468/kdtw96,18,18,15,18
+wup2025-us-6051,austin,Austin (2013–20),United States,https://data.austintexas.gov/d/wrik-xasw,62274,62274,62027,59371
+wup2025-in-9213,bhopal,Bhopal (SeasonWatch),India,https://doi.org/10.15468/kdtw96,130,130,51,130
+wup2025-in-11573,bhubaneshwar,Bhubaneshwar (SeasonWatch),India,https://doi.org/10.15468/kdtw96,117,117,80,117
+wup2025-ca-1126,calgary,Calgary,Canada,https://data.calgary.ca/d/tfs4-3wwa,498899,498899,498507,485672
+wup2025-au-11107,canberra,Canberra (ACT),Australia,https://www.data.act.gov.au/Environment/ACTGOV-Tree-Assets/9qch-rvqr,786582,786582,786421,548074
+wup2025-in-7476,chandigarh,Chandigarh (SeasonWatch),India,https://doi.org/10.15468/kdtw96,5,5,5,5
+wup2025-in-8983,chhatrapatisambhajinagar,Chhatrapati Sambhajinagar (SeasonWatch),India,https://doi.org/10.15468/kdtw96,67,67,57,67
+wup2025-in-9895,coimbatore,Coimbatore (SeasonWatch),India,https://doi.org/10.15468/kdtw96,1325,1324,696,1325
+wup2025-in-8508,dehradun,Dehradun (SeasonWatch),India,https://doi.org/10.15468/kdtw96,704,704,440,704
+wup2025-ie-377,dublin,Dublin,Ireland,https://data.gov.ie/dataset/tree-dcc,15911,15814,15807,15698
+wup2025-in-10435,durg,Durg (SeasonWatch),India,https://doi.org/10.15468/kdtw96,3,3,3,3
+wup2025-in-11949,guwahati,Guwahati (SeasonWatch),India,https://doi.org/10.15468/kdtw96,86,86,64,86
+wup2025-in-8886,indore,Indore (SeasonWatch),India,https://doi.org/10.15468/kdtw96,12,12,9,12
+wup2025-in-9851,jabalpur,Jabalpur (SeasonWatch),India,https://doi.org/10.15468/kdtw96,52,52,18,52
+wup2025-in-8064,jaipur,Jaipur (SeasonWatch),India,https://doi.org/10.15468/kdtw96,15,15,14,15
+wup2025-in-3577,jammu,Jammu (SeasonWatch),India,https://doi.org/10.15468/kdtw96,7,7,3,7
+wup2025-in-11483,jamshedpur,Jamshedpur (SeasonWatch),India,https://doi.org/10.15468/kdtw96,11,11,9,11
+wup2025-in-5536,jodhpur,Jodhpur (SeasonWatch),India,https://doi.org/10.15468/kdtw96,50,50,16,50
+wup2025-in-8120,kalyandombivli,Kalyan-Dombivli (SeasonWatch),India,https://doi.org/10.15468/kdtw96,14,14,10,14
+wup2025-in-9765,kochi,Kochi (SeasonWatch),India,https://doi.org/10.15468/kdtw96,970,957,571,970
+wup2025-in-11821,kolkata,Kolkata (SeasonWatch),India,https://doi.org/10.15468/kdtw96,238,238,164,238
+wup2025-in-9847,kollam,Kollam (SeasonWatch),India,https://doi.org/10.15468/kdtw96,3501,3464,1714,3501
+wup2025-in-8604,kota,Kota (SeasonWatch),India,https://doi.org/10.15468/kdtw96,141,141,68,141
+wup2025-in-9857,kottayam,Kottayam (SeasonWatch),India,https://doi.org/10.15468/kdtw96,1414,1414,452,1414
+wup2025-in-9587,kozhikode,Kozhikode (SeasonWatch),India,https://doi.org/10.15468/kdtw96,647,647,317,647
+wup2025-in-10301,madurai,Madurai (SeasonWatch),India,https://doi.org/10.15468/kdtw96,23,23,19,23
+wup2025-in-8652,meerut,Meerut (SeasonWatch),India,https://doi.org/10.15468/kdtw96,77,77,21,77
+wup2025-au-1634,melbourne,Melbourne,Australia,https://data.melbourne.vic.gov.au/explore/dataset/trees-with-species-and-dimensions-urban-forest/information/,82064,82064,82060,82059
+wup2025-in-9769,mysuru,Mysuru (SeasonWatch),India,https://doi.org/10.15468/kdtw96,244,244,169,244
+wup2025-in-9793,nagpur,Nagpur (SeasonWatch),India,https://doi.org/10.15468/kdtw96,7,7,7,7
+wup2025-it-4726,naples,Naples,Italy,https://www.masaf.gov.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/11260,52,52,51,52
+wup2025-in-8364,newdelhi,New Delhi (SeasonWatch),India,https://doi.org/10.15468/kdtw96,197,197,114,197
+wup2025-ca-3488,ottawa,Ottawa–Gatineau (NCC),Canada,https://www.arcgis.com/home/item.html?id=c60634aad7e84314a4a0431a885474ed,166,166,166,166
+wup2025-in-9663,ponnani,Ponnani (SeasonWatch),India,https://doi.org/10.15468/kdtw96,131,130,73,131
+wup2025-in-10523,raipur,Raipur (SeasonWatch),India,https://doi.org/10.15468/kdtw96,29,29,12,29
+wup2025-in-4003,rajkot,Rajkot (SeasonWatch),India,https://doi.org/10.15468/kdtw96,17,17,5,17
+wup2025-in-11291,ranchi,Ranchi (SeasonWatch),India,https://doi.org/10.15468/kdtw96,6,6,6,6
+wup2025-it-4156,rome,Rome,Italy,https://www.masaf.gov.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/11260,64,64,63,64
+wup2025-in-10215,salem,Salem (SeasonWatch),India,https://doi.org/10.15468/kdtw96,222,222,111,222
+wup2025-in-9287,solapur,Solapur (SeasonWatch),India,https://doi.org/10.15468/kdtw96,14,14,13,14
+wup2025-in-1967,srinagar,Srinagar (SeasonWatch),India,https://doi.org/10.15468/kdtw96,22,22,19,22
+wup2025-in-7233,surat,Surat (SeasonWatch),India,https://doi.org/10.15468/kdtw96,32,32,17,32
+wup2025-in-9497,thalassery,Thalassery (SeasonWatch),India,https://doi.org/10.15468/kdtw96,4080,4074,1745,4080
+wup2025-in-10013,thiruvananthapuram,Thiruvananthapuram (SeasonWatch),India,https://doi.org/10.15468/kdtw96,1008,1008,377,1008
+wup2025-in-9737,thrissur,Thrissur (SeasonWatch),India,https://doi.org/10.15468/kdtw96,746,746,341,746
+wup2025-in-10021,tiruppur,Tiruppur (SeasonWatch),India,https://doi.org/10.15468/kdtw96,8,8,6,8
+wup2025-in-7337,vadodara,Vadodara (SeasonWatch),India,https://doi.org/10.15468/kdtw96,741,741,307,741
+wup2025-in-7917,vasaivirar,Vasai-Virar (SeasonWatch),India,https://doi.org/10.15468/kdtw96,60,60,40,60
+wup2025-in-10677,vijayawada,Vijayawada (SeasonWatch),India,https://doi.org/10.15468/kdtw96,10,10,9,10
+wup2025-in-11255,visakhapatnam,Visakhapatnam (SeasonWatch),India,https://doi.org/10.15468/kdtw96,6,6,4,6
+wup2025-pl-3660,warsawregister,Warsaw (natural monuments),Poland,https://www.gov.pl/web/gdos/dostep-do-danych-geoprzestrzennych,2284,2284,2281,2284
+wup2025-us-8123,washingtondc,"Washington, D.C.",United States,https://www.arcgis.com/home/item.html?id=f6c3c04113944f23a7993f2e603abaf2,224636,224634,224048,204314

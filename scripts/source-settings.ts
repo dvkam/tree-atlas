@@ -16,6 +16,15 @@ export type SourceSettings = {
 };
 
 export const sourceSettings: Partial<Record<DatasetId, SourceSettings>> = {
+  washingtondc: {
+    normalization: "2026-12-27 DDOT street trees. Preserve remote locations with a warning.",
+    view: {
+      bounds: [-77.14, 38.78, -76.9, 39.01],
+      basis:
+        "Washington street network including the District boundary. The source includes points in Maryland.",
+    },
+    outlierDistanceKm: 25,
+  },
   belfast: {
     normalization:
       "2026-12-15: opening view on the council district; positions over 100 km outside it noted.",

@@ -1,0 +1,598 @@
+{
+  "thiruvananthapuram": {
+    "pointsSha256": "17b7073634e48a8a2a8fa2d373bf356c5c971584a836228c6f0ccaec6fecd2a0",
+    "positions": 377,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N06E075",
+        "srcwin": [22694, 4845, 1988, 1933],
+        "sha256": "22aa86089e35c9e0553e93bd3db2f481cb1c6533fc9e9bf83498b6fd1f232b6c"
+      }
+    ]
+  },
+  "tiruppur": {
+    "pointsSha256": "ac8c11676babb531e3a66b318f38bd96326ff85ab60ca5a1cd6e98f455957118",
+    "positions": 6,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N09E075",
+        "srcwin": [28100, 10598, 457, 197],
+        "sha256": "2faa691bef087eca81e1d4e98a7ec7cd6f5a0924227356a547f0db0259964992"
+      }
+    ]
+  },
+  "salem": {
+    "pointsSha256": "25550ee23806445538d49ffe34f1e3763efe1074e6b0ab92d4f71ad0b6c75970",
+    "positions": 111,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N09E078",
+        "srcwin": [886, 3242, 1498, 1590],
+        "sha256": "a9bd1603834b1c17619df12ef347ac7db05a267be1ebc07b35ea8587c9ea5514"
+      }
+    ]
+  },
+  "madurai": {
+    "pointsSha256": "e8ecbe03d5527b51ed95d10a5faaf4c0829b629a783e17789824a8128bf91e41",
+    "positions": 19,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N09E078",
+        "srcwin": [606, 24728, 1193, 683],
+        "sha256": "14656aa6c449128831ed641dbb5e25b3bfe43ca593b75df047b8bb216a53d006"
+      }
+    ]
+  },
+  "durg": {
+    "pointsSha256": "e519907957831ed50bbc9d4277570864baaa40ad10188a80dc5198e2c7744833",
+    "positions": 3,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N21E081",
+        "srcwin": [3423, 33133, 370, 631],
+        "sha256": "1bc1495acfbe4c2fb9900f4e220295ef625f988cea231d37fd1ede1dac7cad70"
+      }
+    ]
+  },
+  "raipur": {
+    "pointsSha256": "85e9e6bbb42bc36c32c49e210d9a32aa5cb997f3de8a221a8c577fbfbaee1286",
+    "positions": 12,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N21E081",
+        "srcwin": [7545, 32599, 1006, 394],
+        "sha256": "a9d276000b24e318e7cee73f4b720e28583fa5f6a04081602cc932f0038c8331"
+      }
+    ]
+  },
+  "vijayawada": {
+    "pointsSha256": "33f21f71c9aeadb6802cd1ba90062b3f3f063c59943796f90b43104a34a6b8eb",
+    "positions": 9,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N15E078",
+        "srcwin": [31616, 17888, 848, 512],
+        "sha256": "146f688d44039ba4a3d8f67da2fc8cdd6caa420542b937b1c64f759ec91d4454"
+      }
+    ]
+  },
+  "visakhapatnam": {
+    "pointsSha256": "cb89450bb801383b53dc3f6a54be9da45340ebf3f05340b95eb44597251641d6",
+    "positions": 4,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N15E081",
+        "srcwin": [26602, 3306, 1227, 460],
+        "sha256": "d69ed5e1957357ccd7c6ec4a754374e9a381a8da860eb2fa9132de9b3663ed06"
+      }
+    ]
+  },
+  "ranchi": {
+    "pointsSha256": "16f318e1a20537ff4002d5bf8941306eeefb28670fa3d7996142b2db2a6ea37f",
+    "positions": 6,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N21E084",
+        "srcwin": [15774, 6783, 795, 1351],
+        "sha256": "d8dc5b3d2f4e0a230782f5e43053946f3eca012174840c3da074319d60760ab1"
+      }
+    ]
+  },
+  "jamshedpur": {
+    "pointsSha256": "c0fa746f6969af81d079af64ec7f8022ee5ca492ada99f16daafe18fda79511d",
+    "positions": 9,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N21E084",
+        "srcwin": [26102, 14455, 32, 38],
+        "sha256": "99d67f3b2729f0847f41acff66b34809620834057e7e00b7a6fe35e178ab53f7"
+      }
+    ]
+  },
+  "bhubaneshwar": {
+    "pointsSha256": "52dfcea0c99d71c6f470c0b00f00e84ade9fe6603f30c6feb874b3d4af894711",
+    "positions": 80,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N18E084",
+        "srcwin": [21443, 7548, 842, 1538],
+        "sha256": "13833484ab1b8719bd2e8f0d79908e6e26b48aa0d9772b43c2af9181d0715e51"
+      }
+    ]
+  },
+  "kolkata": {
+    "pointsSha256": "e299467a9a3fc8c73ceb30804869e0c2e72715c0ef30d9df2e6dc3090a118e57",
+    "positions": 164,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N21E087",
+        "srcwin": [15082, 15884, 2121, 1979],
+        "sha256": "24810b068531b833e6ed082cf9ebaaf8928acf2e3457dc8c7a5249ecacc41dae"
+      }
+    ]
+  },
+  "guwahati": {
+    "pointsSha256": "bf47752e45df15a88cb65fdbe787bdab4a959f5649713a01cbdca3e226505668",
+    "positions": 64,
+    "centralWater": 1,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N24E090",
+        "srcwin": [19953, 9733, 1937, 926],
+        "sha256": "b6370b3da575d1a0b07987d616a538432ac66e4f14da1c71575fe9469e78240f"
+      }
+    ]
+  },
+  "srinagar": {
+    "pointsSha256": "714fce84bd53af59438ef84a76cf2a29fc16726184e6fd48c61b1a8e78f502f6",
+    "positions": 19,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N33E072",
+        "srcwin": [33648, 22231, 749, 1188],
+        "sha256": "ed115780d1299d6e1c196343b7a7e231f3e138923c85d99916f041bcb234cabd"
+      }
+    ]
+  },
+  "jammu": {
+    "pointsSha256": "9fde1f8eb6d7bbcb1b689a9c79fd6c79e4977f60485de989138419d90976b565",
+    "positions": 3,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N30E072",
+        "srcwin": [33638, 4143, 56, 24],
+        "sha256": "3e0b0ee6da7444e0429d79e12b28b2e92689c160662d264e218c550303989ea1"
+      }
+    ]
+  },
+  "rajkot": {
+    "pointsSha256": "014ed26f4b7d6ab55cde9636edfeb208141f654d5d5125b538a7948a10f36167",
+    "positions": 5,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N21E069",
+        "srcwin": [20554, 20796, 1157, 32],
+        "sha256": "c9f63c7c659cd9fe316b2081c18efa1cc072f4b0ed119472474a0b71622b12eb"
+      }
+    ]
+  },
+  "amritsar": {
+    "pointsSha256": "6ed850da0ee158b9f94385cb4351d2450eabf5049780cd968d448eb3d12c5fff",
+    "positions": 15,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N30E072",
+        "srcwin": [34507, 16543, 72, 57],
+        "sha256": "8d228024b8e0773fe4460183a398dcfd605c947f96d0b1f000de83d30b5d19fc"
+      }
+    ]
+  },
+  "jodhpur": {
+    "pointsSha256": "2a5f6895cedf3a9f0580c29598208f91edc4aaa94a2533c0a1bfe6ac87da4255",
+    "positions": 16,
+    "centralWater": 1,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N24E072",
+        "srcwin": [12176, 8309, 853, 633],
+        "sha256": "29757a9a60ca4057b8d5bb5d12ab4b1294a42696f5ba52aec313a3c572dfdb40"
+      }
+    ]
+  },
+  "ahmedabad": {
+    "pointsSha256": "0d351aed71cd604a5a67849c953f73335b639c8a1f8e60b27a71d1a09ea8fd01",
+    "positions": 66,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N21E072",
+        "srcwin": [6085, 10742, 1829, 1672],
+        "sha256": "9e4556bab0e343bbb7d84dced2e156669d1734d315fd17fce9e2e51023eb3ac9"
+      }
+    ]
+  },
+  "surat": {
+    "pointsSha256": "b2e097d25137291f5dcd797a0284636a9ef22e7527547858604e270a95892ce8",
+    "positions": 17,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N21E072",
+        "srcwin": [9380, 33624, 802, 564],
+        "sha256": "88417632bcc0ab29151a5a4ba8ba9a5674a8dc65391d75346c12df125a66a544"
+      }
+    ]
+  },
+  "vadodara": {
+    "pointsSha256": "e6e35eaf944e4982148925fcf99174900f668492ca399e5b759536149cde1a19",
+    "positions": 307,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N21E072",
+        "srcwin": [13480, 19849, 1126, 957],
+        "sha256": "d2a67e24bf3703ec201be60517a43669cf65626cab0e3b321ce2a40f6dbe2aed"
+      }
+    ]
+  },
+  "chandigarh": {
+    "pointsSha256": "667b2f69d0360f6c78296ce9250de762df563aa5499279f6f9cf72615270fb00",
+    "positions": 5,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N30E075",
+        "srcwin": [20573, 26870, 1709, 1424],
+        "sha256": "3f70c20d99f542374bacbf74e0932848ee6898c4158d0f8d43aeda353c5f5a68"
+      }
+    ]
+  },
+  "vasaivirar": {
+    "pointsSha256": "0a65370fa74bcf3874a174b7a20314c365e398c25c7fa0bf5a9408272f7f6a9a",
+    "positions": 40,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N18E072",
+        "srcwin": [9143, 18057, 1187, 1806],
+        "sha256": "39c05818b30c59ac6d126edef28002aede50e2a35794126c325c6e750b1bbb3d"
+      }
+    ]
+  },
+  "jaipur": {
+    "pointsSha256": "3be99aa6ca3b5ecadb861e2a1d48d62d18be93697635208a887e1fb4e35b2951",
+    "positions": 14,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N24E075",
+        "srcwin": [9384, 481, 561, 1579],
+        "sha256": "412e186bb31a3455ceffb37867092e5815a49590e8e78ccd4f4153b15020f9b1"
+      }
+    ]
+  },
+  "kalyandombivli": {
+    "pointsSha256": "666a0d89dfd24196610c3d2c18d1ffe55c6694a3443e7160b8ae2a5db8397728",
+    "positions": 10,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N18E072",
+        "srcwin": [12965, 21114, 644, 830],
+        "sha256": "f8b06caf8a01e6052115a003f7311305a9582b7343e028c3b2eb8235e5ab72ff"
+      }
+    ]
+  },
+  "newdelhi": {
+    "pointsSha256": "d28e73329e1cb6786eb34b06958d1726ea7478e018c99c1105bc898d1da60bcc",
+    "positions": 114,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N27E075",
+        "srcwin": [25440, 15682, 2025, 1887],
+        "sha256": "ccc1371a7cc346157ccf660a8c43cd964bac186b625159f57d094457dae0e0d3"
+      }
+    ]
+  },
+  "dehradun": {
+    "pointsSha256": "3c8277bb0e54647d9d3d52a1eafadeacc75d804a5e4d8781aa79a967148db5b3",
+    "positions": 440,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N30E075",
+        "srcwin": [35548, 31820, 452, 844],
+        "sha256": "44790d51d96382933399d62b62fa6639fe046cd2ecc8326f47a9306c40502693"
+      },
+      {
+        "tile": "N30E078",
+        "srcwin": [0, 31381, 1444, 1298],
+        "sha256": "06f23f73cbdadd22cbbd5fdd1f09582af8c0a116b2d60b8f0d8ceeb66dd41d55"
+      }
+    ]
+  },
+  "kota": {
+    "pointsSha256": "d0e91a6c8b5dd76f96d80946fb70e2193344897d64ee254d7fcc0c4156f1d2dd",
+    "positions": 68,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N24E075",
+        "srcwin": [9474, 21145, 906, 1073],
+        "sha256": "d70ee7cf0596554bb2c05ca898ff30c148d7d135a35f5d64be1a8a35eff1af38"
+      }
+    ]
+  },
+  "meerut": {
+    "pointsSha256": "0201cb3c0b4f0a18657aeda741777d48c6df14641584587484d4bda86041fe8f",
+    "positions": 21,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N27E075",
+        "srcwin": [32203, 12159, 706, 225],
+        "sha256": "42f6a4b13ddd79b07cb605c4aa4335144d7b6a148400535326ac6cf06cc16ad5"
+      }
+    ]
+  },
+  "indore": {
+    "pointsSha256": "383d004f36c03feeaf7bc37d69fc832b7672156ac5a1cb2b5aa050e1f43dcf79",
+    "positions": 9,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N21E075",
+        "srcwin": [10290, 14917, 634, 922],
+        "sha256": "8107ab50576c56528fb1738b95573d50c3e8e4af8e8f887c4bba0b96634e07e6"
+      }
+    ]
+  },
+  "chhatrapatisambhajinagar": {
+    "pointsSha256": "8b7bb8cd5f9db395642b793aa13b442de01350f3b1aa68215c1cb42c913ad7e4",
+    "positions": 57,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N18E075",
+        "srcwin": [3681, 13340, 754, 396],
+        "sha256": "7354df5a563b5b749e5ad9ccc638c8ea67e2f76c6dbd9a581987b38bcf230128"
+      }
+    ]
+  },
+  "bhopal": {
+    "pointsSha256": "fc83ed76747cbd561d5c2e0e58de6e6853e8b750543385bae444e012f9cb862e",
+    "positions": 51,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N21E075",
+        "srcwin": [28288, 8878, 973, 1125],
+        "sha256": "93f974f05488323de4c99b6d60f649a90c04bc037ffa96f124d58595c63af337"
+      }
+    ]
+  },
+  "solapur": {
+    "pointsSha256": "a786dae8737024c76cd0496ed0a7b5bf3d17a60d6c43a1be23ad89ae857cdc1d",
+    "positions": 13,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N15E075",
+        "srcwin": [10536, 3155, 805, 1315],
+        "sha256": "de0e0d61e8e84707e90416276cfa1f34e2b9ae3075bba11e2a91601aa2fedb46"
+      }
+    ]
+  },
+  "thalassery": {
+    "pointsSha256": "16e654007c596c6e47e82679e6b5496d9f832a35d20c142e1a5653a0906ac0d1",
+    "positions": 1746,
+    "centralWater": 3,
+    "withhold": [[75.46107, 11.77902]],
+    "windows": [
+      {
+        "tile": "N09E075",
+        "srcwin": [5162, 1964, 1844, 1848],
+        "sha256": "c30bda44d032ae72a9de9a7590ffb35aa9f79cdd76a18afa12e8eb0006ad536d"
+      }
+    ]
+  },
+  "kozhikode": {
+    "pointsSha256": "76bb01266158916bb1c965559789e3262020d7caed08bef307d84c2e2c046860",
+    "positions": 317,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N09E075",
+        "srcwin": [8950, 7985, 1450, 1936],
+        "sha256": "c9aca092a3fac75155aac438af448ae91449afd75b72f7571bba2857914d181f"
+      }
+    ]
+  },
+  "ponnani": {
+    "pointsSha256": "78c1ffb48802a6458b819c052c61387e250f08591d3afbef2e95dcba97bec3d0",
+    "positions": 74,
+    "centralWater": 1,
+    "withhold": [[75.95992, 10.78021]],
+    "windows": [
+      {
+        "tile": "N09E075",
+        "srcwin": [10802, 13794, 1385, 1775],
+        "sha256": "427294b2e6374c06fc7c0c16fc4be6336e10b19f49c76c977812ee4072e57188"
+      }
+    ]
+  },
+  "thrissur": {
+    "pointsSha256": "a66118074b6110f72fa77d10a3ba71227cfa8956835fad94b74c580ae285dbc3",
+    "positions": 341,
+    "centralWater": 1,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N09E075",
+        "srcwin": [13739, 16777, 1916, 2097],
+        "sha256": "8e9c2cef92ff052c7e100920af3acf9abdd1ceab05c23c8b120d40c952dff435"
+      }
+    ]
+  },
+  "kochi": {
+    "pointsSha256": "f83b0b7a0a173c8c9ce24746ade3295b78b58a1bd78488db1d5fdaffd550cec8",
+    "positions": 574,
+    "centralWater": 11,
+    "withhold": [
+      [76.22184, 10.01719],
+      [76.22329, 10.01861],
+      [76.34495, 9.92597]
+    ],
+    "windows": [
+      {
+        "tile": "N09E075",
+        "srcwin": [14660, 23673, 1558, 1982],
+        "sha256": "d7267bce2241a94148c2bd15d5618d10b7872716e4900deac88b54546d2d6ce5"
+      }
+    ]
+  },
+  "mysuru": {
+    "pointsSha256": "1ce0d6ce0256bf3ae01494a78ec5fe1084382f77a59554d394decceacc0e8420",
+    "positions": 169,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N12E075",
+        "srcwin": [18966, 31590, 1066, 1142],
+        "sha256": "02ff800f4c1739022b4f21bfe34233c759f6e54228e36d0d56198b5146bf20d0"
+      }
+    ]
+  },
+  "nagpur": {
+    "pointsSha256": "7d59d4698a164c7a432e308b716fcf30739bde72392e6d4c39e0795250f13dbb",
+    "positions": 7,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N21E078",
+        "srcwin": [12731, 34084, 251, 173],
+        "sha256": "07cddb51d36e816daab6d74dd2fc2232fc7b41b5cbf72b981b8d2ad34ba0f642"
+      }
+    ]
+  },
+  "kollam": {
+    "pointsSha256": "be05d7fe21fce5842ec25ec691ded1f803e59d9b058ae35c7a038c98bc334963",
+    "positions": 1728,
+    "centralWater": 24,
+    "withhold": [
+      [76.57772, 8.95919],
+      [76.58329, 8.93257],
+      [76.58477, 8.94745],
+      [76.58511, 8.94654],
+      [76.58635, 8.94901],
+      [76.58662, 8.9479],
+      [76.58668, 8.94645],
+      [76.58688, 8.94678],
+      [76.58708, 8.94698],
+      [76.58711, 8.94696],
+      [76.58724, 8.94698],
+      [76.58724, 8.94732],
+      [76.58741, 8.94713],
+      [76.58762, 8.94938]
+    ],
+    "windows": [
+      {
+        "tile": "N06E075",
+        "srcwin": [18420, 371, 1660, 1732],
+        "sha256": "18187433a34387ae7d2cf77c39d5311a32ed89f644bb014b3f3df315a8fe4415"
+      }
+    ]
+  },
+  "jabalpur": {
+    "pointsSha256": "a75feb6b7ec68edd2877bf5064da4b5e991ff81e2a7346d295749db2cbeac15d",
+    "positions": 18,
+    "centralWater": 0,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N21E078",
+        "srcwin": [22122, 9609, 1810, 1206],
+        "sha256": "ade476eda8a6f471af06b576ba95a4882bc85bb04f546d3a5c79a72643bba9a5"
+      }
+    ]
+  },
+  "kottayam": {
+    "pointsSha256": "e3ed1e23fbad01672b524c6cc41cc1c5504d791ab6b4dd8468407f3e05eece84",
+    "positions": 452,
+    "centralWater": 5,
+    "withhold": [],
+    "windows": [
+      {
+        "tile": "N09E075",
+        "srcwin": [17542, 27550, 1736, 2076],
+        "sha256": "cde893bf525ba90497c7c852d1e6026ecfb91229ec3eab4954adfed223617959"
+      }
+    ]
+  },
+  "coimbatore": {
+    "pointsSha256": "e2902d2af561d1261d2fe9954c906c39ef2a196342c967faefc83b4356470041",
+    "positions": 697,
+    "centralWater": 3,
+    "withhold": [[76.94791, 10.97967]],
+    "windows": [
+      {
+        "tile": "N09E075",
+        "srcwin": [22762, 11072, 2052, 2145],
+        "sha256": "c2c96e5ab51162ce5d04d35d9d3deba218208e6a4d9141d01949db5b5ae53289"
+      }
+    ]
+  }
+}

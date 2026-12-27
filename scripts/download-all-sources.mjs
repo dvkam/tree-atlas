@@ -23,10 +23,14 @@ if (!process.argv.includes("--merge-only")) {
     "download-south-america.ts",
     "download-europe-cities.ts",
     "download-asia.py",
+    "download-civic.py",
   ]) {
     const result = spawnSync(
       file.endsWith(".py") ? "python3" : process.execPath,
-      [fileURLToPath(new URL(file, import.meta.url))],
+      [
+        fileURLToPath(new URL(file, import.meta.url)),
+        ...(file === "download-civic.py" ? ["--capitals"] : []),
+      ],
       {
         stdio: "inherit",
       },
@@ -55,6 +59,7 @@ for (const file of [
   "south-america-provenance.json",
   "europe-cities-provenance.json",
   "asia-provenance.json",
+  "civic-provenance.json",
 ]) {
   const evidence = JSON.parse(await readFile(new URL(file, root), "utf8"));
   sources.push(...evidence.sources);

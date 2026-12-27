@@ -1,1 +1,33 @@
-{}
+{
+  "canberra": [
+    "Canberra",
+    "Australian Capital Territory"
+  ],
+  "dublin": [
+    "Baile Átha Cliath",
+    "Dublin City"
+  ],
+  "newdelhi": [
+    "New Delhi",
+    "नई दिल्ली",
+    "Delhi",
+    "दिल्ली",
+    "नयी दिल्ली"
+  ],
+  "ottawa": [
+    "Ottawa",
+    "Gatineau",
+    "National Capital Region"
+  ],
+  "rome": [
+    "Roma"
+  ],
+  "warsawregister": [
+    "Warsaw",
+    "Warszawa"
+  ],
+  "washingtondc": [
+    "Washington DC",
+    "District of Columbia"
+  ]
+}
