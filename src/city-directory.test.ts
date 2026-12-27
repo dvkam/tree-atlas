@@ -106,3 +106,124 @@ describe("regional inventory shortcuts", () => {
     ).toEqual(expected);
   });
 });
+
+describe("world catalogue", () => {
+  const directory = cityDirectory([
+    { id: "xian", city: "Xi'an (mapped sample)", country: "China", aliases: ["Xi’an", "西安"] },
+    { id: "xianyang", city: "Xianyang (mapped sample)", country: "China", aliases: ["咸阳"] },
+    { id: "kyiv", city: "Kyiv (mapped sample)", country: "Ukraine", aliases: ["Київ", "Kiev"] },
+    { id: "cairo", city: "Cairo", country: "Egypt", aliases: ["القاهرة"] },
+    { id: "hyderabad", city: "Hyderabad (2024 survey)", country: "India" },
+    { id: "hydpk", city: "Hyderabad (mapped sample)", country: "Pakistan" },
+    { id: "bengaluru", city: "Bengaluru (SeasonWatch)", country: "India" },
+    { id: "brazzaville", city: "Brazzaville", country: "Republic of the Congo" },
+    { id: "kinshasa", city: "Kinshasa", country: "Democratic Republic of the Congo" },
+    { id: "abidjan", city: "Abidjan", country: "Côte d’Ivoire" },
+    { id: "ankara", city: "Ankara", country: "Türkiye" },
+    { id: "abu", city: "Abu Dhabi", country: "United Arab Emirates" },
+    { id: "atlanta", city: "Atlanta", country: "United States" },
+    { id: "canberra", city: "Canberra", country: "Australia" },
+    { id: "hanoi", city: "Hanoi", country: "Vietnam", aliases: ["Hà Nội"] },
+    { id: "moscow", city: "Moscow", country: "Russia", aliases: ["Москва"] },
+    { id: "seoul", city: "Seoul (street sites)", country: "South Korea" },
+    { id: "pyongyang", city: "Pyongyang", country: "North Korea", aliases: ["평양"] },
+  ]);
+  it.each([
+    ["Xi’an", "xian"],
+    ["Xian", "xian"],
+    ["Xi'an (mapped sample), China", "xian"],
+    ["西安，中国", "xian"],
+    ["中國西安", "xian"],
+    ["中国西安市", "xian"],
+    ["西安市中国", "xian"],
+    ["咸阳中国", "xianyang"],
+    ["Україна Київ", "kyiv"],
+    ["Kiev", "kyiv"],
+    ["القاهرة، مصر", "cairo"],
+    ["پاکستان Hyderabad", "hydpk"],
+    ["Hyderabad, भारत", "hyderabad"],
+    ["ಬೆಂಗಳೂರು", "bengaluru"],
+    ["DR Congo", "kinshasa"],
+    ["Congo-Brazzaville", "brazzaville"],
+    ["Ivory Coast", "abidjan"],
+    ["Cote d'Ivoire", "abidjan"],
+    ["Turkey", "ankara"],
+    ["U.A.E.", "abu"],
+    ["Viet Nam Hà Nội", "hanoi"],
+    ["РоссИя, Москва", "moscow"],
+    ["대한민국서울", "seoul"],
+    ["DPRK", "pyongyang"],
+    ["United States of America, Atlanta", "atlanta"],
+  ])("finds %s while preserving release identity", (query, expected) => {
+    expect(cityShortcuts(directory, query).matches[0]?.dataset.id).toBe(expected);
+  });
+
+  it("explains the typed alias and keeps sample labels on shortcuts", () => {
+    expect(cityShortcuts(directory, "中国西安").matches[0]?.label).toBe(
+      "Xi'an (mapped sample) (西安)",
+    );
+    expect(cityShortcuts(directory, "Bangalore").matches[0]?.label).toBe(
+      "Bengaluru (SeasonWatch) (Bangalore)",
+    );
+    expect(cityShortcuts(directory, "mapped").total).toBe(0);
+    expect(cityShortcuts(directory, "SeasonWatch").total).toBe(0);
+    expect(cityShortcuts(directory, "U.S.").total).toBe(1);
+    expect(cityShortcuts(directory, "Republic of the Congo").total).toBe(1);
+    expect(cityShortcuts(directory, "Congo").total).toBe(2);
+    expect(cityShortcuts(directory, "Hyderabad").total).toBe(2);
+  });
+
+  it("keeps local country and area terms useful beside unrelated world names", () => {
+    const d = cityDirectory([
+      { id: "west", city: "West Island (mapped sample)", country: "Cocos (Keeling) Islands" },
+      { id: "reykjavik", city: "Reykjavík notable trees", country: "Iceland" },
+      { id: "providence", city: "Providence, RI", country: "United States" },
+      { id: "lagos", city: "Lagos", country: "Nigeria" },
+      { id: "lapaz", city: "La Paz", country: "Bolivia" },
+      { id: "ladorada", city: "La Dorada", country: "Colombia" },
+      { id: "lacounty", city: "Los Angeles County (unincorporated)", country: "United States" },
+      { id: "losangelesosm", city: "Los Angeles (mapped sample)", country: "United States" },
+    ]);
+    expect(cityShortcuts(d, "Ísland").matches.map((m) => m.dataset.id)).toEqual([
+      "reykjavik",
+      "west",
+      "providence",
+    ]);
+    expect(
+      cityShortcuts(d, "LA")
+        .matches.slice(0, 2)
+        .map((m) => m.dataset.id),
+    ).toEqual(["losangelesosm", "lacounty"]);
+  });
+
+  it("ranks a qualified name ahead of similar longer names", () => {
+    const d = cityDirectory(
+      ["Changzhou", "Hangzhou", "Zhangzhou"].map((city) => ({
+        id: city.toLowerCase(),
+        city: city + " (mapped sample)",
+        country: "China",
+      })),
+    );
+    expect(cityShortcuts(d, "China Hangzhou").matches[0]?.dataset.id).toBe("hangzhou");
+    expect(cityShortcuts(d, "Hangzhou, China").matches[0]?.dataset.id).toBe("hangzhou");
+  });
+
+  it("keeps country totals separate from a matching city in another territory", () => {
+    const d = cityDirectory([
+      { id: "martinique", city: "Fort-de-France", country: "Martinique" },
+      ...Array.from({ length: 111 }, (_, i) => ({
+        id: "city" + i,
+        city: "City " + i + " (mapped sample)",
+        country: "France",
+      })),
+    ]);
+    const result = cityShortcuts(d, "France");
+    expect(result.total).toBe(112);
+    expect(result.browse).toEqual({ country: "France", count: 111 });
+    expect(result.matches.map((item) => item.dataset.id)).toEqual(["martinique", "city0", "city1"]);
+    expect(cityShortcuts(d, "Fran").browse).toBeUndefined();
+    expect(cityShortcuts(d, "MartiniQue").browse).toBeUndefined();
+    expect(cityShortcuts(d, "China").browse).toBeUndefined();
+    expect(cityShortcuts(d, "City 110").matches[0]?.dataset.id).toBe("city110");
+  });
+});
