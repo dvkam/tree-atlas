@@ -7,8 +7,17 @@ function mappedRecords(page: Page) {
   return page.evaluate(() => {
     const panel = document.querySelector(".map-panel");
     const badges = [...document.querySelectorAll(".inventory-cluster")];
+    // The accessible name also contains a rounded display value (e.g. 1.2K).
+    // Only the exact, unabbreviated count in the tooltip contributes to the total.
     const inBadges = badges.reduce(
-      (sum, badge) => sum + Number((badge.getAttribute("aria-label") ?? "").replace(/\D/gu, "")),
+      (sum, badge) =>
+        sum +
+        Number(
+          badge
+            .getAttribute("title")
+            ?.match(/^([0-9,]+) records/u)?.[1]
+            ?.replaceAll(",", ""),
+        ),
       0,
     );
     return inBadges + Number(panel?.getAttribute("data-marker-count") ?? 0) - badges.length;

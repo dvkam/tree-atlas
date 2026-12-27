@@ -1344,3 +1344,25 @@ button.primary {
     line-height: var(--leading-caption);
   }
 }
+@media (max-width: 700px) {
+  .area-button span {
+    display: none;
+  }
+  .sidebar {
+    padding-top: var(--space-3);
+  }
+  .lede {
+    margin-bottom: var(--space-3);
+  }
+  .inventory-picker {
+    padding-bottom: var(--space-3);
+  }
+  .search-section {
+    padding-top: var(--space-3);
+  }
+}
+@media (max-width: 700px) and (max-height: 800px) {
+  .map-panel > .map {
+    height: clamp(210px, 100dvh - 525px, 275px);
+  }
+}
