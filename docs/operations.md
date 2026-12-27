@@ -88,3 +88,11 @@ Then verify the live site. A local build does not prove the deployment.
 - **Application code.** Roll back to a compatible application. Keep the expanded catalogue, release profiles, cards, provenance and archive mounted. The earlier 44-inventory app and catalogue cannot resolve newer cities. This app can recover a registered city from its explicit release link when its descriptor and files remain available. A city-only URL still needs a catalogue entry. For a database version change, restore the matching service and database as a pair.
 - **Data selection.** Restore a compatible reviewed manifest and activate its matching database releases. For Pages change the pinned snapshot too. Rehearse direct record URLs, archived releases and the current picker before switching traffic. Keep all immutable files.
 - Never create a second version of an existing release path. A corrected release always gets a new release ID.
+
+## Smaller fallback downloads
+
+API builds use the release-pinned Rust service first. Mount the matching archive with its `accelerators` directory alongside `releases` and `provenance`. Optional smaller files are named by content. The worker checks the source release hash, verifies the downloaded file and checks the reconstructed data before displaying it. Older mounts and failed checks return to the immutable release files. Keep those originals available.
+
+Run `node scripts/pack-decimals.mjs` after adding releases to refresh the optional coordinate encodings. The packer skips small files and only accepts a candidate when it reproduces all binary64 values in order and saves at least 15%. Review the generated index and new files together. The London predictors and dense text representation apply only to the original London release identified by hash.
+
+`pnpm build:pages` retains the pinned 52-inventory catalogue with the smaller London search file. `pnpm build:offline` adds the London geometry file for a separate mirror under 1 GB. Neither target includes the expanded catalogue or general decimal files. A full catalogue needs the service and a separately mounted archive.

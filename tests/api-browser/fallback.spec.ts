@@ -126,3 +126,36 @@ test("the server and worker distinguish voiced kana in the same Tokyo release", 
   await expect(page.locator(".source-fallback")).toBeVisible();
   await expect(heading).toContainText("2,022");
 });
+
+for (const [city, count] of [
+  ["london", 1111784],
+  ["repentigny", 260932],
+] as const) {
+  for (const mode of ["valid", "missing", "corrupt"] as const) {
+    test(`${city} uses exact fallback geometry with a ${mode} accelerator`, async ({ page }) => {
+      const assets: string[] = [];
+      page.on("request", (r) => {
+        if (r.url().endsWith("/geometry.bin")) assets.push(new URL(r.url()).pathname);
+      });
+      await page.route("**/api/v1/query", (r) => r.fulfill({ status: 503, json: {} }));
+      if (mode !== "valid")
+        await page.route("**/accelerators/**/geometry.bin", (r) =>
+          r.fulfill({ status: mode === "missing" ? 404 : 200, body: "bad" }),
+        );
+      await page.goto("/?city=" + city);
+      await expect(page.locator(".source-fallback")).toBeVisible();
+      await page.waitForFunction((total) => {
+        const s = window.treeAtlas?.getState();
+        return (
+          s?.results.total === total &&
+          !s.results.loading &&
+          s.map.ready &&
+          !s.map.preview &&
+          s.map.markerCount > 0
+        );
+      }, count);
+      expect(assets.filter((p) => p.includes("/accelerators/"))).toHaveLength(1);
+      expect(assets.filter((p) => p.includes("/releases/"))).toHaveLength(mode === "valid" ? 0 : 1);
+    });
+  }
+}
