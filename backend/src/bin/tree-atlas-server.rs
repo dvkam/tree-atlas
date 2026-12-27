@@ -41,7 +41,7 @@ struct Args {
     #[arg(long, env = "SEARCH_QUEUE_TIMEOUT_MS", default_value_t = 2000)]
     search_queue_timeout_ms: u64,
 
-    /// Upper bound of the in-memory cache (release geometry, dictionaries, search selections).
+    /// Weighted cache budget for immutable pages, geometry, dictionaries and search selections.
     #[arg(long, env = "CACHE_MAX_BYTES", default_value_t = 512 * 1024 * 1024)]
     cache_max_bytes: u64,
 

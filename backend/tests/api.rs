@@ -1426,3 +1426,161 @@ async fn asset_variants_respect_negotiation_and_do_not_shadow_data() {
     std::fs::remove_dir_all(&app).unwrap();
     db.drop_database().await;
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn ordered_projections_match_uncached_pages_across_releases_and_overlapping_markers() {
+    let Some(db) = setup().await else { return };
+    let (_, cold) = db.service(
+        Settings {
+            cache_bytes: 0,
+            ..Default::default()
+        },
+        HttpSettings::default(),
+    );
+    let (_, warm) = db.service(
+        Settings {
+            cache_bytes: 4 << 20,
+            ..Default::default()
+        },
+        HttpSettings::default(),
+    );
+    let mut cases = Vec::new();
+    for d in release::read_manifest(&fixture_dir())
+        .unwrap()
+        .datasets
+        .into_iter()
+        .take(3)
+    {
+        for (limit, offset, markers, zoom) in [
+            (7, 0, true, 19),
+            (5, 2, true, 19),
+            (7, 0, false, 19),
+            (7, 0, true, 0),
+            (1, 0, true, 19),
+        ] {
+            let req = json!({"dataset":d.id,"release":d.release,"viewport":WORLD,"zoom":zoom,"includeMarkers":markers,"offset":offset,"limit":limit});
+            let mut answer = post(&cold, "/api/v1/query", &req).await;
+            assert_eq!(answer.status, StatusCode::OK);
+            assert!(
+                answer
+                    .json
+                    .as_object_mut()
+                    .unwrap()
+                    .remove("elapsedMs")
+                    .is_some()
+            );
+            cases.push((req, answer.json));
+        }
+    }
+    assert!(cases.len() >= 10);
+    for (req, expected) in cases.iter().chain(cases.iter().rev()) {
+        let mut reply = post(&warm, "/api/v1/query", req).await;
+        assert_eq!(reply.status, StatusCode::OK);
+        assert!(
+            reply
+                .json
+                .as_object_mut()
+                .unwrap()
+                .remove("elapsedMs")
+                .is_some()
+        );
+        assert_eq!(reply.json, *expected);
+    }
+    db.drop_database().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn repeated_pages_preserve_exact_keys_and_reject_wrong_owners() {
+    let Some(db) = setup().await else { return };
+    let (_, reference) = db.service(
+        Settings {
+            cache_bytes: 0,
+            ..Settings::default()
+        },
+        HttpSettings::default(),
+    );
+    let budget = 8 << 20;
+    let (service, router) = db.service(
+        Settings {
+            cache_bytes: budget,
+            ..Settings::default()
+        },
+        HttpSettings::default(),
+    );
+    let release = release::read_manifest(&fixture_dir())
+        .unwrap()
+        .datasets
+        .into_iter()
+        .find(|r| r.id == "geneva")
+        .unwrap()
+        .release;
+    let base = json!({"dataset":"geneva","release":release,"q":"","area":null,
+        "viewport":WORLD,"zoom":10.25,"offset":0,"limit":5,"includeMarkers":true});
+    for (field, value) in [
+        ("q", json!("")),
+        ("q", json!("tilia")),
+        ("q", json!("TÍLIA")),
+        ("q", json!("unfindablefragment")),
+        ("area", json!([6.0, 46.2, 6.2, 46.3])),
+        ("viewport", json!(null)),
+        ("viewport", json!([6.0, 46.2, 6.2, 46.3])),
+        ("zoom", json!(18.25)),
+        ("offset", json!(5)),
+        ("limit", json!(3)),
+        ("includeMarkers", json!(false)),
+        ("dataset", json!("porto")),
+        ("release", json!("geneva-0000000000000000")),
+        ("offset", json!(-1)),
+    ] {
+        let mut req = base.clone();
+        req[field] = value;
+        let expected = post(&reference, "/api/v1/query", &req).await;
+        for _ in 0..3 {
+            let actual = post(&router, "/api/v1/query", &req).await;
+            assert_eq!(actual.status, expected.status, "{req}");
+            if field == "dataset" || field == "release" {
+                assert_eq!(actual.status, StatusCode::NOT_FOUND);
+            }
+            if actual.status.is_success() {
+                assert!(actual.json["elapsedMs"].is_number());
+            }
+            let stable = |mut v: Value| {
+                v.as_object_mut().unwrap().remove("elapsedMs");
+                v
+            };
+            assert_eq!(stable(actual.json), stable(expected.json.clone()), "{req}");
+        }
+    }
+    let stats = service.stats_snapshot();
+    assert!(stats["pageBytes"].as_u64().unwrap() <= budget / 8);
+    assert!(stats["cacheBytes"].as_u64().unwrap() <= budget);
+    db.drop_database().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn sql_labels_and_in_memory_labels_are_identical_for_later_pages() {
+    let Some(db) = setup().await else { return };
+    let (service, router) = db.service(Settings::default(), HttpSettings::default());
+    let release = release::read_manifest(&fixture_dir())
+        .unwrap()
+        .datasets
+        .into_iter()
+        .find(|r| r.id == "geneva")
+        .unwrap()
+        .release;
+    let req = json!({"dataset":"geneva","release":release,"q":"","area":null,
+        "viewport":WORLD,"zoom":12,"offset":4,"limit":2,"includeMarkers":false});
+    let mut previous = None;
+    for _ in 0..6 {
+        let reply = post(&router, "/api/v1/query", &req).await;
+        assert_eq!(reply.status, StatusCode::OK);
+        let items = reply.json["items"].clone();
+        assert_eq!(items.as_array().unwrap().len(), 2);
+        if let Some(value) = previous {
+            assert_eq!(items, value);
+        }
+        previous = Some(items);
+    }
+    assert_eq!(service.stats_snapshot()["geometryLoads"], 1);
+    db.drop_database().await;
+}
