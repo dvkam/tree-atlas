@@ -3,7 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import { loadDataset, loadManifest } from "./catalog.ts";
 import { cityDirectory } from "./city-directory.ts";
 import { CityExplorer } from "./city-explorer.tsx";
-import type { Dataset, Manifest } from "./domain.ts";
+import { loadPlaces, resolvePlace } from "./places.ts";
+import type { Catalogue } from "./places.ts";
+import { parseView } from "./navigation.ts";
+import type { Dataset } from "./domain.ts";
 import { projectUrl, useAtlasController } from "./interaction-api.ts";
 import type { AtlasHandlerOutcome, AtlasSnapshot } from "./interaction-api.ts";
 import { LocationPicker } from "./location-picker.tsx";
@@ -50,7 +53,14 @@ export function App() {
   const [resetToken, setResetToken] = useState(0);
   const manifest = useQuery({
     queryKey: ["manifest", dataBase],
-    queryFn: ({ signal }) => loadManifest(dataBase, signal),
+    queryFn: ({ signal }) =>
+      import.meta.env.VITE_INVENTORY_API === "1"
+        ? loadPlaces(
+            dataBase,
+            parseView(Object.fromEntries(new URLSearchParams(location.search))).view.city,
+            signal,
+          )
+        : loadManifest(dataBase, signal),
   });
 
   const handleRetryCatalogue = useEffectEvent(async (): Promise<AtlasHandlerOutcome> => {
@@ -227,12 +237,24 @@ function useFocusAfterNavigation(navigate: Navigate): Navigate {
   };
 }
 
-function Explorer({ manifest, onResetHome }: { manifest: Manifest; onResetHome: () => void }) {
+function Explorer({ manifest, onResetHome }: { manifest: Catalogue; onResetHome: () => void }) {
   const controller = useAtlasController();
   const [view, changeView, invalid, canonical] = useView();
   const navigate = useFocusAfterNavigation(changeView);
   const current = manifest.datasets.find((item) => item.id === view.city);
   const archived = view.release !== null && view.release !== current?.release;
+  const selected =
+    current && !("file" in current) && !archived && invalid.release === undefined
+      ? current
+      : undefined;
+  const descriptor = useQuery({
+    queryKey: ["current-release", selected?.id, selected?.release, selected?.sha256],
+    queryFn: ({ signal }) => {
+      if (!selected) throw Error("No inventory selected.");
+      return resolvePlace(dataBase, selected, signal);
+    },
+    enabled: selected !== undefined,
+  });
   const archive = useQuery({
     queryKey: ["dataset-release", view.city, view.release],
     queryFn: ({ signal }) => {
@@ -327,9 +349,11 @@ function Explorer({ manifest, onResetHome }: { manifest: Manifest; onResetHome: 
       ? ("unavailable_city" as const)
       : invalid.release !== undefined || (archived && archive.isError)
         ? ("unavailable_release" as const)
-        : archived && archive.isPending
-          ? ("loading" as const)
-          : null;
+        : selected && descriptor.isError
+          ? ("error" as const)
+          : (selected && descriptor.isPending) || (archived && archive.isPending)
+            ? ("loading" as const)
+            : null;
 
   useEffect(() => {
     if (nonReadyPhase === null) return;
@@ -344,7 +368,11 @@ function Explorer({ manifest, onResetHome }: { manifest: Manifest; onResetHome: 
 
   if (invalid.city !== undefined)
     return <CityRecovery manifest={manifest} view={view} name={invalid.city} navigate={navigate} />;
-  const dataset = archived ? archive.data : current;
+  const dataset = archived
+    ? archive.data
+    : current && "file" in current
+      ? current
+      : descriptor.data;
   if (missingCity)
     return (
       <main className="page-notice">
@@ -364,6 +392,23 @@ function Explorer({ manifest, onResetHome }: { manifest: Manifest; onResetHome: 
           text={`“${invalid.release}” is not a release identifier. We have not substituted newer records.`}
           actions={[{ label: "Open the current release", action: { type: "release.openCurrent" } }]}
         />
+      </main>
+    );
+  if (selected && descriptor.isError)
+    return (
+      <main className="page-notice">
+        <Notice
+          title="This inventory is unavailable"
+          tone="error"
+          text={descriptor.error.message}
+          retryAction={{ type: "app.reload" }}
+        />
+      </main>
+    );
+  if (selected && descriptor.isPending)
+    return (
+      <main className="page-notice" aria-busy="true">
+        <Notice title="Opening the inventory" tone="info" text={selected.city} />
       </main>
     );
   if (archived && archive.isPending)
@@ -418,7 +463,7 @@ function CityRecovery({
   name,
   navigate,
 }: {
-  manifest: Manifest;
+  manifest: Catalogue;
   view: ViewState;
   name: string;
   navigate: Navigate;

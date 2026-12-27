@@ -107,7 +107,7 @@ export const ATLAS_ACTION_SCHEMAS = {
   "sourceNotes.set": z.object({ type: z.literal("sourceNotes.set"), open: z.boolean() }),
   "link.open": z.object({
     type: z.literal("link.open"),
-    target: z.enum(["project", "source", "license", "leaflet", "basemap", "canopy"]),
+    target: z.enum(["project", "source", "license", "community", "leaflet", "basemap", "canopy"]),
   }),
   "map.hoverTree": z.object({
     type: z.literal("map.hoverTree"),

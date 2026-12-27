@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useEffectEvent, useRef } from "react";
-import type { Dataset, Manifest } from "./domain.ts";
+import type { Catalogue, Place } from "./places.ts";
+import type { Dataset } from "./domain.ts";
 import { useAtlasController } from "./interaction-api.ts";
 import type { AtlasHandlerOutcome } from "./interaction-api.ts";
 import { treeDataset } from "./navigation.ts";
@@ -19,9 +20,9 @@ function returnFocus(target: HTMLElement | null) {
 }
 
 export type ExplorerProps = {
-  manifest: Manifest;
+  manifest: Catalogue;
   dataset: Dataset;
-  current: Dataset | undefined;
+  current: Place | undefined;
   view: ViewState;
   invalid: InvalidLink;
   navigate: Navigate;
@@ -51,7 +52,7 @@ export function useExplorerNavigation(
     opener.current = { ...selected, reveal: false };
     return selected.source;
   }, []);
-  function changeCity(next: Dataset): Promise<void> {
+  function changeCity(next: Place): Promise<void> {
     return navigate({
       city: next.id,
       release: next.release,

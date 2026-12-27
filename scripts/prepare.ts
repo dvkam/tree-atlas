@@ -37,6 +37,10 @@ const sourceSchema = z.looseObject({
   attribution: z.string(),
   coverage: z.string(),
   scope: z.enum(["study", "full"]).optional(),
+  communitySha256: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/u)
+    .optional(),
 });
 const { values } = parseArgs({
   options: {
@@ -127,6 +131,7 @@ async function prepareSource(source: Source) {
     locatedCount: trees.filter((tree) => tree.position !== null).length,
     fetchedAt: source.retrievedAt,
     sourceUrl: source.url,
+    ...(source.communitySha256 ? { communitySha256: source.communitySha256 } : {}),
     license: source.licence,
     licenseUrl: source.licenceUrl,
     attribution: source.attribution,
@@ -290,6 +295,12 @@ for (const source of provenance.sources) {
       await readFile(resolve(directory, "provenance.json"), "utf8"),
     );
     if (isDeepStrictEqual(evidence, evidenceFor(source))) {
+      if (
+        source.communitySha256 &&
+        (existing.communitySha256 !== source.communitySha256 ||
+          hash(await readFile(resolve(directory, "community.json"))) !== source.communitySha256)
+      )
+        throw Error("Missing or damaged community database");
       const descriptorBytes = await readFile(resolve(output, existing.file));
       if (
         hash(descriptorBytes) !== existing.sha256 ||
@@ -324,6 +335,12 @@ for (const source of provenance.sources) {
   const { dataset, bytes, report, sourceProvenance, files, card } = await prepareSource(source);
   const dir = resolve(output, "releases", dataset.release);
   await mkdir(dir, { recursive: true });
+  if (source.communitySha256) {
+    const database = await readFile(resolve(rawRoot, source.id + "-community.json"));
+    if (hash(database) !== source.communitySha256)
+      throw Error("Community database checksum mismatch");
+    await writeImmutable(resolve(dir, "community.json"), database);
+  }
   for (const file of files) await writeImmutable(resolve(dir, file.name), file.bytes);
   for (const [name, content] of [
     [`${dataset.id}.json`, bytes],

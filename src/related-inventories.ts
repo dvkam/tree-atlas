@@ -1,4 +1,4 @@
-import type { Dataset } from "./domain.ts";
+import type { Place } from "./places.ts";
 
 export const countyRelease = "lacounty-d95bbc8e9486b331";
 
@@ -37,7 +37,7 @@ const areas = [
   },
 ];
 
-export function relatedInventories(datasets: readonly Dataset[], selected: string) {
+export function relatedInventories(datasets: readonly Place[], selected: string) {
   const group = areas.find((area) => area.choices.some((choice) => choice.id === selected));
   if (!group) return null;
   const choices = group.choices.flatMap((choice) => {

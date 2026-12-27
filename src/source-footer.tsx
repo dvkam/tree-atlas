@@ -1,3 +1,4 @@
+import { communityLink } from "./catalog.ts";
 import { lazy, Suspense, useEffect, useState } from "react";
 import type { Dataset } from "./domain.ts";
 import { useAtlasController } from "./interaction-api.ts";
@@ -44,6 +45,11 @@ export function SourceFooter({ dataset }: { dataset: Dataset }) {
       <p className="source-links">
         <a href={dataset.sourceUrl}>{dataset.attribution} ↗</a>
         <a href={dataset.licenseUrl}>{dataset.license}</a>
+        {dataset.communitySha256 && (
+          <a href={communityLink(dataset.release)} download={dataset.release + ".json"}>
+            Community database (JSON)
+          </a>
+        )}
       </p>
       <details
         open={sourceNotesOpen}

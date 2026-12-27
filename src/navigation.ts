@@ -24,22 +24,23 @@ export type ParsedView = {
   canonical: boolean;
 };
 
-const cities = datasetIdSchema.options;
+const cities = new Map<string, DatasetId>(datasetIdSchema.options.map((id) => [id, id]));
 function knownCity(value: string): DatasetId | undefined {
   const lower = value.toLowerCase();
-  return cities.find((id) => id === lower);
+  return cities.get(lower);
 }
 /** Splits `dataset:sourceId`; returns null unless the dataset is a registered inventory. */
 export function treeDataset(tree: string): DatasetId | null {
   const at = tree.indexOf(":");
   if (at <= 0 || at === tree.length - 1) return null;
   const prefix = tree.slice(0, at);
-  return cities.find((id) => id === prefix) ?? null;
+  return cities.get(prefix) ?? null;
 }
 
 /** The inventory a release identifier belongs to (`<inventory>-<hash>`), if registered. */
 export function releaseDataset(release: string): DatasetId | null {
-  return cities.find((id) => release.startsWith(`${id}-`)) ?? null;
+  const at = release.indexOf("-");
+  return at > 0 ? (cities.get(release.slice(0, at)) ?? null) : null;
 }
 
 export function parseView(raw: Record<string, unknown>): ParsedView {

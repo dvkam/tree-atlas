@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { communityLink } from "./catalog.ts";
+import { useEffect, useMemo } from "react";
 import { cityDirectory } from "./city-directory.ts";
 import { countyRelease } from "./related-inventories.ts";
 import { CommunitySearch } from "./community-search.tsx";
@@ -32,12 +33,13 @@ function useExplorerSnapshot(
   { session, findings, detail, activeGroup, offset, selectedId }: ReturnType<typeof useInventory>,
 ) {
   const controller = useAtlasController();
+  const availableCities = useMemo(() => manifest.datasets.map((d) => d.id), [manifest.datasets]);
   const archived = dataset.release !== current?.release;
   useEffect(() => {
     controller.updateState((currentState) => ({
       ...currentState,
       phase: "ready",
-      availableCities: manifest.datasets.map((item) => item.id),
+      availableCities,
       view,
       invalidLink: invalid,
       archivedRelease: archived,
@@ -48,6 +50,7 @@ function useExplorerSnapshot(
         project: projectUrl,
         source: dataset.sourceUrl,
         license: dataset.licenseUrl,
+        ...(dataset.communitySha256 ? { community: communityLink(dataset.release) } : {}),
       },
       session: {
         ready: session.client !== null,
@@ -82,6 +85,7 @@ function useExplorerSnapshot(
     dataset.release,
     dataset.sourceUrl,
     dataset.licenseUrl,
+    dataset.communitySha256,
     detail.data,
     detail.error,
     detail.isError,
@@ -93,7 +97,7 @@ function useExplorerSnapshot(
     findings.isFetching,
     findings.isPending,
     invalid,
-    manifest.datasets,
+    availableCities,
     offset,
     selectedId,
     session.client,
@@ -105,7 +109,7 @@ function useExplorerSnapshot(
 
 export function CityExplorer(props: ExplorerProps & { dataBase: string }) {
   const { manifest, dataset, view, invalid, navigate, dataBase } = props;
-  const directory = cityDirectory(manifest.datasets);
+  const directory = useMemo(() => cityDirectory(manifest.datasets), [manifest.datasets]);
   const inventory = useInventory(dataBase, dataset, view);
   const { archived, foreignTree, foreignOwner, update, changeCity, takeOrigin } =
     useExplorerNavigation(props, inventory.detail.data != null);

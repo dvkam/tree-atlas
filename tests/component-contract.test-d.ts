@@ -1,3 +1,4 @@
+import type { Place } from "../src/places.ts";
 import { expectTypeOf, it } from "vitest";
 import type { ComponentProps } from "react";
 import type { Bounds, Dataset, DatasetId, Tree } from "../src/domain.ts";
@@ -14,7 +15,7 @@ import type { TreeDetails } from "../src/tree-details.tsx";
 import type { Activation } from "../src/trigger-motion.ts";
 
 it("requires a city record for navigation and a text query for submission", () => {
-  expectTypeOf<InventorySearchProps["onCity"]>().parameter(0).toEqualTypeOf<Dataset>();
+  expectTypeOf<InventorySearchProps["onCity"]>().parameter(0).toEqualTypeOf<Place>();
   expectTypeOf<InventorySearchProps["onSearch"]>().parameter(0).toEqualTypeOf<string>();
   expectTypeOf<InventorySearchProps["scope"]>().toEqualTypeOf<string>();
   expectTypeOf<{ client: { query: string } }>().not.toMatchTypeOf<

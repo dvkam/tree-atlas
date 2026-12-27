@@ -13,7 +13,7 @@ import { number } from "./record-format.ts";
 import { maxQueryLength } from "./navigation.ts";
 import { normalizeText } from "./normalize-text.ts";
 import { SearchIcon } from "./icons.tsx";
-import type { Dataset } from "./domain.ts";
+import type { Place } from "./places.ts";
 import type { AtlasSearchChoiceSnapshot, SearchChoiceInput } from "./interaction-api.ts";
 import { useAtlasController } from "./interaction-api.ts";
 import type { InventoryClient } from "./inventory-client.ts";
@@ -26,7 +26,7 @@ const fieldLabels: Record<SuggestionField, string> = {
 };
 
 type Choice =
-  | { kind: "city"; city: Dataset; label: string }
+  | { kind: "city"; city: Place; label: string }
   | { kind: "term"; text: string; field: SuggestionField }
   | { kind: "submit"; text: string };
 
@@ -35,9 +35,9 @@ export type InventorySearchProps = {
   scope: string;
   query: string;
   client: Pick<InventoryClient, "suggest"> | null;
-  directory: CityDirectory<Dataset>;
+  directory: CityDirectory<Place>;
   onSearch: (query: string) => void;
-  onCity: (dataset: Dataset) => void;
+  onCity: (dataset: Place) => void;
   /** What this inventory's search can match, or its progress while it opens. */
   help: string;
   /** True while `help` reports progress rather than describing the search. */

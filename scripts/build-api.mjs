@@ -10,6 +10,7 @@ await build({ build: { copyPublicDir: false } });
 await mkdir("dist/data", { recursive: true });
 await cp("public/data/manifest.json", "dist/data/manifest.json");
 await cp("public/data/quality-v1", "dist/data/quality-v1", { recursive: true });
+await import("./build-places.ts");
 await import("./api-profiles.ts");
 const assets = await precompressAssets("dist/assets");
 console.log("Application scripts and styles in bytes", assets);

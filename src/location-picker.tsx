@@ -1,7 +1,8 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import type { ReactNode } from "react";
 import type { CityDirectory } from "./city-directory.ts";
-import type { Dataset, DatasetId } from "./domain.ts";
+import type { Place } from "./places.ts";
+import type { DatasetId } from "./domain.ts";
 import { number } from "./record-format.ts";
 import { relatedInventories } from "./related-inventories.ts";
 import { ChevronIcon } from "./icons.tsx";
@@ -9,7 +10,7 @@ import type { AtlasHandlerOutcome } from "./interaction-api.ts";
 import { useAtlasController } from "./interaction-api.ts";
 
 type Props = {
-  directory: CityDirectory<Dataset>;
+  directory: CityDirectory<Place>;
   /** Null shows an empty choice, e.g. when a link named an unknown inventory. */
   selected: DatasetId | null;
   archived?: boolean;

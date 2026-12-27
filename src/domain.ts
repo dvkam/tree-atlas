@@ -110,6 +110,7 @@ export const datasetSchema = z.object({
   count: positiveInt,
   locatedCount: z.optional(nonnegativeInt),
   fetchedAt: z.iso.datetime(),
+  communitySha256: z.optional(z.string().check(z.regex(/^[a-f0-9]{64}$/u))),
   sourceUrl: z.url(),
   attribution: z.string(),
   license: z.string(),

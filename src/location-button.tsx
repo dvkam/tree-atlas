@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
-import type { Manifest, Position } from "./domain.ts";
+import type { Catalogue } from "./places.ts";
+import type { Position } from "./domain.ts";
 import { LocateIcon } from "./icons.tsx";
 import { useAtlasController } from "./interaction-api.ts";
 import type { AtlasHandlerOutcome } from "./interaction-api.ts";
@@ -12,7 +13,7 @@ export function LocationButton({
   view,
   navigate,
 }: {
-  manifest: Manifest;
+  manifest: Catalogue;
   view: ViewState;
   navigate: Navigate;
 }) {

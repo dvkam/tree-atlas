@@ -101,7 +101,14 @@ export const locations = [
   { id: "mumbai", city: "Mumbai (SeasonWatch)", country: "India" },
   { id: "pune", city: "Pune (SeasonWatch)", country: "India" },
 ] as const;
-export const datasetIdSchema = z.enum(locations.map((location) => location.id));
+// Vite supplies just the IDs to the application and its worker. Labels come from
+// the catalogue. Local data tools use the same registry directly.
+type Registered = (typeof locations)[number]["id"];
+declare const ATLAS_BUNDLED: boolean | undefined;
+declare const ATLAS_REGISTERED: Registered[];
+const ids =
+  typeof ATLAS_BUNDLED === "boolean" ? ATLAS_REGISTERED : locations.map((location) => location.id);
+export const datasetIdSchema = z.enum(ids);
 export type DatasetId = z.infer<typeof datasetIdSchema>;
 export function locationDefinition(id: DatasetId) {
   const location = locations.find((item) => item.id === id);

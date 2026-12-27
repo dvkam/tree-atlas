@@ -85,3 +85,7 @@ export function searchInventory(
         )),
   );
 }
+
+export function communityLink(release: string) {
+  return new URL("data/releases/" + release + "/community.json", document.baseURI).href;
+}
