@@ -1,6 +1,7 @@
 import type { InventoryColumns } from "./index-codec.ts";
 import { decodeColumns, inventoryColumns, inventoryRow } from "./index-codec.ts";
 import { readVerifiedAsset } from "./verified-asset.ts";
+import { fetchIndex } from "./dense-text.ts";
 import { fetchCoordinates } from "./grid-geometry.ts";
 import Supercluster from "supercluster";
 import type { PointFeature } from "supercluster";
@@ -479,21 +480,13 @@ export async function loadInventory(
       throw new Error("Invalid complete text index.");
     // Text leads on shared links. Overlap the large payload with text decompression,
     // validation and indexing. A failed geometry fetch must never prevent text search.
-    const stored = await readVerifiedAsset(
-      new URL(selectedIndex.file, base),
-      selectedIndex.sha256,
-      controller.signal,
-    );
+    const unpackIndex = await fetchIndex(base, selectedIndex, controller.signal);
     const geometry = descriptor.geometry;
     const positions =
       geometry === undefined ? undefined : fetchCoordinates(base, geometry, controller.signal);
     // Observe early rejections even when the text decoder subsequently throws.
     void positions?.catch(() => undefined);
-    const unpacked = new Uint8Array(
-      await new Response(
-        new Blob([stored]).stream().pipeThrough(new DecompressionStream("gzip")),
-      ).arrayBuffer(),
-    );
+    const unpacked = await unpackIndex();
     controller.signal.throwIfAborted();
     const index =
       selectedIndex.encoding === "text-columns-v1"

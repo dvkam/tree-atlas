@@ -22,7 +22,7 @@ export async function fetchCoordinates(
     return raw;
   }
   if (
-    import.meta.env.VITE_COMPACT_GEOMETRY !== "0" &&
+    import.meta.env?.VITE_COMPACT_GEOMETRY !== "0" &&
     asset.sha256 === londonGrid.source &&
     asset.count === 1111784
   ) {

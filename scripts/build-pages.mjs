@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { manifestSchema } from "../src/domain.ts";
 import { dataBudget } from "./data-budget.ts";
+import londonText from "../src/london-text.json" with { type: "json" };
 import snapshot from "./pages-v1.json" with { type: "json" };
 
 const sha = (data) => createHash("sha256").update(data).digest("hex");
@@ -43,6 +44,9 @@ for (const name of releases) {
   await cp(`public/data/releases/${name}`, `${dest}/releases/${name}`, { recursive: true });
   await cp(`public/data/quality-v1/${name}.json`, `${dest}/quality-v1/${name}.json`);
 }
+const compactText = await readFile("public/data/" + londonText.file);
+if (sha(compactText) !== londonText.hash) throw Error("Compact text checksum mismatch");
+await cp("public/data/" + londonText.file, dest + "/" + londonText.file);
 const data = await dataBudget(dest);
 // Pages keeps its existing 995 MB data ceiling. An independent offline
 // mirror can include both encodings and must still fit a 1 GB site.
