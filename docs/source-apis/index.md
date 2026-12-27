@@ -6,7 +6,7 @@ The table below matches the [manifest](../../public/data/manifest.json) prepared
 
 ## Published inventories
 
-78 inventories in 23 countries, **11,649,795 records**: 11,565,658 with a position and 84,137 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
+83 inventories in 25 countries, **11,890,233 records**: 11,806,047 with a position and 84,186 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
 
 | Inventory                                            | Country        |   Records | Without position | Licence                                                  | Retrieved  | Current release                       |
 | ---------------------------------------------------- | -------------- | --------: | ---------------: | -------------------------------------------------------- | ---------- | ------------------------------------- |
@@ -88,6 +88,11 @@ The table below matches the [manifest](../../public/data/manifest.json) prepared
 | [Bogotá (heritage and public interest)](bogota.md)   | Colombia       |       214 |                0 | CC BY 4.0                                                | 2026-12-27 | `bogota-dacbd938adfc7e82`             |
 | [La Dorada](ladorada.md)                             | Colombia       |    13,683 |                0 | CC BY-SA 4.0                                             | 2026-12-27 | `ladorada-33e736ad944b2861`           |
 | [Pereira (2025 captures)](pereira.md)                | Colombia       |    45,308 |                2 | CC BY-SA 4.0                                             | 2026-12-27 | `pereira-e14571ba12c66228`            |
+| [Prague protected trees](prague.md)                  | Czechia        |       195 |                0 | CC BY 4.0                                                | 2026-12-27 | `prague-db68c59a7904c25b`             |
+| [Reykjavík notable trees](reykjavik.md)              | Iceland        |        38 |                0 | LUKR open data terms (respect moral rights)              | 2026-12-27 | `reykjavik-5e1ed746559de144`          |
+| [Namur](namur.md)                                    | Belgium        |    12,261 |                0 | CC BY 4.0                                                | 2026-12-27 | `namur-f2cddbe5adb083eb`              |
+| [Neuss](neuss.md)                                    | Germany        |    72,352 |               49 | CC0 1.0                                                  | 2026-12-27 | `neuss-85c33d80d6640d4b`              |
+| [Dortmund](dortmund.md)                              | Germany        |   155,592 |                0 | Datenlizenz Deutschland — Zero 2.0                       | 2026-12-27 | `dortmund-76293e25f9d9ceaf`           |
 
 ## Not published
 
@@ -122,6 +127,7 @@ The five source blockers appear in the acquisition provenance. The council’s r
 | `download-lacounty.ts`         | Los Angeles County                                                                                                                                               | Unincorporated areas only                                                                  |
 | `download-americas.ts`         | Buenos Aires, Vancouver, Bucaramanga, Cambridge and San Francisco                                                                                                | Five independent city releases                                                             |
 | `download-europe.ts`           | Bratislava, South Dublin, Linz, Grenoble, Vejle, Mulhouse and Dún Laoghaire-Rathdown                                                                             | Two Irish county areas and five cities                                                     |
+| `download-europe-cities.ts`    | Prague, Reykjavík, Namur, Neuss and Dortmund                                                                                                                     | Notable trees in Reykjavík and protected trees in Prague, three municipal inventories      |
 | `download-chinastudy.ts`       | Beijing and Guangzhou                                                                                                                                            | Pinned community mapping samples                                                           |
 | `download-north-america.ts`    | Saguenay, Repentigny, Bloomington, Providence and Winnipeg                                                                                                       | Données Québec CSV exports and three municipal Socrata views                               |
 | `download-south-america.ts`    | Rosario, San José de Mayo, Bogotá, La Dorada and Pereira                                                                                                         | Two censuses, one heritage and public-interest register and two municipal inventories      |

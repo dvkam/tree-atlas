@@ -16,6 +16,9 @@ export function treeTitle(tree: Summary): string {
     tree.dataset === "providence" ||
     tree.dataset === "repentigny" ||
     tree.dataset === "winnipeg" ||
+    tree.dataset === "reykjavik" ||
+    tree.dataset === "neuss" ||
+    tree.dataset === "namur" ||
     tree.dataset === "bratislava" ||
     tree.dataset === "southdublin" ||
     tree.dataset === "dunlaoghaire" ||

@@ -43,7 +43,7 @@ function warnings(notes: string[]) {
   return notes.length ? { qualityNotes: notes } : {};
 }
 
-function municipalPoint(
+export function municipalPoint(
   area: Bounds,
   xy: Position | null,
   id: string,
