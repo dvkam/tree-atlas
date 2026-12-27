@@ -1,0 +1,537 @@
+:root {
+  --ink: #351932;
+  --text-mast: 32px;
+  --text-city: 50px;
+  --gold: #ffcf61;
+  --color-text: #2d1f2c;
+  --color-text-secondary: #675863;
+  --color-text-label: #803952;
+  --color-text-accent: #6c304d;
+  --color-action: #46203f;
+  --color-action-hover: #622e55;
+  --color-focus: #b33821;
+  --color-paper: #f6f1e7;
+  --color-surface: #fffdf6;
+  --color-surface-muted: #f8f2e9;
+  --color-surface-hover: #fbf1df;
+  --color-surface-selected: #ffebbb;
+  --color-option-active: #ffedc8;
+  --color-border: #dfd7ce;
+  --color-border-strong: #c5b5ba;
+  --color-field-border: #85737e;
+  --shadow-1: 0 1px 3px #36173019, 0 4px 16px #30152b12;
+  --radius-m: 7px;
+  --radius-l: 11px;
+  --side: clamp(398px, 32vw, 494px);
+  --gutter: clamp(20px, 1.9vw, 30px);
+  --head: 68px;
+  --font-display: Georgia, "Times New Roman", serif;
+}
+.masthead {
+  height: var(--head);
+  padding-inline: max(var(--gutter), env(safe-area-inset-left))
+    max(var(--gutter), env(safe-area-inset-right));
+  gap: 20px;
+}
+.brand {
+  font-size: var(--text-mast);
+  letter-spacing: -0.055em;
+  font-weight: 600;
+  gap: 10px;
+  color: var(--ink);
+}
+.atlas-cut {
+  width: 37px;
+  height: 40px;
+}
+.pilot-badge {
+  border: 0;
+  padding: 0 0 0 4px;
+  letter-spacing: 0.1em;
+  color: var(--color-text-secondary);
+}
+.pilot-badge span {
+  padding: 0 8px;
+  color: #8e5956;
+}
+.about-link {
+  gap: 8px;
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+.about-link::after {
+  content: none;
+}
+.atlas {
+  display: block;
+  position: relative;
+  height: calc(100dvh - var(--head));
+}
+.sidebar {
+  width: var(--side);
+  height: 100%;
+  padding: 0 var(--gutter) 32px;
+  border: 0;
+  scrollbar-color: #bbabb1 var(--color-surface);
+  overscroll-behavior: contain;
+}
+.sidebar > .notice {
+  margin: 12px 0;
+}
+.sidebar > nav[aria-label="Inventory locations"] {
+  margin-inline: calc(-1 * var(--gutter));
+}
+.sidebar > nav > .inventory-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  background: var(--ink) url("./ginkgo.svg") no-repeat right bottom / auto min(158px, 100%);
+  padding: 18px var(--gutter) 25px;
+  min-height: 145px;
+  justify-content: center;
+}
+.sidebar .inventory-picker > label {
+  display: block;
+  max-width: 63%;
+  width: max-content;
+}
+.sidebar .inventory-picker .picker-value {
+  border: 0;
+  background: transparent;
+  color: #fff8e9;
+  min-height: 44px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-city);
+  line-height: 1.04;
+  letter-spacing: -0.05em;
+  padding: 0 2px 6px 0;
+}
+.sidebar .inventory-picker .picker-value > span {
+  gap: 12px;
+  justify-content: flex-start;
+}
+.sidebar .inventory-picker bdi {
+  min-width: 0;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.sidebar .inventory-picker .picker-value .icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: var(--gold);
+}
+.sidebar .inventory-picker label:has(select[aria-controls]) .picker-value {
+  font-family: inherit;
+  font-weight: 700;
+  font-size: var(--text-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  padding-bottom: 0;
+  color: var(--gold);
+}
+.sidebar .inventory-picker label:has(select[aria-controls]) .picker-value .icon {
+  width: 15px;
+  height: 15px;
+}
+.sidebar .inventory-picker label:has(select[aria-controls]) .picker-value > span {
+  gap: 6px;
+}
+.sidebar .inventory-picker .picker-value:has(select:focus-visible) {
+  outline-color: var(--gold);
+}
+.sidebar .inventory-picker .picker-value:has(select:disabled) {
+  color: #e2d3d9;
+  font-size: var(--text-mast);
+  letter-spacing: -0.022em;
+}
+.sidebar #picker-current {
+  color: var(--color-surface);
+  max-width: 60%;
+  padding-top: 10px;
+}
+.sidebar .area-inventories {
+  margin: 14px var(--gutter);
+}
+.search-section {
+  border: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 10px 12px;
+  align-items: center;
+  padding-top: 12px;
+}
+.search-section .search-form {
+  display: contents;
+}
+.search-form label {
+  margin: 0;
+  grid-row: 1;
+  letter-spacing: -0.01em;
+  font-size: var(--text-control);
+}
+.search-anchor {
+  grid-column: 1/-1;
+  grid-row: 2;
+  min-width: 0;
+}
+.search-section .location-button {
+  grid-row: 1;
+  grid-column: 2;
+  justify-self: end;
+  padding: 0;
+  margin: 0;
+  font-size: var(--text-body);
+  min-height: 44px;
+}
+.search-section .community-search,
+.search-section .status,
+.search-section .small {
+  grid-column: 1/-1;
+}
+.search-row {
+  gap: 0;
+}
+.search-row input {
+  border: 1.5px solid var(--ink);
+  border-right: 0;
+  border-radius: var(--radius-m) 0 0 var(--radius-m);
+  padding: 11px 14px;
+  min-height: 49px;
+  background: white;
+}
+.search-row button {
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  background: var(--gold);
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+  width: 54px;
+}
+.search-row button:hover {
+  background: #ffde8a;
+  color: var(--ink);
+}
+.search-row input:focus-visible {
+  outline-offset: 1px;
+}
+.search-help {
+  margin: 0;
+  line-height: 1.5;
+}
+.results-heading {
+  margin-top: 22px;
+  border-top: 1px solid var(--color-border-strong);
+  padding-top: 18px;
+}
+.results-heading h2 {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.result-scope {
+  margin-bottom: 16px;
+}
+.tree-list button {
+  gap: 16px;
+  padding: 14px 0;
+}
+.tree-list strong {
+  font-size: var(--text-control);
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.tree-list small {
+  margin-top: 3px;
+}
+.tree-list .list-leaf {
+  width: 34px;
+  height: 36px;
+  border-radius: 75% 14% 75% 12%;
+  color: var(--ink);
+  border: 1px solid #e6b053;
+  background: #ffe6a9;
+}
+.tree-list .list-leaf .icon {
+  width: 19px;
+  height: 19px;
+}
+.tree-detail {
+  background: transparent;
+  padding: 16px 0;
+  border-radius: 0;
+  border-width: 1px 0;
+}
+.tree-detail h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-mast);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+}
+.map-panel {
+  position: absolute;
+  inset: 0 0 0 var(--side);
+  background: #eee9df;
+}
+.map .leaflet-tile-pane {
+  filter: saturate(0.38) brightness(1.02) contrast(0.92);
+}
+.leaflet-marker-icon.inventory-cluster:not(.inventory-group) {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: var(--color-surface);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  font-family: system-ui, sans-serif;
+}
+.inventory-cluster:not(.inventory-group) .cluster-count {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 3px;
+  box-shadow:
+    0 0 0 2px #fff9eacd,
+    0 2px 7px #39113938;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 1px solid var(--ink);
+}
+.inventory-cluster:not(.inventory-group) .cluster-count[data-size="medium"] {
+  width: 39px;
+  height: 39px;
+}
+.inventory-cluster:not(.inventory-group) .cluster-count[data-size="large"] {
+  width: 43px;
+  height: 43px;
+  color: var(--ink);
+  background: var(--gold);
+  border-width: 1.5px;
+}
+.inventory-cluster:not(.inventory-group) .cluster-count[data-size="small"] {
+  background: var(--color-surface);
+  color: var(--ink);
+}
+.inventory-cluster:not(.inventory-group):focus-visible .cluster-count {
+  outline: 2px solid var(--color-focus);
+}
+.leaflet-marker-icon.inventory-group {
+  color: var(--ink);
+  background: #fffaf0;
+  border-color: var(--ink);
+}
+.area-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: var(--ink);
+  color: var(--color-surface);
+  border: 1px solid var(--ink);
+  padding: 12px 19px;
+}
+.map-key {
+  background: var(--color-surface);
+  border: 0;
+}
+.tree-dot {
+  background: #7c3d77;
+  border-color: #28112e;
+}
+.map-key input {
+  accent-color: var(--ink);
+}
+.map-panel .cluster-hint {
+  font-size: var(--text-caption);
+  line-height: 18px;
+  background: var(--color-surface);
+}
+.map .leaflet-control-zoom a {
+  color: var(--ink);
+  background: var(--color-surface);
+}
+@media (hover: hover) and (pointer: fine) {
+  .inventory-cluster:not(.inventory-group):hover .cluster-count {
+    outline: 2px solid var(--ink);
+  }
+  .sidebar .inventory-picker .picker-value:hover bdi {
+    text-decoration: underline;
+    text-underline-offset: 0.11em;
+    text-decoration-thickness: 1px;
+  }
+  .area-button:hover {
+    background: var(--color-action-hover);
+    color: white;
+  }
+}
+@media (min-width: 1350px) {
+  :root {
+    --text-city: 56px;
+  }
+}
+@media (max-width: 1050px) {
+  :root {
+    --text-city: 44px;
+  }
+  :root {
+    --side: 370px;
+  }
+  .sidebar > nav > .inventory-picker {
+    background-size: 140px auto;
+  }
+}
+@media (max-width: 700px) {
+  :root {
+    --head: 60px;
+    --text-mast: 28px;
+    --text-city: 40px;
+    --gutter: max(18px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  .brand {
+    font-size: var(--text-mast);
+    gap: 8px;
+  }
+  .atlas-cut {
+    width: 31px;
+    height: 36px;
+  }
+  .project-tail,
+  .pilot-badge {
+    display: none;
+  }
+  .atlas {
+    height: auto;
+  }
+  .sidebar {
+    width: auto;
+    height: auto;
+    overflow: visible;
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
+  }
+  .sidebar > nav > .inventory-picker {
+    min-height: 114px;
+    padding-block: 6px 14px;
+    background-size: auto min(125px, 100%);
+  }
+  .sidebar .inventory-picker .picker-value {
+    font-size: var(--text-city);
+    line-height: 1.12;
+  }
+  .sidebar .inventory-picker .picker-value > span {
+    gap: 8px;
+  }
+  .map-panel {
+    position: relative;
+    inset: auto;
+    margin: 15px calc(-1 * var(--gutter)) 0;
+    border-block: 1px solid var(--color-border);
+  }
+  .map-panel > .map {
+    height: clamp(288px, 38svh, 400px);
+  }
+  .map-actions {
+    padding: 0 var(--gutter) 12px;
+  }
+  .map-panel .map-key {
+    background: #f8f4eb;
+  }
+  .map-panel .cluster-hint {
+    margin: 0;
+    background: #f8f4eb;
+    padding: 0 16px 10px;
+    text-wrap: balance;
+  }
+  .search-section {
+    padding-top: 6px;
+    row-gap: 6px;
+  }
+  .search-help {
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+  .map-actions {
+    padding-top: 10px;
+  }
+  .results-heading {
+    margin: 0;
+    border: 0;
+  }
+}
+@media (max-width: 360px) {
+  :root {
+    --text-city: 34px;
+  }
+  .sidebar .inventory-picker .picker-value {
+    font-size: var(--text-city);
+  }
+  .sidebar > nav > .inventory-picker {
+    background-size: 105px auto;
+  }
+  .search-form label {
+    font-size: var(--text-body);
+  }
+  .search-section {
+    column-gap: 4px;
+  }
+}
+@media (forced-colors: active) {
+  .atlas .picker-value:has(select:focus-visible) {
+    outline: 2px solid Highlight;
+  }
+  .inventory-cluster .cluster-count,
+  .map-actions button {
+    border: 2px solid ButtonText;
+  }
+  .map .leaflet-tile-pane {
+    filter: none;
+  }
+}
+
+.sidebar .inventory-picker label:has(#inventory-location) .picker-value[data-long] {
+  font-size: var(--text-mast);
+  letter-spacing: -0.03em;
+}
+.sidebar .inventory-picker label:has(#inventory-location) .picker-value[data-wide] {
+  font-size: var(--text-display);
+  line-height: 1.13;
+}
+@media (min-width: 701px) and (max-width: 880px) {
+  .map-panel .cluster-hint {
+    top: 130px;
+    max-width: calc(100% - 44px);
+  }
+  .map-panel .extent-button {
+    top: 74px;
+  }
+}
+
+.sidebar .inventory-size {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: #fff3dc;
+  letter-spacing: 0.025em;
+  max-width: 62%;
+}
+.sidebar > nav > .inventory-picker {
+  padding-block: 12px 21px;
+}
+.sidebar .area-inventories {
+  margin: 14px var(--gutter) 0;
+}
+@media (max-width: 700px) {
+  .sidebar > nav > .inventory-picker {
+    padding-block: 4px 12px;
+  }
+  .sidebar .inventory-size {
+    padding-bottom: 2px;
+  }
+}

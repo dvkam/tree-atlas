@@ -326,7 +326,7 @@ export function TreeMap({
       [n, e],
     ];
     const outline = L.rectangle(bounds, {
-      color: "#735f41",
+      color: "#624849",
       weight: 2,
       dashArray: "6 6",
       fill: false,
@@ -356,6 +356,8 @@ export function TreeMap({
       if (item.kind === "cluster") {
         const label = document.createElement("span");
         label.className = "cluster-count";
+        label.dataset["size"] =
+          item.count >= 10000 ? "large" : item.count >= 1000 ? "medium" : "small";
         label.textContent = (
           item.count >= 10_000 && item.count < 1_000_000 ? compactWhole : compact
         ).format(item.count);
@@ -402,8 +404,8 @@ export function TreeMap({
       if (tree.position === null) continue;
       const marker = L.circleMarker([tree.position[1], tree.position[0]], {
         radius: 4,
-        color: "#1e543c",
-        fillColor: "#438a5e",
+        color: "#28112e",
+        fillColor: "#7c3d77",
         fillOpacity: 0.8,
         weight: 1,
         interactive: false,
@@ -429,8 +431,8 @@ export function TreeMap({
       pane: "selection",
       interactive: false,
       radius: 9,
-      color: "#713e20",
-      fillColor: "#efac60",
+      color: "#3b163d",
+      fillColor: "#ffd252",
       fillOpacity: 1,
       weight: 3,
     }).addTo(map);
@@ -648,7 +650,19 @@ export function TreeMap({
             void controller.dispatch({ type: "map.searchThisArea" }, { source: "human" });
           }}
         >
-          Search this area <span aria-hidden="true">↗</span>
+          <svg
+            aria-hidden="true"
+            width="18"
+            height="18"
+            viewBox="0 0 18 18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+          >
+            <path d="M2 7V2h5m4 0h5v5m0 4v5h-5m-4 0H2v-5" />
+            <circle cx="9" cy="9" r="2" />
+          </svg>{" "}
+          Search this area
         </button>
         {dataset.viewBounds !== undefined && (
           <button

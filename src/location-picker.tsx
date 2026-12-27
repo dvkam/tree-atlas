@@ -19,7 +19,11 @@ type Props = {
 // still owns the entire touch target, keyboard interaction, accessible value and platform menu.
 function PickerValue({ text, children }: { text: string; children: ReactNode }) {
   return (
-    <span className="picker-value">
+    <span
+      className="picker-value"
+      data-long={text.length >= 10 || undefined}
+      data-wide={text.length >= 16 || undefined}
+    >
       <span aria-hidden="true">
         <bdi>{text}</bdi>
         <ChevronIcon />
@@ -111,86 +115,98 @@ export function LocationPicker({ directory, selected, archived }: Props) {
           ))}
         </div>
       ) : (
-        <div className="inventory-picker">
-          {split && (
+        <>
+          <div className="inventory-picker">
+            {split && (
+              <label>
+                <span className="visually-hidden">Country</span>
+                <PickerValue text={country ?? "Choose a country"}>
+                  <select
+                    aria-controls="inventory-location"
+                    aria-describedby="country-help"
+                    value={country ?? ""}
+                    onChange={(event) => {
+                      void controller.dispatch(
+                        { type: "city.browseCountry", country: event.target.value },
+                        { source: "human" },
+                      );
+                    }}
+                  >
+                    {country === null && (
+                      <option disabled value="">
+                        Choose a country
+                      </option>
+                    )}
+                    {countries.map((name) => (
+                      <option key={name}>{name}</option>
+                    ))}
+                  </select>
+                </PickerValue>
+              </label>
+            )}
             <label>
-              Country
-              <PickerValue text={country ?? "Choose a country"}>
+              <span className="picker-heading visually-hidden">
+                Inventory location
+                {!split && active && (
+                  <bdi id="picker-country" className="small" aria-hidden="true">
+                    {active.dataset.country}
+                  </bdi>
+                )}
+              </span>
+              <PickerValue text={visibleLocation}>
                 <select
-                  aria-controls="inventory-location"
-                  aria-describedby="country-help"
-                  value={country ?? ""}
+                  id="inventory-location"
+                  disabled={split && !choices}
+                  aria-describedby={
+                    pending ? "picker-current" : !split && active ? "picker-country" : undefined
+                  }
+                  value={current?.dataset.id ?? ""}
                   onChange={(event) => {
                     void controller.dispatch(
-                      { type: "city.browseCountry", country: event.target.value },
+                      { type: "city.select", city: event.target.value },
                       { source: "human" },
                     );
                   }}
                 >
-                  {country === null && (
-                    <option disabled value="">
-                      Choose a country
+                  {!current && (
+                    <option value="" disabled>
+                      Choose an inventory
                     </option>
                   )}
-                  {countries.map((name) => (
-                    <option key={name}>{name}</option>
-                  ))}
+                  {split
+                    ? choices?.map(({ dataset, label }) => (
+                        <option key={dataset.id} value={dataset.id}>
+                          {label}
+                        </option>
+                      ))
+                    : countries.map((name) => (
+                        <optgroup key={name} label={name}>
+                          {groups.get(name)?.map(({ dataset, label }) => (
+                            <option key={dataset.id} value={dataset.id}>
+                              {label}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
                 </select>
               </PickerValue>
             </label>
-          )}
-          <label>
-            <span className="picker-heading">
-              Inventory location
-              {!split && active && (
-                <bdi id="picker-country" className="small" aria-hidden="true">
-                  {active.dataset.country}
-                </bdi>
-              )}
-            </span>
-            <PickerValue text={visibleLocation}>
-              <select
-                id="inventory-location"
-                disabled={split && !choices}
-                aria-describedby={
-                  pending ? "picker-current" : !split && active ? "picker-country" : undefined
-                }
-                value={current?.dataset.id ?? ""}
-                onChange={(event) => {
-                  void controller.dispatch(
-                    { type: "city.select", city: event.target.value },
-                    { source: "human" },
-                  );
-                }}
-              >
-                {!current && (
-                  <option value="" disabled>
-                    Choose an inventory
-                  </option>
-                )}
-                {split
-                  ? choices?.map(({ dataset, label }) => (
-                      <option key={dataset.id} value={dataset.id}>
-                        {label}
-                      </option>
-                    ))
-                  : countries.map((name) => (
-                      <optgroup key={name} label={name}>
-                        {groups.get(name)?.map(({ dataset, label }) => (
-                          <option key={dataset.id} value={dataset.id}>
-                            {label}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-              </select>
-            </PickerValue>
-          </label>
-          {split && (
-            <span className="visually-hidden" id="country-help">
-              Changing country filters the inventory list. Choose an inventory to update the map.
-            </span>
-          )}
+            {split && (
+              <span className="visually-hidden" id="country-help">
+                Changing country filters the inventory list. Choose an inventory to update the map.
+              </span>
+            )}
+            {current && !paired && (
+              <span className="inventory-size" aria-hidden="true">
+                {number.format(current.dataset.count)} records
+              </span>
+            )}
+            {pending && (
+              <span className="small" id="picker-current" aria-live="polite">
+                Still viewing {active.label}, {active.dataset.country}.
+              </span>
+            )}
+          </div>
           {area && (
             <div className="area-inventories">
               {paired && (
@@ -218,12 +234,7 @@ export function LocationPicker({ directory, selected, archived }: Props) {
               </p>
             </div>
           )}
-          {pending && (
-            <span className="small" id="picker-current" aria-live="polite">
-              Still viewing {active.label}, {active.dataset.country}.
-            </span>
-          )}
-        </div>
+        </>
       )}
     </nav>
   );

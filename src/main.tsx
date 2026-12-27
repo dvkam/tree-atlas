@@ -6,6 +6,7 @@ import { App } from "./app.tsx";
 import { AtlasControllerContext, createAtlasController } from "./interaction-api.ts";
 import type { AtlasController } from "./interaction-api.ts";
 import "./style.css";
+import "./field.css";
 
 const atlasController = createAtlasController();
 atlasController.registerHandlers({

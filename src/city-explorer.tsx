@@ -8,7 +8,7 @@ import { InventorySearch } from "./inventory-search.tsx";
 import { LocationButton } from "./location-button.tsx";
 import { LocationPicker } from "./location-picker.tsx";
 import { MapRegion } from "./map-region.tsx";
-import { Intro, Notice } from "./notice.tsx";
+import { Notice } from "./notice.tsx";
 import type { NoticeAction } from "./notice.tsx";
 import { number, recordCount } from "./record-format.ts";
 import { searchHelp } from "./search-profile.ts";
@@ -160,9 +160,9 @@ export function CityExplorer(props: ExplorerProps & { dataBase: string }) {
             }.`;
   return (
     <main className="atlas" onPointerDownCapture={pressFromPointer}>
-      <aside className="sidebar" aria-label="Search and tree records">
+      <div className="sidebar">
         <output className="visually-hidden">{searchStatus}</output>
-        <Intro count={manifest.datasets.length} />
+        <h1 className="visually-hidden">Tree Atlas · {dataset.city}</h1>
         {archived && props.current === undefined && (
           <Notice
             title="You are viewing a saved release"
@@ -255,6 +255,39 @@ export function CityExplorer(props: ExplorerProps & { dataBase: string }) {
           />
         )}
         {/* Reserves the list's room, so the footer never jumps into view as results arrive. */}
+        <MapRegion city={dataset.id}>
+          {(TreeMap) => (
+            <TreeMap
+              dataset={dataset}
+              markers={
+                findings.data?.spatialReady === false
+                  ? (previewQuery.data ?? [])
+                  : (findings.data?.markers ?? previewQuery.data ?? [])
+              }
+              aggregated={findings.data?.mapAggregated ?? false}
+              preview={
+                (findings.data === undefined || findings.data.spatialReady === false) &&
+                previewQuery.data !== undefined
+              }
+              loading={
+                session.error === null &&
+                findings.data === undefined &&
+                previewQuery.data === undefined
+              }
+              updating={findings.data !== undefined ? findings.isFetching : previewQuery.isFetching}
+              selectedTree={view.tree !== null ? (detail.data ?? null) : null}
+              canopy={view.canopy}
+              area={view.area}
+              onArea={(area) => update({ area, tree: null })}
+              onViewport={onViewport}
+              onGroup={openGroup}
+              earlyMapError={
+                findings.data === undefined && (preview.error !== null || previewQuery.isError)
+              }
+              onRetryEarlyMap={() => preview.retry()}
+            />
+          )}
+        </MapRegion>
         <div className="results">
           {(session.client !== null || detail.data != null) && (
             <>
@@ -296,40 +329,7 @@ export function CityExplorer(props: ExplorerProps & { dataBase: string }) {
           )}
         </div>
         <SourceFooter dataset={dataset} />
-      </aside>
-      <MapRegion city={dataset.id}>
-        {(TreeMap) => (
-          <TreeMap
-            dataset={dataset}
-            markers={
-              findings.data?.spatialReady === false
-                ? (previewQuery.data ?? [])
-                : (findings.data?.markers ?? previewQuery.data ?? [])
-            }
-            aggregated={findings.data?.mapAggregated ?? false}
-            preview={
-              (findings.data === undefined || findings.data.spatialReady === false) &&
-              previewQuery.data !== undefined
-            }
-            loading={
-              session.error === null &&
-              findings.data === undefined &&
-              previewQuery.data === undefined
-            }
-            updating={findings.data !== undefined ? findings.isFetching : previewQuery.isFetching}
-            selectedTree={view.tree !== null ? (detail.data ?? null) : null}
-            canopy={view.canopy}
-            area={view.area}
-            onArea={(area) => update({ area, tree: null })}
-            onViewport={onViewport}
-            onGroup={openGroup}
-            earlyMapError={
-              findings.data === undefined && (preview.error !== null || previewQuery.isError)
-            }
-            onRetryEarlyMap={() => preview.retry()}
-          />
-        )}
-      </MapRegion>
+      </div>
     </main>
   );
 }

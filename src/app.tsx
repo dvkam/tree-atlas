@@ -132,16 +132,45 @@ export function App() {
             void controller.dispatch({ type: "app.resetHome" }, { source: "human" });
           }}
         >
-          <span className="brand-mark" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
+          <svg
+            className="atlas-cut"
+            aria-hidden="true"
+            viewBox="0 0 42 46"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          >
+            <path d="M22 2C31 4 41 13 40 24S33 40 22 41 2 35 2 24 11 2 22 2Z" />
+            <path d="M22 7C29 8 36 16 35 24S29 35 22 36 7 32 7 24 14 7 22 7Z" />
+            <path d="M22 12Q31 16 30 24T21 31 12 23 22 12Z" />
+            <path d="M21 18Q27 22 24 25T18 24 21 18ZM21 25V44M21 34l9-10" />
+          </svg>
           Tree Atlas
         </a>
-        <span className="pilot-badge">PUBLIC TREE INVENTORIES</span>
+        {manifest.data && (
+          <span className="pilot-badge">
+            {manifest.data.datasets.length} inventories
+            <span aria-hidden="true"> / </span>
+            {new Set(manifest.data.datasets.map((item) => item.country)).size} countries
+          </span>
+        )}
         <a href={projectUrl} className="about-link">
-          About this project ↗
+          <span>
+            About<span className="project-tail"> this project</span>
+          </span>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+          >
+            <path d="M3 13 13 3M3 3h10v10" />
+          </svg>
         </a>
       </header>
       {manifest.isPending && (

@@ -54,7 +54,7 @@ function audit(): Audit {
   };
   const root = getComputedStyle(document.documentElement);
   const scale = new Set(
-    ["label", "caption", "body", "control", "title", "display"].map((step) =>
+    ["label", "caption", "body", "control", "title", "display", "mast", "city"].map((step) =>
       parseFloat(root.getPropertyValue(`--text-${step}`)),
     ),
   );
