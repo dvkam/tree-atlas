@@ -240,3 +240,27 @@ describe("world catalogue", () => {
     expect(cityShortcuts(d, "City 110").matches[0]?.dataset.id).toBe("city110");
   });
 });
+
+it("keeps country prefixes in copied city labels and accepts a trailing country", () => {
+  const mexico = { id: "mex", city: "Mexico City (nearby mapped sample)", country: "Mexico" };
+  const singapore = { id: "sg", city: "Singapore (nearby mapped sample)", country: "Singapore" };
+  const directory = cityDirectory([mexico, singapore]);
+  for (const entry of [mexico, singapore]) {
+    const name = entry.city.split(" (")[0];
+    for (const q of [entry.city, entry.city + ", " + entry.country, name + ", " + entry.country]) {
+      expect(cityShortcuts(directory, q).matches[0]?.dataset).toBe(entry);
+    }
+  }
+  expect(cityShortcuts(directory, "nearby").total).toBe(0);
+});
+
+it("offers the borough below the London-wide inventory", () => {
+  const directory = cityDirectory([
+    { id: "london", city: "London", country: "United Kingdom" },
+    { id: "camden", city: "Camden", country: "United Kingdom" },
+  ]);
+  expect(cityShortcuts(directory, "London").matches.map((m) => m.dataset.id)).toEqual([
+    "london",
+    "camden",
+  ]);
+});

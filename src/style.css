@@ -971,7 +971,7 @@ h1 em {
 }
 .inventory-picker {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
   gap: var(--space-2);
   padding-bottom: 22px;
   overflow-wrap: anywhere;

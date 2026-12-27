@@ -12,6 +12,7 @@ const cityNames = new Map([
   ["bogota", ["Bogotá D.C.", "Árbol patrimonial o de interés público"]],
   ["brussels", ["Bruxelles", "Brussel"]],
   ["buenosaires", ["CABA", "Ciudad Autónoma de Buenos Aires"]],
+  ["camden", ["London Borough of Camden"]],
   ["cambridge", ["Cambridge MA", "Cambridge Massachusetts"]],
   ["chennai", ["Chennai", "Madras", "சென்னை"]],
   ["cologne", ["Köln", "Koeln"]],
@@ -234,8 +235,9 @@ function cityKey(term: string) {
 function qualifiedName(term: string, keys: string[], separator: string) {
   // Check the longest first, e.g. United States of America before United States.
   for (const key of keys) {
-    if (term.startsWith(key + separator)) return cityKey(term.slice(key.length).trim());
+    // A name can start with its country, e.g. “Mexico City, Mexico”.
     if (term.endsWith(separator + key)) return cityKey(term.slice(0, -key.length).trim());
+    if (term.startsWith(key + separator)) return cityKey(term.slice(key.length).trim());
   }
   return undefined;
 }
@@ -281,7 +283,9 @@ export function cityShortcuts<T extends Location>(directory: CityDirectory<T>, t
         : matchRank(
             entry,
             exact,
-            qualified ?? cityTerm,
+            qualified && entry.fullTitle !== term && !entry.names.includes(term)
+              ? qualified
+              : cityTerm,
             words,
             otherCountry ? [] : entry.countryTerms,
           );
