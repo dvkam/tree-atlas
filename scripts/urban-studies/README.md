@@ -8,37 +8,9 @@ Each sample covers one circle around a reviewed urban reference point. A circle 
 
 The shared roster documents the origin of each search centre. Its inputs include United Nations, Department of Economic and Social Affairs, Population Division, [World Urbanization Prospects 2025](https://population.un.org/wup/) and selected [GeoNames](https://www.geonames.org/) place coordinates under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retain the accompanying point crosswalk for exact selections and changes. Search centres are only query parameters. Every retained tree coordinate is that of an OpenStreetMap node.
 
-## Selection
+## Review and verification
 
-1. Start with capitals and seats lacking an existing direct release. Continue with other target cities. Exclude cities with an existing dataset and retain a public fallback for the restricted Los Angeles catalogue.
-2. Query only nodes tagged `natural=tree`. The usual radius is 2,000 metres. When fewer than 25 nodes are found, try 5,000 metres where appropriate. Small jurisdictions, borders and nearby centres have tighter limits in `plan.py`. If counts exceed 5,000, reduce the radius and count again. No records are truncated to reach an arbitrary quota. The source query returns the complete node set for its last circle. Every attempted radius and count appears in `queries`.
-3. Require a complete response, one version per node and a coordinate inside the circle allowing small spherical rounding differences. Exclude explicit lifecycle and private or restricted access flags. At an exactly duplicated coordinate, retain the first eligible numeric node ID. Distinct nearby coordinates may refer to a single physical tree. No proximity-based guess is made. Features tagged only as rows, forests, parks, gardens, stumps or planting sites are outside this selection.
-4. Save only the node ID, node version, WGS84 longitude and latitude, and selected public tree labels. Remove contact-like strings, oversized text and unexpected reference formats. No editor identifiers, names, changesets, notes, photographs, addresses or source descriptions are retained as separate fields. Taxonomic labels can be partial, ambiguous or incorrect. A map name may describe an individual specimen. Do not treat a reference as proof of inclusion in any official register. Dimensions, observation dates, planting dates, age and health are unknown.
-
-## Archive format
-
-A file in `samples/` is UTF-8 JSON with gzip compression. Its filename uses the shared target ID. Coordinates use longitude first in the archive and latitude first in the Overpass request. `retrievedAt` records UTC retrieval time. `timestamp` records the reported OSM database base time. Neither is a tree observation date. `source` is the exact live request URL. `sourceSha256` hashes the decoded response before any field reductions. The original response is discarded because it includes unrelated user metadata. A live request can change after any map edit.
-
-`allTreeNodes` is the final circle count before exclusions. `excluded` records omitted node IDs grouped by reason. `columns` describes each entry of `rows`. A row contains `[node, version, lon, lat, species, genus, name, ref, local]`. The node ID is a decimal string. Missing individual text fields are null. The final object can contain language-qualified species or genus labels and common-name tags. Use an OSM node URL such as `https://www.openstreetmap.org/node/{node}/history/{version}` to inspect a specific source revision.
-
-The extract archive is the build input. In the summary, `gzipSha256` hashes the file, `sha256` hashes the exact uncompressed JSON including its newline, and `sourceSha256` hashes the original service response as explained above. For verification, check the two local hashes against the supplied summary before importing. `audit.py` checks the archive against the roster, verifies any accompanying fetch receipts, and can write a fresh summary.
-
-## Verification and optional refresh
-
-Python 3.12 standard library only. Run these commands from the directory containing these scripts. Set the two path arguments to the supplied roster and archive root. The latter must contain the `samples/` directory. When `targets.json` is used, place its companion `supplement.json` alongside it to reproduce the full 745-target plan.
-
-```sh
-python3 -m unittest -v
-python3 audit.py --roster ../scope/targets.json --dir . --summary checked.csv
-```
-
-No map service is contacted during verification. Keep the downloaded snapshot immutable. A future study may use a fresh directory, a reviewed roster and a specific target ID.
-
-```sh
-python3 acquire.py --roster ../scope/targets.json --dir next --ids wup2025-al-695
-```
-
-The acquisition script respects a minimum 20-second spacing between starts and applies request, point, storage and transfer ceilings. Run only one process. It skips existing samples. A file named `STOP` in the output directory pauses further starts. Review any failure before retrying. `--missing` selects unserved places for a deliberate batch refresh. The service is never required to browse the atlas. Read the [public Overpass usage guidance](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html) before refreshing. Larger jobs need a local instance or suitable prebuilt extracts.
+The [acquisition scripts and field definitions](acquisition/README.md) describe the checks on the primary and follow-up responses. For each published subset, `rows` contains the exact selection after review. The grouped exclusions include `individualReview` and the optional `review` object records the reason for each such omission. The download has the same number of rows as the corresponding release. The coordinate boxes in the directory cover the search windows, including for singletons. They are unsuitable for assigning jurisdiction or estimating citywide tree density.
 
 ## From the pinned database to the atlas
 
