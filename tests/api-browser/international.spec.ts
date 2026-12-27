@@ -21,6 +21,12 @@ for (const [city, id, label, position] of [
 
   ["buenosaires", "26779", "Tipuana tipu", [-58.3785628928503, -34.5949023233017]],
   ["bucaramanga", "1", "Oití", [-73.126546448, 7.145526138]],
+  ["rosario", "1", "JACARANDA", [-60.628573971256, -32.9497472430855]],
+  ["sanjosedemayo", "21", "Fresno americano hembra", [-56.7156361793052, -34.3435468201185]],
+  ["bogota", "02010202000106", "Palma de cera", [-74.06484393199997, 4.641955584847641]],
+  ["ladorada", "1", "Tatamaco", [-74.67314400014436, 5.485320000093969]],
+  ["pereira", "1", "Acacia amarilla", [-75.689739607, 4.81597588]],
+  ["pereira", "45124", "Guayacan rosado", null],
   ["cambridge", "10", "Red maple", [-71.11938282352526, 42.383648091587126]],
   ["sanfrancisco", "1", "Monterey Pine", [-122.468983, 37.78661]],
   ["vancouver", "9047", "KWANZAN FLOWERING CHERRY", [-123.09307599981736, 49.26169399873041]],

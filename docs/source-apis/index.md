@@ -2,11 +2,11 @@
 
 One page per source: official interface, acquisition checks, field meanings and units, identity rules, reuse terms and known limits. The browser reads immutable Tree Atlas releases; it never calls these upstream services. Counts describe acquired source records, not physical trees.
 
-The table below matches the [manifest](../../public/data/manifest.json) prepared on 26 December 2026. A unit test fails if a count or licence here drifts from it. Exact attribution strings are in [NOTICE](../../NOTICE).
+The table below matches the [manifest](../../public/data/manifest.json) prepared on 27 December 2026. A unit test fails if a count or licence here drifts from it. Exact attribution strings are in [NOTICE](../../NOTICE).
 
 ## Published inventories
 
-68 inventories in 22 countries, **10,701,447 records**: 10,617,993 with a position and 83,454 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
+73 inventories in 23 countries, **10,992,230 records**: 10,908,093 with a position and 84,137 without. "Retrieved" is the download date, not a survey date. Bordeaux, Geneva and Belfast were re-prepared from the stored October downloads on 15 December 2026; Rotterdam was downloaded again that day.
 
 | Inventory                                            | Country        |   Records | Without position | Licence                                                  | Retrieved  | Current release                       |
 | ---------------------------------------------------- | -------------- | --------: | ---------------: | -------------------------------------------------------- | ---------- | ------------------------------------- |
@@ -78,6 +78,11 @@ The table below matches the [manifest](../../public/data/manifest.json) prepared
 | [Dún Laoghaire-Rathdown](dunlaoghaire.md)            | Ireland        |    16,235 |                0 | CC BY 4.0                                                | 2026-12-26 | `dunlaoghaire-9cae1c964c82ac0b`       |
 | [Beijing (mapped sample)](beijing.md)                | China          |       369 |                0 | ODbL 1.0                                                 | 2026-12-26 | `beijing-0b09d418d4f770c4`            |
 | [Guangzhou (mapped sample)](guangzhou.md)            | China          |       695 |                0 | ODbL 1.0                                                 | 2026-12-26 | `guangzhou-85c2b608d5b4d13d`          |
+| [Rosario (2015)](rosario.md)                         | Argentina      |   220,696 |                0 | ODbL 1.0                                                 | 2026-12-27 | `rosario-291cb5b931fe4686`            |
+| [San José de Mayo](sanjosedemayo.md)                 | Uruguay        |    10,882 |              681 | Licencia de Datos Abiertos – Uruguay v0.1                | 2026-12-27 | `sanjosedemayo-62dc22d0efaf6e3c`      |
+| [Bogotá (heritage and public interest)](bogota.md)   | Colombia       |       214 |                0 | CC BY 4.0                                                | 2026-12-27 | `bogota-dacbd938adfc7e82`             |
+| [La Dorada](ladorada.md)                             | Colombia       |    13,683 |                0 | CC BY-SA 4.0                                             | 2026-12-27 | `ladorada-33e736ad944b2861`           |
+| [Pereira (2025 captures)](pereira.md)                | Colombia       |    45,308 |                2 | CC BY-SA 4.0                                             | 2026-12-27 | `pereira-e14571ba12c66228`            |
 
 ## Not published
 
@@ -113,6 +118,7 @@ The five source blockers appear in the acquisition provenance. The council’s r
 | `download-americas.ts`         | Buenos Aires, Vancouver, Bucaramanga, Cambridge and San Francisco                                                                                                | Five independent city releases                                                             |
 | `download-europe.ts`           | Bratislava, South Dublin, Linz, Grenoble, Vejle, Mulhouse and Dún Laoghaire-Rathdown                                                                             | Two Irish county areas and five cities                                                     |
 | `download-chinastudy.ts`       | Beijing and Guangzhou                                                                                                                                            | Pinned community mapping samples                                                           |
+| `download-south-america.ts`    | Rosario, San José de Mayo, Bogotá, La Dorada and Pereira                                                                                                         | Two censuses, one heritage and public-interest register and two municipal inventories      |
 
 ## Reuse terms that need care
 
@@ -122,8 +128,8 @@ NOTICE carries each inventory's exact attribution and licence. Beyond that:
 - **Amsterdam**: published as "openbaar, tenzij anders aangegeven"; not a standard licence and not CC0.
 - **Brussels**: custom publisher terms with attribution; only factual fields are used, no photographs or narrative text.
 - **Basel-Stadt**: CC BY 4.0; the linked OpenStreetMap waiver allows import into OSM. These records are not an OSM extract.
-- **Utrecht**: CC BY-SA 4.0 for the current service distribution; share-alike applies to adapted records.
-- **Paris, Rennes, Montpellier**: ODbL 1.0, a share-alike database licence.
+- **Utrecht, Bucaramanga, La Dorada and Pereira**: CC BY-SA 4.0 for the current service distribution; share-alike applies to adapted records.
+- **Paris, Rennes, Montpellier, Grenoble and Rosario**: ODbL 1.0, a share-alike database licence.
 - **Hamburg, Leipzig, Frankfurt** (DL-DE-BY 2.0) and the CC BY 4.0 sources: attribution and an indication of changes. Releases reduce source fields and keep measurement meanings; provenance records each transformation.
 - **Cascais**: Creative Commons Attribution with no version stated.
 
@@ -131,7 +137,7 @@ No upstream photographs, narrative descriptions, staff details or personal conta
 
 ## Rules for every source
 
-- Acquire the complete published collection without geographic filtering. A full release must account for every acquired row and fails if its bounds would exclude one.
+- Acquire the complete published collection without geographic filtering. For a city partition such as San José de Mayo, account for every row using the publisher’s locality field, including records without coordinates. A full release fails if its bounds would exclude a record.
 - Check what the interface allows: before/after counts, complete object-ID sets, strictly increasing keys, unique IDs. Equal counts catch truncation and many paging errors; they cannot prove that no same-count edit happened during the download.
 - Hash the response bytes as received and decode them with a verified charset ([operations](../operations.md#character-sets)).
 - Keep rows without a position: searchable, never placed on the map, never given an invented coordinate. Keep distant positions with a quality note rather than moving them.

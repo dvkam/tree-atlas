@@ -36,6 +36,11 @@ const audited = [
   ["buenosaires", 370180, 354838],
   ["vancouver", 184468, 184468],
   ["bucaramanga", 30120, 30120],
+  ["rosario", 220696, 220696],
+  ["sanjosedemayo", 10882, 10201],
+  ["bogota", 214, 214],
+  ["ladorada", 13683, 13683],
+  ["pereira", 45308, 45306],
   ["cambridge", 43527, 43527],
   ["sanfrancisco", 144783, 139030],
   ["riga", 1345, 1345],
@@ -161,3 +166,32 @@ it("filters by publisher community rather than street or a similar name, includi
     catalogue.dispose();
   }
 }, 30000);
+
+it("Rosario keeps all 388 records at the shared Calle Real location, including filtered pages", async () => {
+  const manifest = manifestSchema.parse(
+    JSON.parse(await readFile("public/data/manifest.json", "utf8")),
+  );
+  const rosario = manifest.datasets.find((d) => d.id === "rosario");
+  if (!rosario) throw Error("Missing Rosario census");
+  const catalogue = await loadInventory(base, rosario);
+  try {
+    await catalogue.spatialReady;
+    const x = -60.7647378831256;
+    const y = -32.9191875493185;
+    const query: InventoryQuery = {
+      ...world,
+      area: [x - 1e-8, y - 1e-8, x + 1e-8, y + 1e-8],
+      zoom: 19,
+    };
+    const first = catalogue.query(query);
+    expect(first.total).toBe(388);
+    expect(first.markers).toMatchObject([{ kind: "cluster", count: 388, members: true }]);
+    expect(first.items[0]?.sourceId).toBe("88399");
+    const last = catalogue.query({ ...query, offset: 387 });
+    expect(last.items.map((t) => t.sourceId)).toEqual(["88786"]);
+    expect(catalogue.query({ ...query, q: "olmo" }).total).toBe(172);
+    expect(catalogue.query({ ...query, q: "álamo" }).total).toBe(72);
+  } finally {
+    catalogue.dispose();
+  }
+}, 30_000);
