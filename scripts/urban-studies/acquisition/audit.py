@@ -161,7 +161,7 @@ def inspect(root, roster, secondary=False):
         limits = windows[key]
         if secondary:
             first = obj["queries"][0][0]
-            check(first in (2000, 8000), f"{key} invalid secondary radius")
+            check(first in (2000, 5000, 8000), f"{key} invalid secondary radius")
             limits = {"radius": first, "wider": False}
         summary = verify(obj, mapping[key], limits, ids, locations)
         summary.update(size=len(payload), sha256=digest(raw), gzipSha256=digest(payload))

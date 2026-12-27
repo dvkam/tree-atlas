@@ -179,7 +179,7 @@ def reduce_response(data, target, center, r, wider, fetched):
         "license": LICENSE,
         "allTreeNodes": counts[-1],
         "excluded": excluded,
-        "queries": list(zip(radii, counts)),
+        "queries": [list(pair) for pair in zip(radii, counts)],
         "columns": COLS,
         "rows": selected,
     }
@@ -228,7 +228,7 @@ def main():
     parser.add_argument(
         "--secondary",
         type=int,
-        choices=(2000, 8000),
+        choices=(2000, 5000, 8000),
         help="Secondary circle with no widening, for individually selected targets only.",
     )
     parser.add_argument("--disk-mb", type=int, default=60)

@@ -41,6 +41,13 @@ class UrbanStudy(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"duplicate"):
             self.convert()
 
+    def test_followup_radius(self):
+        self.sample["radius"]=8000
+        self.convert()
+        self.sample["radius"]=8001
+        with self.assertRaises(ValueError):
+            self.convert()
+
     def test_corner_outside_circle(self):
         self.row[2:4]=[0.002,0.002]
         with self.assertRaisesRegex(ValueError,"outside study radius"):

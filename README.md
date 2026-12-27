@@ -1,6 +1,6 @@
 # Tree Atlas
 
-Explore **688 tree inventories and local studies**, with **14,529,552 source records** and an optional **Copernicus 2021 tree-cover overlay**. Choose a country and inventory in the location picker. These records describe what each publisher supplies, not every physical tree in those places.
+Explore **701 tree inventories and local studies**, with **14,531,799 source records** and an optional **Copernicus 2021 tree-cover overlay**. Choose a country and inventory in the location picker. These records describe what each publisher supplies, not every physical tree in those places.
 
 [Open the public Pages site](https://dvkam.github.io/tree-atlas/). Its deployed catalogue can differ from this branch.
 

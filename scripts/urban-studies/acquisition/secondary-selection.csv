@@ -1,0 +1,96 @@
+targetId,city,radius,seen,auto,afterReview,decision,geography,reference,referenceId,note
+dyb2024-bd-1200109,Gazipur,8000,2,2,2,include,geoBoundaries BGD ADM2 and GHSL,Dhaka,6090,"Gazipur. Both positions fall in Gazipur district and the Dhaka urban area, near the southern side of the district."
+extra-gq-12226438,Ciudad de la Paz,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+national-cn-10859300,Lianyungang,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+national-cn-1783763,Zhuzhou,8000,154,154,154,include,geoBoundaries CHN ADM2,Zhuzhoushi,17275852B64917628631335,"Zhuzhou. Every selected position and the centre are in the same city area, including outlying points."
+national-cn-1785453,Zaozhuang,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+national-cn-1785623,Kunshan,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+national-cn-1786770,Yibin,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+national-cn-1787858,Shangrao,8000,18,18,0,hold,named,Shangrao,11211,Shangrao. Hold positions in the adjacent county outside the named GHSL urban polygon.
+national-cn-1788572,Xinxiang,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+national-cn-1788927,Xingtai,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+national-cn-1790353,Xianyang,8000,24,24,24,include,geoBoundaries CHN ADM2,Xianyangshi,17275852B32717737776363,"Xianyang. County-level check confirmed the same city area, beyond the GHSL polygon."
+national-cn-1790587,Xiangyang,8000,1,1,0,hold,named,Xiangyang,9455,Xiangyang. One named position in the wider urban area held for corroboration.
+national-cn-1800627,Mianyang,8000,16,16,16,include,named,Mianyang,6664,Mianyang. All selected points within the named urban area.
+national-cn-1806299,Jiangmen,8000,14,14,0,hold,containing,Guangzhou,10933,Jiangmen. Hold the Xinhui cluster beyond the urban polygon. Two labels can describe non-tree plants.
+national-cn-1808956,Changzhi,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+national-cn-1816971,Baoding,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+national-cn-2036427,Jinzhou,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+national-cn-2037355,Fushun,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+national-cn-2037860,Daqing,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+national-cn-2038067,Chifeng,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-bd-6425,Kishoreganj,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-bd-6721,Brahmanbaria,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-bd-7537,Chattogram,2000,7,7,7,include,named,Chattogram,7439,"Seven mapped nodes in Chattogram, within two kilometres of the centre."
+wup2025-bd-7621,Kutubdia,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-cd-3662,Tshikapa,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-cd-7409,Beni,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-cn-10224,Anshan,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-cn-10262,Jilin City,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-cn-10490,Xuzhou,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-cn-10770,Tianjia‘an,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-cn-11312,Wuhu,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-cn-11314,Yancheng,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-cn-11576,Zhangjiagang,8000,10,10,10,include,geoBoundaries CHN ADM2,Zhangjiagangshi,17275852B30171028833385,"Zhangjiagang outskirts. All positions are in the same county-level city, outside the GHSL urban polygon."
+wup2025-cn-12046,Putian,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-cn-12078,Yueqing,8000,1,1,0,hold,geoBoundaries CHN ADM2,Leqingxian,17275852B82537963815987,"One unlabelled position in the Yueqing area, outside the GHSL city screen."
+wup2025-cn-12098,Taizhou,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-cn-4779,Yinchuan,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-cn-7709,Datong,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-cn-8609,Taiyuan,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-cn-9224,Honghuagang,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-cn-9300,Guiyang,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-cn-9308,Luoyang,8000,296,296,296,include,named,Luoyang,9025,Luoyang. Positions within the named urban area.
+wup2025-cn-9410,Handan,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-cn-9476,Anyang,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-eg-3298,Tanta,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-eg-3993,El Mahalla El Kubra,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-eg-4398,Banha,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-eg-6909,Asyut,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-eg-7228,Suhaj,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-eh-371,Laayoune,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-id-4923,Batam City,8000,81,81,81,include,geoBoundaries IDN ADM2,Kota Batam,22746128B16651418017337,"Batam City. All 81 positions in Kota Batam, only two within the GHSL urban polygon."
+wup2025-id-5182,Palembang,8000,6,6,6,include,named,Palembang,4968,Palembang. Six points within the named urban area.
+wup2025-id-5407,Bandar Lampung,8000,1,1,0,hold,named,Bandar Lampung,5181,Bandar Lampung. Hold one unlabelled position.
+wup2025-id-6648,Slawi,8000,1,1,0,hold,containing,Tegal,6485,A singleton in the wider Tegal urban area cannot independently confirm a Slawi sample.
+wup2025-in-10281,Gyanpur,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-in-10755,Barharia,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-in-10789,Maharajganj,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-in-10889,Dighwara,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-in-10971,Mehsi,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-in-11221,Bibhutpur,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-in-11269,Begusarai,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-in-11445,Dhanbad,8000,533,533,533,include,named,Dhanbad,10998,Dhanbad. Points within the named urban area.
+wup2025-in-11531,Asansol,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-in-11633,Dhulian,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-in-11755,Tamluk,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-in-5907,Jalandhar,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-in-8935,Aligarh,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-in-8979,Moradabad,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-in-9183,Bareilly,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-iq-1410,Mosul,8000,31,31,28,include,named,Mosul,1530,Mosul. Keep positions in the named urban area only.
+wup2025-iq-3861,Al Hillah,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-ir-6703,Sarvestan,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-me-806,Cetinje,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-mm-4412,Nay Pyi Taw,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-mx-5188,Ciudad Juárez,5000,2294,2294,1088,include,geoBoundaries MEX ADM1 and GHSL,Ciudad Juárez,5157,"Require both the Ciudad Juárez urban polygon and Chihuahua state, with 50 metres clearance from the border."
+wup2025-my-1893,Putrajaya,8000,199,199,0,hold,geoBoundaries MYS ADM1,Putrajaya,MYS-ADM1-15666254,No points within Putrajaya federal territory.
+wup2025-my-2974,Johor Bahru,5000,8,8,0,hold,geoBoundaries MYS ADM1 and GHSL,Johor Bahru,2979,Hold any surviving singleton for review. The circle crosses the Johor Strait.
+wup2025-ng-2996,Ibadan,8000,2,2,2,include,named,Ibadan,2880,Ibadan. A pair of unlabelled points within the mapped urban area. No indication of citywide coverage.
+wup2025-ng-6186,Benin City,8000,1,1,0,hold,named,Benin City,5935,Benin City. A single label names an agency unit rather than an identifiable specimen.
+wup2025-ng-6276,Warri,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-ng-6712,Otite,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-ng-7369,Owerri,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-ng-7656,Aboh,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-ng-7785,Aba,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-ng-8223,Uyo,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-pk-1101,Quetta,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-pk-4408,Peshawar,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-pk-5483,Mardan,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-pk-5822,Hyderabad,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-pk-7167,Multan,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-pk-7349,Sargodha,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-pk-7724,Faisalabad,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-ye-4441,Ta'izz,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-ye-5508,Aden,8000,0,0,0,empty,,,,Empty source response for the selected circle.
+wup2025-za-4433,Tembisa,8000,20,20,0,hold,geoBoundaries ZAF ADM2 and GHSL,Johannesburg,3512,Tembisa. No position passes both the Ekurhuleni municipality and urban area checks.

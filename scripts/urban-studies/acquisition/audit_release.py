@@ -14,7 +14,18 @@ from query import url
 
 def inspect_release(database, receipts):
     with receipts.open(encoding="utf-8", newline="") as stream:
-        index = {(r["targetId"], r["sourceSha256"]): r for r in csv.DictReader(stream)}
+        index = {}
+        stages = set()
+        for row in csv.DictReader(stream):
+            item_key = (row["targetId"], row["stage"])
+            check(item_key not in stages, "Repeated receipt for a target and stage")
+            stages.add(item_key)
+            check(row["stage"] in ("primary", "secondary"), "Unsupported study stage")
+            check(
+                0 <= int(row["afterReview"]) <= int(row["snapshotRows"]) <= int(row["seen"]),
+                "Invalid review totals",
+            )
+            index[row["targetId"], row["sourceSha256"], row["retrievedAt"]] = row
     releases = json.loads((database / "index.json").read_text())
     ids = set()
     locations = set()
@@ -28,7 +39,7 @@ def inspect_release(database, receipts):
         payload = (database / (item["id"] + ".json.gz")).read_bytes()
         check(digest(payload) == item["sha256"], f"{key} checksum mismatch")
         sample = json.loads(gzip.decompress(payload))
-        event = index.get((key, sample["sourceSha256"]))
+        event = index.get((key, sample["sourceSha256"], sample["retrievedAt"]))
         check(event is not None, f"{key} missing receipt")
         check(
             sample["retrievedAt"] == event["retrievedAt"]
@@ -60,10 +71,20 @@ def inspect_release(database, receipts):
             len(sample["rows"]) == int(event["afterReview"]) and sample["rows"],
             f"{key} review count mismatch",
         )
+        reviewed_count = len(sample["excluded"].get("individualReview", []))
+        check(
+            len(sample["rows"]) + reviewed_count == int(event["snapshotRows"]),
+            f"{key} automatic review count mismatch",
+        )
+        wider = sample["source"] == url(y, x, first, True)
+        if event["stage"] == "secondary":
+            check(first in (2000, 5000, 8000) and not wider, f"{key} invalid secondary acquisition")
+        else:
+            check(first <= 5000, f"{key} invalid primary acquisition")
         info = verify(
             sample,
             target,
-            {"radius": first, "wider": sample["source"] == url(y, x, first, True)},
+            {"radius": first, "wider": wider},
             ids,
             locations,
             reviewed=True,

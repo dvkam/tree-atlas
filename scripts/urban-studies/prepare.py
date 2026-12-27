@@ -78,7 +78,7 @@ def field(row):
 def extent(sample):
     """The search window remains legible even for one point or a single line."""
     x,y = sample["center"]
-    if not (-180 < x < 180 and -90 < y < 90 and 0 < sample["radius"] <= 5000):
+    if not (-180 < x < 180 and -90 < y < 90 and 0 < sample["radius"] <= 8000):
         raise ValueError("Invalid study extent")
     dy = (sample["radius"] + 12) / 110500
     dx = dy / math.cos(math.radians(abs(y)+dy))

@@ -831,6 +831,19 @@ export const locations = [
   { id: "qinhuangdaoosm", city: "Qinhuangdao (nearby mapped sample)", country: "China" },
   { id: "yiwuosm", city: "Yiwu (nearby mapped sample)", country: "China" },
   { id: "zhanjiangosm", city: "Zhanjiang (nearby mapped sample)", country: "China" },
+  { id: "chattogramosm", city: "Chattogram (nearby mapped sample)", country: "Bangladesh" },
+  { id: "zhangjiagangosm", city: "Zhangjiagang (nearby mapped sample)", country: "China" },
+  { id: "luoyangosm", city: "Luoyang (nearby mapped sample)", country: "China" },
+  { id: "batamcityosm", city: "Batam City (nearby mapped sample)", country: "Indonesia" },
+  { id: "palembangosm", city: "Palembang (nearby mapped sample)", country: "Indonesia" },
+  { id: "dhanbadosm", city: "Dhanbad (nearby mapped sample)", country: "India" },
+  { id: "mosulosm", city: "Mosul (nearby mapped sample)", country: "Iraq" },
+  { id: "ciudadjuarezosm", city: "Ciudad Juárez (nearby mapped sample)", country: "Mexico" },
+  { id: "ibadanosm", city: "Ibadan (nearby mapped sample)", country: "Nigeria" },
+  { id: "gazipurosm", city: "Gazipur (nearby mapped sample)", country: "Bangladesh" },
+  { id: "xianyangosm", city: "Xianyang (nearby mapped sample)", country: "China" },
+  { id: "zhuzhouosm", city: "Zhuzhou (nearby mapped sample)", country: "China" },
+  { id: "mianyangosm", city: "Mianyang (nearby mapped sample)", country: "China" },
 ] as const;
 // Vite supplies just the IDs to the application and its worker. Labels come from
 // the catalogue. Local data tools use the same registry directly.

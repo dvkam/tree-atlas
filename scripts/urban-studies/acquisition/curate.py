@@ -32,7 +32,67 @@ REASON = {
     "Bamboo": "A bamboo label does not establish a single tree.",
     "Lignum Vitae Tree": "Potentially sensitive species named by the contributor.",
 }
+# Supplementary non-capital label review. Matching is literal, without botanical inference.
+for label in ("Elephant Trees", "Palmeiras"):
+    REASON[label] = "The map name is plural. A single tree is uncertain."
+for label in (
+    "MEDAS Middle East Software Systems",
+    "Posto BR - Super Posto 200 Milhas",
+    "tienda de Don Victor",
+    "T-WORK SYSTEM CO.,LTD",
+):
+    REASON[label] = "The map label names a shop or business. Tree identity is unclear."
+for label in (
+    "Wollemi Pine",
+    "Pau-Brasil",
+    "银杏树",
+    "红豆杉",
+    "メタセコイア",
+    "乳銀杏(苦竹のイチョウ)",
+    "櫛田の銀杏",
+    "イチョウ",
+):
+    REASON[label] = "Potentially sensitive species named by the contributor."
+for label in (
+    "Bananeira",
+    "紫藤树",
+    "芍药",
+    "百合",
+    "马兰花",
+    "玉簪",
+    "天人菊",
+    "松果菊",
+    "山葡萄",
+    "金银花",
+    "忍冬",
+    "绣球",
+    "アジサイ",
+    "ハマナス",
+):
+    REASON[label] = "The local map name may describe an herb, vine or shrub."
+for label in (
+    "Narra1",
+    "Kamagong",
+    "Guijo",
+    "Tindalo",
+    "White-Lauan",
+    "Yakal Saplungan",
+    "Ahern's-Balok",
+    "十王尊のオオイチョウ",
+):
+    REASON[label] = "Potentially sensitive species named by the contributor."
+for label in ("紫藤(三百多岁)", "呉竹", "漢竹", "藤棚"):
+    REASON[label] = "The local map name may describe bamboo, a vine or its support."
+REASON["福田四区"] = "The map label names a district. Tree identity is unclear."
+REASON["夫妻树"] = "The name appears to describe a pair of trees."
+REASON["Muncipal Garden"] = "A garden name does not identify a single tree."
+REASON["Trees"] = "The map label names multiple trees."
+REASON["Shrub Vinca"] = "The name explicitly identifies a shrub."
 MANUAL = {
+    "10976628822": "A food court amenity label on the same node makes tree identity unclear.",
+    "3390091918": "An artwork tag on the same node makes tree identity unclear.",
+    "4178729022": "The label may identify a memorial rather than one tree.",
+    "6124904364": "The name may refer to a person. Tree identity is unclear.",
     "4363700205": "The single unlabelled position in this high-Arctic settlement lacks supporting evidence of an individual tree.",
     "8727991427": "The single Old Christmas Tree label outside the settlement may refer to a landmark. Individual tree status is unverified.",
     "4383631926": "The position falls in a neighbouring district in the geographic spot check.",

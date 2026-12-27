@@ -5938,5 +5938,148 @@
     "city": "Zhanjiang (nearby mapped sample)",
     "country": "China",
     "sha256": "d641b3305ea1d1525524c037c34aea99319c31e7f0f78a512a152c7af1801d30"
+  },
+  {
+    "id": "chattogramosm",
+    "targetId": "wup2025-bd-7537",
+    "center": [
+      91.83168,
+      22.3384
+    ],
+    "city": "Chattogram (nearby mapped sample)",
+    "country": "Bangladesh",
+    "sha256": "48b323bb0a1298f6a180ce8fee763e1f235476a5db78c26bafa4270927c5888b"
+  },
+  {
+    "id": "zhangjiagangosm",
+    "targetId": "wup2025-cn-11576",
+    "center": [
+      120.53889,
+      31.865
+    ],
+    "city": "Zhangjiagang (nearby mapped sample)",
+    "country": "China",
+    "sha256": "96d7f850c6fc5cb0307457cb2fdafeee06397c263e33601b235d6bf53d791168"
+  },
+  {
+    "id": "luoyangosm",
+    "targetId": "wup2025-cn-9308",
+    "center": [
+      112.4148784,
+      34.6654559
+    ],
+    "city": "Luoyang (nearby mapped sample)",
+    "country": "China",
+    "sha256": "4ac49c7667cc1de8651f4813619e1fad744e540fd28f7fd20c4f565b50cfe9f4"
+  },
+  {
+    "id": "batamcityosm",
+    "targetId": "wup2025-id-4923",
+    "center": [
+      104.02491,
+      1.14937
+    ],
+    "city": "Batam City (nearby mapped sample)",
+    "country": "Indonesia",
+    "sha256": "1a5cc917647487f50bafaa5a1999907c1b2cea602b14d509be42713d6ecb5c9d"
+  },
+  {
+    "id": "palembangosm",
+    "targetId": "wup2025-id-5182",
+    "center": [
+      104.7458,
+      -2.91673
+    ],
+    "city": "Palembang (nearby mapped sample)",
+    "country": "Indonesia",
+    "sha256": "b2ae9ee031230b3479647db3f4ab0b41970dced4dae227a1771ae5b526d0e494"
+  },
+  {
+    "id": "dhanbadosm",
+    "targetId": "wup2025-in-11445",
+    "center": [
+      86.4125995,
+      23.770486
+    ],
+    "city": "Dhanbad (nearby mapped sample)",
+    "country": "India",
+    "sha256": "6a6e4b85b0456119c0d0711101bd4f7fdbd5a3df63eca9da328fd855ee413038"
+  },
+  {
+    "id": "mosulosm",
+    "targetId": "wup2025-iq-1410",
+    "center": [
+      43.1047955,
+      36.3400688
+    ],
+    "city": "Mosul (nearby mapped sample)",
+    "country": "Iraq",
+    "sha256": "e321b29f06ae55607790bceaf1f622a3a1a031c8aea3f1b1075c36bfb67518f2"
+  },
+  {
+    "id": "ciudadjuarezosm",
+    "targetId": "wup2025-mx-5188",
+    "center": [
+      -106.46084,
+      31.72024
+    ],
+    "city": "Ciudad Juárez (nearby mapped sample)",
+    "country": "Mexico",
+    "sha256": "1dc203d5470504f39802875e645fdbecc3e1c58949a2ceffd14406b9e0bf9105"
+  },
+  {
+    "id": "ibadanosm",
+    "targetId": "wup2025-ng-2996",
+    "center": [
+      3.9224927,
+      7.378681
+    ],
+    "city": "Ibadan (nearby mapped sample)",
+    "country": "Nigeria",
+    "sha256": "e779c3b07bccd0faa4f2a0850189b526b1c07fa04152a2229668a92add0cb50b"
+  },
+  {
+    "id": "gazipurosm",
+    "targetId": "dyb2024-bd-1200109",
+    "center": [
+      90.42234,
+      23.99844
+    ],
+    "city": "Gazipur (nearby mapped sample)",
+    "country": "Bangladesh",
+    "sha256": "bb187185197c0964a810b59ddcd40b25a026cf34bf2e606fd8b4241e38ec6f21"
+  },
+  {
+    "id": "xianyangosm",
+    "targetId": "national-cn-1790353",
+    "center": [
+      108.70261,
+      34.33778
+    ],
+    "city": "Xianyang (nearby mapped sample)",
+    "country": "China",
+    "sha256": "294d85b2a675728c8dbce18f642f1c46a26548bededb2b0a7a62ecc1d4040d4f"
+  },
+  {
+    "id": "zhuzhouosm",
+    "targetId": "national-cn-1783763",
+    "center": [
+      113.15,
+      27.83333
+    ],
+    "city": "Zhuzhou (nearby mapped sample)",
+    "country": "China",
+    "sha256": "2edb60c7b874b753e594afe3b20d67e46c19b5e1f635633484a00d9708011c3e"
+  },
+  {
+    "id": "mianyangosm",
+    "targetId": "national-cn-1800627",
+    "center": [
+      104.68168,
+      31.46784
+    ],
+    "city": "Mianyang (nearby mapped sample)",
+    "country": "China",
+    "sha256": "c085f72d3888995494b23c2bfe405b024856f7421e3c024cb0b54cfd6584b8bf"
   }
 ]
