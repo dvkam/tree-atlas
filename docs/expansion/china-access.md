@@ -8,13 +8,13 @@ Survey date 27 December 2026. [34-place evidence register](china-register.csv) �
 
 The first 19 rows form a defined screen of four direct-administered municipalities and fifteen sub-provincial cities. This is an administrative grouping, not a population ranking. Fifteen other rows are leads, provincial context and separate jurisdictions. We looked for point registers, workbooks, government notices, internal systems, plans and disclosure pages. Each row gives the source, native name, scope, follow-up, check time and a digest of the response when captured. A digest for an HTTP error describes the error body. A failed request or an unverified city leaves existence unknown.
 
-| Evidence within the 19 | Places | What it establishes |
-| --- | --- | --- |
-| Catalogue or workbook | Beijing, Nanjing | Direct evidence of records for a defined subset |
-| Changes or existing system | Shanghai, Guangzhou | Tree-level administration, with no verified public point export |
-| District plan | Shenzhen | A listed dataset in Nanshan's 2024 plan. Delivery and city coverage remain unverified |
-| Portal, application route or provincial reporting | Tianjin, Wuhan, Xi’an, Qingdao, Jinan | A lead, insufficient evidence of an available municipal dataset |
-| Unresolved | Chongqing, Chengdu, Hangzhou, Ningbo, Harbin, Changchun, Shenyang, Dalian, Xiamen | Needs local confirmation |
+| Evidence within the 19                            | Places                                                                            | What it establishes                                                                   |
+| ------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Catalogue or workbook                             | Beijing, Nanjing                                                                  | Direct evidence of records for a defined subset                                       |
+| Changes or existing system                        | Shanghai, Guangzhou                                                               | Tree-level administration, with no verified public point export                       |
+| District plan                                     | Shenzhen                                                                          | A listed dataset in Nanshan's 2024 plan. Delivery and city coverage remain unverified |
+| Portal, application route or provincial reporting | Tianjin, Wuhan, Xi’an, Qingdao, Jinan                                             | A lead, insufficient evidence of an available municipal dataset                       |
+| Unresolved                                        | Chongqing, Chengdu, Hangzhou, Ningbo, Harbin, Changchun, Shenyang, Dalian, Xiamen | Needs local confirmation                                                              |
 
 No city in the screen had a **verified combination** of broad street coverage, individual positions, accessible files and terms permitting distribution through the atlas. This cannot estimate how many departments have private GIS systems. The nine public Hong Kong services are a separate case. Their live counts summed to 450,471 rows, with possible overlaps. Check publisher boundaries and IDs before comparing against existing releases.
 
