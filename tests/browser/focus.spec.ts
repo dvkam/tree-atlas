@@ -36,7 +36,7 @@ test("focus stays on the control used or moves to the results that replaced it",
   await expect(picker).toBeFocused();
 
   await field(page).fill("Porto");
-  await expect(page.getByRole("option", { name: /Porto.*Inventory/u })).toBeVisible();
+  await expect(page.getByRole("option", { name: /Porto.*Inventory · Portugal/u })).toBeVisible();
   await field(page).press("ArrowDown");
   await field(page).press("Enter");
   await expect(page.getByRole("heading", { name: "71,634 records" })).toBeVisible();

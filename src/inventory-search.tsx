@@ -12,9 +12,14 @@ import type { CityDirectory } from "./city-directory.ts";
 import { number } from "./record-format.ts";
 import { maxQueryLength } from "./navigation.ts";
 import { normalizeText } from "./normalize-text.ts";
-import { SearchIcon } from "./icons.tsx";
+import { ChevronIcon, SearchIcon } from "./icons.tsx";
 import type { Dataset } from "./domain.ts";
-import type { AtlasSearchChoiceSnapshot, SearchChoiceInput } from "./interaction-api.ts";
+import type {
+  AtlasActionSource,
+  AtlasHandlerOutcome,
+  AtlasSearchChoiceSnapshot,
+  SearchChoiceInput,
+} from "./interaction-api.ts";
 import { useAtlasController } from "./interaction-api.ts";
 import type { InventoryClient } from "./inventory-client.ts";
 import type { Suggestion, SuggestionField } from "./suggest.ts";
@@ -24,11 +29,6 @@ const fieldLabels: Record<SuggestionField, string> = {
   location: "Recorded location",
   tag: "Recorded tag",
 };
-
-type Choice =
-  | { kind: "city"; city: Dataset; label: string }
-  | { kind: "term"; text: string; field: SuggestionField }
-  | { kind: "submit"; text: string };
 
 export type InventorySearchProps = {
   /** Identifies the open inventory; a new scope discards the draft and its suggestions. */
@@ -43,37 +43,6 @@ export type InventorySearchProps = {
   /** True while `help` reports progress rather than describing the search. */
   busy?: boolean;
 };
-
-function key(choice: Choice): string {
-  return choice.kind === "city" ? `city:${choice.city.id}` : `${choice.kind}:${choice.text}`;
-}
-
-function toChoiceSnapshot(choice: Choice): AtlasSearchChoiceSnapshot {
-  if (choice.kind === "city") {
-    return {
-      key: key(choice),
-      kind: "city",
-      city: choice.city.id,
-      label: choice.label,
-      meta: `Inventory · ${choice.city.country}`,
-    };
-  }
-  if (choice.kind === "term") {
-    return {
-      key: key(choice),
-      kind: "term",
-      text: choice.text,
-      field: choice.field,
-      label: choice.text,
-    };
-  }
-  return {
-    key: key(choice),
-    kind: "submit",
-    text: choice.text,
-    label: `Search for “${choice.text}”`,
-  };
-}
 
 /** Search one release. Arrow keys explore explicit choices; Enter also accepts the typed text. */
 export function InventorySearch({
@@ -143,8 +112,8 @@ export function InventorySearch({
     const field = input.current;
     const popup = list.current;
     if (field === null || popup === null) return;
-    function place() {
-      if (field === null || popup === null) return;
+    function place(event?: Event) {
+      if (field === null || popup === null || event?.target === popup) return;
       const bounds = field.getBoundingClientRect();
       const sidebar = field.closest(".sidebar")?.getBoundingClientRect();
       const top = Math.max(visualViewport?.offsetTop ?? 0, sidebar?.top ?? 0);
@@ -174,73 +143,91 @@ export function InventorySearch({
       window.visualViewport?.removeEventListener("scroll", place);
     };
   }, [expanded]);
-  const { matches: shortcuts, total: cityMatches } = useMemo(
-    () => cityShortcuts(directory, draft),
-    [directory, draft],
-  );
+  const {
+    matches: shortcuts,
+    total: cityMatches,
+    browse,
+  } = useMemo(() => cityShortcuts(directory, draft), [directory, draft]);
   const limited = expanded && cityMatches > cityShortcutLimit;
-  const choices = useMemo<Choice[]>(
-    () =>
-      term.length >= 2
-        ? [
-            ...shortcuts.map(({ dataset, label }): Choice => ({
-              kind: "city",
-              city: dataset,
-              label,
-            })),
-            ...(matches?.term === term && matches.scope === scope ? matches.values : []).map(
-              ({ text, field }): Choice => ({
-                kind: "term",
-                text,
-                field,
-              }),
-            ),
-            { kind: "submit", text: draft.trim() },
-          ]
-        : [],
-    [shortcuts, draft, matches, scope, term],
-  );
-  const index = choices.findIndex((choice) => key(choice) === highlight);
+  // Render the same ordered options exposed to programmatic clients.
+  const choices = useMemo<AtlasSearchChoiceSnapshot[]>(() => {
+    if (term.length < 2) return [];
+    const items: AtlasSearchChoiceSnapshot[] = [];
+    if (browse) {
+      const { country, count } = browse;
+      items.push({
+        key: `country:${country}`,
+        kind: "country",
+        country,
+        count,
+        label: `Browse ${country}`,
+        meta: count === 1 ? "1 inventory" : `${number.format(count)} inventories`,
+      });
+    }
+    for (const { dataset, label } of shortcuts) {
+      items.push({
+        key: `city:${dataset.id}`,
+        kind: "city",
+        city: dataset.id,
+        label,
+        meta: `Inventory · ${dataset.country}`,
+      });
+    }
+    if (matches?.term === term && matches.scope === scope) {
+      for (const { text, field } of matches.values)
+        items.push({ key: `term:${text}`, kind: "term", text, field, label: text });
+    }
+    const text = draft.trim();
+    items.push({ key: `submit:${text}`, kind: "submit", text, label: `Search for “${text}”` });
+    return items;
+  }, [browse, shortcuts, draft, matches, scope, term]);
+  const index = choices.findIndex((choice) => choice.key === highlight);
   const activeId = !expanded || index < 0 ? undefined : `${id}-option-${index}`;
   useLayoutEffect(() => {
     if (activeId === undefined || list.current === null) return;
     const option = document.getElementById(activeId),
       popup = list.current;
     if (option === null) return;
-    const rect = option.getBoundingClientRect(),
-      viewport = popup.getBoundingClientRect();
-    if (rect.top < viewport.top) popup.scrollTop -= viewport.top - rect.top;
-    else if (rect.bottom > viewport.bottom) popup.scrollTop += rect.bottom - viewport.bottom;
+    // The popup may shrink when the phone keyboard appears. Offset metrics ignore reveal motion.
+    function reveal() {
+      if (option === null) return;
+      const top = option.offsetTop,
+        bottom = top + option.offsetHeight;
+      if (top < popup.scrollTop || option.offsetHeight > popup.clientHeight) popup.scrollTop = top;
+      else if (bottom > popup.scrollTop + popup.clientHeight)
+        popup.scrollTop = bottom - popup.clientHeight;
+    }
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(popup);
+    return () => observer.disconnect();
   }, [activeId]);
 
-  const choiceSnapshots = useMemo(() => choices.map(toChoiceSnapshot), [choices]);
-
-  useEffect(() => {
+  // Expose the committed choices before an awaiting caller reads the next frame.
+  useLayoutEffect(() => {
     controller.updateState((current) => ({
       ...current,
       search: {
         draft,
         open: expanded,
         highlightedKey: highlight,
-        choices: choiceSnapshots,
+        choices,
         cityMatches,
       },
     }));
-  }, [choiceSnapshots, cityMatches, controller, draft, expanded, highlight]);
+  }, [choices, cityMatches, controller, draft, expanded, highlight]);
 
-  function applyChoice(choice: Choice) {
+  function submit(text: string) {
     setOpen(false);
     setHighlight(null);
-    if (choice.kind === "city") onCity(choice.city);
-    else {
-      // New queries reset the draft during the navigation render. A second,
-      // lower-priority state update could otherwise replay over an immediate Back.
-      if (choice.text === query && draft !== query) setDraft(query);
-      onSearch(choice.text);
-    }
+    // New queries reset the draft during the navigation render. A second,
+    // lower-priority state update could otherwise replay over an immediate Back.
+    if (text === query && draft !== query) setDraft(query);
+    onSearch(text);
   }
 
   const handleSetDraft = useEffectEvent((text: string) => {
+    if (list.current && text !== draft) list.current.scrollTop = 0;
     setDraft(text);
     setHighlight(null);
     setOpen(true);
@@ -274,7 +261,7 @@ export function InventorySearch({
           ? choices.length - 1
           : index - 1;
     const choice = choices[next];
-    if (choice) setHighlight(key(choice));
+    if (choice) setHighlight(choice.key);
     return { ok: true as const, waitForRender: true };
   });
 
@@ -283,7 +270,7 @@ export function InventorySearch({
       setHighlight(null);
       return { ok: true as const, waitForRender: true };
     }
-    const found = choices.find((choice) => key(choice) === targetKey);
+    const found = choices.find((choice) => choice.key === targetKey);
     if (found === undefined) {
       return {
         ok: false as const,
@@ -296,54 +283,74 @@ export function InventorySearch({
     return { ok: true as const, waitForRender: true };
   });
 
-  const handleChoose = useEffectEvent((inputChoice: SearchChoiceInput) => {
-    if ("index" in inputChoice) {
-      const target = choices[inputChoice.index];
-      if (target === undefined) {
+  const handleChoose = useEffectEvent(
+    async (
+      inputChoice: SearchChoiceInput,
+      source: AtlasActionSource,
+    ): Promise<AtlasHandlerOutcome> => {
+      const choice = "index" in inputChoice ? choices[inputChoice.index] : inputChoice;
+      if (choice === undefined) {
         return {
-          ok: false as const,
-          code: "not_found" as const,
-          message: `Search suggestion index ${inputChoice.index} is out of range.`,
+          ok: false,
+          code: "not_found",
+          message: "Search suggestion index is out of range.",
         };
       }
-      applyChoice(target);
-      return { ok: true as const, waitForRender: true };
-    }
-    if (inputChoice.kind === "city") {
-      const target = directory.cities.find(({ dataset }) => dataset.id === inputChoice.city);
-      if (target === undefined) {
-        return {
-          ok: false as const,
-          code: "not_found" as const,
-          message: `City "${inputChoice.city}" is not available.`,
-        };
+      if (choice.kind === "country") {
+        if (browse?.country !== choice.country)
+          return {
+            ok: false,
+            code: "not_found",
+            message: "Country is not in the current suggestions.",
+          };
+        const origin = document.activeElement;
+        setOpen(false);
+        setHighlight(null);
+        setDraft(query);
+        const response = await controller.dispatch(
+          { type: "city.browseCountry", country: choice.country },
+          { source },
+        );
+        if (!response.ok) return response;
+        // Do not steal focus if the user moved on while the native choices were changing.
+        if (origin === document.activeElement && !controller.getState().search.open)
+          document.getElementById("inventory-location")?.focus();
+        return { ok: true };
       }
-      applyChoice({ kind: "city", city: target.dataset, label: target.label });
-      return { ok: true as const, waitForRender: true };
-    }
-    if (inputChoice.kind === "term") {
-      const matching = choices.find(
-        (choice) =>
-          choice.kind === "term" &&
-          choice.text === inputChoice.text &&
-          (inputChoice.field === undefined || choice.field === inputChoice.field),
-      );
-      applyChoice(
-        matching ?? {
-          kind: "term",
-          text: inputChoice.text,
-          field: inputChoice.field ?? "species",
-        },
-      );
-      return { ok: true as const, waitForRender: true };
-    }
-    applyChoice({ kind: "submit", text: inputChoice.text.trim() });
-    return { ok: true as const, waitForRender: true };
-  });
+      if (choice.kind === "city") {
+        const target = directory.cities.find(({ dataset }) => dataset.id === choice.city);
+        if (target === undefined)
+          return {
+            ok: false,
+            code: "not_found",
+            message: `City "${choice.city}" is not available.`,
+          };
+        setOpen(false);
+        setHighlight(null);
+        const { activeCity, countryBrowser } = controller.getState();
+        if (activeCity === choice.city) {
+          // Selecting the current city cancels an uncommitted country filter too.
+          setDraft("");
+          if (countryBrowser && countryBrowser.country !== target.dataset.country)
+            void controller.dispatch(
+              { type: "city.browseCountry", country: target.dataset.country },
+              { source },
+            );
+        }
+        onCity(target.dataset);
+        if (
+          window.matchMedia("(pointer: coarse)").matches &&
+          document.activeElement === input.current
+        )
+          document.getElementById("inventory-location")?.focus();
+      } else submit(choice.kind === "term" ? choice.text : choice.text.trim());
+      return { ok: true, waitForRender: true };
+    },
+  );
 
   const handleSubmit = useEffectEvent((explicitQuery?: string) => {
     const text = (explicitQuery ?? draft).trim();
-    applyChoice({ kind: "submit", text });
+    submit(text);
     return { ok: true as const, waitForRender: true };
   });
 
@@ -355,7 +362,7 @@ export function InventorySearch({
         "search.closeSuggestions": () => handleCloseSuggestions(),
         "search.moveHighlight": (action) => handleMoveHighlight(action.direction),
         "search.highlightChoice": (action) => handleHighlightChoice(action.key),
-        "search.choose": (action) => handleChoose(action.choice),
+        "search.choose": (action, meta) => handleChoose(action.choice, meta.source),
         "search.submit": (action) => handleSubmit(action.query),
       }),
     [controller],
@@ -377,6 +384,7 @@ export function InventorySearch({
             ref={input}
             id="tree-search"
             name="q"
+            dir="auto"
             type="search"
             role="combobox"
             value={draft}
@@ -386,11 +394,13 @@ export function InventorySearch({
             aria-expanded={expanded}
             aria-controls={expanded ? "search-suggestions" : undefined}
             aria-activedescendant={activeId}
-            aria-describedby={limited ? "search-help city-matches" : "search-help"}
-            placeholder="City, species, place or tag…"
+            aria-describedby={
+              limited ? "search-help choice-help city-matches" : "search-help choice-help"
+            }
+            placeholder="City, country, species…"
             enterKeyHint="search"
             onBlur={(event) => {
-              if (!root.current?.contains(event.relatedTarget)) {
+              if (expanded && !root.current?.contains(event.relatedTarget)) {
                 void controller.dispatch({ type: "search.closeSuggestions" }, { source: "human" });
               }
             }}
@@ -412,6 +422,14 @@ export function InventorySearch({
             }}
             onKeyDown={(event) => {
               if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+              if (index >= 0 && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
+                // Return visual focus to the caret without overriding native text editing.
+                void controller.dispatch(
+                  { type: "search.highlightChoice", key: null },
+                  { source: "human" },
+                );
+                return;
+              }
               if (event.key === "Escape" && expanded) {
                 event.preventDefault();
                 void controller.dispatch({ type: "search.closeSuggestions" }, { source: "human" });
@@ -428,12 +446,7 @@ export function InventorySearch({
                   void controller.dispatch(
                     {
                       type: "search.choose",
-                      choice:
-                        choice.kind === "city"
-                          ? { kind: "city", city: choice.city.id }
-                          : choice.kind === "term"
-                            ? { kind: "term", text: choice.text, field: choice.field }
-                            : { kind: "submit", text: choice.text },
+                      choice,
                     },
                     { source: "human" },
                   );
@@ -465,15 +478,21 @@ export function InventorySearch({
             className="suggestions"
           >
             {limited && (
-              <div role="presentation" className="small city-matches" id="city-matches">
-                {cityShortcutLimit} of {number.format(cityMatches)} inventories · Browse by country
+              <div
+                role="presentation"
+                className={browse?.count === cityMatches ? "visually-hidden" : "small city-matches"}
+                id="city-matches"
+              >
+                {cityShortcutLimit} of {number.format(cityMatches)} inventories
+                {!browse && " · Browse by country"}
               </div>
             )}
             {choices.map((choice, i) => (
               <button
-                key={key(choice)}
+                key={choice.key}
                 type="button"
                 role="option"
+                className={choice.kind === "country" ? "browse-country" : undefined}
                 tabIndex={-1}
                 aria-selected={index === i}
                 id={`${id}-option-${i}`}
@@ -482,35 +501,31 @@ export function InventorySearch({
                   void controller.dispatch(
                     {
                       type: "search.choose",
-                      choice:
-                        choice.kind === "city"
-                          ? { kind: "city", city: choice.city.id }
-                          : choice.kind === "term"
-                            ? { kind: "term", text: choice.text, field: choice.field }
-                            : { kind: "submit", text: choice.text },
+                      choice,
                     },
                     { source: "human" },
                   );
                 }}
               >
-                {choice.kind === "city"
-                  ? choice.label
-                  : choice.kind === "term"
-                    ? choice.text
-                    : `Search for “${draft}”`}
+                <bdi>{choice.label}</bdi>
                 <span className="visually-hidden">, </span>
                 <small>
-                  {choice.kind === "city"
-                    ? `Inventory · ${choice.city.country}`
-                    : choice.kind === "term"
-                      ? fieldLabels[choice.field]
-                      : "In the selected inventory"}
+                  {choice.kind === "term"
+                    ? fieldLabels[choice.field]
+                    : choice.kind === "submit"
+                      ? "In the selected inventory"
+                      : choice.meta}
                 </small>
+                {choice.kind === "country" && <ChevronIcon />}
               </button>
             ))}
           </div>
         )}
       </div>
+      <span className="visually-hidden" id="choice-help">
+        Type at least two characters for suggestions. Use the arrow keys to choose one. Enter with
+        no choice searches the selected inventory.
+      </span>
       <p
         id="search-help"
         className={busy ? "small search-help search-status" : "small search-help"}

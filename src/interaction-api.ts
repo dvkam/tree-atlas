@@ -32,6 +32,7 @@ export const mapGroupSchema = z.object({
 });
 
 export const searchChoiceInputSchema = z.union([
+  z.object({ kind: z.literal("country"), country: nonemptyString }),
   z.object({ kind: z.literal("city"), city: datasetIdSchema }),
   z.object({
     kind: z.literal("term"),
@@ -171,6 +172,7 @@ export type AtlasDispatchMeta = {
 };
 
 export type AtlasSearchChoiceSnapshot =
+  | { key: string; kind: "country"; country: string; count: number; label: string; meta: string }
   | { key: string; kind: "city"; city: DatasetId; label: string; meta: string }
   | { key: string; kind: "term"; text: string; field: SuggestionField; label: string }
   | { key: string; kind: "submit"; text: string; label: string };
@@ -361,7 +363,7 @@ const ACTION_DESCRIPTIONS: Record<AtlasActionType, string> = {
   "search.closeSuggestions": "Close the search suggestion menu.",
   "search.moveHighlight": "Move the active suggestion highlight forward or backward.",
   "search.highlightChoice": "Highlight a specific suggestion option by key, or clear it.",
-  "search.choose": "Activate a city, term, or submit suggestion option.",
+  "search.choose": "Activate a country, city, term, or submit suggestion option.",
   "search.submit": "Submit the current search draft or an explicit query string.",
   "location.nearMe": "Center the map near the user's location or a supplied [lon, lat] position.",
   "canopy.set": "Toggle the canopy overlay layer on or off.",

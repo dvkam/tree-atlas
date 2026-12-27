@@ -1,6 +1,6 @@
 import { normalizeText } from "./normalize-text.ts";
 
-// Only the manifest supplies choices. These names help visitors find those inventories without
+// Only the published catalogue supplies choices. These names help visitors find those inventories without
 // changing their labels, IDs, release metadata or the publisher's record-level search index.
 const cityNames = new Map([
   ["antwerp", ["Antwerpen", "Anvers"]],
@@ -24,10 +24,11 @@ const cityNames = new Map([
   ["hachioji", ["Hachiōji", "Hachioji", "八王子", "八王子市", "はちおうじ"]],
   ["helsinki", ["Helsinki", "Helsingfors"]],
   ["hyderabad", ["Hyderabad", "హైదరాబాద్", "حیدرآباد", "हैदराबाद"]],
-  ["lacounty", ["LA County", "Los Angeles County", "LA County unincorporated"]],
+  ["lacounty", ["LA County", "Los Angeles County", "LA County unincorporated", "LA"]],
   ["liege", ["Luik", "Lüttich"]],
   ["lisbon", ["Lisboa"]],
   ["losangeles", ["LA", "LA City", "City of Los Angeles"]],
+  ["losangelesosm", ["LA"]],
   ["luxembourgnational", ["Lëtzebuerg"]],
   ["machida", ["Machida", "町田", "町田市", "まちだ"]],
   ["milan", ["Milano"]],
@@ -57,33 +58,100 @@ const cityNames = new Map([
   ["wuhan", ["Wuhan", "武汉", "武汉市", "武漢", "武漢市", "Wǔhàn"]],
   ["zurich", ["Zuerich"]],
 ]);
-const countryNames = new Map([
-  ["Austria", ["Österreich", "Oesterreich"]],
-  ["Belgium", ["België", "Belgique", "Belgien"]],
-  ["China", ["中国", "中國"]],
-  ["Czechia", ["Česko", "Česká republika", "Czech Republic"]],
-  ["Denmark", ["Danmark"]],
-  ["Finland", ["Suomi"]],
-  ["Germany", ["Deutschland"]],
-  ["Iceland", ["Ísland"]],
-  ["India", ["भारत", "ಭಾರತ", "இந்தியா", "భారతదేశం"]],
-  ["Ireland", ["Éire"]],
-  ["Italy", ["Italia"]],
-  ["Japan", ["日本", "Nihon", "Nippon"]],
-  ["Latvia", ["Latvija"]],
-  ["Luxembourg", ["Lëtzebuerg"]],
-  ["Netherlands", ["Nederland"]],
-  ["Poland", ["Polska"]],
-  ["Slovakia", ["Slovensko"]],
-  ["South Korea", ["대한민국", "한국", "Korea", "Republic of Korea"]],
-  ["Spain", ["España"]],
-  ["Switzerland", ["Schweiz", "Suisse", "Svizzera"]],
-  ["Taiwan", ["臺灣", "台灣", "台湾"]],
-  ["United Kingdom", ["UK"]],
-  ["United States", ["USA", "US", "United States of America"]],
-]);
 
-type Location = { id: string; city: string; country: string };
+// Search terms only. Keep the catalogue's country or territory label for display and actions.
+// Match either the familiar or the formal label across catalogue editions.
+const countryNames = [
+  ["Algeria", "Algérie", "الجزائر"],
+  ["Austria", "Österreich", "Oesterreich"],
+  ["Bangladesh", "বাংলাদেশ"],
+  ["Belgium", "België", "Belgique", "Belgien"],
+  ["Bolivia (Plurinational State of)", "Bolivia"],
+  ["Brazil", "Brasil"],
+  ["Brunei", "Brunei Darussalam"],
+  ["Cabo Verde", "Cape Verde"],
+  ["China", "中国", "中國", "中华人民共和国", "PRC"],
+  ["Congo", "Republic of the Congo", "Congo-Brazzaville"],
+  ["Côte d'Ivoire", "Côte d Ivoire", "Ivory Coast"],
+  ["Czechia", "Česko", "Česká republika", "Czech Republic"],
+  [
+    "Dem. People's Republic of Korea",
+    "Democratic People's Republic of Korea",
+    "North Korea",
+    "DPRK",
+    "조선",
+  ],
+  ["Democratic Republic of the Congo", "DRC", "DR Congo", "Congo-Kinshasa", "RDC"],
+  ["Denmark", "Danmark"],
+  ["Egypt", "مصر"],
+  ["Eswatini", "Swaziland"],
+  ["Ethiopia", "ኢትዮጵያ"],
+  ["Finland", "Suomi"],
+  ["Georgia", "საქართველო"],
+  ["Germany", "Deutschland"],
+  ["Greece", "Ελλάδα"],
+  ["Holy See", "Vatican City", "Vaticano"],
+  ["Hong Kong", "香港"],
+  ["Iceland", "Ísland"],
+  ["India", "भारत", "ಭಾರತ", "இந்தியா", "భారతదేశం", "ভারত"],
+  ["Iran (Islamic Republic of)", "Iran", "ایران"],
+  ["Iraq", "العراق"],
+  ["Ireland", "Éire"],
+  ["Israel", "ישראל"],
+  ["Italy", "Italia"],
+  ["Japan", "日本", "Nihon", "Nippon"],
+  ["Kazakhstan", "Қазақстан", "Казахстан"],
+  ["Lao People's Democratic Republic", "Laos", "ລາວ"],
+  ["Latvia", "Latvija"],
+  ["Luxembourg", "Lëtzebuerg"],
+  ["Macao", "Macau", "澳門", "澳门"],
+  ["Morocco", "Maroc", "المغرب"],
+  ["Myanmar", "Burma"],
+  ["Nepal", "नेपाल"],
+  ["Netherlands", "Nederland"],
+  ["Norway", "Norge", "Noreg"],
+  ["Pakistan", "پاکستان"],
+  ["Philippines", "Pilipinas"],
+  ["Poland", "Polska"],
+  ["Republic of Moldova", "Moldova"],
+  ["Russian Federation", "Russia", "Россия"],
+  ["Saudi Arabia", "السعودية"],
+  ["Slovakia", "Slovensko"],
+  ["South Korea", "대한민국", "한국", "Korea", "Republic of Korea", "ROK"],
+  ["Spain", "España"],
+  ["State of Palestine", "Palestine", "Palestinian Territories", "فلسطين"],
+  ["Sweden", "Sverige"],
+  ["Switzerland", "Schweiz", "Suisse", "Svizzera"],
+  ["Syrian Arab Republic", "Syria", "سوريا"],
+  ["Taiwan", "臺灣", "台灣", "台湾"],
+  ["Thailand", "ไทย", "ประเทศไทย"],
+  ["Türkiye", "Turkey"],
+  ["Ukraine", "Україна"],
+  ["United Arab Emirates", "UAE", "الإمارات"],
+  ["United Kingdom", "UK", "Britain"],
+  ["United Republic of Tanzania", "Tanzania"],
+  ["United States", "USA", "US", "United States of America"],
+  ["Venezuela (Bolivarian Republic of)", "Venezuela"],
+  ["Viet Nam", "Vietnam"],
+];
+
+// These folds are specific to place names. Never rewrite a tree query, URL or displayed name.
+function placeKey(text: string) {
+  return normalizeText(text)
+    .replace(/[.'ʼʻ]/gu, "")
+    .replace(/\bst /gu, "saint ")
+    .replaceAll("&", " and ")
+    .replace(/[\p{Pd}،、,\s]+/gu, " ")
+    .trim();
+}
+
+const countryKeys = new Map<string, string[]>();
+for (const names of countryNames) {
+  const keys = names.map(placeKey).sort((a, b) => b.length - a.length);
+  for (const key of keys) countryKeys.set(key, keys);
+}
+
+type Location = { id: string; city: string; country: string; aliases?: readonly string[] };
 const collator = new Intl.Collator("en", { sensitivity: "base", numeric: true });
 
 /** The full browse list and the shortcuts share an order, including for namesakes. */
@@ -94,22 +162,32 @@ export function cityDirectory<T extends Location>(datasets: readonly T[]) {
       collator.compare(a.country, b.country) ||
       a.id.localeCompare(b.id, "en"),
   );
+  const terms = new Map<string, string[]>();
   const cities = ordered.map((dataset, index) => {
     const { id, city, country } = dataset;
+    if (!terms.has(country)) {
+      const key = placeKey(country);
+      terms.set(country, countryKeys.get(key) ?? [key]);
+    }
     const sameName = (other: T | undefined) => other?.city === city && other.country === country;
     const duplicate = sameName(ordered[index - 1]) || sameName(ordered[index + 1]);
-    const spellings = [city, ...(cityNames.get(id) ?? [])];
+    // Keep the coverage warning visible. "ma" should not match every mapped sample.
+    const name = city.replace(/ \((?:mapped sample|SeasonWatch)\)$/u, "");
+    const aliases = [...new Set([name, ...(dataset.aliases ?? []), ...(cityNames.get(id) ?? [])])];
     return {
       dataset,
       label: duplicate ? city + " (" + id + ")" : city,
-      spellings: spellings.map((name) => name.normalize("NFC").toLowerCase()),
-      names: spellings.map(normalizeText),
-      countries: [country, ...(countryNames.get(country) ?? [])].map(normalizeText),
+      aliases,
+      fullTitle: city === name ? undefined : placeKey(city),
+      spellings: aliases.map((s) => s.normalize("NFC").toLowerCase()),
+      names: aliases.map(placeKey),
     };
   });
   const groups = Map.groupBy(cities, (item) => item.dataset.country);
   const countries = [...groups.keys()].sort(collator.compare);
-  return { cities, groups, countries };
+  // Many group headings are hard to scan even before the list reaches 100 inventories.
+  const split = countries.length > 20 || (cities.length > 100 && countries.length > 1);
+  return { cities, groups, countries, terms, split };
 }
 
 export type CityDirectory<T extends Location> = ReturnType<typeof cityDirectory<T>>;
@@ -118,52 +196,108 @@ export type CityDirectory<T extends Location> = ReturnType<typeof cityDirectory<
 export const cityShortcutLimit = 3;
 
 function matchRank(
-  { names, spellings, countries }: CityDirectory<Location>["cities"][number],
+  { names, spellings, fullTitle }: CityDirectory<Location>["cities"][number],
   exact: string,
   term: string,
   words: string[],
+  countries: string[],
 ) {
-  // Accent folding can merge distinct names (e.g. an accented city name). Prefer exact spellings.
+  // Accent folding can merge distinct names. Prefer exact spellings.
   if (spellings.includes(exact)) return 0;
-  if (names.includes(term)) return 1;
-  if (names.some((name) => name.startsWith(term))) return 2;
-  if (names[0]?.includes(term)) return 3;
-  // "Ísland" exactly names Iceland. After folding, it also occurs in the
-  // longer alias "Providence Rhode Island". Keep both in the right order.
-  if (countries.includes(term)) return 4;
-  if (names.some((name) => name.includes(term))) return 5;
+  if (names.includes(term) || fullTitle === term) return 1;
+  if (names[0]?.startsWith(term)) return 2;
+  if (names.some((name) => name.startsWith(term))) return 3;
+  if (names[0]?.includes(term)) return 4;
+  if (countries.includes(term)) return 5;
+  if (names.some((name) => name.includes(term))) return 6;
   if (
     words.every(
       (word) =>
         names.some((name) => name.includes(word)) || countries.some((name) => name.includes(word)),
     )
   )
-    return 6;
+    return 7;
   return -1;
+}
+
+// Keep the publisher's name. Accept an optional 市 (city) after a Han name.
+function cityKey(term: string) {
+  return term.replace(/(\p{Script=Han}{2})市$/u, "$1");
+}
+
+function qualifiedName(term: string, keys: string[], separator: string) {
+  // Check the longest first, e.g. United States of America before United States.
+  for (const key of keys) {
+    if (term.startsWith(key + separator)) return cityKey(term.slice(key.length).trim());
+    if (term.endsWith(separator + key)) return cityKey(term.slice(0, -key.length).trim());
+  }
+  return undefined;
 }
 
 export function cityShortcuts<T extends Location>(directory: CityDirectory<T>, text: string) {
   const exact = text.trim().normalize("NFC").toLowerCase();
-  const term = normalizeText(text.replaceAll(",", " "));
+  const term = placeKey(text);
   type Entry = CityDirectory<T>["cities"][number];
-  const buckets: Entry[][] = [[], [], [], [], [], [], []];
+  const buckets: Entry[][] = [[], [], [], [], [], [], [], []];
   let total = 0;
-  if (term.length >= 2) {
-    const words = term.split(" ");
-    for (const entry of directory.cities) {
-      const bucket = buckets[matchRank(entry, exact, term, words)];
-      if (bucket === undefined) continue;
-      total++;
-      if (bucket.length < cityShortcutLimit) bucket.push(entry);
+  if (term.length < 2) return { total, matches: [] };
+
+  // "北京，中国", "中国北京" and "Beijing, China" are all qualified city queries. Strip
+  // a matching country only at a word boundary or beside an unspaced East Asian name.
+  const namesByCountry = new Map<string, string>();
+  let country: string | undefined;
+  const joined = /[\p{Script=Han}\p{Script=Hangul}]/u.test(term);
+  const cityTerm = joined ? cityKey(term) : term;
+  for (const [label, keys] of directory.terms) {
+    if (keys.includes(term)) country = label;
+    else if (joined || term.includes(" ")) {
+      const qualified = qualifiedName(term, keys, joined ? "" : " ");
+      if (qualified) namesByCountry.set(label, qualified);
     }
   }
+
+  const words = term.split(" ");
+  const acronym = country !== undefined && /^[a-z]{2,3}$/u.test(term);
+  // “Ísland” is an exact country spelling. Folding also finds “West Island” and
+  // “Providence Rhode Island”, so give that country priority over partial cities.
+  const foldedCountry = country !== undefined && normalizeText(exact) !== exact;
+  for (const entry of directory.cities) {
+    const label = entry.dataset.country;
+    const qualified = namesByCountry.get(label);
+    // Keep US, UK and DRC useful even with hundreds of partial hits like "Australia".
+    if (acronym && country !== label && !entry.names.includes(term)) continue;
+    // A full country name should not leak into a longer one, e.g. Republic of the Congo
+    // and Democratic Republic of the Congo. A single word like “Congo” may mean either.
+    const otherCountry = country !== undefined && country !== label && words.length > 1;
+    const rank =
+      foldedCountry && country === label
+        ? 1
+        : matchRank(
+            entry,
+            exact,
+            qualified ?? cityTerm,
+            words,
+            otherCountry ? [] : (directory.terms.get(label) ?? []),
+          );
+    const bucket = buckets[rank];
+    if (bucket === undefined) continue;
+    total++;
+    if (bucket.length < cityShortcutLimit) bucket.push(entry);
+  }
+
   const matches = buckets
     .flat()
     .slice(0, cityShortcutLimit)
-    .map(({ dataset, label, names }) => {
-      const aliasIndex = names.findIndex((name) => name.includes(term));
-      const alias = cityNames.get(dataset.id)?.[aliasIndex - 1];
+    .map(({ dataset, label, names, aliases }) => {
+      const city = namesByCountry.get(dataset.country) ?? cityTerm;
+      const aliasIndex = names.findIndex((name) => name.includes(city));
+      const alias = aliasIndex > 0 ? aliases[aliasIndex] : undefined;
       return { dataset, label: alias ? label + " (" + alias + ")" : label };
     });
+  if (directory.split && country !== undefined) {
+    const count = directory.groups.get(country)?.length ?? 0;
+    if (count > matches.filter((item) => item.dataset.country === country).length)
+      return { total, matches, browse: { country, count } };
+  }
   return { total, matches };
 }
