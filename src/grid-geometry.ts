@@ -1,3 +1,5 @@
+import decimalIndex from "./decimal-geometry.json" with { type: "json" };
+import { restoreDecimals } from "./decimal-geometry.ts";
 import { digest, readVerifiedAsset } from "./verified-asset.ts";
 import { decodeCoordinates } from "./index-codec.ts";
 
@@ -35,6 +37,22 @@ export async function fetchCoordinates(
     } catch {
       // Older mounts, damage or storage failures must preserve exact area search.
       signal.throwIfAborted();
+    }
+  }
+  if (import.meta.env?.VITE_INVENTORY_API === "1") {
+    const index: Record<string, { hash: string; coordinates: string }> = decimalIndex;
+    const compact = index[asset.sha256];
+    if (compact) {
+      try {
+        const path = "accelerators/decimal-" + compact.hash.slice(0, 20) + "/geometry.bin";
+        const positions = restoreDecimals(await unpack(path, compact.hash), asset.count);
+        if ((await digest(positions.buffer)) === compact.coordinates) {
+          signal.throwIfAborted();
+          return positions;
+        }
+      } catch {
+        signal.throwIfAborted();
+      }
     }
   }
   return decodeCoordinates(new Uint8Array(await unpack(asset.file, asset.sha256)), asset.count);
