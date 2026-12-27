@@ -805,26 +805,6 @@ h1 em {
     min-height: 290px;
     border-bottom: 1px solid var(--color-border);
   }
-  .area-button {
-    top: 14px;
-  }
-  /* Stacked under Search this area, so neither covers the other on a narrow map. */
-  .extent-button {
-    top: 66px;
-    left: 50%;
-    right: auto;
-    translate: -50% 0;
-  }
-  .cluster-hint {
-    top: 66px;
-    max-width: calc(100% - 2 * 72px);
-  }
-  .map-panel:has(.extent-button) .cluster-hint {
-    top: 118px;
-  }
-  .leaflet-control-zoom {
-    margin: 14px !important;
-  }
   .source-footer {
     padding-bottom: 20px;
   }
@@ -1290,5 +1270,77 @@ button.primary {
 @media (hover: hover) and (pointer: fine) {
   .community-search:hover {
     text-decoration: underline;
+  }
+}
+
+.map-actions {
+  display: contents;
+}
+.zoom-dock:empty {
+  display: none;
+}
+@media (max-width: 700px) {
+  .map-panel:has(> .map) {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    background: var(--color-surface);
+  }
+  .map-panel > .map {
+    height: max(289px, calc(42dvh - 1px));
+    flex: none;
+  }
+  .map-actions {
+    order: -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    padding: var(--space-2) var(--space-3);
+    gap: var(--space-2);
+  }
+  .map-actions button {
+    position: static;
+    translate: none;
+    white-space: normal;
+    box-shadow: none;
+    flex: 1 1 auto;
+    min-height: 46px;
+  }
+  .zoom-dock .leaflet-control-zoom {
+    display: flex;
+    margin: 0 !important;
+    box-shadow: none !important;
+    float: none;
+  }
+  .zoom-dock .leaflet-control-zoom a {
+    border: 0;
+    border-radius: var(--radius-s);
+    text-decoration: none;
+  }
+  .zoom-dock .leaflet-control-zoom a + a {
+    border-left: 1px solid var(--color-border);
+  }
+  .map-panel .map-key,
+  .map-panel .cluster-hint,
+  .map-panel .map-message {
+    position: static;
+    width: 100%;
+    max-width: 100%;
+    translate: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding-inline: var(--space-3);
+    background: var(--color-surface);
+  }
+  .map-panel .map-key {
+    justify-content: center;
+    gap: 0 var(--space-3);
+  }
+  .map-panel .cluster-hint {
+    padding-bottom: var(--space-2);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
   }
 }

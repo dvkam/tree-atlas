@@ -144,7 +144,20 @@ export function TreeMap({
       if (badge && !target.classList.contains("inventory-group"))
         surface.focus({ preventScroll: true });
     }
-    surface.addEventListener("keydown", activateButton);
+    // Keep the entire 44px badge surface available. On a narrow map the Leaflet
+    // controls share a toolbar outside the draggable pane.
+    const controls = surface.parentElement ?? surface;
+    const dock = controls.querySelector(".zoom-dock");
+    const zoomButtons = zoomControl.getContainer();
+    const corner = zoomButtons?.parentElement;
+    const narrow = window.matchMedia("(max-width: 700px)");
+    function placeZoom() {
+      const parent = narrow.matches ? dock : corner;
+      if (parent && zoomButtons && zoomButtons.parentElement !== parent) parent.append(zoomButtons);
+    }
+    placeZoom();
+    narrow.addEventListener("change", placeZoom);
+    controls.addEventListener("keydown", activateButton);
 
     const layers = visibleLayers.current;
     const dots = dotTrees.current;
@@ -261,7 +274,8 @@ export function TreeMap({
     const keyElement = panel?.querySelector(".map-key");
     if (keyElement) placement.observe(keyElement);
     return () => {
-      surface.removeEventListener("keydown", activateButton);
+      narrow.removeEventListener("change", placeZoom);
+      controls.removeEventListener("keydown", activateButton);
       unregister();
       clearTooltip();
       observer.disconnect();
@@ -358,7 +372,12 @@ export function TreeMap({
           title: name,
           keyboard: true,
         }).addTo(map);
-        marker.getElement()?.setAttribute("aria-label", name);
+        marker
+          .getElement()
+          ?.setAttribute(
+            "aria-label",
+            name.startsWith(label.textContent) ? name : label.textContent + ", " + name,
+          );
         marker.on("click", () => {
           if (item.members) {
             void controller.dispatch(
@@ -621,24 +640,27 @@ export function TreeMap({
         className="map"
         aria-label="Interactive map. Use the result list for keyboard access to trees."
       />
-      <button
-        className="area-button"
-        onClick={() => {
-          void controller.dispatch({ type: "map.searchThisArea" }, { source: "human" });
-        }}
-      >
-        Search this area <span aria-hidden="true">↗</span>
-      </button>
-      {dataset.viewBounds !== undefined && (
+      <div className="map-actions">
+        <div className="zoom-dock" />
         <button
-          className="extent-button"
+          className="area-button"
           onClick={() => {
-            void controller.dispatch({ type: "map.showAllRecords" }, { source: "human" });
+            void controller.dispatch({ type: "map.searchThisArea" }, { source: "human" });
           }}
         >
-          Show all records
+          Search this area <span aria-hidden="true">↗</span>
         </button>
-      )}
+        {dataset.viewBounds !== undefined && (
+          <button
+            className="extent-button"
+            onClick={() => {
+              void controller.dispatch({ type: "map.showAllRecords" }, { source: "human" });
+            }}
+          >
+            Show all records
+          </button>
+        )}
+      </div>
       <div className="map-key">
         <span>
           <i className="tree-dot" /> Tree record
