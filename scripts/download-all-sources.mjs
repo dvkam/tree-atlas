@@ -31,7 +31,6 @@ if (!process.argv.includes("--merge-only")) {
       [
         fileURLToPath(new URL(file, import.meta.url)),
         ...(file === "urban-studies/prepare.py" ? [fileURLToPath(root)] : []),
-        ...(file === "download-civic.py" ? ["--capitals"] : []),
       ],
       {
         stdio: "inherit",

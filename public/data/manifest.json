@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "publishedAt": "2026-12-27T12:46:41.315Z",
-  "provenance": "provenance/a62e8cd95380d772531bf076e1cbb0e7d8aa04fb4879f22d46f0c432b0db3098.json",
+  "publishedAt": "2026-12-27T13:21:51.190Z",
+  "provenance": "provenance/94b1220320ea5e72c935a75f6e06054570c069492acd4f6ce12781b2d4886f94.json",
   "datasets": [
     {
       "id": "vienna",
@@ -10479,6 +10479,1494 @@
       "license": "ODbL 1.0",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "coverage": "Community map sample of individual tree nodes within 5,000 m of -17.82772°, 31.05337°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "ahmedabad",
+      "city": "Ahmedabad (SeasonWatch)",
+      "country": "India",
+      "center": [
+        72.58329,
+        23.035175000000002
+      ],
+      "bounds": [
+        72.50726,
+        22.96575,
+        72.65932,
+        23.1046
+      ],
+      "map": {
+        "file": "releases/ahmedabad-2a9100ad98fa55c2/map.bin",
+        "sha256": "d40d61fa6c2014cc17972472a0291cec7bfecd3bdab5dc953467d9aacc4741d0"
+      },
+      "release": "ahmedabad-2a9100ad98fa55c2",
+      "file": "releases/ahmedabad-2a9100ad98fa55c2/ahmedabad.json",
+      "sha256": "fe1a4dc161c268327a34faf113f79d2afedd7bcf24d6fabe9e01f35afe9f983c",
+      "count": 82,
+      "locatedCount": 82,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Ahmedabad. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "amritsar",
+      "city": "Amritsar (SeasonWatch)",
+      "country": "India",
+      "center": [
+        74.8786,
+        31.61906
+      ],
+      "bounds": [
+        74.87583,
+        31.61691,
+        74.88137,
+        31.62121
+      ],
+      "map": {
+        "file": "releases/amritsar-a59537bd7c6a2897/map.bin",
+        "sha256": "d4c4e83fd99809274dd37908e547754aa5294760befc22cc6d9699ec44c85a30"
+      },
+      "release": "amritsar-a59537bd7c6a2897",
+      "file": "releases/amritsar-a59537bd7c6a2897/amritsar.json",
+      "sha256": "b022a29dff209528adece3059da56557cb15ca154577cee785a697cdd3f9ec23",
+      "count": 18,
+      "locatedCount": 18,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Amritsar. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "austin",
+      "city": "Austin (2013–20)",
+      "country": "United States",
+      "center": [
+        -97.64717510711974,
+        30.304259740669153
+      ],
+      "bounds": [
+        -97.92458821419288,
+        30.140307408731747,
+        -97.36976200004659,
+        30.46821207260656
+      ],
+      "map": {
+        "file": "releases/austin-4395b95cdd03829e/map.bin",
+        "sha256": "ed9e19b29691fc7d5f2c59d193a3c5d4f087e4ed320d90da2f90f9928f01f0c7"
+      },
+      "release": "austin-4395b95cdd03829e",
+      "file": "releases/austin-4395b95cdd03829e/austin.json",
+      "sha256": "56c061a3b1fbc98d029893a7cf88ec6d89ed7347496544fcd018140474870308",
+      "count": 62274,
+      "locatedCount": 62274,
+      "fetchedAt": "2026-12-27T11:09:27.020Z",
+      "sourceUrl": "https://data.austintexas.gov/d/wrik-xasw",
+      "attribution": "City of Austin, Texas. Austin Climate Action and Resilience, Urban Forest Program. Tree Inventory via data.austintexas.gov. Adapted by Tree Atlas.",
+      "license": "Public domain (City of Austin)",
+      "licenseUrl": "https://datahub.austintexas.gov/stories/s/ranj-cccq",
+      "coverage": "Multiple public-tree surveys from 2013 through March 2020. Includes vacant sites, stumps and outlying points. The city warns that records can repeat and coverage is incomplete.",
+      "scope": "full"
+    },
+    {
+      "id": "bhopal",
+      "city": "Bhopal (SeasonWatch)",
+      "country": "India",
+      "center": [
+        77.39786000000001,
+        23.213275
+      ],
+      "bounds": [
+        77.35751,
+        23.16661,
+        77.43821,
+        23.25994
+      ],
+      "map": {
+        "file": "releases/bhopal-2db21869dca89bc2/map.bin",
+        "sha256": "4e2b9ee39b406471c5bf734bd3d9ac3ae5b3f7d6df83ed11d083da5a9a1e337a"
+      },
+      "release": "bhopal-2db21869dca89bc2",
+      "file": "releases/bhopal-2db21869dca89bc2/bhopal.json",
+      "sha256": "d4c5623bca704e455f0f0b58c2aa4100c26c2e532417a49cd892870509cc5530",
+      "count": 130,
+      "locatedCount": 130,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Bhopal. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "bhubaneshwar",
+      "city": "Bhubaneshwar (SeasonWatch)",
+      "country": "India",
+      "center": [
+        85.822005,
+        20.30693
+      ],
+      "bounds": [
+        85.78712,
+        20.24303,
+        85.85689,
+        20.37083
+      ],
+      "map": {
+        "file": "releases/bhubaneshwar-98a12f740b4644c3/map.bin",
+        "sha256": "4834a504d4e885ace5357937d49d3caa740e0e1d2a5862bc3e0a6f6f170c120e"
+      },
+      "release": "bhubaneshwar-98a12f740b4644c3",
+      "file": "releases/bhubaneshwar-98a12f740b4644c3/bhubaneshwar.json",
+      "sha256": "27810921c5b91dc59080ec0ed86d61fc91f74c5da23fff19ead8120eba8d564d",
+      "count": 117,
+      "locatedCount": 117,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Bhubaneshwar. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "calgary",
+      "city": "Calgary",
+      "country": "Canada",
+      "center": [
+        -114.0818677,
+        51.022633150000004
+      ],
+      "bounds": [
+        -114.2805029,
+        50.8526031,
+        -113.8832325,
+        51.1926632
+      ],
+      "map": {
+        "file": "releases/calgary-9605127f74a9c098/map.bin",
+        "sha256": "85e971bd253a4007c02aea170299a5da84e9a427881ef9d1e45799f8501942d2"
+      },
+      "release": "calgary-9605127f74a9c098",
+      "file": "releases/calgary-9605127f74a9c098/calgary.json",
+      "sha256": "a7f77f7000f49d90bfe017f5a31744015eccf80c12816ff2401c0128edfb0b84",
+      "count": 498899,
+      "locatedCount": 498899,
+      "fetchedAt": "2026-12-27T11:10:59.262Z",
+      "sourceUrl": "https://data.calgary.ca/d/tfs4-3wwa",
+      "attribution": "Contains information licensed under the Open Government Licence – City of Calgary. Parks and Open Spaces, Public Trees. Adapted by Tree Atlas.",
+      "license": "Open Government Licence – City of Calgary",
+      "licenseUrl": "https://data.calgary.ca/d/Open-Data-Terms/u45n-7awa",
+      "coverage": "Public land assets classified as trees by the City of Calgary. This selection omits shrubs and stumps. Some entries have only a genus or no plant name.",
+      "scope": "study"
+    },
+    {
+      "id": "chandigarh",
+      "city": "Chandigarh (SeasonWatch)",
+      "country": "India",
+      "center": [
+        76.785635,
+        30.701515
+      ],
+      "bounds": [
+        76.71466,
+        30.64241,
+        76.85661,
+        30.76062
+      ],
+      "map": {
+        "file": "releases/chandigarh-b58898dc605204ef/map.bin",
+        "sha256": "5fccbce355b933e61869cfe8668666eb35cef9b1b075a4e4e0fc9cf787c113cd"
+      },
+      "release": "chandigarh-b58898dc605204ef",
+      "file": "releases/chandigarh-b58898dc605204ef/chandigarh.json",
+      "sha256": "36c48730d1733a472ae195a1830c2d5961acb8205877d880103fb5789a623421",
+      "count": 5,
+      "locatedCount": 5,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Chandigarh. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "chhatrapatisambhajinagar",
+      "city": "Chhatrapati Sambhajinagar (SeasonWatch)",
+      "country": "India",
+      "center": [
+        75.338175,
+        19.871830000000003
+      ],
+      "bounds": [
+        75.30696,
+        19.85554,
+        75.36939,
+        19.88812
+      ],
+      "map": {
+        "file": "releases/chhatrapatisambhajinagar-afe8d1639062fb1a/map.bin",
+        "sha256": "b0092fda83454ce89f396f8b35ea53a444bcfe95690070a21c04a2461e8aa3a2"
+      },
+      "release": "chhatrapatisambhajinagar-afe8d1639062fb1a",
+      "file": "releases/chhatrapatisambhajinagar-afe8d1639062fb1a/chhatrapatisambhajinagar.json",
+      "sha256": "928fcca9416d6db8015b6b125d3c68abb96ec22bea5f5b5ae5d462c88bf50e50",
+      "count": 67,
+      "locatedCount": 67,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Chhatrapati Sambhajinagar. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "coimbatore",
+      "city": "Coimbatore (SeasonWatch)",
+      "country": "India",
+      "center": [
+        76.982335,
+        10.987964999999999
+      ],
+      "bounds": [
+        76.89702,
+        10.89881,
+        77.06765,
+        11.07712
+      ],
+      "map": {
+        "file": "releases/coimbatore-634203c97736de76/map.bin",
+        "sha256": "ae87ce341b95f6aa68d0d8e47f1367d0c246a814af3263784e9c7390b1b92f7e"
+      },
+      "release": "coimbatore-634203c97736de76",
+      "file": "releases/coimbatore-634203c97736de76/coimbatore.json",
+      "sha256": "6ae5b85ce1e12a859d0be3a6c7d7eeade1326ce1c069e829ef6856601fd086e6",
+      "count": 1325,
+      "locatedCount": 1324,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Coimbatore. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "dehradun",
+      "city": "Dehradun (SeasonWatch)",
+      "country": "India",
+      "center": [
+        78.041345,
+        30.33086
+      ],
+      "bounds": [
+        77.96257,
+        30.277,
+        78.12012,
+        30.38472
+      ],
+      "map": {
+        "file": "releases/dehradun-ba33abcaa90244fc/map.bin",
+        "sha256": "d82393b03a74de41e4dd946d8602c12dba15be9d9afa9733466bac04052931c8"
+      },
+      "release": "dehradun-ba33abcaa90244fc",
+      "file": "releases/dehradun-ba33abcaa90244fc/dehradun.json",
+      "sha256": "52f426b3d8aaec6e7903271e5cef3ac173737e832c766af992ace08653c32af0",
+      "count": 704,
+      "locatedCount": 704,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Dehradun. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "durg",
+      "city": "Durg (SeasonWatch)",
+      "country": "India",
+      "center": [
+        81.30064999999999,
+        21.212605
+      ],
+      "bounds": [
+        81.28546,
+        21.18654,
+        81.31584,
+        21.23867
+      ],
+      "map": {
+        "file": "releases/durg-808d21f4e718aaef/map.bin",
+        "sha256": "e1be2082cb02fc6a5f4c3f0389ab684dea5fc1c7e05e7d0095d283f71282673d"
+      },
+      "release": "durg-808d21f4e718aaef",
+      "file": "releases/durg-808d21f4e718aaef/durg.json",
+      "sha256": "c3b1e1b8a82d4c71953bae222d84723798de68f6e671f0f94ce089ce74ad9e14",
+      "count": 3,
+      "locatedCount": 3,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Durg. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "guwahati",
+      "city": "Guwahati (SeasonWatch)",
+      "country": "India",
+      "center": [
+        91.74344500000001,
+        26.150305000000003
+      ],
+      "bounds": [
+        91.66297,
+        26.11193,
+        91.82392,
+        26.18868
+      ],
+      "map": {
+        "file": "releases/guwahati-b5707a2cac14766c/map.bin",
+        "sha256": "e4bab2a187497b352a4c410ceabe8b9b0de94352562ff29e012f9a9adbc05bb9"
+      },
+      "release": "guwahati-b5707a2cac14766c",
+      "file": "releases/guwahati-b5707a2cac14766c/guwahati.json",
+      "sha256": "c1af4f2fd3e038edc4a54ea5157e09c4799466bff43f423c78d40e6ac9f41831",
+      "count": 86,
+      "locatedCount": 86,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Guwahati. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "indore",
+      "city": "Indore (SeasonWatch)",
+      "country": "India",
+      "center": [
+        75.88391,
+        22.71849
+      ],
+      "bounds": [
+        75.85773,
+        22.68029,
+        75.91009,
+        22.75669
+      ],
+      "map": {
+        "file": "releases/indore-043a0b7a075b041e/map.bin",
+        "sha256": "0d1cbbeeb501d826deb90dfdfe35660406e312b9b75ce1d9e5c5620a37ef0f7e"
+      },
+      "release": "indore-043a0b7a075b041e",
+      "file": "releases/indore-043a0b7a075b041e/indore.json",
+      "sha256": "baa75accd305ce30d48d6f1466ad7e6c15afcbc3876d2d493b1ef4b86475f87a",
+      "count": 12,
+      "locatedCount": 12,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Indore. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "jabalpur",
+      "city": "Jabalpur (SeasonWatch)",
+      "country": "India",
+      "center": [
+        79.918915,
+        23.148995
+      ],
+      "bounds": [
+        79.84368,
+        23.09898,
+        79.99415,
+        23.19901
+      ],
+      "map": {
+        "file": "releases/jabalpur-323c85e3834a53e3/map.bin",
+        "sha256": "2ed4fba0ed1feffc0b49e19e03dc187a84fdcb3284aeec7b6906f2984b8b3cb5"
+      },
+      "release": "jabalpur-323c85e3834a53e3",
+      "file": "releases/jabalpur-323c85e3834a53e3/jabalpur.json",
+      "sha256": "ec710f9a52a376729f3fa11b545ed0cd079b61f0ed8cf0c34cab6bc79013882d",
+      "count": 52,
+      "locatedCount": 52,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Jabalpur. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "jaipur",
+      "city": "Jaipur (SeasonWatch)",
+      "country": "India",
+      "center": [
+        75.80539999999999,
+        26.89413
+      ],
+      "bounds": [
+        75.78222,
+        26.82854,
+        75.82858,
+        26.95972
+      ],
+      "map": {
+        "file": "releases/jaipur-3ee4ba2f5fcbcd85/map.bin",
+        "sha256": "3c8978e54208c81528b2c39630dab4039e15eb9295d4609bb34a6190b39726ad"
+      },
+      "release": "jaipur-3ee4ba2f5fcbcd85",
+      "file": "releases/jaipur-3ee4ba2f5fcbcd85/jaipur.json",
+      "sha256": "d331cbe05cdbac86603e0e7c996736bd3925b9f928619e201dfe8e5738ba9439",
+      "count": 15,
+      "locatedCount": 15,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Jaipur. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "jammu",
+      "city": "Jammu (SeasonWatch)",
+      "country": "India",
+      "center": [
+        74.805505,
+        32.65374
+      ],
+      "bounds": [
+        74.80336,
+        32.65292,
+        74.80765,
+        32.65456
+      ],
+      "map": {
+        "file": "releases/jammu-897e27bbd0028c54/map.bin",
+        "sha256": "13e09d53e733d2372a62b91489fd7056a677835034cd6b76210c83fd9f9b1091"
+      },
+      "release": "jammu-897e27bbd0028c54",
+      "file": "releases/jammu-897e27bbd0028c54/jammu.json",
+      "sha256": "e9a7487df343e5519e80a85de095bcaf1d13ab9a7a421d29e237e87c5043c2b7",
+      "count": 7,
+      "locatedCount": 7,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Jammu. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "jamshedpur",
+      "city": "Jamshedpur (SeasonWatch)",
+      "country": "India",
+      "center": [
+        86.17648,
+        22.793855
+      ],
+      "bounds": [
+        86.17534,
+        22.7925,
+        86.17762,
+        22.79521
+      ],
+      "map": {
+        "file": "releases/jamshedpur-3dd06c1f49e2cf99/map.bin",
+        "sha256": "7c81cb762386de4494612333bdc5d1271ea0dfee69892761a0cb02220e1a0ce4"
+      },
+      "release": "jamshedpur-3dd06c1f49e2cf99",
+      "file": "releases/jamshedpur-3dd06c1f49e2cf99/jamshedpur.json",
+      "sha256": "86b30c25c78ceb370ab4b98d846cffe1580b0e4a26309ad69b56a4a62e546498",
+      "count": 11,
+      "locatedCount": 11,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Jamshedpur. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "jodhpur",
+      "city": "Jodhpur (SeasonWatch)",
+      "country": "India",
+      "center": [
+        73.0502,
+        26.281194999999997
+      ],
+      "bounds": [
+        73.01487,
+        26.25502,
+        73.08553,
+        26.30737
+      ],
+      "map": {
+        "file": "releases/jodhpur-3031852f7da9969d/map.bin",
+        "sha256": "445a86bf93c62dad0f537a1e5fb3c279d43172077d5d8dead35285fe22208e9f"
+      },
+      "release": "jodhpur-3031852f7da9969d",
+      "file": "releases/jodhpur-3031852f7da9969d/jodhpur.json",
+      "sha256": "506d98742e7881e3d78f3febb7d8e6092f0b2e0c7b2937b611e60df3010f084a",
+      "count": 50,
+      "locatedCount": 50,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Jodhpur. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "kalyandombivli",
+      "city": "Kalyan-Dombivli (SeasonWatch)",
+      "country": "India",
+      "center": [
+        73.10725,
+        19.205915
+      ],
+      "bounds": [
+        73.08062,
+        19.1715,
+        73.13388,
+        19.24033
+      ],
+      "map": {
+        "file": "releases/kalyandombivli-27d52a2d8accfb85/map.bin",
+        "sha256": "481bef335067121ca74ad5761d84a9b9939149c203da703698572bc6a4d6b5df"
+      },
+      "release": "kalyandombivli-27d52a2d8accfb85",
+      "file": "releases/kalyandombivli-27d52a2d8accfb85/kalyandombivli.json",
+      "sha256": "795b93a9c158383563bb019f3144e875704ac3b511a7a9c2b28c230a37efb633",
+      "count": 14,
+      "locatedCount": 14,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Kalyan-Dombivli. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "kochi",
+      "city": "Kochi (SeasonWatch)",
+      "country": "India",
+      "center": [
+        76.287095,
+        9.944659999999999
+      ],
+      "bounds": [
+        76.2229,
+        9.86227,
+        76.35129,
+        10.02705
+      ],
+      "map": {
+        "file": "releases/kochi-897ec84624d2266a/map.bin",
+        "sha256": "7b209322de8932bbcf15e86da59486415e7dfaaa30e40ab35499c654ab2207df"
+      },
+      "release": "kochi-897ec84624d2266a",
+      "file": "releases/kochi-897ec84624d2266a/kochi.json",
+      "sha256": "a88aebc6993d263abf666205d607e21d23802ecb191e5932d174bcec5af1ac35",
+      "count": 970,
+      "locatedCount": 957,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Kochi. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "kolkata",
+      "city": "Kolkata (SeasonWatch)",
+      "country": "India",
+      "center": [
+        88.3452,
+        22.593890000000002
+      ],
+      "bounds": [
+        88.25705,
+        22.51162,
+        88.43335,
+        22.67616
+      ],
+      "map": {
+        "file": "releases/kolkata-f411c5d6b6421d78/map.bin",
+        "sha256": "b4bed8f3255517750534f72568ccac0c841c5856523ce13b04618b56d927827c"
+      },
+      "release": "kolkata-f411c5d6b6421d78",
+      "file": "releases/kolkata-f411c5d6b6421d78/kolkata.json",
+      "sha256": "1439bf770d2f4d20259c204bf0883d8e7e6a99bfdd44528a38529dc0cc4ef283",
+      "count": 238,
+      "locatedCount": 238,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Kolkata. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "kollam",
+      "city": "Kollam (SeasonWatch)",
+      "country": "India",
+      "center": [
+        76.60416000000001,
+        8.896915
+      ],
+      "bounds": [
+        76.53521,
+        8.82498,
+        76.67311,
+        8.96885
+      ],
+      "map": {
+        "file": "releases/kollam-8bd7f3f84d309203/map.bin",
+        "sha256": "1797c7600e23a5a9880e36c9b01bb92fb4320dbb2678a09b1404c94c619b1b2d"
+      },
+      "release": "kollam-8bd7f3f84d309203",
+      "file": "releases/kollam-8bd7f3f84d309203/kollam.json",
+      "sha256": "b4864a1a7eb86a7a7403048f136c9e8e0f0d315a87ddad3694cf650539a90b64",
+      "count": 3501,
+      "locatedCount": 3464,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Kollam. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "kota",
+      "city": "Kota (SeasonWatch)",
+      "country": "India",
+      "center": [
+        75.827235,
+        25.193235
+      ],
+      "bounds": [
+        75.78972,
+        25.14875,
+        75.86475,
+        25.23772
+      ],
+      "map": {
+        "file": "releases/kota-1a448f386cb902dd/map.bin",
+        "sha256": "3bf78ccb1d4b4b64fb6c46f87f876c137f22465007d08acb048a4acbcf8a6f03"
+      },
+      "release": "kota-1a448f386cb902dd",
+      "file": "releases/kota-1a448f386cb902dd/kota.json",
+      "sha256": "0418a6d84565440b5d6b3bc2e7b19a3904bcf0c232228c9ee3fa07eafae8a904",
+      "count": 141,
+      "locatedCount": 141,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Kota. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "kottayam",
+      "city": "Kottayam (SeasonWatch)",
+      "country": "India",
+      "center": [
+        76.534145,
+        9.617664999999999
+      ],
+      "bounds": [
+        76.46202,
+        9.53135,
+        76.60627,
+        9.70398
+      ],
+      "map": {
+        "file": "releases/kottayam-259b3936f33ea881/map.bin",
+        "sha256": "371f67c895610aa36d0929ffeea06daa3eeae0ed1d904e5c2f001bf1a9f0e209"
+      },
+      "release": "kottayam-259b3936f33ea881",
+      "file": "releases/kottayam-259b3936f33ea881/kottayam.json",
+      "sha256": "35440cc04ffe8536a52047ddb9952e73847461fb68a6a3ccf7276e36d3b792bc",
+      "count": 1414,
+      "locatedCount": 1414,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Kottayam. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "kozhikode",
+      "city": "Kozhikode (SeasonWatch)",
+      "country": "India",
+      "center": [
+        75.806245,
+        11.25392
+      ],
+      "bounds": [
+        75.74602,
+        11.17349,
+        75.86647,
+        11.33435
+      ],
+      "map": {
+        "file": "releases/kozhikode-f439f06c5c7e9788/map.bin",
+        "sha256": "70aecb211f71ec794afadabc6b75afa88f066ca82c03f0d45e14b14e2c7af559"
+      },
+      "release": "kozhikode-f439f06c5c7e9788",
+      "file": "releases/kozhikode-f439f06c5c7e9788/kozhikode.json",
+      "sha256": "eee4cb6d3e2fd30522edd80b820b43fdeb43046969e0f3c9aba9d3f1e9c1ba47",
+      "count": 647,
+      "locatedCount": 647,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Kozhikode. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "madurai",
+      "city": "Madurai (SeasonWatch)",
+      "country": "India",
+      "center": [
+        78.10020499999999,
+        9.91085
+      ],
+      "bounds": [
+        78.05071,
+        9.8826,
+        78.1497,
+        9.9391
+      ],
+      "map": {
+        "file": "releases/madurai-aceda0d4a8afdb08/map.bin",
+        "sha256": "34b75c845ad907e84db4c2df4873769017bb30b3c9ec9f695f0a4d02d0b26353"
+      },
+      "release": "madurai-aceda0d4a8afdb08",
+      "file": "releases/madurai-aceda0d4a8afdb08/madurai.json",
+      "sha256": "747b6b5320124e5cc70e585d6af4bae8a9b217f20a6f694166e4a5bee0953f88",
+      "count": 23,
+      "locatedCount": 23,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Madurai. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "meerut",
+      "city": "Meerut (SeasonWatch)",
+      "country": "India",
+      "center": [
+        77.71299,
+        28.97735
+      ],
+      "bounds": [
+        77.68375,
+        28.96819,
+        77.74223,
+        28.98651
+      ],
+      "map": {
+        "file": "releases/meerut-beb012d594db7923/map.bin",
+        "sha256": "fe6236744ce079196d17f1da7c896b6f596abb137712e8803ece8957c3d84631"
+      },
+      "release": "meerut-beb012d594db7923",
+      "file": "releases/meerut-beb012d594db7923/meerut.json",
+      "sha256": "3827fce028ec7681a6fb2441cd2a70efd24270c780b2e02e2b5c8e2b6d288cde",
+      "count": 77,
+      "locatedCount": 77,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Meerut. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "melbourne",
+      "city": "Melbourne",
+      "country": "Australia",
+      "center": [
+        144.94571265000002,
+        -37.81301479
+      ],
+      "bounds": [
+        144.9003695,
+        -37.8505182,
+        144.9910558,
+        -37.77551138
+      ],
+      "map": {
+        "file": "releases/melbourne-e307d1db7140a322/map.bin",
+        "sha256": "52049427b7beea11a362e633710c4d9242f5f7373cd3db383e2bb146b0224b40"
+      },
+      "release": "melbourne-e307d1db7140a322",
+      "file": "releases/melbourne-e307d1db7140a322/melbourne.json",
+      "sha256": "455356315ea3887dcd4913102f9a9a0fc13768e186fdf2ab26d500b8ce12f5d9",
+      "count": 82064,
+      "locatedCount": 82064,
+      "fetchedAt": "2026-12-27T11:03:29.130Z",
+      "sourceUrl": "https://data.melbourne.vic.gov.au/explore/dataset/trees-with-species-and-dimensions-urban-forest/information/",
+      "attribution": "City of Melbourne, Trees, with species and dimensions (Urban Forest). Adapted by Tree Atlas.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Street and park records maintained by the City of Melbourne. This collection covers only part of metropolitan Melbourne. Earlier inventory years are omitted and age classes may be imprecise.",
+      "scope": "full"
+    },
+    {
+      "id": "montreal",
+      "city": "Montréal",
+      "country": "Canada",
+      "center": [
+        -73.707094,
+        45.566084000000004
+      ],
+      "bounds": [
+        -73.936771,
+        45.429581,
+        -73.477417,
+        45.702587
+      ],
+      "map": {
+        "file": "releases/montreal-3cda94adff6a1dff/map.bin",
+        "sha256": "029404e8b8052b69bd50a89ac9f924ebbd01c241b5c1e38fb3a8c6bc5a71ea38"
+      },
+      "release": "montreal-3cda94adff6a1dff",
+      "file": "releases/montreal-3cda94adff6a1dff/montreal.json",
+      "sha256": "8ef53f68360e68191e2818e750fe23d0937208dacaf7b62d61570692be1bdccf",
+      "count": 340056,
+      "locatedCount": 329836,
+      "fetchedAt": "2026-12-27T11:24:04.809Z",
+      "sourceUrl": "https://donnees.montreal.ca/dataset/arbres",
+      "attribution": "Ville de Montréal, Arbres publics sur le territoire de la Ville, Limites administratives de l’agglomération de Montréal and Limites terrestres de l’île de Montréal. Adapted by Tree Atlas.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Consolidated public-tree inventory from 13 boroughs. Some boroughs omit park trees. Positions can be imprecise or outdated. Entries with shared, missing or conflicting coordinates remain searchable without markers.",
+      "scope": "full"
+    },
+    {
+      "id": "mysuru",
+      "city": "Mysuru (SeasonWatch)",
+      "country": "India",
+      "center": [
+        76.624885,
+        12.319915
+      ],
+      "bounds": [
+        76.58067,
+        12.27251,
+        76.6691,
+        12.36732
+      ],
+      "map": {
+        "file": "releases/mysuru-5879e3fe562d6739/map.bin",
+        "sha256": "7f6af0a1a1c9e7bb06a4e7dd67c491f9ac48487abe9ef3c21a1a58c5c2711211"
+      },
+      "release": "mysuru-5879e3fe562d6739",
+      "file": "releases/mysuru-5879e3fe562d6739/mysuru.json",
+      "sha256": "ce00bd6a591675ed94d49552b242b58ce147b63fd74d50e4ab7355542b997848",
+      "count": 244,
+      "locatedCount": 244,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Mysuru. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "nagpur",
+      "city": "Nagpur (SeasonWatch)",
+      "country": "India",
+      "center": [
+        79.07138499999999,
+        21.152425
+      ],
+      "bounds": [
+        79.06115,
+        21.14543,
+        79.08162,
+        21.15942
+      ],
+      "map": {
+        "file": "releases/nagpur-d0db6262191032b2/map.bin",
+        "sha256": "61993bfcd3da787a5978d9131beaee7e5a04a7aafbb6fa8f3bd997bbc5e47705"
+      },
+      "release": "nagpur-d0db6262191032b2",
+      "file": "releases/nagpur-d0db6262191032b2/nagpur.json",
+      "sha256": "8629ec980f4de1b2640cbe3730f48ae46a6af12130ac69221d17b3870f46c972",
+      "count": 7,
+      "locatedCount": 7,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Nagpur. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "naples",
+      "city": "Naples",
+      "country": "Italy",
+      "center": [
+        14.2314791665,
+        40.8528777775
+      ],
+      "bounds": [
+        14.184819444,
+        40.811083333,
+        14.278138889,
+        40.894672222
+      ],
+      "map": {
+        "file": "releases/naples-abbab5facb46eb02/map.bin",
+        "sha256": "bb21145bff79e47faec1e1506e0db8a43a88b3dc04d2a5cffd74332ac181faa8"
+      },
+      "release": "naples-abbab5facb46eb02",
+      "file": "releases/naples-abbab5facb46eb02/naples.json",
+      "sha256": "dc06057a1a13956395f0fefd5f1305de04d65c1224fe1fc40cdc9c19d5c0568e",
+      "count": 52,
+      "locatedCount": 52,
+      "fetchedAt": "2026-12-27T10:47:18.347Z",
+      "sourceUrl": "https://www.masaf.gov.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/11260",
+      "attribution": "Ministero dell’agricoltura, della sovranità alimentare e delle foreste (MASAF), Elenco degli alberi monumentali d’Italia, Campania, 23/11/2026. Adapted by Tree Atlas.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Monumental trees in Naples on the Italian register dated 23 November 2026. 7 entries represent groups, each shown at its published position.",
+      "scope": "study"
+    },
+    {
+      "id": "ponnani",
+      "city": "Ponnani (SeasonWatch)",
+      "country": "India",
+      "center": [
+        75.957875,
+        10.77654
+      ],
+      "bounds": [
+        75.90039,
+        10.70277,
+        76.01536,
+        10.85031
+      ],
+      "map": {
+        "file": "releases/ponnani-af108b566545df21/map.bin",
+        "sha256": "b74a3716e49727c8ac1b8b66dadfc505ae315d7839cc9d4efbec5050e0ac9d6e"
+      },
+      "release": "ponnani-af108b566545df21",
+      "file": "releases/ponnani-af108b566545df21/ponnani.json",
+      "sha256": "8b4e78135046c7add26d3bc3927cbfd69e4e1d3e4804d9976cf21524f664191e",
+      "count": 131,
+      "locatedCount": 130,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Ponnani. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "raipur",
+      "city": "Raipur (SeasonWatch)",
+      "country": "India",
+      "center": [
+        81.67063999999999,
+        21.267
+      ],
+      "bounds": [
+        81.62892,
+        21.25078,
+        81.71236,
+        21.28322
+      ],
+      "map": {
+        "file": "releases/raipur-06f6fcf40e6faa22/map.bin",
+        "sha256": "ed38c30c4a855425a066aa1e9bb41fef1d7c82bd9bfa46bcab46f34e506bd86a"
+      },
+      "release": "raipur-06f6fcf40e6faa22",
+      "file": "releases/raipur-06f6fcf40e6faa22/raipur.json",
+      "sha256": "e6247677687a79e26d398c8780e6b7740a7899a20d74fb00e945df6bd7c026fe",
+      "count": 29,
+      "locatedCount": 29,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Raipur. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "rajkot",
+      "city": "Rajkot (SeasonWatch)",
+      "country": "India",
+      "center": [
+        70.76103499999999,
+        22.26566
+      ],
+      "bounds": [
+        70.71305,
+        22.26456,
+        70.80902,
+        22.26676
+      ],
+      "map": {
+        "file": "releases/rajkot-8055bc0b1d22f884/map.bin",
+        "sha256": "f0ec915cf29fe3f41cc0e25027543c2f785135722497d03fd2a8029e6e9ad9e7"
+      },
+      "release": "rajkot-8055bc0b1d22f884",
+      "file": "releases/rajkot-8055bc0b1d22f884/rajkot.json",
+      "sha256": "d470ea4e79a2d23d2bde1105a1bd8b1cba574dd590a309ccb9f81cca7a901b5b",
+      "count": 17,
+      "locatedCount": 17,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Rajkot. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "ranchi",
+      "city": "Ranchi (SeasonWatch)",
+      "country": "India",
+      "center": [
+        85.347625,
+        23.378445
+      ],
+      "bounds": [
+        85.3147,
+        23.32235,
+        85.38055,
+        23.43454
+      ],
+      "map": {
+        "file": "releases/ranchi-ba1eb3ebcbec7b80/map.bin",
+        "sha256": "669814a180113f16835fcaf2b8ef66d3cbb671b0556ff60fcb5e4d2062bae417"
+      },
+      "release": "ranchi-ba1eb3ebcbec7b80",
+      "file": "releases/ranchi-ba1eb3ebcbec7b80/ranchi.json",
+      "sha256": "6593a8e5c823938e80a61622f809de28eceba031b465986087d5044c0ad84d4a",
+      "count": 6,
+      "locatedCount": 6,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Ranchi. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "salem",
+      "city": "Salem (SeasonWatch)",
+      "country": "India",
+      "center": [
+        78.136245,
+        11.663585000000001
+      ],
+      "bounds": [
+        78.07406,
+        11.59753,
+        78.19843,
+        11.72964
+      ],
+      "map": {
+        "file": "releases/salem-6a01d6c69e98f15f/map.bin",
+        "sha256": "a07f48c3d678e0515455a69cf6d6e8e7cc9e9b869c3bac880dce5cee4da458d2"
+      },
+      "release": "salem-6a01d6c69e98f15f",
+      "file": "releases/salem-6a01d6c69e98f15f/salem.json",
+      "sha256": "31ab18b4c19eee95a96339ca16d45e9f4c5034d11d6c7c47a0367de91692eb44",
+      "count": 222,
+      "locatedCount": 222,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Salem. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "solapur",
+      "city": "Solapur (SeasonWatch)",
+      "country": "India",
+      "center": [
+        75.91155,
+        17.682299999999998
+      ],
+      "bounds": [
+        75.87823,
+        17.62773,
+        75.94487,
+        17.73687
+      ],
+      "map": {
+        "file": "releases/solapur-589ff10436021a9b/map.bin",
+        "sha256": "05d538f94e92b7188f9c08d18395deb6fb8004d15bd4482b90e36775bf08106d"
+      },
+      "release": "solapur-589ff10436021a9b",
+      "file": "releases/solapur-589ff10436021a9b/solapur.json",
+      "sha256": "08661574529dc1923a1fc743cdeb967452c64a44aef783d4aefbc1f98c400f59",
+      "count": 14,
+      "locatedCount": 14,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Solapur. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "srinagar",
+      "city": "Srinagar (SeasonWatch)",
+      "country": "India",
+      "center": [
+        74.83521999999999,
+        34.097925000000004
+      ],
+      "bounds": [
+        74.80424,
+        34.04863,
+        74.8662,
+        34.14722
+      ],
+      "map": {
+        "file": "releases/srinagar-e478e467897a9ce6/map.bin",
+        "sha256": "fed22253a4208419bc001681b62323d0297b594cc655e83483cf4836ccdb9a07"
+      },
+      "release": "srinagar-e478e467897a9ce6",
+      "file": "releases/srinagar-e478e467897a9ce6/srinagar.json",
+      "sha256": "9555ce8f1c83b9da85b4d07bb4204994cdfc32efedc0f6abd01cfeeca4da91db",
+      "count": 22,
+      "locatedCount": 22,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Srinagar. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "surat",
+      "city": "Surat (SeasonWatch)",
+      "country": "India",
+      "center": [
+        72.815095,
+        21.174500000000002
+      ],
+      "bounds": [
+        72.7819,
+        21.15122,
+        72.84829,
+        21.19778
+      ],
+      "map": {
+        "file": "releases/surat-0e8436fdc26d86f2/map.bin",
+        "sha256": "541d7521da43396f35489b1898321d1f34d825220c6b9c1e2a79a32d2cf51eaa"
+      },
+      "release": "surat-0e8436fdc26d86f2",
+      "file": "releases/surat-0e8436fdc26d86f2/surat.json",
+      "sha256": "677da4bfb94e3b9fa79991ecb3e46e6744d6d9770a875f440748e5ce8ab57dcd",
+      "count": 32,
+      "locatedCount": 32,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Surat. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "thalassery",
+      "city": "Thalassery (SeasonWatch)",
+      "country": "India",
+      "center": [
+        75.50700499999999,
+        11.759355
+      ],
+      "bounds": [
+        75.43035,
+        11.68257,
+        75.58366,
+        11.83614
+      ],
+      "map": {
+        "file": "releases/thalassery-8561ca8a7ecc2988/map.bin",
+        "sha256": "34f018a3eab26311fe4875e65936a05321c90c43fa0d7d75dca16f1b444a43bd"
+      },
+      "release": "thalassery-8561ca8a7ecc2988",
+      "file": "releases/thalassery-8561ca8a7ecc2988/thalassery.json",
+      "sha256": "f347f7634401b0452ed18674a01667c60313d2d0d85694f27c7e1f732ae4b5a1",
+      "count": 4080,
+      "locatedCount": 4074,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Thalassery. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "thiruvananthapuram",
+      "city": "Thiruvananthapuram (SeasonWatch)",
+      "country": "India",
+      "center": [
+        76.974,
+        8.51571
+      ],
+      "bounds": [
+        76.89139,
+        8.43539,
+        77.05661,
+        8.59603
+      ],
+      "map": {
+        "file": "releases/thiruvananthapuram-bb2493431ac4e201/map.bin",
+        "sha256": "0f3cf2119dc97dab05098396779f34b9d66df39a54170ab5c475c4bd2c860a50"
+      },
+      "release": "thiruvananthapuram-bb2493431ac4e201",
+      "file": "releases/thiruvananthapuram-bb2493431ac4e201/thiruvananthapuram.json",
+      "sha256": "837b8efb96ecd127281e2e86d80575679d29e4b2bdd6b8abc6456f18259ea7da",
+      "count": 1008,
+      "locatedCount": 1008,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Thiruvananthapuram. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "thrissur",
+      "city": "Thrissur (SeasonWatch)",
+      "country": "India",
+      "center": [
+        76.22474,
+        10.51454
+      ],
+      "bounds": [
+        76.14509,
+        10.42739,
+        76.30439,
+        10.60169
+      ],
+      "map": {
+        "file": "releases/thrissur-f3942283956b38fb/map.bin",
+        "sha256": "879ef2ebef4c526290cb86da5877a4ccffdc956d0e4119196468be5fc9bc60f6"
+      },
+      "release": "thrissur-f3942283956b38fb",
+      "file": "releases/thrissur-f3942283956b38fb/thrissur.json",
+      "sha256": "2dc74823dbb2fcf7dd8a0990b7b4d2cd26fe5f926c196317b00750b9f62873eb",
+      "count": 746,
+      "locatedCount": 746,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Thrissur. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "tiruppur",
+      "city": "Tiruppur (SeasonWatch)",
+      "country": "India",
+      "center": [
+        77.360725,
+        11.108615
+      ],
+      "bounds": [
+        77.34191,
+        11.10059,
+        77.37954,
+        11.11664
+      ],
+      "map": {
+        "file": "releases/tiruppur-e478692e1864f7ad/map.bin",
+        "sha256": "7071fe13ee2fa739a08d90d25bea33b8a42ad912d9a69cb91e9ec34c355a836f"
+      },
+      "release": "tiruppur-e478692e1864f7ad",
+      "file": "releases/tiruppur-e478692e1864f7ad/tiruppur.json",
+      "sha256": "9f39233e6a601ee0fc73547b8a3e1c4fbc614c157275402f1a66f414eb63cc52",
+      "count": 8,
+      "locatedCount": 8,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Tiruppur. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "vadodara",
+      "city": "Vadodara (SeasonWatch)",
+      "country": "India",
+      "center": [
+        73.17025000000001,
+        22.306040000000003
+      ],
+      "bounds": [
+        73.12354,
+        22.2664,
+        73.21696,
+        22.34568
+      ],
+      "map": {
+        "file": "releases/vadodara-b9972f7801573faa/map.bin",
+        "sha256": "5b4703e77794bd86d0d93472d9bb0d3271e520443abff97e502a1d6d9b110afa"
+      },
+      "release": "vadodara-b9972f7801573faa",
+      "file": "releases/vadodara-b9972f7801573faa/vadodara.json",
+      "sha256": "678cf3bca359b7b8b612714149f9a5b3a4becb7d4f25db6cc9e48afec3dfb4a9",
+      "count": 741,
+      "locatedCount": 741,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Vadodara. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "vasaivirar",
+      "city": "Vasai-Virar (SeasonWatch)",
+      "country": "India",
+      "center": [
+        72.81139,
+        19.42003
+      ],
+      "bounds": [
+        72.76215,
+        19.34498,
+        72.86063,
+        19.49508
+      ],
+      "map": {
+        "file": "releases/vasaivirar-1ac61b39c7db5ac5/map.bin",
+        "sha256": "5edc50064d5e0c8a1553f95ab77c2e23792a3eb5f51d0de4941fd8ac21d81175"
+      },
+      "release": "vasaivirar-1ac61b39c7db5ac5",
+      "file": "releases/vasaivirar-1ac61b39c7db5ac5/vasaivirar.json",
+      "sha256": "ba94162f06e74c590d2e85dc2837cbafd7299a8125f2e4190c8a53f101f5be1e",
+      "count": 60,
+      "locatedCount": 60,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Vasai-Virar. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "vijayawada",
+      "city": "Vijayawada (SeasonWatch)",
+      "country": "India",
+      "center": [
+        80.67001,
+        16.488005
+      ],
+      "bounds": [
+        80.63486,
+        16.46688,
+        80.70516,
+        16.50913
+      ],
+      "map": {
+        "file": "releases/vijayawada-d37c83fe1d88bec3/map.bin",
+        "sha256": "7b3fc2d4785ffd0f3e40c86eefa0f4212e99d55933cc380659c95e39d4097e39"
+      },
+      "release": "vijayawada-d37c83fe1d88bec3",
+      "file": "releases/vijayawada-d37c83fe1d88bec3/vijayawada.json",
+      "sha256": "6f1ef82ae0fe8a1ea118dcb3bfcf5cf54e019509157d0c19d5b4a918a4912072",
+      "count": 10,
+      "locatedCount": 10,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Vijayawada. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
+      "scope": "study"
+    },
+    {
+      "id": "visakhapatnam",
+      "city": "Visakhapatnam (SeasonWatch)",
+      "country": "India",
+      "center": [
+        83.26794,
+        17.705354999999997
+      ],
+      "bounds": [
+        83.21703,
+        17.68638,
+        83.31885,
+        17.72433
+      ],
+      "map": {
+        "file": "releases/visakhapatnam-8149f1f4361d2e9d/map.bin",
+        "sha256": "f7ce5f1124dbb73c78a28638f03422fa721c6c7a47598643229b2beea04ead29"
+      },
+      "release": "visakhapatnam-8149f1f4361d2e9d",
+      "file": "releases/visakhapatnam-8149f1f4361d2e9d/visakhapatnam.json",
+      "sha256": "930e7812d449541913bfd20edcb279503bf1593d22150c3df71bbfe08bb07930",
+      "count": 6,
+      "locatedCount": 6,
+      "fetchedAt": "2026-12-27T10:55:09.273Z",
+      "sourceUrl": "https://doi.org/10.15468/kdtw96",
+      "attribution": "SeasonWatch Citizen Scientist Network (2026), Tree Phenology Dataset (India), v1.8. Nature Conservation Foundation via GBIF. Adapted by Tree Atlas. Centre checks use UN DESA, World Urbanization Prospects 2025 and GeoNames (CC BY 4.0).",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "Volunteer observations within a 10 km circle around Visakhapatnam. The circle can include nearby communities. One latest observation per registration with 10 m stated uncertainty. Several registrations may describe the same tree.",
       "scope": "study"
     }
   ]

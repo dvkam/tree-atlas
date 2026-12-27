@@ -820,5 +820,216 @@
   ],
   "harareosm": [
     "Harare"
+  ],
+  "ahmedabad": [
+    "Ahmedabad",
+    "અમદાવાદ",
+    "Ahmadabad"
+  ],
+  "amritsar": [
+    "Amritsar",
+    "ਅੰਮ੍ਰਿਤਸਰ"
+  ],
+  "austin": [
+    "Austin",
+    "Austin, TX"
+  ],
+  "bhopal": [
+    "Bhopal",
+    "भोपाल"
+  ],
+  "bhubaneshwar": [
+    "Bhubaneshwar",
+    "ଭୁବନେଶ୍ୱର",
+    "Bhubaneswar"
+  ],
+  "calgary": [],
+  "chandigarh": [
+    "Chandigarh",
+    "ਚੰਡੀਗੜ੍ਹ",
+    "चंडीगढ़"
+  ],
+  "chhatrapatisambhajinagar": [
+    "Chhatrapati Sambhajinagar",
+    "छत्रपती संभाजीनगर",
+    "Aurangabad",
+    "औरंगाबाद"
+  ],
+  "coimbatore": [
+    "Coimbatore",
+    "கோயம்புத்தூர்",
+    "Kovai"
+  ],
+  "dehradun": [
+    "Dehradun",
+    "देहरादून",
+    "Dehra Dun"
+  ],
+  "durg": [
+    "Durg",
+    "दुर्ग"
+  ],
+  "guwahati": [
+    "Guwahati",
+    "গুৱাহাটী",
+    "Gauhati"
+  ],
+  "indore": [
+    "Indore",
+    "इंदौर"
+  ],
+  "jabalpur": [
+    "Jabalpur",
+    "जबलपुर"
+  ],
+  "jaipur": [
+    "Jaipur",
+    "जयपुर"
+  ],
+  "jammu": [
+    "Jammu",
+    "जम्मू"
+  ],
+  "jamshedpur": [
+    "Jamshedpur",
+    "जमशेदपुर"
+  ],
+  "jodhpur": [
+    "Jodhpur",
+    "जोधपुर"
+  ],
+  "kalyandombivli": [
+    "Kalyan-Dombivli",
+    "कल्याण-डोंबिवली",
+    "Kalyan Dombivli"
+  ],
+  "kochi": [
+    "Kochi",
+    "കൊച്ചി",
+    "Cochin"
+  ],
+  "kolkata": [
+    "Kolkata",
+    "কলকাতা",
+    "Calcutta"
+  ],
+  "kollam": [
+    "Kollam",
+    "കൊല്ലം",
+    "Quilon"
+  ],
+  "kota": [
+    "Kota",
+    "कोटा"
+  ],
+  "kottayam": [
+    "Kottayam",
+    "കോട്ടയം"
+  ],
+  "kozhikode": [
+    "Kozhikode",
+    "കോഴിക്കോട്",
+    "Calicut"
+  ],
+  "madurai": [
+    "Madurai",
+    "மதுரை"
+  ],
+  "meerut": [
+    "Meerut",
+    "मेरठ"
+  ],
+  "melbourne": [
+    "City of Melbourne"
+  ],
+  "montreal": [
+    "Montreal"
+  ],
+  "mysuru": [
+    "Mysuru",
+    "ಮೈಸೂರು",
+    "Mysore"
+  ],
+  "nagpur": [
+    "Nagpur",
+    "नागपूर"
+  ],
+  "naples": [
+    "Napoli"
+  ],
+  "ponnani": [
+    "Ponnani",
+    "പൊന്നാനി"
+  ],
+  "raipur": [
+    "Raipur",
+    "रायपुर"
+  ],
+  "rajkot": [
+    "Rajkot",
+    "રાજકોટ"
+  ],
+  "ranchi": [
+    "Ranchi",
+    "राँची",
+    "रांची"
+  ],
+  "salem": [
+    "Salem",
+    "சேலம்"
+  ],
+  "solapur": [
+    "Solapur",
+    "सोलापूर",
+    "Sholapur"
+  ],
+  "srinagar": [
+    "Srinagar",
+    "श्रीनगर",
+    "سرینگر"
+  ],
+  "surat": [
+    "Surat",
+    "સુરત"
+  ],
+  "thalassery": [
+    "Thalassery",
+    "തലശ്ശേരി",
+    "Tellicherry"
+  ],
+  "thiruvananthapuram": [
+    "Thiruvananthapuram",
+    "തിരുവനന്തപുരം",
+    "Trivandrum"
+  ],
+  "thrissur": [
+    "Thrissur",
+    "തൃശ്ശൂർ",
+    "Trichur"
+  ],
+  "tiruppur": [
+    "Tiruppur",
+    "திருப்பூர்",
+    "Tirupur"
+  ],
+  "vadodara": [
+    "Vadodara",
+    "વડોદરા",
+    "Baroda"
+  ],
+  "vasaivirar": [
+    "Vasai-Virar",
+    "वसई-विरार",
+    "Vasai Virar"
+  ],
+  "vijayawada": [
+    "Vijayawada",
+    "విజయవాడ",
+    "Bezwada"
+  ],
+  "visakhapatnam": [
+    "Visakhapatnam",
+    "విశాఖపట్నం",
+    "Vizag"
   ]
 }
