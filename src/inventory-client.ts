@@ -36,6 +36,7 @@ export const createInventorySession =
             dataset,
             (lifetime) => createWorkerSession(base, dataset, lifetime),
             signal,
+            "reuse",
           );
         } catch {
           // This also covers a missing client chunk or an archived release absent from the API.

@@ -297,6 +297,57 @@ describe("opt-in inventory client", () => {
     client.dispose();
   });
 
+  it("reuses just verified release metadata for a minute, with fresh requests on retry and expiry", async () => {
+    const source = { ...dataset };
+    const worker = makeWorker();
+    const reopen = () => openApiInventory(base, source, worker, undefined, "reuse");
+    const now = vi.spyOn(performance, "now").mockReturnValue(100);
+    try {
+      serve(() => Response.json(answer));
+      const first = await reopen();
+      first.dispose();
+      const miss = () =>
+        serve(() => Response.json(answer), {
+          descriptor: Response.json({ ...dataset, count: dataset.count + 1 }),
+        });
+      miss();
+      const second = await reopen();
+      expect(second).not.toBe(first);
+      expect(second.profile).toEqual(profile);
+      second.dispose();
+      await expect(openApiInventory(base, source, worker)).rejects.toThrow("published release");
+      miss();
+      await expect(
+        openApiInventory(base, { ...source }, worker, undefined, "reuse"),
+      ).rejects.toThrow("published release");
+      miss();
+      now.mockReturnValue(60100);
+      await expect(reopen()).rejects.toThrow("published release");
+      serve(() => Response.json(answer));
+      (await reopen()).dispose();
+      source.count++;
+      await expect(reopen()).rejects.toThrow("published release");
+    } finally {
+      now.mockRestore();
+    }
+  });
+
+  it("invalidates metadata on service fallback and honours already aborted return visits", async () => {
+    const source = { ...dataset };
+    const worker = makeWorker();
+    const reopen = (signal?: AbortSignal) =>
+      openApiInventory(base, source, worker, signal, "reuse");
+    serve(() => new Response(null, { status: 503 }));
+    const first = await reopen();
+    await expect(reopen(AbortSignal.abort())).rejects.toMatchObject({ name: "AbortError" });
+    await first.suggest("Acer");
+    first.dispose();
+    serve(() => Response.json(answer), {
+      descriptor: Response.json({ ...dataset, count: dataset.count + 1 }),
+    });
+    await expect(reopen()).rejects.toThrow("published release");
+  });
+
   it("rejects a stale descriptor or profile before enabling the service", async () => {
     for (const options of [
       { descriptor: Response.json({ ...dataset, release: "porto-other" }) },

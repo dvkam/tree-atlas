@@ -48,31 +48,18 @@ function waitForWorker(pending: Promise<InventoryClient>, signal: AbortSignal) {
   });
 }
 
-/** A session serves one immutable static catalogue entry. Never substitute the API's latest release. */
-export async function openApiInventory(
-  base: string,
-  dataset: Dataset,
-  startWorker: (signal: AbortSignal) => Promise<InventoryClient>,
-  parent?: AbortSignal,
-): Promise<InventoryClient> {
-  const controller = new AbortController();
-  const lifetime = parent ? AbortSignal.any([parent, controller.signal]) : controller.signal;
-  lifetime.throwIfAborted();
-  const remote = new AbortController();
-  const api = new URL("/api/v1/", base);
-  const pin = { dataset: dataset.id, release: dataset.release };
-  // Allow the server's own ten-second request timeout to fire first.
-  function requestSignal(active: AbortSignal) {
-    return AbortSignal.any([active, remote.signal, AbortSignal.timeout(12_000)]);
-  }
-  const startup = requestSignal(lifetime);
+// A short return visit can reuse only the verified descriptors. The query client,
+// cluster tokens, abort signals and any worker still belong to one visit.
+const validated = new WeakMap<
+  Dataset,
+  { key: string; until: number; sidecar: z.infer<typeof profileSchema> }
+>();
+
+async function verifyRelease(base: string, api: URL, dataset: Dataset, startup: AbortSignal) {
   const [metadata, profileData] = await Promise.all([
     readJson(new URL(`datasets/${dataset.id}/${dataset.release}`, api), startup),
     readJson(new URL(`profiles-v1/${dataset.release}.json`, base), startup),
-  ]).catch((error: unknown) => {
-    remote.abort();
-    throw error;
-  });
+  ]);
   const published = datasetSchema.parse(metadata);
   const sidecar = profileSchema.parse(profileData);
   if (
@@ -86,6 +73,55 @@ export async function openApiInventory(
     Object.values(sidecar.profile).some((field) => field.records > dataset.count)
   )
     throw new Error("Inventory service does not match the published release.");
+
+  return sidecar;
+}
+
+/** A session serves one immutable static catalogue entry. Never substitute the API's latest release. */
+export async function openApiInventory(
+  base: string,
+  dataset: Dataset,
+  startWorker: (signal: AbortSignal) => Promise<InventoryClient>,
+  parent?: AbortSignal,
+  mode: "verify" | "reuse" = "verify",
+): Promise<InventoryClient> {
+  const controller = new AbortController();
+  const lifetime = parent ? AbortSignal.any([parent, controller.signal]) : controller.signal;
+  lifetime.throwIfAborted();
+  const remote = new AbortController();
+  const api = new URL("/api/v1/", base);
+  const pin = { dataset: dataset.id, release: dataset.release };
+  // Allow the server's own ten-second request timeout to fire first.
+  function requestSignal(active: AbortSignal) {
+    return AbortSignal.any([active, remote.signal, AbortSignal.timeout(12_000)]);
+  }
+  const pinKey = JSON.stringify([
+    base,
+    dataset.id,
+    dataset.release,
+    dataset.sha256,
+    dataset.count,
+    dataset.locatedCount,
+  ]);
+  const cached = mode === "reuse" ? validated.get(dataset) : undefined;
+  const sidecar =
+    cached?.key === pinKey && cached.until > performance.now()
+      ? cached.sidecar
+      : await verifyRelease(base, api, dataset, requestSignal(lifetime))
+          .then((verified) => {
+            lifetime.throwIfAborted();
+            if (mode === "reuse")
+              validated.set(dataset, {
+                key: pinKey,
+                until: performance.now() + 60000,
+                sidecar: verified,
+              });
+            return verified;
+          })
+          .catch((error: unknown) => {
+            remote.abort();
+            throw error;
+          });
 
   async function post(path: string, body: object, signal: AbortSignal) {
     const data = await readJson(new URL(path, api), signal, { ...body, ...pin });
@@ -106,6 +142,7 @@ export async function openApiInventory(
   let local: Promise<InventoryClient> | undefined;
 
   function fallback() {
+    validated.delete(dataset);
     if (local !== undefined) return local;
     status = null;
     local = startWorker(lifetime).then(
