@@ -57,6 +57,20 @@ Use the official form. Keep this field about a specific existing record and make
 | [广州](https://lyylj.gz.gov.cn/ztzl/cgzs/gsmm/index.html)                              | 请问古树名木管理系统有无可对外提供的字段目录及经过公开审核的空间数据版本？                                 |
 | [深圳](https://opendata.sz.gov.cn/)                                                    | 请问南山区公共数据开放计划中的相关条目是否已发布？如已发布，烦请告知实际数据集编号和适用条件。             |
 
+### 给研究数据作者的补充段落
+
+联系数据发布者时，请使用相应段落。取得下载或研究许可后，仍需另行确认是否允许处理、展示和再分发。
+
+**[太原市古树名木调查](https://doi.org/10.57760/sciencedb.19426)**
+
+我关注到贵团队于 2023 至 2024 年开展的调查。请问是否已有可公开发布的太原市城区子集？请仅提供依法可公开的非敏感字段及经核准的位置精度。如原许可仅限非商业用途，烦请分别确认是否可在开放网站展示、制作检索索引、转换格式并向用户提供下载，以及是否另需书面授权。我们不申请受保护树木的精确位置。
+
+**[四川省古树名木调查](https://doi.org/10.17632/gwgzz26np8.2)**
+
+我看到数据说明中有关位置限制及申请脱敏数据的指引。请问[绵阳市／宜宾市，选其一]是否已有可在境外公开网站展示的脱敏城区版本？如可提供，请说明允许的用途、坐标精度、署名方式及有效期限。如适用 CC BY-NC-ND 4.0，能否另行书面许可筛选、翻译、格式转换、建索引及向用户分发处理后的数据？如仅限研究，敬请说明。请勿发送受限的原始坐标。
+
+These are research contacts. The [Taiyuan record](https://doi.org/10.57760/sciencedb.19426) describes mixed urban and rural heritage data. The [Sichuan release](https://doi.org/10.17632/gwgzz26np8.2) withholds positions. For either, request a cleared urban extract and separate publication permissions. A research download alone does not clear an adapted public archive.
+
 ## English translation for review
 
 Subject — Existing public extract and reuse of [dataset, date and jurisdiction]
