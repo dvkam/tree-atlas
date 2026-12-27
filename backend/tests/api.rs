@@ -1556,3 +1556,31 @@ async fn repeated_pages_preserve_exact_keys_and_reject_wrong_owners() {
     assert!(stats["cacheBytes"].as_u64().unwrap() <= budget);
     db.drop_database().await;
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn sql_labels_and_in_memory_labels_are_identical_for_later_pages() {
+    let Some(db) = setup().await else { return };
+    let (service, router) = db.service(Settings::default(), HttpSettings::default());
+    let release = release::read_manifest(&fixture_dir())
+        .unwrap()
+        .datasets
+        .into_iter()
+        .find(|r| r.id == "geneva")
+        .unwrap()
+        .release;
+    let req = json!({"dataset":"geneva","release":release,"q":"","area":null,
+        "viewport":WORLD,"zoom":12,"offset":4,"limit":2,"includeMarkers":false});
+    let mut previous = None;
+    for _ in 0..6 {
+        let reply = post(&router, "/api/v1/query", &req).await;
+        assert_eq!(reply.status, StatusCode::OK);
+        let items = reply.json["items"].clone();
+        assert_eq!(items.as_array().unwrap().len(), 2);
+        if let Some(value) = previous {
+            assert_eq!(items, value);
+        }
+        previous = Some(items);
+    }
+    assert_eq!(service.stats_snapshot()["geometryLoads"], 1);
+    db.drop_database().await;
+}

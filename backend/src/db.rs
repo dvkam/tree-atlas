@@ -6,8 +6,8 @@
 //!    `(release, term, area)` and cached as a sorted list of ordinals. Dictionary matching happens
 //!    in memory; PostgreSQL finds the records through the per-release partition.
 //! 2. Totals, the result page and the viewport's markers are derived from the selection and the
-//!    release's exact coordinates, which are read once per release. Panning or zooming therefore
-//!    never re-runs the search; it re-aggregates in memory and fetches at most a page of rows.
+//!    release's exact coordinates. A pan reuses the selection while it is resident and resolves
+//!    just the page and its singleton labels when the full search index is absent.
 //!
 //! Overload protection: every statement has a server-side `statement_timeout` and is cancelled
 //! when its HTTP request is dropped; waiting for a pooled connection is bounded; expensive work
@@ -101,7 +101,7 @@ impl From<PoolError> for ApiError {
     }
 }
 
-/// A servable release with its dictionary, loaded once and kept in the cache.
+/// Lightweight metadata for an immutable release. Browsing does not require the search index.
 #[derive(Debug)]
 pub struct ReleaseData {
     pub key: i32,
@@ -110,20 +110,37 @@ pub struct ReleaseData {
     pub expected_count: i64,
     pub expected_located: i64,
     pub dataset_meta: Value,
-    pub values: Vec<String>,
-    pub normalized: Dictionary,
-    spelling_uses: Vec<u32>,
-    fields: Vec<u8>,
-    value_records: Vec<u32>,
+    word_count: usize,
+    deep_pages: AtomicU64,
     id_alphabet: Vec<char>,
     id_max_chars: usize,
 }
 
-impl ReleaseData {
+#[derive(Debug)]
+struct SearchIndex {
+    values: Vec<String>,
+    normalized: Dictionary,
+    spelling_uses: Vec<u32>,
+    fields: Vec<u8>,
+    value_records: Vec<u32>,
+}
+
+impl SearchIndex {
     fn weight(&self) -> u32 {
         let strings: usize = self.values.iter().map(|s| s.len() + 24).sum();
         u32::try_from(strings + self.normalized.bytes() + 9 * self.values.len() + 4096)
             .unwrap_or(u32::MAX)
+    }
+}
+
+impl ReleaseData {
+    fn weight(&self) -> u32 {
+        u32::try_from(
+            4096 + self.dataset.capacity()
+                + self.release.capacity()
+                + 4 * self.id_alphabet.capacity(),
+        )
+        .unwrap_or(u32::MAX)
     }
 
     /// Whether `term` can occur in some normalised source ID of this release.
@@ -485,6 +502,7 @@ pub struct AtlasDb {
     permits: Arc<Semaphore>,
     cache: Cache<CacheKey, CacheValue>,
     pages: Cache<PageKey, Arc<Page>>,
+    indexes: Cache<i32, Arc<SearchIndex>>,
     pub stats: Arc<Stats>,
 }
 
@@ -517,18 +535,43 @@ impl Session {
         result
     }
 
-    // One exchange for this hot path. Passing the array type avoids a separate
-    // prepare round trip without accumulating per-partition statements in the pool.
+    // A dense run is one B-tree range. Sparse selections and overlapping
+    // singletons still need the exact ordinal set. Both use a single exchange.
     async fn summary_rows(
         &mut self,
-        sql: &str,
+        partition: i32,
         ordinals: &[i32],
+        lookup: bool,
     ) -> Result<Vec<Row>, tokio_postgres::Error> {
+        // With no dictionary in memory, resolve only the labels used by this page.
+        // The correlated probes use the (release_key, ordinal) primary key.
+        let columns = if lookup {
+            " (SELECT value FROM atlas.dictionary WHERE release_key = r.release_key AND ordinal = r.tag_ref),
+              (SELECT value FROM atlas.dictionary WHERE release_key = r.release_key AND ordinal = r.scientific_ref),
+              (SELECT value FROM atlas.dictionary WHERE release_key = r.release_key AND ordinal = r.common_ref),
+              (SELECT value FROM atlas.dictionary WHERE release_key = r.release_key AND ordinal = r.location_ref)"
+        } else {
+            "tag_ref, scientific_ref, common_ref, location_ref"
+        };
+        let sql = format!(
+            "SELECT ordinal, source_id, lon, lat, {columns} FROM atlas.records_{partition} r WHERE ordinal "
+        );
         self.busy = true;
-        let result = self
-            .client()
-            .query_typed(sql, &[(&ordinals, Type::INT4_ARRAY)])
-            .await;
+        let result = if contiguous(ordinals) {
+            self.client()
+                .query_typed(
+                    &(sql + "BETWEEN $1 AND $2"),
+                    &[
+                        (&ordinals[0], Type::INT4),
+                        (&ordinals[ordinals.len() - 1], Type::INT4),
+                    ],
+                )
+                .await
+        } else {
+            self.client()
+                .query_typed(&(sql + "= ANY($1)"), &[(&ordinals, Type::INT4_ARRAY)])
+                .await
+        };
         self.busy = false;
         result
     }
@@ -601,6 +644,13 @@ impl Drop for Session {
     }
 }
 
+fn contiguous(ordinals: &[i32]) -> bool {
+    ordinals.len() > 1
+        && ordinals
+            .windows(2)
+            .all(|pair| pair[0].checked_add(1) == Some(pair[1]))
+}
+
 fn elapsed_ms(started: Instant) -> f64 {
     started.elapsed().as_secs_f64() * 1000.0
 }
@@ -640,8 +690,14 @@ impl AtlasDb {
                 .max_capacity(settings.cache_bytes / 8)
                 .weigher(page_weight)
                 .build(),
+            indexes: Cache::builder()
+                .max_capacity(settings.cache_bytes / 5)
+                .weigher(|_: &i32, index: &Arc<SearchIndex>| index.weight())
+                .build(),
             cache: Cache::builder()
-                .max_capacity(settings.cache_bytes - settings.cache_bytes / 8)
+                .max_capacity(
+                    settings.cache_bytes - settings.cache_bytes / 8 - settings.cache_bytes / 5,
+                )
                 .weigher(weigh)
                 .build(),
             settings: Arc::new(settings),
@@ -761,21 +817,6 @@ impl AtlasDb {
         let alphabet: String = row.get(5);
         let mut id_alphabet: Vec<char> = alphabet.chars().collect();
         id_alphabet.sort_unstable();
-        let mut values = Vec::with_capacity(count);
-        let mut normalized = Dictionary::with_capacity(count);
-        let mut spelling_uses = Vec::with_capacity(count);
-        let mut fields = Vec::with_capacity(count);
-        let mut value_records = Vec::with_capacity(count);
-        session.query_each(
-                "SELECT value, normalized, spelling_uses, fields, value_records FROM atlas.dictionary
-                 WHERE release_key = $1 ORDER BY ordinal",
-                key, |word| {
-            values.push(word.get(0));
-            normalized.push(word.get::<_, &str>(1));
-            spelling_uses.push(u32::try_from(word.get::<_, i32>(2)).unwrap_or(0));
-            fields.push(u8::try_from(word.get::<_, i16>(3)).unwrap_or(0));
-            value_records.push(u32::try_from(word.get::<_, i32>(4)).unwrap_or(0));
-        }).await?;
         Ok(ReleaseData {
             key,
             dataset: row.get(1),
@@ -783,14 +824,51 @@ impl AtlasDb {
             expected_count: i64::from(row.get::<_, i32>(2)),
             expected_located: i64::from(row.get::<_, i32>(3)),
             dataset_meta: row.get(4),
+            word_count: count,
+            deep_pages: AtomicU64::default(),
+            id_alphabet,
+            id_max_chars: usize::try_from(row.get::<_, i32>(6)).unwrap_or(0),
+        })
+    }
+
+    async fn search_index(&self, rel: &ReleaseData) -> Result<Arc<SearchIndex>, ApiError> {
+        self.indexes
+            .try_get_with(rel.key, self.read_index(rel))
+            .await
+            .map_err(|e| (*e).clone())
+    }
+
+    async fn read_index(&self, rel: &ReleaseData) -> Result<Arc<SearchIndex>, ApiError> {
+        let count = rel.word_count;
+        let mut session = self.session().await?;
+        let mut values = Vec::with_capacity(count);
+        let mut normalized = Dictionary::with_capacity(count);
+        let mut spelling_uses = Vec::with_capacity(count);
+        let mut fields = Vec::with_capacity(count);
+        let mut value_records = Vec::with_capacity(count);
+        let sql = "SELECT value, normalized, spelling_uses, fields, value_records
+                   FROM atlas.dictionary WHERE release_key = $1 ORDER BY ordinal";
+        session
+            .query_each(sql, rel.key, |word| {
+                values.push(word.get(0));
+                normalized.push(word.get::<_, &str>(1));
+                spelling_uses.push(u32::try_from(word.get::<_, i32>(2)).unwrap_or(0));
+                fields.push(u8::try_from(word.get::<_, i16>(3)).unwrap_or(0));
+                value_records.push(u32::try_from(word.get::<_, i32>(4)).unwrap_or(0));
+            })
+            .await?;
+        if values.len() != count {
+            return Err(ApiError::Unavailable(
+                "Missing search dictionary entries.".into(),
+            ));
+        }
+        Ok(Arc::new(SearchIndex {
             values,
             normalized,
             spelling_uses,
             fields,
             value_records,
-            id_alphabet,
-            id_max_chars: usize::try_from(row.get::<_, i32>(6)).unwrap_or(0),
-        })
+        }))
     }
 
     /// Exact coordinates of every record in ordinal order, `[lon0, lat0, lon1, ...]`.
@@ -832,13 +910,14 @@ impl AtlasDb {
         let value = self
             .cache
             .try_get_with(CacheKey::Term(rel.key, term.to_owned()), async {
+                let index = self.search_index(rel).await?;
                 let community = term
                     .strip_prefix("community: ")
                     .filter(|_| rel.release == "lacounty-d95bbc8e9486b331");
                 let matches = match community {
                     // Unicode normalization strips the middle dot separating street and label.
-                    Some(label) => WordMatches::Sparse(community_refs(&rel.values, &label.to_uppercase())),
-                    None => matching_words(&rel.normalized, term),
+                    Some(label) => WordMatches::Sparse(community_refs(&index.values, &label.to_uppercase())),
+                    None => matching_words(&index.normalized, term),
                 };
                 let ids = community.is_none() && rel.ids_may_contain(term);
                 if !ids && matches!(&matches, WordMatches::Sparse(words) if words.is_empty()) {
@@ -978,19 +1057,19 @@ impl AtlasDb {
         singles: &[u32],
     ) -> Result<SummaryRows, ApiError> {
         let wanted: Vec<i32> = page.iter().chain(singles).map(|o| *o as i32).collect();
+        let index = self.indexes.get(&rel.key).await;
         let mut session = self.session().await?;
         let rows = session
-            .summary_rows(
-                &format!(
-                    "SELECT ordinal, source_id, lon, lat, tag_ref, scientific_ref, common_ref, location_ref
-                     FROM atlas.records_{} WHERE ordinal = ANY($1)",
-                    rel.key
-                ),
-                &wanted,
-            )
+            .summary_rows(rel.key, &wanted, index.is_none())
             .await?;
         drop(session);
-        let word = |r: Option<i32>| r.and_then(|i| rel.values.get(i as usize)).cloned();
+        let word = |row: &Row, field: usize| match &index {
+            Some(data) => row
+                .get::<_, Option<i32>>(field)
+                .and_then(|i| data.values.get(i as usize))
+                .cloned(),
+            None => row.get::<_, Option<String>>(field),
+        };
         let mut out = HashMap::with_capacity(rows.len());
         for row in rows {
             let lon: Option<f64> = row.get(2);
@@ -999,10 +1078,10 @@ impl AtlasDb {
                 dataset: rel.dataset.clone(),
                 source_id: row.get(1),
                 position: lon.zip(lat).map(|(x, y)| [x, y]),
-                tag: word(row.get(4)),
-                scientific_name: word(row.get(5)),
-                common_name: word(row.get(6)),
-                location: word(row.get(7)),
+                tag: word(&row, 4),
+                scientific_name: word(&row, 5),
+                common_name: word(&row, 6),
+                location: word(&row, 7),
             };
             out.insert(row.get::<_, i32>(0) as u32, summary);
         }
@@ -1028,7 +1107,9 @@ impl AtlasDb {
 
     pub async fn query(&self, req: &QueryRequest) -> Result<QueryResponse, ApiError> {
         let started = Instant::now();
-        let data = if self.settings.cache_bytes < 8 {
+        // Do not admit long list scans to the page cache. Their map scope and
+        // text selection remain reusable at every depth.
+        let data = if self.settings.cache_bytes < 8 || req.offset > req.limit {
             self.query_page(req).await?
         } else {
             let page = self
@@ -1064,6 +1145,7 @@ impl AtlasDb {
         let grid = req.viewport.map(|v| GridParams::from_viewport(v, req.zoom));
         let page = selection.page(req.offset, req.limit);
 
+        let term_is_empty = term.is_empty();
         let scope = req.viewport.map(|viewport| {
             Box::new(MapScope {
                 release: rel.key,
@@ -1105,7 +1187,20 @@ impl AtlasDb {
                     ..Default::default()
                 }
             };
-            let (items, _) = self.summaries(&rel, &page, &[]).await?;
+            let (items, _) = if req.offset > req.limit && !page.is_empty() {
+                // Repeated deep paging benefits from local label lookup too. Try
+                // warming once per resident release. A solitary saved link or a
+                // dictionary larger than an estimated quarter of its budget stays on SQL.
+                if term_is_empty
+                    && (rel.word_count as u64).saturating_mul(96) <= self.settings.cache_bytes / 20
+                    && rel.deep_pages.fetch_add(1, Ordering::Relaxed) == 2
+                {
+                    self.search_index(&rel).await?;
+                }
+                self.fetch_summaries(&rel, &page, &[]).await?
+            } else {
+                self.summaries(&rel, &page, &[]).await?
+            };
             return Ok(Page {
                 total: selection.len() as i64,
                 counts,
@@ -1214,12 +1309,13 @@ impl AtlasDb {
         let values = if term.contains(UNMATCHABLE) {
             Vec::new()
         } else {
+            let index = self.search_index(&rel).await?;
             crate::suggest::rank(
-                &rel.values,
-                &rel.normalized,
-                &rel.spelling_uses,
-                &rel.fields,
-                &rel.value_records,
+                &index.values,
+                &index.normalized,
+                &index.spelling_uses,
+                &index.fields,
+                &index.value_records,
                 &term,
             )
         };
@@ -1269,10 +1365,11 @@ impl AtlasDb {
             "poolWaiting": status.waiting,
             "poolMax": status.max_size,
             "searchPermitsAvailable": self.permits.available_permits(),
-            "cacheEntries": self.cache.entry_count() + self.pages.entry_count(),
-            "pageEntries": self.pages.entry_count(),
+            "cacheEntries": self.cache.entry_count() + self.pages.entry_count() + self.indexes.entry_count(),
+            "pageEntries": self.pages.entry_count() + self.indexes.entry_count(),
             "pageBytes": self.pages.weighted_size(),
-            "cacheBytes": self.cache.weighted_size() + self.pages.weighted_size(),
+            "cacheBytes": self.cache.weighted_size() + self.pages.weighted_size() + self.indexes.weighted_size(),
+            "indexBytes": self.indexes.weighted_size(),
             "searches": self.stats.searches.load(Ordering::Relaxed),
             "mapScans": self.stats.map_scans.load(Ordering::Relaxed),
             "geometryLoads": self.stats.geometry_loads.load(Ordering::Relaxed),
@@ -1439,5 +1536,27 @@ mod viewport_batches {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod ordered_span {
+    use super::contiguous;
+    #[test]
+    fn only_a_strict_run_can_use_range_queries() {
+        for sample in [
+            &[][..],
+            &[7],
+            &[1, 1],
+            &[1, 2, 4],
+            &[4, 3],
+            &[4, 5, 4],
+            &[i32::MAX, 0],
+        ] {
+            assert!(!contiguous(sample));
+        }
+        assert!(contiguous(&[0, 1]));
+        assert!(contiguous(&[2, 3, 4, 5, 6]));
+        assert!(contiguous(&[i32::MAX - 1, i32::MAX]));
     }
 }
