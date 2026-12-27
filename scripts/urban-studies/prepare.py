@@ -96,6 +96,13 @@ def adapt(info, raw, ids):
     n = len(d["rows"])
     if n < 1 or n+sum(map(len,d["excluded"].values())) != d["allTreeNodes"]:
         raise ValueError(f"{key} incomplete node accounting")
+    rejected = [item for group in d["excluded"].values() for item in group]
+    if (len(rejected) != len(set(rejected)) or set(d.get("review",{})) != set(d["excluded"].get("individualReview",[]))
+            or any(not re.fullmatch(r"[1-9][0-9]*",item) for item in rejected)):
+        raise ValueError(f"{key} invalid exclusions")
+    if set(rejected).intersection(ids):
+        raise ValueError(f"{key} repeated exclusions")
+    ids.update(rejected)
     points = set()
     features = []
     bbox = extent(d)
@@ -103,7 +110,7 @@ def adapt(info, raw, ids):
     for row in d["rows"]:
         record = field(row)
         node,_,lon,lat = row[:4]
-        if node in ids or (lon,lat) in points:
+        if node in ids or (lon,lat) in points or (lon,lat) == (0,0):
             raise ValueError(f"{key} duplicate node or position {node}")
         if not (bbox[0]<=lon<=bbox[2] and bbox[1]<=lat<=bbox[3]):
             raise ValueError(f"{key} {node} outside extent")

@@ -6,7 +6,7 @@ from prepare import COLUMNS, LICENSE, adapt, digest, emit, field
 
 class UrbanStudy(unittest.TestCase):
     def setUp(self):
-        self.row = ["222", 1, 0, 0, None, None, None, None, {}]
+        self.row = ["222", 1, 0.001, 0, None, None, None, None, {}]
         self.sample = dict(
             targetId="test", center=[0,0], columns=COLUMNS, license=LICENSE, radius=250,
             allTreeNodes=1, excluded={}, rows=[self.row], timestamp="2026-03-01T00:00:00Z",
@@ -25,11 +25,21 @@ class UrbanStudy(unittest.TestCase):
         self.assertTrue(d["bbox"][0] < 0 < d["bbox"][2])
         self.assertEqual(d["communitySha256"],digest(emit(self.sample)))
         item=json.loads(payload)["features"][0]
-        self.assertEqual(item["geometry"]["coordinates"],[0,0])
+        self.assertEqual(item["geometry"]["coordinates"],[0.001,0])
         record=item["properties"]["atlas"]
         self.assertEqual(record["status"],"unknown")
         self.assertIsNone(record["observedAt"])
         self.assertIsNone(record["scientificName"])
+
+    def test_placeholder_coordinate(self):
+        self.row[2]=0
+        with self.assertRaisesRegex(ValueError,"position"):
+            self.convert()
+
+    def test_excluded_node(self):
+        self.sample.update(allTreeNodes=2,excluded={"individualReview":["222"]},review={"222":"Multiple trees"})
+        with self.assertRaisesRegex(ValueError,"duplicate"):
+            self.convert()
 
     def test_corner_outside_circle(self):
         self.row[2:4]=[0.002,0.002]

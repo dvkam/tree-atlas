@@ -114,7 +114,12 @@ export function App() {
           if (href === undefined || !/^https?:\/\//iu.test(href)) {
             return { ok: false, code: "unavailable", message: "This link is not available." };
           }
-          window.location.assign(href);
+          if (target === "community") {
+            const download = document.createElement("a");
+            download.href = href;
+            download.download = (controller.getState().activeRelease ?? "community") + ".json";
+            download.click();
+          } else window.location.assign(href);
           return { ok: true };
         },
         ...(manifest.isError ? { "catalogue.retry": () => handleRetryCatalogue() } : {}),

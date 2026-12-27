@@ -29,5 +29,796 @@
   "washingtondc": [
     "Washington DC",
     "District of Columbia"
+  ],
+  "mariehamnosm": [
+    "Mariehamn"
+  ],
+  "westislandosm": [
+    "West Island"
+  ],
+  "flyingfishcoveosm": [
+    "Flying Fish Cove"
+  ],
+  "cardiffosm": [
+    "Cardiff"
+  ],
+  "tskhinvaliosm": [
+    "Tskhinvali"
+  ],
+  "sukhumiosm": [
+    "Sukhumi"
+  ],
+  "nusantaraosm": [
+    "Nusantara"
+  ],
+  "tiraspolosm": [
+    "Tiraspol"
+  ],
+  "kingstonnfosm": [
+    "Kingston"
+  ],
+  "adamstownosm": [
+    "Adamstown"
+  ],
+  "ramallahosm": [
+    "Ramallah"
+  ],
+  "portsudanosm": [
+    "Port Sudan"
+  ],
+  "georgetownshosm": [
+    "Georgetown"
+  ],
+  "andorralavellaosm": [
+    "Andorra la Vella"
+  ],
+  "abudhabiosm": [
+    "Abu Dhabi",
+    "Abū Ẓabī",
+    "أبو ظبي"
+  ],
+  "kabulosm": [
+    "Kabul",
+    "Kābul",
+    "کابل"
+  ],
+  "saintjohnsosm": [
+    "Saint John's"
+  ],
+  "thevalleyosm": [
+    "The Valley"
+  ],
+  "tiranaosm": [
+    "Tirana",
+    "Tiranë"
+  ],
+  "yerevanosm": [
+    "Yerevan",
+    "Երևան"
+  ],
+  "luandaosm": [
+    "Luanda"
+  ],
+  "oranjestadosm": [
+    "Oranjestad"
+  ],
+  "bakuosm": [
+    "Baku",
+    "Bakı"
+  ],
+  "sarajevoosm": [
+    "Sarajevo"
+  ],
+  "bridgetownosm": [
+    "Bridgetown"
+  ],
+  "dhakaosm": [
+    "Dhaka",
+    "ঢাকা"
+  ],
+  "ouagadougouosm": [
+    "Ouagadougou"
+  ],
+  "sofiaosm": [
+    "Sofia",
+    "София"
+  ],
+  "manamaosm": [
+    "Manama",
+    "Al-Manāmah",
+    "المنامة"
+  ],
+  "gitegaosm": [
+    "Gitega"
+  ],
+  "bujumburaosm": [
+    "Bujumbura"
+  ],
+  "cotonouosm": [
+    "Cotonou"
+  ],
+  "portonovoosm": [
+    "Porto-Novo"
+  ],
+  "gustaviaosm": [
+    "Gustavia"
+  ],
+  "hamiltonosm": [
+    "Hamilton"
+  ],
+  "bandarseribegawanosm": [
+    "Bandar Seri Begawan"
+  ],
+  "sucreosm": [
+    "Sucre"
+  ],
+  "lapazosm": [
+    "La Paz"
+  ],
+  "oranjestadsinteustatiusosm": [
+    "Oranjestad (Sint Eustatius)"
+  ],
+  "thebottomsabaosm": [
+    "The Bottom (Saba)"
+  ],
+  "kralendijkbonaireosm": [
+    "Kralendijk (Bonaire)"
+  ],
+  "brasiliaosm": [
+    "Brasília"
+  ],
+  "nassauosm": [
+    "Nassau"
+  ],
+  "thimphuosm": [
+    "Thimphu"
+  ],
+  "gaboroneosm": [
+    "Gaborone"
+  ],
+  "minskosm": [
+    "Minsk",
+    "Мінск",
+    "Минск"
+  ],
+  "belmopanosm": [
+    "Belmopan"
+  ],
+  "kinshasaosm": [
+    "Kinshasa"
+  ],
+  "banguiosm": [
+    "Bangui"
+  ],
+  "brazzavilleosm": [
+    "Brazzaville"
+  ],
+  "yamoussoukroosm": [
+    "Yamoussoukro"
+  ],
+  "abidjanosm": [
+    "Abidjan"
+  ],
+  "avaruaosm": [
+    "Avarua"
+  ],
+  "valparaisoosm": [
+    "Valparaíso"
+  ],
+  "santiagoosm": [
+    "Santiago"
+  ],
+  "yaoundeosm": [
+    "Yaoundé"
+  ],
+  "sanjoseosm": [
+    "San José"
+  ],
+  "havanaosm": [
+    "Havana",
+    "La Habana"
+  ],
+  "praiaosm": [
+    "Praia"
+  ],
+  "willemstadosm": [
+    "Willemstad"
+  ],
+  "nicosiaosm": [
+    "Nicosia",
+    "Lefkosia"
+  ],
+  "djiboutiosm": [
+    "Djibouti"
+  ],
+  "roseauosm": [
+    "Roseau"
+  ],
+  "santodomingoosm": [
+    "Santo Domingo"
+  ],
+  "algiersosm": [
+    "Algiers",
+    "El Djazaïr",
+    "الجزائر"
+  ],
+  "quitoosm": [
+    "Quito"
+  ],
+  "tallinnosm": [
+    "Tallinn"
+  ],
+  "cairoosm": [
+    "Cairo",
+    "Al-Qahirah",
+    "القاهرة",
+    "Al Qahirah"
+  ],
+  "asmaraosm": [
+    "Asmara"
+  ],
+  "addisababaosm": [
+    "Addis Ababa",
+    "Ādīs Ᾱbeba",
+    "አዲስ አበባ"
+  ],
+  "suvaosm": [
+    "Suva"
+  ],
+  "stanleyosm": [
+    "Stanley"
+  ],
+  "palikirosm": [
+    "Palikir"
+  ],
+  "torshavnosm": [
+    "Tórshavn"
+  ],
+  "librevilleosm": [
+    "Libreville"
+  ],
+  "saintgeorgesosm": [
+    "Saint George's"
+  ],
+  "tbilisiosm": [
+    "Tbilisi",
+    "თბილისი"
+  ],
+  "cayenneosm": [
+    "Cayenne"
+  ],
+  "saintpeterportosm": [
+    "Saint Peter Port"
+  ],
+  "accraosm": [
+    "Accra"
+  ],
+  "gibraltarosm": [
+    "Gibraltar"
+  ],
+  "nuukosm": [
+    "Nuuk"
+  ],
+  "banjulosm": [
+    "Banjul"
+  ],
+  "conakryosm": [
+    "Conakry"
+  ],
+  "basseterregposm": [
+    "Basse-Terre"
+  ],
+  "malaboosm": [
+    "Malabo"
+  ],
+  "athensosm": [
+    "Athens",
+    "Athína",
+    "Αθήνα",
+    "Athina"
+  ],
+  "guatemalacityosm": [
+    "Guatemala City",
+    "Ciudad de Guatemala"
+  ],
+  "hagatnaosm": [
+    "Hagåtña"
+  ],
+  "bissauosm": [
+    "Bissau"
+  ],
+  "georgetowngyosm": [
+    "Georgetown"
+  ],
+  "hongkongosm": [
+    "Hong Kong",
+    "Tamar",
+    "香港"
+  ],
+  "tegucigalpaosm": [
+    "Tegucigalpa"
+  ],
+  "zagrebosm": [
+    "Zagreb"
+  ],
+  "portauprinceosm": [
+    "Port-au-Prince"
+  ],
+  "budapestosm": [
+    "Budapest"
+  ],
+  "jakartaosm": [
+    "Jakarta",
+    "DKI Jakarta"
+  ],
+  "jerusalemosm": [
+    "Jerusalem",
+    "ירושלים",
+    "القدس"
+  ],
+  "douglasosm": [
+    "Douglas"
+  ],
+  "baghdadosm": [
+    "Baghdad",
+    "Baghdād",
+    "بغداد"
+  ],
+  "tehranosm": [
+    "Tehran",
+    "Tehrān",
+    "تهران"
+  ],
+  "sainthelierosm": [
+    "Saint Helier"
+  ],
+  "kingstonjmosm": [
+    "Kingston"
+  ],
+  "ammanosm": [
+    "Amman",
+    "Ammān",
+    "عمان"
+  ],
+  "nairobiosm": [
+    "Nairobi"
+  ],
+  "bishkekosm": [
+    "Bishkek",
+    "Бишкек"
+  ],
+  "phnompenhosm": [
+    "Phnom Penh",
+    "Phnum Pénh",
+    "ភ្នំពេញ"
+  ],
+  "southtarawaosm": [
+    "South Tarawa"
+  ],
+  "moroniosm": [
+    "Moroni"
+  ],
+  "basseterreknosm": [
+    "Basseterre"
+  ],
+  "pyongyangosm": [
+    "Pyongyang",
+    "P'yŏngyang",
+    "평양"
+  ],
+  "sejongosm": [
+    "Sejong",
+    "세종"
+  ],
+  "kuwaitcityosm": [
+    "Kuwait City",
+    "Al Kuwayt",
+    "مدينة الكويت"
+  ],
+  "astanaosm": [
+    "Astana",
+    "Астана"
+  ],
+  "vientianeosm": [
+    "Vientiane",
+    "Viangchan",
+    "ວຽງຈັນ"
+  ],
+  "beirutosm": [
+    "Beirut",
+    "Bayrūt",
+    "بيروت"
+  ],
+  "castriesosm": [
+    "Castries"
+  ],
+  "vaduzosm": [
+    "Vaduz"
+  ],
+  "srijayawardenepurakottecolomboosm": [
+    "Sri Jayawardenepura Kotte–Colombo"
+  ],
+  "monroviaosm": [
+    "Monrovia"
+  ],
+  "maseruosm": [
+    "Maseru"
+  ],
+  "vilniusosm": [
+    "Vilnius"
+  ],
+  "luxembourgosm": [
+    "Luxembourg",
+    "Lëtzebuerg"
+  ],
+  "tripoliosm": [
+    "Tripoli",
+    "Ţarābulus"
+  ],
+  "rabatosm": [
+    "Rabat",
+    "الرباط"
+  ],
+  "monacoosm": [
+    "Monaco"
+  ],
+  "chisinauosm": [
+    "Chișinău"
+  ],
+  "podgoricaosm": [
+    "Podgorica"
+  ],
+  "marigotosm": [
+    "Marigot"
+  ],
+  "antananarivoosm": [
+    "Antananarivo"
+  ],
+  "majuroosm": [
+    "Majuro",
+    "Mājro"
+  ],
+  "skopjeosm": [
+    "Skopje",
+    "Скопје"
+  ],
+  "bamakoosm": [
+    "Bamako"
+  ],
+  "ulaanbaatarosm": [
+    "Ulaanbaatar",
+    "Улаанбаатар"
+  ],
+  "macaozhuhaiosm": [
+    "Macao–Zhuhai",
+    "澳門",
+    "澳门",
+    "Macau",
+    "Macao"
+  ],
+  "saipanosm": [
+    "Saipan"
+  ],
+  "fortdefranceosm": [
+    "Fort-de-France"
+  ],
+  "nouakchottosm": [
+    "Nouakchott"
+  ],
+  "vallettaosm": [
+    "Valletta"
+  ],
+  "portlouisosm": [
+    "Port Louis"
+  ],
+  "maleosm": [
+    "Malé"
+  ],
+  "lilongweosm": [
+    "Lilongwe"
+  ],
+  "mexicocityosm": [
+    "Mexico City",
+    "Ciudad de México",
+    "CDMX"
+  ],
+  "kualalumpurosm": [
+    "Kuala Lumpur"
+  ],
+  "maputoosm": [
+    "Maputo"
+  ],
+  "windhoekosm": [
+    "Windhoek"
+  ],
+  "noumeaosm": [
+    "Nouméa"
+  ],
+  "niameyosm": [
+    "Niamey"
+  ],
+  "abujaosm": [
+    "Abuja"
+  ],
+  "managuaosm": [
+    "Managua"
+  ],
+  "thehagueosm": [
+    "The Hague",
+    "Den Haag"
+  ],
+  "osloosm": [
+    "Oslo"
+  ],
+  "kathmanduosm": [
+    "Kathmandu",
+    "काठमाडौं"
+  ],
+  "yarenosm": [
+    "Yaren"
+  ],
+  "alofiosm": [
+    "Alofi"
+  ],
+  "wellingtonosm": [
+    "Wellington"
+  ],
+  "muscatosm": [
+    "Muscat",
+    "Masqąt",
+    "مسقط"
+  ],
+  "panamacityosm": [
+    "Panama City",
+    "Ciudad de Panamá"
+  ],
+  "limaosm": [
+    "Lima"
+  ],
+  "papeeteosm": [
+    "Papeete"
+  ],
+  "portmoresbyosm": [
+    "Port Moresby"
+  ],
+  "manilaosm": [
+    "Manila"
+  ],
+  "islamabadosm": [
+    "Islamabad",
+    "اسلام آباد"
+  ],
+  "saintpierreosm": [
+    "Saint-Pierre"
+  ],
+  "sanjuanosm": [
+    "San Juan"
+  ],
+  "eastjerusalemosm": [
+    "East Jerusalem",
+    "Al-Quds"
+  ],
+  "kororosm": [
+    "Koror"
+  ],
+  "ngerulmudosm": [
+    "Ngerulmud"
+  ],
+  "asuncionosm": [
+    "Asunción"
+  ],
+  "dohaosm": [
+    "Doha",
+    "Ad-Dawhah",
+    "الدوحة"
+  ],
+  "saintdenisosm": [
+    "Saint-Denis"
+  ],
+  "bucharestosm": [
+    "Bucharest",
+    "București"
+  ],
+  "belgradeosm": [
+    "Belgrade",
+    "Beograd",
+    "Београд"
+  ],
+  "moscowosm": [
+    "Moscow",
+    "Moskva",
+    "Москва"
+  ],
+  "kigaliosm": [
+    "Kigali"
+  ],
+  "riyadhosm": [
+    "Riyadh",
+    "Ar-Riyāḑ",
+    "الرياض"
+  ],
+  "honiaraosm": [
+    "Honiara"
+  ],
+  "khartoumosm": [
+    "Khartoum",
+    "Al-Kharṭūm",
+    "الخرطوم"
+  ],
+  "stockholmosm": [
+    "Stockholm"
+  ],
+  "singaporeosm": [
+    "Singapore",
+    "新加坡",
+    "Singapura",
+    "சிங்கப்பூர்"
+  ],
+  "jamestownosm": [
+    "Jamestown",
+    "Saint Helena"
+  ],
+  "ljubljanaosm": [
+    "Ljubljana"
+  ],
+  "freetownosm": [
+    "Freetown"
+  ],
+  "sanmarinoosm": [
+    "San Marino"
+  ],
+  "dakarosm": [
+    "Dakar"
+  ],
+  "mogadishuosm": [
+    "Mogadishu",
+    "Muqdisho"
+  ],
+  "paramariboosm": [
+    "Paramaribo"
+  ],
+  "jubaosm": [
+    "Juba"
+  ],
+  "saotomeosm": [
+    "São Tomé"
+  ],
+  "sansalvadorosm": [
+    "San Salvador"
+  ],
+  "philipsburgosm": [
+    "Philipsburg"
+  ],
+  "damascusosm": [
+    "Damascus",
+    "Dimashq",
+    "دمشق"
+  ],
+  "lobambaosm": [
+    "Lobamba"
+  ],
+  "mbabaneosm": [
+    "Mbabane"
+  ],
+  "cockburntownosm": [
+    "Cockburn Town"
+  ],
+  "ndjamenaosm": [
+    "N'Djaména"
+  ],
+  "lomeosm": [
+    "Lomé"
+  ],
+  "bangkokosm": [
+    "Bangkok",
+    "Krung Thep Maha Nakhon",
+    "กรุงเทพฯ",
+    "กรุงเทพมหานคร"
+  ],
+  "dushanbeosm": [
+    "Dushanbe"
+  ],
+  "nukunonuosm": [
+    "Nukunonu"
+  ],
+  "fakaofoosm": [
+    "Fakaofo"
+  ],
+  "diliosm": [
+    "Dili"
+  ],
+  "ashgabatosm": [
+    "Ashgabat",
+    "Aşgabat"
+  ],
+  "tunisosm": [
+    "Tunis",
+    "تونس"
+  ],
+  "nukualofaosm": [
+    "Nukuʻalofa"
+  ],
+  "ankaraosm": [
+    "Ankara"
+  ],
+  "portofspainosm": [
+    "Port of Spain"
+  ],
+  "funafutiosm": [
+    "Funafuti"
+  ],
+  "dodomaosm": [
+    "Dodoma"
+  ],
+  "daressalaamosm": [
+    "Dar es Salaam"
+  ],
+  "kyivosm": [
+    "Kyiv",
+    "Kiev",
+    "Київ"
+  ],
+  "kampalaosm": [
+    "Kampala"
+  ],
+  "montevideoosm": [
+    "Montevideo"
+  ],
+  "tashkentosm": [
+    "Tashkent",
+    "Toshkent"
+  ],
+  "vaticancityosm": [
+    "Vatican City",
+    "Città del Vaticano"
+  ],
+  "kingstownosm": [
+    "Kingstown"
+  ],
+  "caracasosm": [
+    "Caracas"
+  ],
+  "charlotteamalieosm": [
+    "Charlotte Amalie"
+  ],
+  "hanoiosm": [
+    "Hanoi",
+    "Hà Nội"
+  ],
+  "portvilaosm": [
+    "Port Vila"
+  ],
+  "matautuosm": [
+    "Mata-Utu",
+    "Meta-Utu"
+  ],
+  "apiaosm": [
+    "Apia"
+  ],
+  "pristinaosm": [
+    "Pristina",
+    "Prishtina"
+  ],
+  "sanaaosm": [
+    "Sana'a",
+    "Şan'ā'"
+  ],
+  "mamoudzouosm": [
+    "Mamoudzou"
+  ],
+  "bloemfonteinosm": [
+    "Bloemfontein"
+  ],
+  "capetownosm": [
+    "Cape Town"
+  ],
+  "pretoriaosm": [
+    "Pretoria"
+  ],
+  "lusakaosm": [
+    "Lusaka"
+  ],
+  "harareosm": [
+    "Harare"
   ]
 }

@@ -1,0 +1,2532 @@
+[
+  {
+    "id": "mariehamnosm",
+    "targetId": "extra-ax-3041732",
+    "center": [
+      19.93481,
+      60.09726
+    ],
+    "city": "Mariehamn (nearby mapped sample)",
+    "country": "Åland Islands",
+    "sha256": "b7276adf855ed78c04602194b7414fd87c8e8fd8a5633cae7d88f7e30b3a4725"
+  },
+  {
+    "id": "westislandosm",
+    "targetId": "extra-cc-7304591",
+    "center": [
+      96.82251,
+      -12.15681
+    ],
+    "city": "West Island (nearby mapped sample)",
+    "country": "Cocos (Keeling) Islands",
+    "sha256": "d5481473c7bb50b231a240d462b2172b2bfc4df6fc60a7ea82b286074e232929"
+  },
+  {
+    "id": "flyingfishcoveosm",
+    "targetId": "extra-cx-2078127",
+    "center": [
+      105.67912,
+      -10.42172
+    ],
+    "city": "Flying Fish Cove (nearby mapped sample)",
+    "country": "Christmas Island",
+    "sha256": "d525fc2f9e8a9c364d76ff8d6f9919b321d2006d84941d39c79cfa84827779e4"
+  },
+  {
+    "id": "cardiffosm",
+    "targetId": "extra-gb-2653822",
+    "center": [
+      -3.18,
+      51.48
+    ],
+    "city": "Cardiff (nearby mapped sample)",
+    "country": "United Kingdom",
+    "sha256": "ef073a69c7a9e2ab20c5e4907957f10e1ddaff8326c255007134adf816b2cf3c"
+  },
+  {
+    "id": "tskhinvaliosm",
+    "targetId": "extra-ge-611403",
+    "center": [
+      43.96861,
+      42.22764
+    ],
+    "city": "Tskhinvali (nearby mapped sample)",
+    "country": "Georgia",
+    "sha256": "ca6beddddd0039514115d7770d24ee27ef783a2d012fd3f4b8e35305d1d289a2"
+  },
+  {
+    "id": "sukhumiosm",
+    "targetId": "extra-ge-611847",
+    "center": [
+      40.9893,
+      43.00697
+    ],
+    "city": "Sukhumi (nearby mapped sample)",
+    "country": "Georgia",
+    "sha256": "68869a3048c28ea84d4d858f0ada3fd8a55da6b80fe36878ad611a458e65ef21"
+  },
+  {
+    "id": "nusantaraosm",
+    "targetId": "extra-id-13680164",
+    "center": [
+      116.70861,
+      -0.97306
+    ],
+    "city": "Nusantara (nearby mapped sample)",
+    "country": "Indonesia",
+    "sha256": "38e947ec9b101779e4f184f8e07e9b69aac39613762ff308ec2fa36b255cf633"
+  },
+  {
+    "id": "tiraspolosm",
+    "targetId": "extra-md-617239",
+    "center": [
+      29.6284,
+      46.84275
+    ],
+    "city": "Tiraspol (nearby mapped sample)",
+    "country": "Moldova",
+    "sha256": "387a39c963c69573e7fc23b32e67eda0d77cd4662dc4b24260afeb87b70a3146"
+  },
+  {
+    "id": "kingstonnfosm",
+    "targetId": "extra-nf-2161314",
+    "center": [
+      167.96628,
+      -29.05459
+    ],
+    "city": "Kingston (nearby mapped sample)",
+    "country": "Norfolk Island",
+    "sha256": "02fbd927b1de26f74e00b37b6d89161b64fc10f64a51f90c29f423ad58dc86c6"
+  },
+  {
+    "id": "adamstownosm",
+    "targetId": "extra-pn-4030723",
+    "center": [
+      -130.10147,
+      -25.06597
+    ],
+    "city": "Adamstown (nearby mapped sample)",
+    "country": "Pitcairn Islands",
+    "sha256": "3fdd48ce681a2779f776f672a8522a339c29a78dd91ef5eecdee7bf5162452cf"
+  },
+  {
+    "id": "ramallahosm",
+    "targetId": "extra-ps-282239",
+    "center": [
+      35.20422,
+      31.89964
+    ],
+    "city": "Ramallah (nearby mapped sample)",
+    "country": "Palestine",
+    "sha256": "978627956183698f070fe806819e20fb8bb2d168bf466a1b378a3fe1834820bb"
+  },
+  {
+    "id": "portsudanosm",
+    "targetId": "extra-sd-377039",
+    "center": [
+      37.21644,
+      19.61745
+    ],
+    "city": "Port Sudan (nearby mapped sample)",
+    "country": "Sudan",
+    "sha256": "f984999efba857fae194d8cc4ffb6980b01715bffaa993ec82d8b45a0acfaabb"
+  },
+  {
+    "id": "georgetownshosm",
+    "targetId": "extra-sh-2411397",
+    "center": [
+      -14.41194,
+      -7.92861
+    ],
+    "city": "Georgetown (nearby mapped sample)",
+    "country": "Saint Helena, Ascension and Tristan da Cunha",
+    "sha256": "be81df424803f355b2a5530d30d040acd99eb195f7dd87886ace6ff10cf3619b"
+  },
+  {
+    "id": "andorralavellaosm",
+    "targetId": "wup2025-ad-63",
+    "center": [
+      1.516667,
+      42.5
+    ],
+    "city": "Andorra la Vella (nearby mapped sample)",
+    "country": "Andorra",
+    "sha256": "a1e183d92ee3610b42de6a66617ab6629883aaf9c17d87f9b576cbc5352a56b9"
+  },
+  {
+    "id": "abudhabiosm",
+    "targetId": "wup2025-ae-309",
+    "center": [
+      54.4082125,
+      24.442535
+    ],
+    "city": "Abu Dhabi (nearby mapped sample)",
+    "country": "United Arab Emirates",
+    "sha256": "6c17aacde790b81ba1872235f7247318b9e89d4ffcea07897ebd77513063def3"
+  },
+  {
+    "id": "kabulosm",
+    "targetId": "wup2025-af-4703",
+    "center": [
+      69.1552205,
+      34.5297463
+    ],
+    "city": "Kabul (nearby mapped sample)",
+    "country": "Afghanistan",
+    "sha256": "29f9d7c33149c9fe881bb5e5b011e2095d6035779bf572011c3088f3af7bb833"
+  },
+  {
+    "id": "saintjohnsosm",
+    "targetId": "wup2025-ag-32",
+    "center": [
+      -61.84329,
+      17.12096
+    ],
+    "city": "Saint John's (nearby mapped sample)",
+    "country": "Antigua and Barbuda",
+    "sha256": "981ec1bf87f1b1669c64e19345f9b256250b709cbb04b5559a81984338ff7293"
+  },
+  {
+    "id": "thevalleyosm",
+    "targetId": "wup2025-ai-977",
+    "center": [
+      -63.05783,
+      18.21704
+    ],
+    "city": "The Valley (nearby mapped sample)",
+    "country": "Anguilla",
+    "sha256": "7db05a464b77f13bd4f63707c86f394789ea83924d2a9f7b0481c92520b7c4be"
+  },
+  {
+    "id": "tiranaosm",
+    "targetId": "wup2025-al-695",
+    "center": [
+      19.8059367,
+      41.3407149
+    ],
+    "city": "Tirana (nearby mapped sample)",
+    "country": "Albania",
+    "sha256": "0c29b6ea7fb6597fbcfdf99a422a6ecf78c00465a2403503aa79791281d0e8c5"
+  },
+  {
+    "id": "yerevanosm",
+    "targetId": "wup2025-am-451",
+    "center": [
+      44.5060937,
+      40.1803351
+    ],
+    "city": "Yerevan (nearby mapped sample)",
+    "country": "Armenia",
+    "sha256": "7a4891b20e8b0c1448f77fa5739871c96381dea77fd6c92eb6adec36143be81e"
+  },
+  {
+    "id": "luandaosm",
+    "targetId": "wup2025-ao-939",
+    "center": [
+      13.23432,
+      -8.83682
+    ],
+    "city": "Luanda (nearby mapped sample)",
+    "country": "Angola",
+    "sha256": "2ec8d78b87e26032b15eaa900d368be3ec49cb8ab0cdaa7330fbfb8516cab064"
+  },
+  {
+    "id": "oranjestadosm",
+    "targetId": "wup2025-aw-25",
+    "center": [
+      -70.02703,
+      12.52398
+    ],
+    "city": "Oranjestad (nearby mapped sample)",
+    "country": "Aruba",
+    "sha256": "d6d868de493a1e359b5dd0eb86882266cd322af873ebecb9b2c3025fdc0af139"
+  },
+  {
+    "id": "bakuosm",
+    "targetId": "wup2025-az-2348",
+    "center": [
+      49.89201,
+      40.37767
+    ],
+    "city": "Baku (nearby mapped sample)",
+    "country": "Azerbaijan",
+    "sha256": "42cb85b0ed9f4752732ac3f4031e8dc0056aba1cbdf2da4f4e644fbb36edb97d"
+  },
+  {
+    "id": "sarajevoosm",
+    "targetId": "wup2025-ba-409",
+    "center": [
+      18.3731462,
+      43.8576941
+    ],
+    "city": "Sarajevo (nearby mapped sample)",
+    "country": "Bosnia and Herzegovina",
+    "sha256": "e74b887250d26fc4dbd679dde9aab1c3748af1fd4a422248b32dd273b25fb4ce"
+  },
+  {
+    "id": "bridgetownosm",
+    "targetId": "wup2025-bb-27",
+    "center": [
+      -59.62021,
+      13.10732
+    ],
+    "city": "Bridgetown (nearby mapped sample)",
+    "country": "Barbados",
+    "sha256": "023835813b1f89926863f543b75c0596f81ffbee1ec4216213d976358f54382e"
+  },
+  {
+    "id": "dhakaosm",
+    "targetId": "wup2025-bd-6249",
+    "center": [
+      90.40744,
+      23.7104
+    ],
+    "city": "Dhaka (nearby mapped sample)",
+    "country": "Bangladesh",
+    "sha256": "821d847e6a8da5a0d6114864f9369278d4ca127b0dbc6418cc95756fd1f6f1e2"
+  },
+  {
+    "id": "ouagadougouosm",
+    "targetId": "wup2025-bf-1748",
+    "center": [
+      -1.5272227,
+      12.3616667
+    ],
+    "city": "Ouagadougou (nearby mapped sample)",
+    "country": "Burkina Faso",
+    "sha256": "518e4d3f95b33588744a152cb22114b0560567d582a5fa7139ce71a0940e43f3"
+  },
+  {
+    "id": "sofiaosm",
+    "targetId": "wup2025-bg-100",
+    "center": [
+      23.325333,
+      42.6852656
+    ],
+    "city": "Sofia (nearby mapped sample)",
+    "country": "Bulgaria",
+    "sha256": "6b75a576e06e25a0e19f64242bc3d662431fdedec487f3e4071784c03aacb851"
+  },
+  {
+    "id": "manamaosm",
+    "targetId": "wup2025-bh-140",
+    "center": [
+      50.5779081,
+      26.2078758
+    ],
+    "city": "Manama (nearby mapped sample)",
+    "country": "Bahrain",
+    "sha256": "280d7a9cfde06fac7d50befffbdacc2fecfc6108a13b011d0abe9c75a52f2f31"
+  },
+  {
+    "id": "gitegaosm",
+    "targetId": "wup2025-bi-1186",
+    "center": [
+      29.9230788,
+      -3.4288108
+    ],
+    "city": "Gitega (nearby mapped sample)",
+    "country": "Burundi",
+    "sha256": "7ccfba36f3894dfb7133d06c62a7ff86504af1909631e9e6a70a3c24c1ca3d80"
+  },
+  {
+    "id": "bujumburaosm",
+    "targetId": "wup2025-bi-279",
+    "center": [
+      29.3778832,
+      -3.3742437
+    ],
+    "city": "Bujumbura (nearby mapped sample)",
+    "country": "Burundi",
+    "sha256": "b124fe23843343300910ee5e05208aed4214998c99661b0818bcd2cfe81c484a"
+  },
+  {
+    "id": "cotonouosm",
+    "targetId": "wup2025-bj-1752",
+    "center": [
+      2.3895187,
+      6.3864668
+    ],
+    "city": "Cotonou (nearby mapped sample)",
+    "country": "Benin",
+    "sha256": "9b36904e47465d5c68cefcc855b6850fa7edd681686da9ac39c944b0e1395307"
+  },
+  {
+    "id": "portonovoosm",
+    "targetId": "wup2025-bj-2241",
+    "center": [
+      2.6222265,
+      6.5076688
+    ],
+    "city": "Porto-Novo (nearby mapped sample)",
+    "country": "Benin",
+    "sha256": "207575d88fdc150abd65487cf9b5de8c6cc81135af1ffa0efa5988055a77878c"
+  },
+  {
+    "id": "gustaviaosm",
+    "targetId": "wup2025-bl-1027",
+    "center": [
+      -62.851,
+      17.895
+    ],
+    "city": "Gustavia (nearby mapped sample)",
+    "country": "Saint Barthélemy",
+    "sha256": "c2bba4685bda30a791ab92ad73283ba854096fe4409e1c6e55d34826e772f8c6"
+  },
+  {
+    "id": "hamiltonosm",
+    "targetId": "wup2025-bm-910",
+    "center": [
+      -64.78303,
+      32.2949
+    ],
+    "city": "Hamilton (nearby mapped sample)",
+    "country": "Bermuda",
+    "sha256": "d2ab36a290b500fc591513a8e4254e45e1a952e3b43fe60c8cd3e73dd294ad43"
+  },
+  {
+    "id": "bandarseribegawanosm",
+    "targetId": "wup2025-bn-169",
+    "center": [
+      114.94006,
+      4.89035
+    ],
+    "city": "Bandar Seri Begawan (nearby mapped sample)",
+    "country": "Brunei",
+    "sha256": "6e2037de665d5c6a426208bd26d078344c6c64c5c1d9e488379828970a13edbe"
+  },
+  {
+    "id": "sucreosm",
+    "targetId": "wup2025-bo-1021",
+    "center": [
+      -65.2607084,
+      -19.0353887
+    ],
+    "city": "Sucre (nearby mapped sample)",
+    "country": "Bolivia",
+    "sha256": "6bc49dfe02092773d9472c7f4428728f06ef0401feb1de0caa426fad239544c0"
+  },
+  {
+    "id": "lapazosm",
+    "targetId": "wup2025-bo-197",
+    "center": [
+      -68.1549952,
+      -16.5163628
+    ],
+    "city": "La Paz (nearby mapped sample)",
+    "country": "Bolivia",
+    "sha256": "c1f595dd6a1d929e46559875e82e17a74e157b7448680e53cad336a4e004b29d"
+  },
+  {
+    "id": "oranjestadsinteustatiusosm",
+    "targetId": "wup2025-bq-1159",
+    "center": [
+      -62.9864,
+      17.48303
+    ],
+    "city": "Oranjestad (Sint Eustatius) (nearby mapped sample)",
+    "country": "Bonaire, Sint Eustatius and Saba",
+    "sha256": "17a7bae01941b8509cbb019857d37b9259bbe75792458c6c1dddce2a246b41f2"
+  },
+  {
+    "id": "thebottomsabaosm",
+    "targetId": "wup2025-bq-604",
+    "center": [
+      -63.24971,
+      17.62652
+    ],
+    "city": "The Bottom (Saba) (nearby mapped sample)",
+    "country": "Bonaire, Sint Eustatius and Saba",
+    "sha256": "80a965b276fd1a4615ffa0c1205dfa7077b2fd8539dabd6501de0c153b3766cc"
+  },
+  {
+    "id": "kralendijkbonaireosm",
+    "targetId": "wup2025-bq-741",
+    "center": [
+      -68.26667,
+      12.15
+    ],
+    "city": "Kralendijk (Bonaire) (nearby mapped sample)",
+    "country": "Bonaire, Sint Eustatius and Saba",
+    "sha256": "e27ed737f4cf2a4329fad793d5793fed448e158168957d0cc706c3a830af7be7"
+  },
+  {
+    "id": "brasiliaosm",
+    "targetId": "wup2025-br-5833",
+    "center": [
+      -47.92972,
+      -15.77972
+    ],
+    "city": "Brasília (nearby mapped sample)",
+    "country": "Brazil",
+    "sha256": "e3fb6e010c76c4d3121fdfbb269189d45ed96d375c222ecaba823c6158133a54"
+  },
+  {
+    "id": "nassauosm",
+    "targetId": "wup2025-bs-17",
+    "center": [
+      -77.3323101,
+      25.0429328
+    ],
+    "city": "Nassau (nearby mapped sample)",
+    "country": "Bahamas",
+    "sha256": "75b677594a76f53a4a41029b289b05bad87aa7ef72f8322375777887592271e5"
+  },
+  {
+    "id": "thimphuosm",
+    "targetId": "wup2025-bt-157",
+    "center": [
+      89.64191,
+      27.46609
+    ],
+    "city": "Thimphu (nearby mapped sample)",
+    "country": "Bhutan",
+    "sha256": "2cd585ec670c38c1e8a58396c8bc8d697344318cc37b38367ae39017d39b1a7f"
+  },
+  {
+    "id": "gaboroneosm",
+    "targetId": "wup2025-bw-428",
+    "center": [
+      25.90859,
+      -24.65451
+    ],
+    "city": "Gaborone (nearby mapped sample)",
+    "country": "Botswana",
+    "sha256": "aee64d24b0a7fcc2c6ec45ea6e650d629690e9e53d57b34042f4a882294ca291"
+  },
+  {
+    "id": "minskosm",
+    "targetId": "wup2025-by-704",
+    "center": [
+      27.5825382,
+      53.8932559
+    ],
+    "city": "Minsk (nearby mapped sample)",
+    "country": "Belarus",
+    "sha256": "6046f12690666570c04e7dc21e75646769df75284ff8075da6c6699b770d0cb0"
+  },
+  {
+    "id": "belmopanosm",
+    "targetId": "wup2025-bz-558",
+    "center": [
+      -88.766667,
+      17.25
+    ],
+    "city": "Belmopan (nearby mapped sample)",
+    "country": "Belize",
+    "sha256": "3dc98189613e1679e67e8fc1b5fdcdc6abb63363ef0bc2e2277b0f2e92cdd020"
+  },
+  {
+    "id": "kinshasaosm",
+    "targetId": "wup2025-cd-1854",
+    "center": [
+      15.31357,
+      -4.32758
+    ],
+    "city": "Kinshasa (nearby mapped sample)",
+    "country": "Democratic Republic of the Congo",
+    "sha256": "12aaba1fb1318566dc16fdbdc18cea8c58ec90f2aa1abfdd4ea66c09082e94bc"
+  },
+  {
+    "id": "banguiosm",
+    "targetId": "wup2025-cf-564",
+    "center": [
+      18.5423904,
+      4.3842539
+    ],
+    "city": "Bangui (nearby mapped sample)",
+    "country": "Central African Republic",
+    "sha256": "1bda7e0a4835f7f8f3fb35130fd8aff055afdbbe84ecabbe940f17f1bf372f76"
+  },
+  {
+    "id": "brazzavilleosm",
+    "targetId": "wup2025-cg-554",
+    "center": [
+      15.2626288,
+      -4.2441949
+    ],
+    "city": "Brazzaville (nearby mapped sample)",
+    "country": "Republic of the Congo",
+    "sha256": "30463bcb197aec01a9f8aad8662cd6127241fee9d8e42c00e8625aac8bc537c8"
+  },
+  {
+    "id": "yamoussoukroosm",
+    "targetId": "wup2025-ci-2740",
+    "center": [
+      -5.2667329,
+      6.8009485
+    ],
+    "city": "Yamoussoukro (nearby mapped sample)",
+    "country": "Côte d’Ivoire",
+    "sha256": "f219f28ea8a8a780160088cc623cf7627691f1f76155f5e85a454529f9ca4907"
+  },
+  {
+    "id": "abidjanosm",
+    "targetId": "wup2025-ci-3439",
+    "center": [
+      -4.0196547,
+      5.3560482
+    ],
+    "city": "Abidjan (nearby mapped sample)",
+    "country": "Côte d’Ivoire",
+    "sha256": "16cb9ecc883887d28d67ac4a20b824d09908e9606c6a292b3206671784ee4ea8"
+  },
+  {
+    "id": "avaruaosm",
+    "targetId": "wup2025-ck-951",
+    "center": [
+      -159.77546,
+      -21.2075
+    ],
+    "city": "Avarua (nearby mapped sample)",
+    "country": "Cook Islands",
+    "sha256": "50f6762aac4cffe435229ef7ea80d4d71265223908176958d1a8011ff338b229"
+  },
+  {
+    "id": "valparaisoosm",
+    "targetId": "wup2025-cl-1020",
+    "center": [
+      -71.62963,
+      -33.036
+    ],
+    "city": "Valparaíso (nearby mapped sample)",
+    "country": "Chile",
+    "sha256": "839628c8c8f5a789214744f74fb83af75f850c15cab3b92e3e7af7f7e5846752"
+  },
+  {
+    "id": "santiagoosm",
+    "targetId": "wup2025-cl-2380",
+    "center": [
+      -70.6533927,
+      -33.4915357
+    ],
+    "city": "Santiago (nearby mapped sample)",
+    "country": "Chile",
+    "sha256": "1c089c526ab2325157c72ed30add38d52189e0be309b8800664c0a2762fc638e"
+  },
+  {
+    "id": "yaoundeosm",
+    "targetId": "wup2025-cm-2324",
+    "center": [
+      11.5177122,
+      3.8496663
+    ],
+    "city": "Yaoundé (nearby mapped sample)",
+    "country": "Cameroon",
+    "sha256": "af86f9e562ca77dbd1e666daaeca67cbdee815a05d5fdbcc0dba9f8f33cd741e"
+  },
+  {
+    "id": "sanjoseosm",
+    "targetId": "wup2025-cr-346",
+    "center": [
+      -84.0955405,
+      9.9446212
+    ],
+    "city": "San José (nearby mapped sample)",
+    "country": "Costa Rica",
+    "sha256": "1501f18b1a50dd189646b65fc86dc67c5cee82dffe73fbb0de51bd0ae3833347"
+  },
+  {
+    "id": "havanaosm",
+    "targetId": "wup2025-cu-350",
+    "center": [
+      -82.38304,
+      23.13302
+    ],
+    "city": "Havana (nearby mapped sample)",
+    "country": "Cuba",
+    "sha256": "5ce5af24df72b6322494148f609fb9b9e316d82590a708047a6558c630699db9"
+  },
+  {
+    "id": "praiaosm",
+    "targetId": "wup2025-cv-553",
+    "center": [
+      -23.51254,
+      14.93152
+    ],
+    "city": "Praia (nearby mapped sample)",
+    "country": "Cabo Verde",
+    "sha256": "2712ff7081f1365b593758b282d991345d4616a11e47aac862bc8985add31b54"
+  },
+  {
+    "id": "willemstadosm",
+    "targetId": "wup2025-cw-571",
+    "center": [
+      -68.88641,
+      12.12246
+    ],
+    "city": "Willemstad (nearby mapped sample)",
+    "country": "Curaçao",
+    "sha256": "98420c87478f77eda212d9f3b8bf95febb10f730f46022fa1564d00d7e3dbb98"
+  },
+  {
+    "id": "nicosiaosm",
+    "targetId": "wup2025-cy-434",
+    "center": [
+      33.3435867,
+      35.1619244
+    ],
+    "city": "Nicosia (nearby mapped sample)",
+    "country": "Cyprus",
+    "sha256": "e090deb7d56f83df9517c79e3b3e5d9ecd74455257eac9ba05c5ab3ad413afd3"
+  },
+  {
+    "id": "djiboutiosm",
+    "targetId": "wup2025-dj-601",
+    "center": [
+      43.1227316,
+      11.5684617
+    ],
+    "city": "Djibouti (nearby mapped sample)",
+    "country": "Djibouti",
+    "sha256": "8fb9bc849576f5584249b72941a687640ecf5e915af5d2f86887e016090c76e0"
+  },
+  {
+    "id": "roseauosm",
+    "targetId": "wup2025-dm-33",
+    "center": [
+      -61.38808,
+      15.30174
+    ],
+    "city": "Roseau (nearby mapped sample)",
+    "country": "Dominica",
+    "sha256": "111e0a276f45579374932c08342d898612982fc8e4a7787a2c5bee4e29b6a7f2"
+  },
+  {
+    "id": "santodomingoosm",
+    "targetId": "wup2025-do-1455",
+    "center": [
+      -69.9218907,
+      18.4861477
+    ],
+    "city": "Santo Domingo (nearby mapped sample)",
+    "country": "Dominican Republic",
+    "sha256": "2ef6bad90efcd3615d7f1809861feb40e23e28f13528a2174d1b07b1a65292c5"
+  },
+  {
+    "id": "algiersosm",
+    "targetId": "wup2025-dz-3444",
+    "center": [
+      3.0870522,
+      36.7381965
+    ],
+    "city": "Algiers (nearby mapped sample)",
+    "country": "Algeria",
+    "sha256": "c72608e879a23dd3e275b0f2eab54c526cd68680fa5ab6368c98984c0c3239da"
+  },
+  {
+    "id": "quitoosm",
+    "targetId": "wup2025-ec-2524",
+    "center": [
+      -78.52495,
+      -0.22985
+    ],
+    "city": "Quito (nearby mapped sample)",
+    "country": "Ecuador",
+    "sha256": "509a073a0d1f000351c47d71ef6cff1d8de82e50f15835be4b6e41ace0373204"
+  },
+  {
+    "id": "tallinnosm",
+    "targetId": "wup2025-ee-91",
+    "center": [
+      24.7413568,
+      59.4231329
+    ],
+    "city": "Tallinn (nearby mapped sample)",
+    "country": "Estonia",
+    "sha256": "965b6e7ef7a19d4660bd4a8d407735ee8e32db402d3bad43e6af792c28353e78"
+  },
+  {
+    "id": "cairoosm",
+    "targetId": "wup2025-eg-4435",
+    "center": [
+      31.2607145,
+      30.0646095
+    ],
+    "city": "Cairo (nearby mapped sample)",
+    "country": "Egypt",
+    "sha256": "8e83346a3be231e82a66130d936d4fc0664cccef6b3916280d45c8121bcbc585"
+  },
+  {
+    "id": "asmaraosm",
+    "targetId": "wup2025-er-730",
+    "center": [
+      38.9291521,
+      15.332407
+    ],
+    "city": "Asmara (nearby mapped sample)",
+    "country": "Eritrea",
+    "sha256": "89d5cb71b552ba70aca231eda8078ceb742e9dc6694da0b150754a54cdb29e44"
+  },
+  {
+    "id": "addisababaosm",
+    "targetId": "wup2025-et-6353",
+    "center": [
+      38.7489828,
+      9.0071429
+    ],
+    "city": "Addis Ababa (nearby mapped sample)",
+    "country": "Ethiopia",
+    "sha256": "c21460915075ba4e38b943f622aa08c68dc5c0ff4392184aea29cccea20c1f7e"
+  },
+  {
+    "id": "suvaosm",
+    "targetId": "wup2025-fj-338",
+    "center": [
+      178.42531,
+      -18.13683
+    ],
+    "city": "Suva (nearby mapped sample)",
+    "country": "Fiji",
+    "sha256": "533f13d1a6f8a1384765a285d415dd0006d8c2375d6573d8b9de0224348991af"
+  },
+  {
+    "id": "stanleyosm",
+    "targetId": "wup2025-fk-1524",
+    "center": [
+      -57.85701,
+      -51.69382
+    ],
+    "city": "Stanley (nearby mapped sample)",
+    "country": "Falkland Islands (Malvinas)",
+    "sha256": "4fb1e454fc2008b49c0656e07230bc5766d2b6e313f1fcd329ba89e0f1273d76"
+  },
+  {
+    "id": "palikirosm",
+    "targetId": "wup2025-fm-386",
+    "center": [
+      158.16109,
+      6.92477
+    ],
+    "city": "Palikir (nearby mapped sample)",
+    "country": "Micronesia (Fed. States of)",
+    "sha256": "026d120eb665c52eb15fb3a0890a29fb5cfa2b42e5165ecd8462a4b090a28ab8"
+  },
+  {
+    "id": "torshavnosm",
+    "targetId": "wup2025-fo-247",
+    "center": [
+      -6.77164,
+      62.00973
+    ],
+    "city": "Tórshavn (nearby mapped sample)",
+    "country": "Faroe Islands",
+    "sha256": "859bd6a1526f362cf5a98602bb8539cac9db9d96e55a13cf29b7345cab3f4468"
+  },
+  {
+    "id": "librevilleosm",
+    "targetId": "wup2025-ga-396",
+    "center": [
+      9.4785906,
+      0.3980561
+    ],
+    "city": "Libreville (nearby mapped sample)",
+    "country": "Gabon",
+    "sha256": "83221ec7aefcbe196f33c7113850196e905232320f0d871ec25d6500a5fc297c"
+  },
+  {
+    "id": "saintgeorgesosm",
+    "targetId": "wup2025-gd-221",
+    "center": [
+      -61.75226,
+      12.05288
+    ],
+    "city": "Saint George's (nearby mapped sample)",
+    "country": "Grenada",
+    "sha256": "101c3b3435f0b73013db304f71a6c9ba1c105882ce7b5837d6beef80e26eeee5"
+  },
+  {
+    "id": "tbilisiosm",
+    "targetId": "wup2025-ge-450",
+    "center": [
+      44.8172938,
+      41.7054645
+    ],
+    "city": "Tbilisi (nearby mapped sample)",
+    "country": "Georgia",
+    "sha256": "b4da086866ec1a9ecad434f8179763c28ac8b8c9b765ec0f4eafec6b92088062"
+  },
+  {
+    "id": "cayenneosm",
+    "targetId": "wup2025-gf-362",
+    "center": [
+      -52.305474,
+      4.9287586
+    ],
+    "city": "Cayenne (nearby mapped sample)",
+    "country": "French Guiana",
+    "sha256": "a49abbc81c4599ba54d6040e37333d3c0d7402a6c9b6e3f721674880294c3a25"
+  },
+  {
+    "id": "saintpeterportosm",
+    "targetId": "wup2025-gg-22585",
+    "center": [
+      -2.53527,
+      49.45981
+    ],
+    "city": "Saint Peter Port (nearby mapped sample)",
+    "country": "Guernsey",
+    "sha256": "d5e3476821e819608aad048cbed4200ce96a0a2d8b47b561c57236a4ad0f32bb"
+  },
+  {
+    "id": "accraosm",
+    "targetId": "wup2025-gh-3336",
+    "center": [
+      -0.1969,
+      5.55602
+    ],
+    "city": "Accra (nearby mapped sample)",
+    "country": "Ghana",
+    "sha256": "3fdaf62ed8291a893dcbba39c3f457925839a984437e71aa735d2b6a1e8fef35"
+  },
+  {
+    "id": "gibraltarosm",
+    "targetId": "wup2025-gi-2607",
+    "center": [
+      -5.35257,
+      36.14474
+    ],
+    "city": "Gibraltar (nearby mapped sample)",
+    "country": "Gibraltar",
+    "sha256": "3d4cbb1533c120f48576dff83a0f074ca59fa11870b382a3061d206fe843a841"
+  },
+  {
+    "id": "nuukosm",
+    "targetId": "wup2025-gl-40",
+    "center": [
+      -51.7308,
+      64.1765
+    ],
+    "city": "Nuuk (nearby mapped sample)",
+    "country": "Greenland",
+    "sha256": "4ce4e288d476ca8d36b452062b71e934e67495b9cac9261857133bc481391f25"
+  },
+  {
+    "id": "banjulosm",
+    "targetId": "wup2025-gm-754",
+    "center": [
+      -16.5765305,
+      13.4427793
+    ],
+    "city": "Banjul (nearby mapped sample)",
+    "country": "Gambia",
+    "sha256": "1ccff42698c0df8e9698f8df6bed1f93368cdc8a487640b0433bb515119115f3"
+  },
+  {
+    "id": "conakryosm",
+    "targetId": "wup2025-gn-1395",
+    "center": [
+      -13.67729,
+      9.53795
+    ],
+    "city": "Conakry (nearby mapped sample)",
+    "country": "Guinea",
+    "sha256": "cbb1bb81ef879c8fea8d7d17618970d7e1256fda46ce3812739780ebbf5a705e"
+  },
+  {
+    "id": "basseterregposm",
+    "targetId": "wup2025-gp-403",
+    "center": [
+      -61.73214,
+      15.99714
+    ],
+    "city": "Basse-Terre (nearby mapped sample)",
+    "country": "Guadeloupe",
+    "sha256": "412e6bc5724f23063b29a7d1dff5de460ee5950b58456cea711ce7b2d3a791d7"
+  },
+  {
+    "id": "malaboosm",
+    "targetId": "wup2025-gq-67",
+    "center": [
+      8.7741288,
+      3.7386496
+    ],
+    "city": "Malabo (nearby mapped sample)",
+    "country": "Equatorial Guinea",
+    "sha256": "d54eccb6d27f35aa8dfe8d5cde76be0ae44dd6c7823f9e1c2ee4c848288f797d"
+  },
+  {
+    "id": "athensosm",
+    "targetId": "wup2025-gr-833",
+    "center": [
+      23.7294821,
+      37.9900828
+    ],
+    "city": "Athens (nearby mapped sample)",
+    "country": "Greece",
+    "sha256": "ebd69c0df0a66f98f8cf347cc5553d14e35c40284a8be5fe67212a77e57bd6e1"
+  },
+  {
+    "id": "guatemalacityosm",
+    "targetId": "wup2025-gt-2063",
+    "center": [
+      -90.51327,
+      14.64072
+    ],
+    "city": "Guatemala City (nearby mapped sample)",
+    "country": "Guatemala",
+    "sha256": "0f9b960b6220d9dadab5edeee8174e66a442f4019d19fbd486df269a972a83ce"
+  },
+  {
+    "id": "hagatnaosm",
+    "targetId": "wup2025-gu-52649",
+    "center": [
+      144.74886,
+      13.47567
+    ],
+    "city": "Hagåtña (nearby mapped sample)",
+    "country": "Guam",
+    "sha256": "fb386d3af181b4feb581037782498006001ece68eec32653ad8c813434d6c8d5"
+  },
+  {
+    "id": "bissauosm",
+    "targetId": "wup2025-gw-37",
+    "center": [
+      -15.6131835,
+      11.867598
+    ],
+    "city": "Bissau (nearby mapped sample)",
+    "country": "Guinea-Bissau",
+    "sha256": "c62d3ab39b07a5f2a08ce081cab5b61d4d5a612c7f816ba89ac785d957514bc4"
+  },
+  {
+    "id": "georgetowngyosm",
+    "targetId": "wup2025-gy-28",
+    "center": [
+      -58.1506581,
+      6.8049563
+    ],
+    "city": "Georgetown (nearby mapped sample)",
+    "country": "Guyana",
+    "sha256": "798ccef963b192717cd98fb9f060760aad12b9f1d01b85f83e419dedfbd2a74e"
+  },
+  {
+    "id": "hongkongosm",
+    "targetId": "wup2025-hk-11566",
+    "center": [
+      114.17469,
+      22.27832
+    ],
+    "city": "Hong Kong (nearby mapped sample)",
+    "country": "Hong Kong",
+    "sha256": "b7fc148abdf5a4703a157fe4d96f28bcfbf1efe2428e3b0fbb34688496fda18f"
+  },
+  {
+    "id": "tegucigalpaosm",
+    "targetId": "wup2025-hn-1343",
+    "center": [
+      -87.2015005,
+      14.0824291
+    ],
+    "city": "Tegucigalpa (nearby mapped sample)",
+    "country": "Honduras",
+    "sha256": "396f6b79dc91862432d4791ed9b11878a189a2cda104ea54046cb2bfd27e8213"
+  },
+  {
+    "id": "zagrebosm",
+    "targetId": "wup2025-hr-402",
+    "center": [
+      15.9793098,
+      45.8080206
+    ],
+    "city": "Zagreb (nearby mapped sample)",
+    "country": "Croatia",
+    "sha256": "4b113fddabc5645d1d03d6cfcdb6d526b564123f7f04b2cda556abc912ba946c"
+  },
+  {
+    "id": "portauprinceosm",
+    "targetId": "wup2025-ht-1351",
+    "center": [
+      -72.323535,
+      18.5476074
+    ],
+    "city": "Port-au-Prince (nearby mapped sample)",
+    "country": "Haiti",
+    "sha256": "103871e1fa21c3e51b14936cc283bde7542ffa5ada571ee7c2e38ee49034ff0f"
+  },
+  {
+    "id": "budapestosm",
+    "targetId": "wup2025-hu-942",
+    "center": [
+      19.0836614,
+      47.4979737
+    ],
+    "city": "Budapest (nearby mapped sample)",
+    "country": "Hungary",
+    "sha256": "2635779e9a714108bde2f127b43a2e44d7ac18e278ad8a123d9f47cd2232e0a9"
+  },
+  {
+    "id": "jakartaosm",
+    "targetId": "wup2025-id-5590",
+    "center": [
+      106.84513,
+      -6.21462
+    ],
+    "city": "Jakarta (nearby mapped sample)",
+    "country": "Indonesia",
+    "sha256": "f4f842f2263e3cb605d2c2b79afe724cd970ed31bc9c06b89d1aad8906bd2733"
+  },
+  {
+    "id": "jerusalemosm",
+    "targetId": "wup2025-il-2488",
+    "center": [
+      35.21633,
+      31.76904
+    ],
+    "city": "Jerusalem (nearby mapped sample)",
+    "country": "Israel",
+    "sha256": "23322cbcbc56143873bf6238fcabd53af95b409f4328390e036a50d7836c0a7f"
+  },
+  {
+    "id": "douglasosm",
+    "targetId": "wup2025-im-8746",
+    "center": [
+      -4.4818,
+      54.15115
+    ],
+    "city": "Douglas (nearby mapped sample)",
+    "country": "Isle of Man",
+    "sha256": "08440482b72e0b253d8cfdc9fa37a522aa0902becccf6e24095202d878be3512"
+  },
+  {
+    "id": "baghdadosm",
+    "targetId": "wup2025-iq-3303",
+    "center": [
+      44.3886352,
+      33.3371222
+    ],
+    "city": "Baghdad (nearby mapped sample)",
+    "country": "Iraq",
+    "sha256": "9ff33dbffd6e32120ab73cf34b8d20e94d06f442c09b777e0f5f72550dad35f2"
+  },
+  {
+    "id": "tehranosm",
+    "targetId": "wup2025-ir-5264",
+    "center": [
+      51.42151,
+      35.69439
+    ],
+    "city": "Tehran (nearby mapped sample)",
+    "country": "Iran",
+    "sha256": "fbebc56f3edae5bdb5b0791e62ef3aa6fc3201acd1ccc8f66ef723920df3bda5"
+  },
+  {
+    "id": "sainthelierosm",
+    "targetId": "wup2025-je-3935",
+    "center": [
+      -2.10491,
+      49.18804
+    ],
+    "city": "Saint Helier (nearby mapped sample)",
+    "country": "Jersey",
+    "sha256": "a5a6a3e6368cad6d2617fc50091f1096d083b0645a4cfaf0121c8d63aa0803ee"
+  },
+  {
+    "id": "kingstonjmosm",
+    "targetId": "wup2025-jm-776",
+    "center": [
+      -76.7978008,
+      18.0117472
+    ],
+    "city": "Kingston (nearby mapped sample)",
+    "country": "Jamaica",
+    "sha256": "cfd6c224e53906a863ceca0021e67e480fd5793fe1ca19303786e7ba116fad3f"
+  },
+  {
+    "id": "ammanosm",
+    "targetId": "wup2025-jo-850",
+    "center": [
+      35.9602148,
+      31.9836228
+    ],
+    "city": "Amman (nearby mapped sample)",
+    "country": "Jordan",
+    "sha256": "f79147449f2a030200c02697432c11604cf396af8ec0b26e40c5e7a31a928765"
+  },
+  {
+    "id": "nairobiosm",
+    "targetId": "wup2025-ke-2033",
+    "center": [
+      36.8451619,
+      -1.2659211
+    ],
+    "city": "Nairobi (nearby mapped sample)",
+    "country": "Kenya",
+    "sha256": "04f0e23c97a2b1fc2debac3c23e94036df21ff566e82efbbeff8149ea8ac2b6c"
+  },
+  {
+    "id": "bishkekosm",
+    "targetId": "wup2025-kg-987",
+    "center": [
+      74.5853435,
+      42.8706209
+    ],
+    "city": "Bishkek (nearby mapped sample)",
+    "country": "Kyrgyzstan",
+    "sha256": "1132ca4121f7d44ae350fd4b781a2ce1c59158b52e846071413f6ff38818267b"
+  },
+  {
+    "id": "phnompenhosm",
+    "targetId": "wup2025-kh-1225",
+    "center": [
+      104.9094344,
+      11.5498647
+    ],
+    "city": "Phnom Penh (nearby mapped sample)",
+    "country": "Cambodia",
+    "sha256": "201d35f9a754817840d338f73bd4e0cc04be6ed93e88c345cc28b1e70ee33d5c"
+  },
+  {
+    "id": "southtarawaosm",
+    "targetId": "wup2025-ki-550",
+    "center": [
+      172.97696,
+      1.3278
+    ],
+    "city": "South Tarawa (nearby mapped sample)",
+    "country": "Kiribati",
+    "sha256": "992db25dd7fddf727644bd7a424f51a84d82f503158f81d00891cfa14bbcce38"
+  },
+  {
+    "id": "moroniosm",
+    "targetId": "wup2025-km-137",
+    "center": [
+      43.2556821,
+      -11.7075157
+    ],
+    "city": "Moroni (nearby mapped sample)",
+    "country": "Comoros",
+    "sha256": "bad3da15873484f1e679eab4b8183fa01e600bdd00f0e5945006533bdc1b4827"
+  },
+  {
+    "id": "basseterreknosm",
+    "targetId": "wup2025-kn-28",
+    "center": [
+      -62.72499,
+      17.2955
+    ],
+    "city": "Basseterre (nearby mapped sample)",
+    "country": "Saint Kitts and Nevis",
+    "sha256": "d7b99cfdf6e7d189814fba2132529641aa954eb61bc000670553532b552328cd"
+  },
+  {
+    "id": "pyongyangosm",
+    "targetId": "wup2025-kp-3737",
+    "center": [
+      125.7438173,
+      39.0260656
+    ],
+    "city": "Pyongyang (nearby mapped sample)",
+    "country": "North Korea",
+    "sha256": "a10a29c5ac71749d37c274f1960587d9308a46e466d5ef4d6a0f5b1a543a6c97"
+  },
+  {
+    "id": "sejongosm",
+    "targetId": "wup2025-kr-10339",
+    "center": [
+      127.29223,
+      36.59245
+    ],
+    "city": "Sejong (nearby mapped sample)",
+    "country": "South Korea",
+    "sha256": "9fb9eebaa93f65fd7e5e395d14253cf4d8d13bee93dedc2383fe4a01ddab0719"
+  },
+  {
+    "id": "kuwaitcityosm",
+    "targetId": "wup2025-kw-305",
+    "center": [
+      47.97429,
+      29.367
+    ],
+    "city": "Kuwait City (nearby mapped sample)",
+    "country": "Kuwait",
+    "sha256": "b485eaa717369ebeb6c4606b115459b4732ec87e4e4f4a49ff90220a9e04282d"
+  },
+  {
+    "id": "astanaosm",
+    "targetId": "wup2025-kz-1705",
+    "center": [
+      71.433759,
+      51.1663042
+    ],
+    "city": "Astana (nearby mapped sample)",
+    "country": "Kazakhstan",
+    "sha256": "8ae249623a15b126f25bbf915e133e474410d3cf084793e8ab61e5719fd0c404"
+  },
+  {
+    "id": "vientianeosm",
+    "targetId": "wup2025-la-326",
+    "center": [
+      102.617539,
+      17.9741888
+    ],
+    "city": "Vientiane (nearby mapped sample)",
+    "country": "Laos",
+    "sha256": "86bb44f4036e9296f37070543a5c69f2e5dec54d991192990f434cbf2097d3db"
+  },
+  {
+    "id": "beirutosm",
+    "targetId": "wup2025-lb-441",
+    "center": [
+      35.5326564,
+      33.8788915
+    ],
+    "city": "Beirut (nearby mapped sample)",
+    "country": "Lebanon",
+    "sha256": "539764852c43a99e3bbf0174138840026561dcbd83ed91e84fc0cd2d3143e9b4"
+  },
+  {
+    "id": "castriesosm",
+    "targetId": "wup2025-lc-223",
+    "center": [
+      -61.00614,
+      13.9957
+    ],
+    "city": "Castries (nearby mapped sample)",
+    "country": "Saint Lucia",
+    "sha256": "6c5e74123559d9773367651ec7ae1413fbaf131e63be1479ac68ab7b64512384"
+  },
+  {
+    "id": "vaduzosm",
+    "targetId": "wup2025-li-72",
+    "center": [
+      9.52154,
+      47.14151
+    ],
+    "city": "Vaduz (nearby mapped sample)",
+    "country": "Liechtenstein",
+    "sha256": "eccff5693929200852100a1fbdff788648c21d9f9d0eb2c1463a0ba16e4d7941"
+  },
+  {
+    "id": "srijayawardenepurakottecolomboosm",
+    "targetId": "wup2025-lk-615",
+    "center": [
+      79.90708,
+      6.88297
+    ],
+    "city": "Sri Jayawardenepura Kotte–Colombo (nearby mapped sample)",
+    "country": "Sri Lanka",
+    "sha256": "754e1bc0ff908c0cb7dc5fc43f156094d788a30d7cdb079cc25c57e74bbe463f"
+  },
+  {
+    "id": "monroviaosm",
+    "targetId": "wup2025-lr-44",
+    "center": [
+      -10.7969,
+      6.30054
+    ],
+    "city": "Monrovia (nearby mapped sample)",
+    "country": "Liberia",
+    "sha256": "aefff628fe909635f267b3261e66a164bcf712475501b2248c9858d6790d2252"
+  },
+  {
+    "id": "maseruosm",
+    "targetId": "wup2025-ls-107",
+    "center": [
+      27.5168639,
+      -29.3280915
+    ],
+    "city": "Maseru (nearby mapped sample)",
+    "country": "Lesotho",
+    "sha256": "be5a70a77fdd8ca82c3a1970c3a54c9add1ac5506edfae665613311e1d715560"
+  },
+  {
+    "id": "vilniusosm",
+    "targetId": "wup2025-lt-699",
+    "center": [
+      25.2704078,
+      54.6954354
+    ],
+    "city": "Vilnius (nearby mapped sample)",
+    "country": "Lithuania",
+    "sha256": "08185b3e49f586409c9fd538fecc2697da74e3cf815cf42ad0ddd60cc876ef8f"
+  },
+  {
+    "id": "luxembourgosm",
+    "targetId": "wup2025-lu-59",
+    "center": [
+      6.13268,
+      49.60982
+    ],
+    "city": "Luxembourg (nearby mapped sample)",
+    "country": "Luxembourg",
+    "sha256": "699e07fba81129eb60cced9619e60a8202c862679cca859145726b5ad9697dcf"
+  },
+  {
+    "id": "tripoliosm",
+    "targetId": "wup2025-ly-400",
+    "center": [
+      13.18733,
+      32.88743
+    ],
+    "city": "Tripoli (nearby mapped sample)",
+    "country": "Libya",
+    "sha256": "d6810ebc58909bb45b37393bb74f5a74bc53ca71617543b2c0328b698930172c"
+  },
+  {
+    "id": "rabatosm",
+    "targetId": "wup2025-ma-2739",
+    "center": [
+      -6.85467,
+      34.0195452
+    ],
+    "city": "Rabat (nearby mapped sample)",
+    "country": "Morocco",
+    "sha256": "d802009e14a3862ba30eff439294754eb9c7ab05da55bb4f37eeacb67b79ac4b"
+  },
+  {
+    "id": "monacoosm",
+    "targetId": "wup2025-mc-4867",
+    "center": [
+      7.42145,
+      43.73718
+    ],
+    "city": "Monaco (nearby mapped sample)",
+    "country": "Monaco",
+    "sha256": "1a093ed980838c51a2463892844de91d36c83febef90a82a10fa2d71402c8646"
+  },
+  {
+    "id": "chisinauosm",
+    "targetId": "wup2025-md-426",
+    "center": [
+      28.8445309,
+      47.0173579
+    ],
+    "city": "Chișinău (nearby mapped sample)",
+    "country": "Moldova",
+    "sha256": "52cd4920d175f067ac8f2c77dcf0ba467e2d8ee327ec22c2ecd503cc79263074"
+  },
+  {
+    "id": "podgoricaosm",
+    "targetId": "wup2025-me-256",
+    "center": [
+      19.2611521,
+      42.4414865
+    ],
+    "city": "Podgorica (nearby mapped sample)",
+    "country": "Montenegro",
+    "sha256": "cf958a36a30a928bf36bd3dcb07b3d40be9bc8240d2a5407366af2bfd57c1f5c"
+  },
+  {
+    "id": "marigotosm",
+    "targetId": "wup2025-mf-219",
+    "center": [
+      -63.08302,
+      18.06819
+    ],
+    "city": "Marigot (nearby mapped sample)",
+    "country": "Saint Martin (French part)",
+    "sha256": "1f30a6d7890d5e4207bbd811288c1dc65410eefb550c03ba3ee99e200e5561a6"
+  },
+  {
+    "id": "antananarivoosm",
+    "targetId": "wup2025-mg-1961",
+    "center": [
+      47.53613,
+      -18.91368
+    ],
+    "city": "Antananarivo (nearby mapped sample)",
+    "country": "Madagascar",
+    "sha256": "ede6e1157beffe86f1e704948dc52764f03e52c400344eaea8eb4a737e5c2b1c"
+  },
+  {
+    "id": "majuroosm",
+    "targetId": "wup2025-mh-189",
+    "center": [
+      171.38027,
+      7.08971
+    ],
+    "city": "Majuro (nearby mapped sample)",
+    "country": "Marshall Islands",
+    "sha256": "28c36549c61ef78780afded86a29765acc8ae3bf21fe77404484c1f885252c00"
+  },
+  {
+    "id": "skopjeosm",
+    "targetId": "wup2025-mk-266",
+    "center": [
+      21.4316246,
+      41.9986248
+    ],
+    "city": "Skopje (nearby mapped sample)",
+    "country": "North Macedonia",
+    "sha256": "496e25df767d4ce87492b0763ecd31b15da4bc386ee3eabf609af288b6b4b009"
+  },
+  {
+    "id": "bamakoosm",
+    "targetId": "wup2025-ml-374",
+    "center": [
+      -7.9884114,
+      12.6310498
+    ],
+    "city": "Bamako (nearby mapped sample)",
+    "country": "Mali",
+    "sha256": "da470f05d99d5deea12b424873e0a2564071a7268d6a9f1097d89118a72ebab4"
+  },
+  {
+    "id": "ulaanbaatarosm",
+    "targetId": "wup2025-mn-320",
+    "center": [
+      106.8747194,
+      47.9266289
+    ],
+    "city": "Ulaanbaatar (nearby mapped sample)",
+    "country": "Mongolia",
+    "sha256": "cc3378da1555f785cbc32e49c23dfd5ffeed3e0f2533a945b20e75349ec9e453"
+  },
+  {
+    "id": "macaozhuhaiosm",
+    "targetId": "wup2025-mo-11460",
+    "center": [
+      113.54611,
+      22.20056
+    ],
+    "city": "Macao–Zhuhai (nearby mapped sample)",
+    "country": "Macao",
+    "sha256": "308f740c2ddb619e359fb1e1d54d4beb28d3e189aaa5809d80d1173554ebe645"
+  },
+  {
+    "id": "saipanosm",
+    "targetId": "wup2025-mp-42114",
+    "center": [
+      145.7545,
+      15.21233
+    ],
+    "city": "Saipan (nearby mapped sample)",
+    "country": "Northern Mariana Islands",
+    "sha256": "fcfb20d766d5293804d38d2d9439bc7049e397873a8b4654faa0accc62b1c0f6"
+  },
+  {
+    "id": "fortdefranceosm",
+    "targetId": "wup2025-mq-200",
+    "center": [
+      -61.0716663,
+      14.6158642
+    ],
+    "city": "Fort-de-France (nearby mapped sample)",
+    "country": "Martinique",
+    "sha256": "77a9e62695c798437a96229393d99f86ac69618e500204b63b4c048290aa03c4"
+  },
+  {
+    "id": "nouakchottosm",
+    "targetId": "wup2025-mr-207",
+    "center": [
+      -15.9634417,
+      18.0875514
+    ],
+    "city": "Nouakchott (nearby mapped sample)",
+    "country": "Mauritania",
+    "sha256": "2f5c309f0419ee3bcd2857f3570cdbc9806474ad6be20ad0fb58dc513e95b4de"
+  },
+  {
+    "id": "vallettaosm",
+    "targetId": "wup2025-mt-78",
+    "center": [
+      14.5148,
+      35.89968
+    ],
+    "city": "Valletta (nearby mapped sample)",
+    "country": "Malta",
+    "sha256": "24cf28964b7f67b7df69901cf6b29239436bd2b45b797285b95f36020d865eae"
+  },
+  {
+    "id": "portlouisosm",
+    "targetId": "wup2025-mu-146",
+    "center": [
+      57.49889,
+      -20.16194
+    ],
+    "city": "Port Louis (nearby mapped sample)",
+    "country": "Mauritius",
+    "sha256": "0e1ffb8083c3e76b46edaa8157439afb5178cd64eb3ba5c108c26c42a5eaba00"
+  },
+  {
+    "id": "maleosm",
+    "targetId": "wup2025-mv-152",
+    "center": [
+      73.5075651,
+      4.1742778
+    ],
+    "city": "Malé (nearby mapped sample)",
+    "country": "Maldives",
+    "sha256": "fe39eaa38c81e2e40017eb8023fbc2615e066875296d8750128836026ce46830"
+  },
+  {
+    "id": "lilongweosm",
+    "targetId": "wup2025-mw-444",
+    "center": [
+      33.7842358,
+      -13.972111
+    ],
+    "city": "Lilongwe (nearby mapped sample)",
+    "country": "Malawi",
+    "sha256": "c2d1c3382cd1c0b3812455088288ab3de2def57e31d09509a25218b2f8142212"
+  },
+  {
+    "id": "mexicocityosm",
+    "targetId": "wup2025-mx-5439",
+    "center": [
+      -99.1049387,
+      19.4448241
+    ],
+    "city": "Mexico City (nearby mapped sample)",
+    "country": "Mexico",
+    "sha256": "b9143f29f4e1482b2be278a6314eb93ef1dabba4e5b590119dd77b7aec1331f7"
+  },
+  {
+    "id": "kualalumpurosm",
+    "targetId": "wup2025-my-1629",
+    "center": [
+      101.68653,
+      3.1412
+    ],
+    "city": "Kuala Lumpur (nearby mapped sample)",
+    "country": "Malaysia",
+    "sha256": "13c4179424b4a84704be7ce5ade0ffbceea4415f66c7459664274882cbdcb569"
+  },
+  {
+    "id": "maputoosm",
+    "targetId": "wup2025-mz-116",
+    "center": [
+      32.58322,
+      -25.96553
+    ],
+    "city": "Maputo (nearby mapped sample)",
+    "country": "Mozambique",
+    "sha256": "889f966f0c1042aef32ac092d861ab5c731a451bfd4e2666d2d31db1478ecf36"
+  },
+  {
+    "id": "windhoekosm",
+    "targetId": "wup2025-na-411",
+    "center": [
+      17.08323,
+      -22.55941
+    ],
+    "city": "Windhoek (nearby mapped sample)",
+    "country": "Namibia",
+    "sha256": "f6d220617db5ef82f86d7125b8c311693cb8ae96f9c9b3c2b33218dabd2cec4f"
+  },
+  {
+    "id": "noumeaosm",
+    "targetId": "wup2025-nc-5126",
+    "center": [
+      166.4557473,
+      -22.2634958
+    ],
+    "city": "Nouméa (nearby mapped sample)",
+    "country": "New Caledonia",
+    "sha256": "ba7dc68f4af7813da017c2b7cd52bf214b48816591e6107243ca113a84ebdc41"
+  },
+  {
+    "id": "niameyosm",
+    "targetId": "wup2025-ne-530",
+    "center": [
+      2.1153187,
+      13.5260922
+    ],
+    "city": "Niamey (nearby mapped sample)",
+    "country": "Niger",
+    "sha256": "0288ec8ad8c46aec96d85f57db82f3676ab189442c62b96006de9f691237dec3"
+  },
+  {
+    "id": "abujaosm",
+    "targetId": "wup2025-ng-7704",
+    "center": [
+      7.49508,
+      9.05785
+    ],
+    "city": "Abuja (nearby mapped sample)",
+    "country": "Nigeria",
+    "sha256": "9b226e6e564c255cc36477db256c124941f57a713afaa94e4152701ff20c6598"
+  },
+  {
+    "id": "managuaosm",
+    "targetId": "wup2025-ni-345",
+    "center": [
+      -86.2548163,
+      12.128782
+    ],
+    "city": "Managua (nearby mapped sample)",
+    "country": "Nicaragua",
+    "sha256": "e28ad6378d197dbc86706a6457762cb30146b7fc70528460ed508fdf7eaeeb12"
+  },
+  {
+    "id": "thehagueosm",
+    "targetId": "wup2025-nl-228",
+    "center": [
+      4.3148528,
+      52.0557406
+    ],
+    "city": "The Hague (nearby mapped sample)",
+    "country": "Netherlands",
+    "sha256": "822c78b3d4ad76955bf30df941277ba2d1bc8f864c540d268f62b6d6240cbef6"
+  },
+  {
+    "id": "osloosm",
+    "targetId": "wup2025-no-931",
+    "center": [
+      10.7778967,
+      59.9203878
+    ],
+    "city": "Oslo (nearby mapped sample)",
+    "country": "Norway",
+    "sha256": "7bca239413befb6792d48e5fc6994d9211df715d4a1772f55c34fb4e5d9bcf2d"
+  },
+  {
+    "id": "kathmanduosm",
+    "targetId": "wup2025-np-1712",
+    "center": [
+      85.3343901,
+      27.6995857
+    ],
+    "city": "Kathmandu (nearby mapped sample)",
+    "country": "Nepal",
+    "sha256": "efb01c6fe41b3512c9d07b20faba49fafa5ca93b42c2055da38e2b4e96121bfa"
+  },
+  {
+    "id": "yarenosm",
+    "targetId": "wup2025-nr-184",
+    "center": [
+      166.9252,
+      -0.55085
+    ],
+    "city": "Yaren (nearby mapped sample)",
+    "country": "Nauru",
+    "sha256": "24cdacddabcd1d5ebe95b1987e7bd2c32790c937beb50b83985a6b48cb3239f6"
+  },
+  {
+    "id": "alofiosm",
+    "targetId": "wup2025-nu-f20r168",
+    "center": [
+      -169.91957,
+      -19.05294
+    ],
+    "city": "Alofi (nearby mapped sample)",
+    "country": "Niue",
+    "sha256": "5256c8fdc5b0789a7b5c08b9f743d6c851b90105d4e3008646dbc746598998e9"
+  },
+  {
+    "id": "wellingtonosm",
+    "targetId": "wup2025-nz-486",
+    "center": [
+      174.781614,
+      -41.3038566
+    ],
+    "city": "Wellington (nearby mapped sample)",
+    "country": "New Zealand",
+    "sha256": "de8bb6aeca1b127c17fecaf48b50b3df5eea6e6bb03a7dcf7e540778b1783af4"
+  },
+  {
+    "id": "muscatosm",
+    "targetId": "wup2025-om-1421",
+    "center": [
+      58.40778,
+      23.58413
+    ],
+    "city": "Muscat (nearby mapped sample)",
+    "country": "Oman",
+    "sha256": "ccb15f921a52af381df8bca9ef3c91e1cd2be2ded3b8238c827626a4547f674c"
+  },
+  {
+    "id": "panamacityosm",
+    "targetId": "wup2025-pa-640",
+    "center": [
+      -79.51973,
+      8.9936
+    ],
+    "city": "Panama City (nearby mapped sample)",
+    "country": "Panama",
+    "sha256": "f54bdc8088406ec38d33e3b5534cb61d9768f94e2114e034ffc536cda2b9a455"
+  },
+  {
+    "id": "limaosm",
+    "targetId": "wup2025-pe-1987",
+    "center": [
+      -77.0110019,
+      -12.0445753
+    ],
+    "city": "Lima (nearby mapped sample)",
+    "country": "Peru",
+    "sha256": "b87cb4fed19077c8fe020a5e54e8d26e8ecb427f358a9447e37433e5135b87ef"
+  },
+  {
+    "id": "papeeteosm",
+    "targetId": "wup2025-pf-2",
+    "center": [
+      -149.5810386,
+      -17.5560544
+    ],
+    "city": "Papeete (nearby mapped sample)",
+    "country": "French Polynesia",
+    "sha256": "e1745f391e9fa3403ee55b92a7712a90d7dccf2f0271c894c88a1abff5b2bdeb"
+  },
+  {
+    "id": "portmoresbyosm",
+    "targetId": "wup2025-pg-1337",
+    "center": [
+      147.15089,
+      -9.47723
+    ],
+    "city": "Port Moresby (nearby mapped sample)",
+    "country": "Papua New Guinea",
+    "sha256": "b51d8f87279e19302effbfa70c0ba9ae8bca8d5802be4f8001d16231c9101066"
+  },
+  {
+    "id": "manilaosm",
+    "targetId": "wup2025-ph-2369",
+    "center": [
+      120.9822,
+      14.6042
+    ],
+    "city": "Manila (nearby mapped sample)",
+    "country": "Philippines",
+    "sha256": "e6c91a24bc08c3cf014e3af3c11127ffb6fb238d24bf20d71f934131b98aa5b2"
+  },
+  {
+    "id": "islamabadosm",
+    "targetId": "wup2025-pk-7017",
+    "center": [
+      73.04329,
+      33.72148
+    ],
+    "city": "Islamabad (nearby mapped sample)",
+    "country": "Pakistan",
+    "sha256": "0db7778e1cf4292cf17638c896d4c40ba8e49d8de1515e7f10152eba1b0c9ee6"
+  },
+  {
+    "id": "saintpierreosm",
+    "targetId": "wup2025-pm-13960",
+    "center": [
+      -56.1773,
+      46.77914
+    ],
+    "city": "Saint-Pierre (nearby mapped sample)",
+    "country": "Saint Pierre and Miquelon",
+    "sha256": "f9741a6f6a96ed7a4e0e7eb2fcf71d0eb65aa6650641a58691a6214da642d64d"
+  },
+  {
+    "id": "sanjuanosm",
+    "targetId": "wup2025-pr-8242",
+    "center": [
+      -66.10572,
+      18.46633
+    ],
+    "city": "San Juan (nearby mapped sample)",
+    "country": "Puerto Rico",
+    "sha256": "18c417d319f800da8a5c385810ca0151278d8c7822370ef49d8df1234de89a80"
+  },
+  {
+    "id": "eastjerusalemosm",
+    "targetId": "wup2025-ps-1402",
+    "center": [
+      35.23388,
+      31.78336
+    ],
+    "city": "East Jerusalem (nearby mapped sample)",
+    "country": "Palestine",
+    "sha256": "0bcdcf262739e4ad70f92924e3ed35569ae1a2fbfceefacc0cb4702873be383c"
+  },
+  {
+    "id": "kororosm",
+    "targetId": "wup2025-pw-179",
+    "center": [
+      134.47326,
+      7.33978
+    ],
+    "city": "Koror (nearby mapped sample)",
+    "country": "Palau",
+    "sha256": "a1b7a0c538c8738df0c811e131a39acae1502115a134b4857f223db7b6a13443"
+  },
+  {
+    "id": "ngerulmudosm",
+    "targetId": "wup2025-pw-f20r175",
+    "center": [
+      134.6238,
+      7.50077
+    ],
+    "city": "Ngerulmud (nearby mapped sample)",
+    "country": "Palau",
+    "sha256": "2c1e920700f01d5bc4d325e70fb7a901f1ebb02c3adf05b42b379de6f407ea3d"
+  },
+  {
+    "id": "asuncionosm",
+    "targetId": "wup2025-py-202",
+    "center": [
+      -57.647,
+      -25.28646
+    ],
+    "city": "Asunción (nearby mapped sample)",
+    "country": "Paraguay",
+    "sha256": "2eeb1b563701ec5bc165d45b4b3fbc3a138c8f7cd5193e744ea9695fd4fb31be"
+  },
+  {
+    "id": "dohaosm",
+    "targetId": "wup2025-qa-141",
+    "center": [
+      51.53096,
+      25.28545
+    ],
+    "city": "Doha (nearby mapped sample)",
+    "country": "Qatar",
+    "sha256": "dd83f84eb068ae955f62f49f1cd2fd5c8aa66bcd574ec1d9fa9a7c6bf2eae671"
+  },
+  {
+    "id": "saintdenisosm",
+    "targetId": "wup2025-re-5051",
+    "center": [
+      55.4504,
+      -20.88231
+    ],
+    "city": "Saint-Denis (nearby mapped sample)",
+    "country": "Réunion",
+    "sha256": "6f271558e20746dd3022e1cdce649811189dbddaf38dbe8ce8ce3b3deecc5ea4"
+  },
+  {
+    "id": "bucharestosm",
+    "targetId": "wup2025-ro-2329",
+    "center": [
+      26.099279,
+      44.4290762
+    ],
+    "city": "Bucharest (nearby mapped sample)",
+    "country": "Romania",
+    "sha256": "27d55c41798bf25d5b1074764611061a3b888b5b4b8da05db5e436786a72f031"
+  },
+  {
+    "id": "belgradeosm",
+    "targetId": "wup2025-rs-556",
+    "center": [
+      20.4500497,
+      44.7917733
+    ],
+    "city": "Belgrade (nearby mapped sample)",
+    "country": "Serbia",
+    "sha256": "0d1d3f1dc3c30351e1d8d738a82cb7813afdf6f9477f6e05ba6b8f7b01441f5e"
+  },
+  {
+    "id": "moscowosm",
+    "targetId": "wup2025-ru-2485",
+    "center": [
+      37.6383476,
+      55.7503708
+    ],
+    "city": "Moscow (nearby mapped sample)",
+    "country": "Russia",
+    "sha256": "d56b9bee338fcbecaa0a2e1eb932d38edb729ca9439dd74a6b7a3990365cebcf"
+  },
+  {
+    "id": "kigaliosm",
+    "targetId": "wup2025-rw-580",
+    "center": [
+      30.0848324,
+      -1.9524895
+    ],
+    "city": "Kigali (nearby mapped sample)",
+    "country": "Rwanda",
+    "sha256": "0672d45c3a5bc728d2861e073c8fd6221540e4e5990308ed9dc52981c5671b8b"
+  },
+  {
+    "id": "riyadhosm",
+    "targetId": "wup2025-sa-2961",
+    "center": [
+      46.7206037,
+      24.6885869
+    ],
+    "city": "Riyadh (nearby mapped sample)",
+    "country": "Saudi Arabia",
+    "sha256": "c06e80db3b611827ab885af603b8d8f53dde8214eaffa44be4d9f9446e27465b"
+  },
+  {
+    "id": "honiaraosm",
+    "targetId": "wup2025-sb-175",
+    "center": [
+      159.9702274,
+      -9.437245
+    ],
+    "city": "Honiara (nearby mapped sample)",
+    "country": "Solomon Islands",
+    "sha256": "6d5793b47d302abd8fb34d0d0d74a56e61d03f6287fd7bddf61789a367b01f40"
+  },
+  {
+    "id": "khartoumosm",
+    "targetId": "wup2025-sd-4325",
+    "center": [
+      32.53241,
+      15.55177
+    ],
+    "city": "Khartoum (nearby mapped sample)",
+    "country": "Sudan",
+    "sha256": "b10dd961cba43f3fff8fe71fcf9fd1ad2e1ae839ec6d9274c54d04e2cd79b5b7"
+  },
+  {
+    "id": "stockholmosm",
+    "targetId": "wup2025-se-1672",
+    "center": [
+      18.0053036,
+      59.3309352
+    ],
+    "city": "Stockholm (nearby mapped sample)",
+    "country": "Sweden",
+    "sha256": "4f48102cb5681896287ed76beec4f462e93a01549307954c92bda1370c72186a"
+  },
+  {
+    "id": "singaporeosm",
+    "targetId": "wup2025-sg-165",
+    "center": [
+      103.85007,
+      1.28967
+    ],
+    "city": "Singapore (nearby mapped sample)",
+    "country": "Singapore",
+    "sha256": "35ad7f6c078872e1fdc07294c838cca5b8f1d0d6db296eee0cd05b88664f08d5"
+  },
+  {
+    "id": "jamestownosm",
+    "targetId": "wup2025-sh-1897",
+    "center": [
+      -5.71816,
+      -15.92488
+    ],
+    "city": "Jamestown (nearby mapped sample)",
+    "country": "Saint Helena",
+    "sha256": "8b5cecaaceef2aab2a2cc6f197cb26a37d74df9227056684a38ef2d174ddf373"
+  },
+  {
+    "id": "ljubljanaosm",
+    "targetId": "wup2025-si-73",
+    "center": [
+      14.5096087,
+      46.0600748
+    ],
+    "city": "Ljubljana (nearby mapped sample)",
+    "country": "Slovenia",
+    "sha256": "d969abff2af13c4d423a2d5508ec69c5536dbf17e6fc1f5b550255bd0e55f3e3"
+  },
+  {
+    "id": "freetownosm",
+    "targetId": "wup2025-sl-41",
+    "center": [
+      -13.2287353,
+      8.4619702
+    ],
+    "city": "Freetown (nearby mapped sample)",
+    "country": "Sierra Leone",
+    "sha256": "2914cd67ad8833777ba991fec1dcff9d309617b7093ac636b400f4da03fae83b"
+  },
+  {
+    "id": "sanmarinoosm",
+    "targetId": "wup2025-sm-80",
+    "center": [
+      12.44639,
+      43.93667
+    ],
+    "city": "San Marino (nearby mapped sample)",
+    "country": "San Marino",
+    "sha256": "00b107522a1f3b982289f8a4d9cc7f50d03924dfe526f2f68f687ea28ad8d513"
+  },
+  {
+    "id": "dakarosm",
+    "targetId": "wup2025-sn-33",
+    "center": [
+      -17.44406,
+      14.6937
+    ],
+    "city": "Dakar (nearby mapped sample)",
+    "country": "Senegal",
+    "sha256": "76ee8d3e22e136eb1b2ca7739fe590da05708b2dcd5c86158d8c8103dc50f74a"
+  },
+  {
+    "id": "mogadishuosm",
+    "targetId": "wup2025-so-3197",
+    "center": [
+      45.3313716,
+      2.0539326
+    ],
+    "city": "Mogadishu (nearby mapped sample)",
+    "country": "Somalia",
+    "sha256": "b7775d1daa934e92ffa082b920f7bb058425b5aeded36c73c21d7646d6b725ae"
+  },
+  {
+    "id": "paramariboosm",
+    "targetId": "wup2025-sr-29",
+    "center": [
+      -55.16682,
+      5.86638
+    ],
+    "city": "Paramaribo (nearby mapped sample)",
+    "country": "Suriname",
+    "sha256": "e7e4a0c7cf6b0ee980c1e8accd352fa55171135a416b49984c6c9598aba46cd2"
+  },
+  {
+    "id": "jubaosm",
+    "targetId": "wup2025-ss-1076",
+    "center": [
+      31.5678563,
+      4.8545687
+    ],
+    "city": "Juba (nearby mapped sample)",
+    "country": "South Sudan",
+    "sha256": "1b83d99da6d6193eeb184bea11ad5aa40dd8e243826e3a93e29a17ee91744a33"
+  },
+  {
+    "id": "saotomeosm",
+    "targetId": "wup2025-st-62",
+    "center": [
+      6.7280041,
+      0.3331904
+    ],
+    "city": "São Tomé (nearby mapped sample)",
+    "country": "Sao Tome and Principe",
+    "sha256": "e5ce47c29be06c5f97f95410d00526d311c6774911aac834f6ae9d384fbf432b"
+  },
+  {
+    "id": "sansalvadorosm",
+    "targetId": "wup2025-sv-893",
+    "center": [
+      -89.1788838,
+      13.7147416
+    ],
+    "city": "San Salvador (nearby mapped sample)",
+    "country": "El Salvador",
+    "sha256": "b81128c71bb638d4133172870690f3f1e0886134640407f08c7034b643674a89"
+  },
+  {
+    "id": "philipsburgosm",
+    "targetId": "wup2025-sx-907",
+    "center": [
+      -63.04582,
+      18.026
+    ],
+    "city": "Philipsburg (nearby mapped sample)",
+    "country": "Sint Maarten (Dutch part)",
+    "sha256": "4b41fd0e7673987dcdbab974572b64bebc8555ceb48937e5262ba84991957c91"
+  },
+  {
+    "id": "damascusosm",
+    "targetId": "wup2025-sy-1404",
+    "center": [
+      36.3062673,
+      33.5034715
+    ],
+    "city": "Damascus (nearby mapped sample)",
+    "country": "Syria",
+    "sha256": "7d452b70f5a8c348aa462cc227fe2b0d1fcb3af1f57c29abf0db1ad6c0881992"
+  },
+  {
+    "id": "lobambaosm",
+    "targetId": "wup2025-sz-296",
+    "center": [
+      31.2,
+      -26.466667
+    ],
+    "city": "Lobamba (nearby mapped sample)",
+    "country": "Eswatini",
+    "sha256": "b2e72ed0d01ea91ebcb8f070b1a68b70ffea77e0cf57c3ca45a45207c998fcec"
+  },
+  {
+    "id": "mbabaneosm",
+    "targetId": "wup2025-sz-487",
+    "center": [
+      31.133333,
+      -26.316667
+    ],
+    "city": "Mbabane (nearby mapped sample)",
+    "country": "Eswatini",
+    "sha256": "d68a97363e721725e3f5c9fdec0bad616f9fb207128ce8de126735b65cd48f4c"
+  },
+  {
+    "id": "cockburntownosm",
+    "targetId": "wup2025-tc-542",
+    "center": [
+      -71.14188,
+      21.46122
+    ],
+    "city": "Cockburn Town (nearby mapped sample)",
+    "country": "Turks and Caicos Islands",
+    "sha256": "de97890779eaefbe9a4dd65df88b0ea1cfc99d9b2e72ef138a90bb9ae31fca49"
+  },
+  {
+    "id": "ndjamenaosm",
+    "targetId": "wup2025-td-407",
+    "center": [
+      15.072166,
+      12.1267475
+    ],
+    "city": "N'Djaména (nearby mapped sample)",
+    "country": "Chad",
+    "sha256": "cc0f0661d13356089f338a45ad2ec45ed766655430b418ed5054feadf35027d9"
+  },
+  {
+    "id": "lomeosm",
+    "targetId": "wup2025-tg-801",
+    "center": [
+      1.22154,
+      6.12874
+    ],
+    "city": "Lomé (nearby mapped sample)",
+    "country": "Togo",
+    "sha256": "8b5960d6b34944ff4576c6cadd7c5ef66f01bd3f8434ee4464733def77ecd617"
+  },
+  {
+    "id": "bangkokosm",
+    "targetId": "wup2025-th-2286",
+    "center": [
+      100.50144,
+      13.75398
+    ],
+    "city": "Bangkok (nearby mapped sample)",
+    "country": "Thailand",
+    "sha256": "ce04975dfe56e92e9233a91f00e0874dee3491e11f097260f35c6ec13c6df694"
+  },
+  {
+    "id": "dushanbeosm",
+    "targetId": "wup2025-tj-1212",
+    "center": [
+      68.7727262,
+      38.556212
+    ],
+    "city": "Dushanbe (nearby mapped sample)",
+    "country": "Tajikistan",
+    "sha256": "c7bdfe600f5ed3d2e5cd5a16c1cfaeb30f24325fa2e6ce8322b26dd7e4552f8b"
+  },
+  {
+    "id": "nukunonuosm",
+    "targetId": "wup2025-tk-197",
+    "center": [
+      -171.84804,
+      -9.20045
+    ],
+    "city": "Nukunonu (nearby mapped sample)",
+    "country": "Tokelau",
+    "sha256": "d6ce8a8069a3cffe8b7e3ab3501635caa48b78e494e3724699fbc599fd1f2444"
+  },
+  {
+    "id": "fakaofoosm",
+    "targetId": "wup2025-tk-386",
+    "center": [
+      -171.24675,
+      -9.38516
+    ],
+    "city": "Fakaofo (nearby mapped sample)",
+    "country": "Tokelau",
+    "sha256": "642c82cf05c67c9b8df8ab1eaa738c12f4b22100091480b045e8884b4f3fd8e1"
+  },
+  {
+    "id": "diliosm",
+    "targetId": "wup2025-tl-172",
+    "center": [
+      125.5656391,
+      -8.5600895
+    ],
+    "city": "Dili (nearby mapped sample)",
+    "country": "Timor-Leste",
+    "sha256": "6cecfb872360862bc67f6714401d73eb37baa3762c51c47329e6fbe69d6250f6"
+  },
+  {
+    "id": "ashgabatosm",
+    "targetId": "wup2025-tm-1095",
+    "center": [
+      58.3906085,
+      37.9351003
+    ],
+    "city": "Ashgabat (nearby mapped sample)",
+    "country": "Turkmenistan",
+    "sha256": "ec98cb332860c4974d0bcae9b7b2881cc9ffb6c72f14bb788d67f39e79bb3aed"
+  },
+  {
+    "id": "tunisosm",
+    "targetId": "wup2025-tn-1378",
+    "center": [
+      10.1795821,
+      36.8139003
+    ],
+    "city": "Tunis (nearby mapped sample)",
+    "country": "Tunisia",
+    "sha256": "667c554a42504a2fc11fac9aa010ed4697578f867ba7a52305d8b67ef030535b"
+  },
+  {
+    "id": "nukualofaosm",
+    "targetId": "wup2025-to-2",
+    "center": [
+      -175.20114,
+      -21.13683
+    ],
+    "city": "Nukuʻalofa (nearby mapped sample)",
+    "country": "Tonga",
+    "sha256": "9e2df47f0948649eb18cf65b5f0f275881183c8fe31b6766edd77b0b824d0dbf"
+  },
+  {
+    "id": "ankaraosm",
+    "targetId": "wup2025-tr-4941",
+    "center": [
+      32.8678943,
+      39.9540728
+    ],
+    "city": "Ankara (nearby mapped sample)",
+    "country": "Türkiye",
+    "sha256": "dea2454fdf81c3f096ac9de7cd4a7c52f69b23045f5120f0d6ef56fb152f98ad"
+  },
+  {
+    "id": "portofspainosm",
+    "targetId": "wup2025-tt-26",
+    "center": [
+      -61.51889,
+      10.66668
+    ],
+    "city": "Port of Spain (nearby mapped sample)",
+    "country": "Trinidad and Tobago",
+    "sha256": "6416c770de79d6a734a777e876b2bd3f52600a22cdbd8536b69df50796d997ae"
+  },
+  {
+    "id": "funafutiosm",
+    "targetId": "wup2025-tv-192",
+    "center": [
+      179.19417,
+      -8.52425
+    ],
+    "city": "Funafuti (nearby mapped sample)",
+    "country": "Tuvalu",
+    "sha256": "5bc855b4afe0885c5f82b8e4abc13f92b7198c15219882cb95e449416bbc6b28"
+  },
+  {
+    "id": "dodomaosm",
+    "targetId": "wup2025-tz-2954",
+    "center": [
+      35.7436551,
+      -6.1633693
+    ],
+    "city": "Dodoma (nearby mapped sample)",
+    "country": "Tanzania",
+    "sha256": "a9bbf25b5f5468eda3d00e8c696cc91a41cbb801eb1462d041e2d736f02ab6aa"
+  },
+  {
+    "id": "daressalaamosm",
+    "targetId": "wup2025-tz-3566",
+    "center": [
+      39.26951,
+      -6.82349
+    ],
+    "city": "Dar es Salaam (nearby mapped sample)",
+    "country": "Tanzania",
+    "sha256": "756385594c00640293e8c23319be396d61b1d7930ea53247206dbf9c8e902873"
+  },
+  {
+    "id": "kyivosm",
+    "targetId": "wup2025-ua-2178",
+    "center": [
+      30.5196032,
+      50.4491935
+    ],
+    "city": "Kyiv (nearby mapped sample)",
+    "country": "Ukraine",
+    "sha256": "8d1bcf6e23e041969eafdde90b829736c119ded9e4412be82132ad5792fcfc53"
+  },
+  {
+    "id": "kampalaosm",
+    "targetId": "wup2025-ug-1866",
+    "center": [
+      32.5794982,
+      0.3212249
+    ],
+    "city": "Kampala (nearby mapped sample)",
+    "country": "Uganda",
+    "sha256": "9ffc96b4f6fb2d0478286de4fe5cdd1e4b9ac28880df4cd0e1ca82069e067804"
+  },
+  {
+    "id": "montevideoosm",
+    "targetId": "wup2025-uy-652",
+    "center": [
+      -56.18816,
+      -34.90328
+    ],
+    "city": "Montevideo (nearby mapped sample)",
+    "country": "Uruguay",
+    "sha256": "8cb6a9e542e332d07e1cfd00ad5c6bce5da9210e3b997705fc2cf944180bf410"
+  },
+  {
+    "id": "tashkentosm",
+    "targetId": "wup2025-uz-3082",
+    "center": [
+      69.21627,
+      41.26465
+    ],
+    "city": "Tashkent (nearby mapped sample)",
+    "country": "Uzbekistan",
+    "sha256": "8e4e5b296af51632fd72d63315dd61b8706bb28ee936867489f7109cc2091a07"
+  },
+  {
+    "id": "vaticancityosm",
+    "targetId": "wup2025-va-4156",
+    "center": [
+      12.4527,
+      41.9034
+    ],
+    "city": "Vatican City (nearby mapped sample)",
+    "country": "Vatican City",
+    "sha256": "2f6395ae0f62192a52ee06798922d351446a2389663e077460c47354e86a3418"
+  },
+  {
+    "id": "kingstownosm",
+    "targetId": "wup2025-vc-222",
+    "center": [
+      -61.22742,
+      13.15527
+    ],
+    "city": "Kingstown (nearby mapped sample)",
+    "country": "Saint Vincent and the Grenadines",
+    "sha256": "bfe4c54508694260250bbf6205d7fa9728bbfb8dd960eea4511f0210aeecf505"
+  },
+  {
+    "id": "caracasosm",
+    "targetId": "wup2025-ve-3791",
+    "center": [
+      -66.8890765,
+      10.4797277
+    ],
+    "city": "Caracas (nearby mapped sample)",
+    "country": "Venezuela",
+    "sha256": "a5c0979802eacddbe2ab3a6db685ce6a4d727ee24b19c87248d7d1a0f247dd02"
+  },
+  {
+    "id": "charlotteamalieosm",
+    "targetId": "wup2025-vi-51394",
+    "center": [
+      -64.9307,
+      18.3419
+    ],
+    "city": "Charlotte Amalie (nearby mapped sample)",
+    "country": "United States Virgin Islands",
+    "sha256": "550512063d10d29c7aaf9de24e170954a7919a75ecc6d68a0aba525cc7d21c41"
+  },
+  {
+    "id": "hanoiosm",
+    "targetId": "wup2025-vn-1975",
+    "center": [
+      105.8369127,
+      21.0118049
+    ],
+    "city": "Hanoi (nearby mapped sample)",
+    "country": "Vietnam",
+    "sha256": "ea80133368bb38a98ced88695b80f73d0941b87f5bb65f03901ece995f5836c9"
+  },
+  {
+    "id": "portvilaosm",
+    "targetId": "wup2025-vu-176",
+    "center": [
+      168.31366,
+      -17.73648
+    ],
+    "city": "Port Vila (nearby mapped sample)",
+    "country": "Vanuatu",
+    "sha256": "9d7c6c7526965c3c1a70efbcef3409386d594d6c66cace24715c540b583b7899"
+  },
+  {
+    "id": "matautuosm",
+    "targetId": "wup2025-wf-196",
+    "center": [
+      -176.17453,
+      -13.28163
+    ],
+    "city": "Mata-Utu (nearby mapped sample)",
+    "country": "Wallis and Futuna Islands",
+    "sha256": "b7fa1a0f5a2c865e5361e1d3f76dbc61462f43498e9e088b27b2dec650192465"
+  },
+  {
+    "id": "apiaosm",
+    "targetId": "wup2025-ws-377",
+    "center": [
+      -171.76666,
+      -13.83333
+    ],
+    "city": "Apia (nearby mapped sample)",
+    "country": "Samoa",
+    "sha256": "097e8fdd10724a77084b152da6b63b08d135e8de993e7c74fe4c2de041a81319"
+  },
+  {
+    "id": "pristinaosm",
+    "targetId": "wup2025-xk-698",
+    "center": [
+      21.1540398,
+      42.6568093
+    ],
+    "city": "Pristina (nearby mapped sample)",
+    "country": "Kosovo",
+    "sha256": "b9c7993ee0c7949e4a8614e40645bec43f3a1f33916c59c386d58eff6faaf811"
+  },
+  {
+    "id": "sanaaosm",
+    "targetId": "wup2025-ye-4328",
+    "center": [
+      44.2045605,
+      15.358116
+    ],
+    "city": "Sana'a (nearby mapped sample)",
+    "country": "Yemen",
+    "sha256": "077cde2cdb70a6888043a14349003492317c386f9f4611579826fd446c99b224"
+  },
+  {
+    "id": "mamoudzouosm",
+    "targetId": "wup2025-yt-4950",
+    "center": [
+      45.2168966,
+      -12.7687248
+    ],
+    "city": "Mamoudzou (nearby mapped sample)",
+    "country": "Mayotte",
+    "sha256": "06a9d908783e44531e98572f8be806c1edbe908f09c16ea45c4c90be577f2ffc"
+  },
+  {
+    "id": "bloemfonteinosm",
+    "targetId": "wup2025-za-2556",
+    "center": [
+      26.214,
+      -29.12107
+    ],
+    "city": "Bloemfontein (nearby mapped sample)",
+    "country": "South Africa",
+    "sha256": "e6142fc2357a5d8ccae2c21701f37d11054d9f87bf6d2d0a26fef0006204cee0"
+  },
+  {
+    "id": "capetownosm",
+    "targetId": "wup2025-za-413",
+    "center": [
+      18.42322,
+      -33.92584
+    ],
+    "city": "Cape Town (nearby mapped sample)",
+    "country": "South Africa",
+    "sha256": "1db239fb3e657547af666157978a7708d6edfc8dca37955e45d0bf774e1a4596"
+  },
+  {
+    "id": "pretoriaosm",
+    "targetId": "wup2025-za-4244",
+    "center": [
+      28.1785169,
+      -25.726865
+    ],
+    "city": "Pretoria (nearby mapped sample)",
+    "country": "South Africa",
+    "sha256": "91ca1d960baf5599c2d8412a067c41f08795cc92d44d13e094627aa15e47fbab"
+  },
+  {
+    "id": "lusakaosm",
+    "targetId": "wup2025-zm-1498",
+    "center": [
+      28.2915267,
+      -15.3971082
+    ],
+    "city": "Lusaka (nearby mapped sample)",
+    "country": "Zambia",
+    "sha256": "2a98940ee7d0efddc5f46218154e6123954318dc7cb6d3a1a545a7fc4ffb47b9"
+  },
+  {
+    "id": "harareosm",
+    "targetId": "wup2025-zw-1398",
+    "center": [
+      31.05337,
+      -17.82772
+    ],
+    "city": "Harare (nearby mapped sample)",
+    "country": "Zimbabwe",
+    "sha256": "dc8d1b34430c25e33a89fe7e1dc009e96502e78f37e7663891242eba5c438c24"
+  }
+]
