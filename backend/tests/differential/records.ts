@@ -91,11 +91,20 @@ for (const spec of positionals) {
     problems++;
     if (problems <= 20) process.stdout.write(`${JSON.stringify({ spec, ...detail })}\n`);
   };
+  // Bind the immutable key before planning the big join. A join through
+  // releases can scan and sort every historical partition for a single city.
+  let key: string | undefined;
+  for await (const line of rows(
+    `SELECT key FROM atlas.releases WHERE release = '${dataset.release}'`,
+  )) {
+    if (key !== undefined || !/^[1-9][0-9]*$/u.test(line)) throw Error("Invalid release key");
+    key = line;
+  }
+  if (key === undefined) throw Error(`Missing database release: ${dataset.release}`);
   // PostgreSQL writes float8 as the shortest text that round-trips, so JSON.parse is exact.
   const sql = `SELECT json_build_object('o', r.ordinal, 's', r.source_id, 'lon', r.lon, 'lat', r.lat, 'c', d.canonical)
     FROM atlas.records r JOIN atlas.details d USING (release_key, ordinal)
-    JOIN atlas.releases x ON x.key = r.release_key
-    WHERE x.release = '${dataset.release}' ORDER BY r.ordinal`;
+    WHERE r.release_key = ${key} ORDER BY r.ordinal`;
   let ordinal = 0;
   let page: { sourceId: string; position: [number, number] | null }[] = [];
   for await (const line of rows(sql)) {
