@@ -9,7 +9,7 @@ import {
   datasetIdSchema,
   datasetSchema,
   manifestSchema,
-  treeSchema,
+  preparedTreeSchema,
 } from "../src/domain.ts";
 import { loadSourceTrees } from "./source-loader.ts";
 import { locationDefinition } from "../src/datasets.ts";
@@ -71,12 +71,17 @@ async function prepareSource(source: Source) {
     throw new Error(`Opening view does not overlap the source extent: ${source.id}`);
   const limit = settings?.outlierDistanceKm;
   const viewOutliers: { sourceId: string; position: [number, number]; distanceKm: number }[] = [];
+  const retrievedDate = source.retrievedAt.slice(0, 10);
   const trees = retained.map((tree) => {
+    if (tree.observedAt !== null && tree.observedAt > retrievedDate)
+      throw new Error(
+        `Observation after retrieval: ${source.id}:${tree.sourceId} (${tree.observedAt} > ${retrievedDate})`,
+      );
     if (view === undefined || limit === undefined || tree.position === null) return tree;
     const distanceKm = Math.round(distanceToBoundsKm(view.bounds, tree.position) * 10) / 10;
     if (distanceKm <= limit) return tree;
     viewOutliers.push({ sourceId: tree.sourceId, position: tree.position, distanceKm });
-    return treeSchema.parse({
+    return preparedTreeSchema.parse({
       ...tree,
       qualityNotes: [
         ...(tree.qualityNotes ?? []),

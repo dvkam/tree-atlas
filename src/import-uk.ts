@@ -1,4 +1,4 @@
-import { treeSchema } from "./domain.ts";
+import { preparedTreeSchema } from "./domain.ts";
 import type { Measurement, Position, Tree } from "./domain.ts";
 
 export type UkDataset = "london" | "camden" | "edinburgh" | "belfast";
@@ -51,7 +51,7 @@ export function importUkTree(
     crown: unknown,
   };
   if (dataset === "london")
-    return treeSchema.parse({
+    return preparedTreeSchema.parse({
       ...base,
       tag: null,
       scientificName: text(p["taxon_species"]),
@@ -68,7 +68,7 @@ export function importUkTree(
       ]),
     });
   if (dataset === "camden")
-    return treeSchema.parse({
+    return preparedTreeSchema.parse({
       ...base,
       tag: text(p["identifier"]),
       scientificName: text(p["scientific_name"]),
@@ -86,7 +86,7 @@ export function importUkTree(
       ]),
     });
   if (dataset === "edinburgh")
-    return treeSchema.parse({
+    return preparedTreeSchema.parse({
       ...base,
       tag: text(p["LocationOrTagNo"]) ?? text(p["PrimaryKey"]),
       scientificName: text(p["LatinName"]),
@@ -106,7 +106,7 @@ export function importUkTree(
           : []),
       ],
     });
-  return treeSchema.parse({
+  return preparedTreeSchema.parse({
     ...base,
     tag: text(p["TreeTag"]),
     scientificName: text(p["Specie"]),

@@ -664,6 +664,52 @@ impl AtlasDb {
         // A null viewport (no part of the world visible) has no markers; totals are unchanged.
         let grid = req.viewport.map(|v| GridParams::from_viewport(v, req.zoom));
         let cells = grid.map_or(0, |g| g.cols as usize * g.rows as usize);
+        let page = selection.page(req.offset, req.limit);
+
+        if !req.include_markers {
+            let mut seen = vec![false; cells];
+            let mut located_total = 0i64;
+            let mut viewport_total = 0i64;
+            let mut map_aggregated = false;
+            selection.for_each(|o| {
+                let (lon, lat) = (geometry[o as usize * 2], geometry[o as usize * 2 + 1]);
+                if lon.is_nan() {
+                    return;
+                }
+                located_total += 1;
+                let Some(grid) = grid.filter(|g| g.inside(lon, lat)) else {
+                    return;
+                };
+                viewport_total += 1;
+                if !map_aggregated {
+                    let (gx, gy) = grid.cell_of(lon, lat);
+                    let cell = gx as usize * grid.rows as usize + gy as usize;
+                    if seen[cell] {
+                        map_aggregated = true;
+                    } else {
+                        seen[cell] = true;
+                    }
+                }
+            });
+            if let Selection::All(_) = selection {
+                located_total = rel.expected_located;
+            }
+            let summaries = self.summaries(&rel, &page).await?;
+            let summary = |o: &u32| summaries.get(o).cloned().unwrap_or(Value::Null);
+            return Ok(QueryResponse {
+                dataset: rel.dataset.clone(),
+                release: rel.release.clone(),
+                total: selection.len() as i64,
+                located_total,
+                viewport_located_total: viewport_total,
+                items: page.iter().map(summary).collect(),
+                markers: None,
+                map_aggregated,
+                spatial_ready: true,
+                elapsed_ms: elapsed_ms(started),
+            });
+        }
+
         let mut counts = vec![0i64; cells];
         let mut sums = vec![(0.0f64, 0.0f64); cells];
         let mut boxes = vec![
@@ -703,7 +749,6 @@ impl AtlasDb {
             located_total = rel.expected_located;
         }
 
-        let page = selection.page(req.offset, req.limit);
         let singles: Vec<u32> = (0..cells)
             .filter(|c| counts[*c] == 1)
             .map(|c| first[c])
@@ -750,7 +795,7 @@ impl AtlasDb {
             located_total,
             viewport_located_total: viewport_total,
             items: page.iter().map(summary).collect(),
-            markers,
+            markers: Some(markers),
             map_aggregated,
             spatial_ready: true,
             elapsed_ms: elapsed_ms(started),
