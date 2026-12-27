@@ -2137,5 +2137,239 @@
   "mianyangosm": [
     "Mianyang",
     "绵阳"
+  ],
+  "sharjahosm": [
+    "Sharjah",
+    "الشارقة"
+  ],
+  "adelaideosm": [
+    "Adelaide"
+  ],
+  "rangpurosm": [
+    "Rangpur",
+    "রংপুর"
+  ],
+  "kisanganiosm": [
+    "Kisangani"
+  ],
+  "zigongosm": [
+    "Zigong",
+    "自贡"
+  ],
+  "zhaoqingosm": [
+    "Zhaoqing",
+    "肇庆"
+  ],
+  "yunfuosm": [
+    "Yunfu",
+    "云浮"
+  ],
+  "yulinosm": [
+    "Yulin",
+    "玉林"
+  ],
+  "yongzhouosm": [
+    "Yongzhou",
+    "永州"
+  ],
+  "yixingosm": [
+    "Yixing",
+    "宜兴"
+  ],
+  "xinyangosm": [
+    "Xinyang",
+    "信阳"
+  ],
+  "changdeosm": [
+    "Changde",
+    "常德"
+  ],
+  "tianshuiosm": [
+    "Tianshui",
+    "天水"
+  ],
+  "suqianosm": [
+    "Suqian",
+    "宿迁"
+  ],
+  "shaoguanosm": [
+    "Shaoguan",
+    "韶关"
+  ],
+  "jieyangosm": [
+    "Jieyang",
+    "揭阳"
+  ],
+  "qingyuanosm": [
+    "Qingyuan",
+    "清远"
+  ],
+  "maomingosm": [
+    "Maoming",
+    "茂名"
+  ],
+  "longyanosm": [
+    "Longyan",
+    "龙岩"
+  ],
+  "jiujiangosm": [
+    "Jiujiang",
+    "九江"
+  ],
+  "jinhuaosm": [
+    "Jinhua",
+    "金华"
+  ],
+  "jingzhouosm": [
+    "Jingzhou",
+    "荆州"
+  ],
+  "jiaxingosm": [
+    "Jiaxing",
+    "嘉兴"
+  ],
+  "yangjiangosm": [
+    "Yangjiang",
+    "阳江"
+  ],
+  "hezeosm": [
+    "Heze",
+    "菏泽"
+  ],
+  "hanzhongosm": [
+    "Hanzhong",
+    "汉中"
+  ],
+  "guigangosm": [
+    "Guigang",
+    "贵港"
+  ],
+  "xinyiosm": [
+    "Xinyi",
+    "信宜"
+  ],
+  "santiagodeloscaballerososm": [
+    "Santiago de los Caballeros"
+  ],
+  "gizaosm": [
+    "Giza",
+    "الجيزة"
+  ],
+  "tangerangosm": [
+    "Tangerang"
+  ],
+  "depokosm": [
+    "Depok"
+  ],
+  "bogorosm": [
+    "Bogor"
+  ],
+  "bekasiosm": [
+    "Bekasi"
+  ],
+  "southtangerangosm": [
+    "South Tangerang"
+  ],
+  "suwonosm": [
+    "Suwon",
+    "수원"
+  ],
+  "goyangsiosm": [
+    "Goyang-si",
+    "고양",
+    "Goyang"
+  ],
+  "meridaosm": [
+    "Mérida"
+  ],
+  "ecatepecdemorelososm": [
+    "Ecatepec de Morelos"
+  ],
+  "ciudadnezahualcoyotlosm": [
+    "Ciudad Nezahualcoyotl",
+    "Nezahualcóyotl",
+    "Ciudad Nezahualcóyotl"
+  ],
+  "zapopanosm": [
+    "Zapopan"
+  ],
+  "santiagodequeretaroosm": [
+    "Santiago de Querétaro"
+  ],
+  "sokotoosm": [
+    "Sokoto"
+  ],
+  "jososm": [
+    "Jos"
+  ],
+  "callaoosm": [
+    "Callao"
+  ],
+  "zamboangaosm": [
+    "Zamboanga"
+  ],
+  "voronezhosm": [
+    "Voronezh",
+    "Воронеж"
+  ],
+  "omdurmanosm": [
+    "Omdurman",
+    "أم درمان"
+  ],
+  "konyaosm": [
+    "Konya"
+  ],
+  "kayseriosm": [
+    "Kayseri"
+  ],
+  "diyarbakrosm": [
+    "Diyarbakır"
+  ],
+  "adanaosm": [
+    "Adana"
+  ],
+  "mwanzaosm": [
+    "Mwanza"
+  ],
+  "barquisimetoosm": [
+    "Barquisimeto"
+  ],
+  "hueosm": [
+    "Huế"
+  ],
+  "gqeberhaosm": [
+    "Gqeberha",
+    "Port Elizabeth"
+  ],
+  "duhokosm": [
+    "Duhok",
+    "دهوك"
+  ],
+  "nyalaosm": [
+    "Nyala",
+    "نيالا"
+  ],
+  "zanzibarcityosm": [
+    "Zanzibar City",
+    "Zanzibar"
+  ],
+  "sanluispotosiosm": [
+    "San Luis Potosí"
+  ],
+  "saltlakecityosm": [
+    "Salt Lake City"
+  ],
+  "orlandoosm": [
+    "Orlando"
+  ],
+  "detroitosm": [
+    "Detroit"
+  ],
+  "mataramosm": [
+    "Mataram"
+  ],
+  "puducherryosm": [
+    "Puducherry",
+    "Pondicherry"
   ]
 }

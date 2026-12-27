@@ -20,7 +20,7 @@ def inspect_release(database, receipts):
             item_key = (row["targetId"], row["stage"])
             check(item_key not in stages, "Repeated receipt for a target and stage")
             stages.add(item_key)
-            check(row["stage"] in ("primary", "secondary"), "Unsupported study stage")
+            check(row["stage"] in ("primary", "secondary", "additional"), "Unsupported study stage")
             check(
                 0 <= int(row["afterReview"]) <= int(row["snapshotRows"]) <= int(row["seen"]),
                 "Invalid review totals",

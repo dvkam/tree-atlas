@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "publishedAt": "2026-12-27T15:10:51.774Z",
-  "provenance": "provenance/75a0feb57da90cdad4b81968d69a0c4f9e5bdd757ef5059106efc7b5e2e4881b.json",
+  "publishedAt": "2026-12-27T15:48:16.327Z",
+  "provenance": "provenance/551d86a48c3c5bdfda914d31531523215dbe02826908f5327a0de5c3f965011f.json",
   "datasets": [
     {
       "id": "vienna",
@@ -22303,6 +22303,2086 @@
       "license": "ODbL 1.0",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "coverage": "Community map sample of individual tree nodes within 8,000 m of 31.46784°, 104.68168°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "sharjahosm",
+      "city": "Sharjah (nearby mapped sample)",
+      "country": "United Arab Emirates",
+      "center": [
+        55.41221,
+        25.334200000000003
+      ],
+      "bounds": [
+        55.39206137,
+        25.31599186,
+        55.43235863,
+        25.35240814
+      ],
+      "map": {
+        "file": "releases/sharjahosm-2e6be7d8a7759c02/map.bin",
+        "sha256": "d9373026da8c2caae845bc3849ec44f9c90b336b12f562502e3b0bf53fc0c513"
+      },
+      "release": "sharjahosm-2e6be7d8a7759c02",
+      "file": "releases/sharjahosm-2e6be7d8a7759c02/sharjahosm.json",
+      "sha256": "f84aa93d44d885954ea1fa0d441a15f6fdbf722db0fa459761d3289243311c0b",
+      "count": 12,
+      "locatedCount": 12,
+      "fetchedAt": "2026-12-27T15:09:26.409Z",
+      "communitySha256": "4a7b72f22cad9338dcec1634fba0ec2de7740ea0e327b39a57b4f84874845b41",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/25.3342/55.41221",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 25.3342°, 55.41221°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "adelaideosm",
+      "city": "Adelaide (nearby mapped sample)",
+      "country": "Australia",
+      "center": [
+        138.59863,
+        -34.92866
+      ],
+      "bounds": [
+        138.58745818,
+        -34.93781837,
+        138.60980182,
+        -34.91950163
+      ],
+      "map": {
+        "file": "releases/adelaideosm-81a2cb12cf38885a/map.bin",
+        "sha256": "3f91f77be120b315cc75fc8f12d6909870f019a6ef40c6ace76418d51f3a4c1d"
+      },
+      "release": "adelaideosm-81a2cb12cf38885a",
+      "file": "releases/adelaideosm-81a2cb12cf38885a/adelaideosm.json",
+      "sha256": "f6d1428db03a1035831aa377b1ab64dcd449dc4140b0356067f8eb1869ef1a61",
+      "count": 2587,
+      "locatedCount": 2587,
+      "fetchedAt": "2026-12-27T15:09:46.904Z",
+      "communitySha256": "1e3e9e845d054ca72ea2efedde1cb1e4e7bc1f2f56c7c0b49640f7455ca584f4",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/-34.92866/138.59863",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 1,000 m of -34.92866°, 138.59863°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "rangpurosm",
+      "city": "Rangpur (nearby mapped sample)",
+      "country": "Bangladesh",
+      "center": [
+        89.25166,
+        25.74664
+      ],
+      "bounds": [
+        89.23144188,
+        25.72843186,
+        89.27187812,
+        25.76484814
+      ],
+      "map": {
+        "file": "releases/rangpurosm-2848094d5bc9c39a/map.bin",
+        "sha256": "143ca742db1ff4c8e6b2c27d0753eb7e1fd70653e804db0cb657dfa095acf8f8"
+      },
+      "release": "rangpurosm-2848094d5bc9c39a",
+      "file": "releases/rangpurosm-2848094d5bc9c39a/rangpurosm.json",
+      "sha256": "49a924c09b637b588568105f88f5f04014b7ce1f3a6e74b6137a8e4fa65822ee",
+      "count": 50,
+      "locatedCount": 50,
+      "fetchedAt": "2026-12-27T15:10:07.215Z",
+      "communitySha256": "e9ee44735d6136e8f32818e9fd6d34acc94dd62b20cfef05ca70f9ccc2879b63",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/25.74664/89.25166",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 25.74664°, 89.25166°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "kisanganiosm",
+      "city": "Kisangani (nearby mapped sample)",
+      "country": "Democratic Republic of the Congo",
+      "center": [
+        25.19099,
+        0.51528
+      ],
+      "bounds": [
+        25.14563036,
+        0.46992253,
+        25.23634964,
+        0.56063747
+      ],
+      "map": {
+        "file": "releases/kisanganiosm-621c4ee319927293/map.bin",
+        "sha256": "4bd8e25e76ea64401c6dac10ac2e6e59e748b957105a69fe53020a6e39c81da8"
+      },
+      "release": "kisanganiosm-621c4ee319927293",
+      "file": "releases/kisanganiosm-621c4ee319927293/kisanganiosm.json",
+      "sha256": "337bd14caafb75852fe335c40531d294ee3fb2e686073986d8f02a5835c985db",
+      "count": 39,
+      "locatedCount": 39,
+      "fetchedAt": "2026-12-27T15:10:26.425Z",
+      "communitySha256": "94ae1c24bf2c860defb8ec54730e1fe453b84e227915035a0324cea19c0763d1",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/0.51528/25.19099",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 0.51528°, 25.19099°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "zigongosm",
+      "city": "Zigong (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        104.77689000000001,
+        29.34162
+      ],
+      "bounds": [
+        104.75599851,
+        29.32341186,
+        104.79778149,
+        29.35982814
+      ],
+      "map": {
+        "file": "releases/zigongosm-ef3bb37d5debc217/map.bin",
+        "sha256": "5da7c7c6ca929661c20117c298e5731f027d3f3b59165f8e5097f4119658f8de"
+      },
+      "release": "zigongosm-ef3bb37d5debc217",
+      "file": "releases/zigongosm-ef3bb37d5debc217/zigongosm.json",
+      "sha256": "a618a7cef6cd80cf423c7b7fbc6367843c2d58f4b82e618240c219a00d634513",
+      "count": 31,
+      "locatedCount": 31,
+      "fetchedAt": "2026-12-27T15:13:46.003Z",
+      "communitySha256": "742f1255d54ef984c1568b25890790fa16c8d1d336bb73b62ad49e2bfbc95896",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/29.34162/104.77689",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 29.34162°, 104.77689°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "zhaoqingosm",
+      "city": "Zhaoqing (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        112.46091,
+        23.04893
+      ],
+      "bounds": [
+        112.44111954,
+        23.03072186,
+        112.48070046,
+        23.06713814
+      ],
+      "map": {
+        "file": "releases/zhaoqingosm-0bf1b87c8e756d5e/map.bin",
+        "sha256": "5138daa9fa70137e03b8b1c65f3c48c19dcedbd769431515519657b264bede6d"
+      },
+      "release": "zhaoqingosm-0bf1b87c8e756d5e",
+      "file": "releases/zhaoqingosm-0bf1b87c8e756d5e/zhaoqingosm.json",
+      "sha256": "a1fa8494ec3e5498677cde15047d16314e60a8276609fc4c9a1b8b54003965ea",
+      "count": 90,
+      "locatedCount": 90,
+      "fetchedAt": "2026-12-27T15:14:27.534Z",
+      "communitySha256": "c52d64079624e200bdf6efc1f936598ce50044c58906747afcd646787188ab2d",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/23.04893/112.46091",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 23.04893°, 112.46091°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "yunfuosm",
+      "city": "Yunfu (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        112.03809000000001,
+        22.92787
+      ],
+      "bounds": [
+        112.01831728,
+        22.90966186,
+        112.05786272,
+        22.94607814
+      ],
+      "map": {
+        "file": "releases/yunfuosm-ddd9cdbbdbe55dbb/map.bin",
+        "sha256": "c1c329545c0199653f92fcded77d3fdf4577e7ef1f5ad88e0fd3b27b0039703e"
+      },
+      "release": "yunfuosm-ddd9cdbbdbe55dbb",
+      "file": "releases/yunfuosm-ddd9cdbbdbe55dbb/yunfuosm.json",
+      "sha256": "d04d360888cb4dfc603381fd778085bea7d1b5abac703ff8d532356622fa84f4",
+      "count": 63,
+      "locatedCount": 63,
+      "fetchedAt": "2026-12-27T15:14:46.455Z",
+      "communitySha256": "4a70c24acfe280ec6dff7fe357b267be68601f2500a31281dfbe432086fc7313",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/22.92787/112.03809",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 22.92787°, 112.03809°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "yulinosm",
+      "city": "Yulin (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        110.14686,
+        22.630499999999998
+      ],
+      "bounds": [
+        110.09770271,
+        22.58514253,
+        110.19601729,
+        22.67585747
+      ],
+      "map": {
+        "file": "releases/yulinosm-645062e65d303a1f/map.bin",
+        "sha256": "d77ba54162c7a5b34be353acf417f6cede05cb1a044a7701ba56bbadc38f9894"
+      },
+      "release": "yulinosm-645062e65d303a1f",
+      "file": "releases/yulinosm-645062e65d303a1f/yulinosm.json",
+      "sha256": "83b687c61a1b14ae370bdc89369ce6f57c3b940da32e7890b082950dd2f40978",
+      "count": 66,
+      "locatedCount": 66,
+      "fetchedAt": "2026-12-27T15:15:06.647Z",
+      "communitySha256": "8cecfbbc0c1515a0652433ee961c28214aa12b3e666cacf986955f52f44fd79f",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/22.6305/110.14686",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 22.6305°, 110.14686°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "yongzhouosm",
+      "city": "Yongzhou (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        111.61306,
+        26.42389
+      ],
+      "bounds": [
+        111.59272445,
+        26.40568186,
+        111.63339555,
+        26.44209814
+      ],
+      "map": {
+        "file": "releases/yongzhouosm-792afaf0937f862c/map.bin",
+        "sha256": "c3386d981677df2e7948a4c27b005035613db78be13a61f0ce896288b33f07ad"
+      },
+      "release": "yongzhouosm-792afaf0937f862c",
+      "file": "releases/yongzhouosm-792afaf0937f862c/yongzhouosm.json",
+      "sha256": "6cd2e26bcca3dfef5a9a470f71a43787b101a0aa7f110adbdf588343f75323df",
+      "count": 54,
+      "locatedCount": 54,
+      "fetchedAt": "2026-12-27T15:15:26.259Z",
+      "communitySha256": "917b6eb1d24f9df029cae802aac39c0f1393f1abd233cd950cf5c13532946920",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/26.42389/111.61306",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 26.42389°, 111.61306°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "yixingosm",
+      "city": "Yixing (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        119.82016,
+        31.360590000000002
+      ],
+      "bounds": [
+        119.79883258,
+        31.34238186,
+        119.84148742,
+        31.37879814
+      ],
+      "map": {
+        "file": "releases/yixingosm-992446bc332d8a76/map.bin",
+        "sha256": "5c0651eb817095b3d2d7c8c283e43bc38e94f789af53a1a0c2f2e9f631b94240"
+      },
+      "release": "yixingosm-992446bc332d8a76",
+      "file": "releases/yixingosm-992446bc332d8a76/yixingosm.json",
+      "sha256": "3580a2ad2bda7b50a5113a91715f3c74fc183f571d6df442c289bbc0ddbe431e",
+      "count": 54,
+      "locatedCount": 54,
+      "fetchedAt": "2026-12-27T15:16:06.737Z",
+      "communitySha256": "39b1146588d6e7cd832196f3356bf7b2bc693fb818f0ab838d7a56df828303ef",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/31.36059/119.82016",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 31.36059°, 119.82016°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "xinyangosm",
+      "city": "Xinyang (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        114.06556,
+        32.12278
+      ],
+      "bounds": [
+        114.01197697,
+        32.07742253,
+        114.11914303,
+        32.16813747
+      ],
+      "map": {
+        "file": "releases/xinyangosm-57fe00b88397789e/map.bin",
+        "sha256": "c2622eceb7d590b560acc27a4d0afa9b2e9e4ec8c1b3b9e751489c534a0673fe"
+      },
+      "release": "xinyangosm-57fe00b88397789e",
+      "file": "releases/xinyangosm-57fe00b88397789e/xinyangosm.json",
+      "sha256": "124d885a0952a14448de38498722c2880e1221a880c24aab8f9ce98570630eb3",
+      "count": 2,
+      "locatedCount": 2,
+      "fetchedAt": "2026-12-27T15:16:46.492Z",
+      "communitySha256": "aacc76c411df73ad543424f5f984071697486e1e68a8d2c8ed15cf026ee46caf",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/32.12278/114.06556",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 32.12278°, 114.06556°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "changdeosm",
+      "city": "Changde (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        111.69844,
+        29.032049999999998
+      ],
+      "bounds": [
+        111.64654144,
+        28.98669253,
+        111.75033856,
+        29.07740747
+      ],
+      "map": {
+        "file": "releases/changdeosm-672b8685b7e2d72f/map.bin",
+        "sha256": "1bcbe2fba32ca36df3f9a01c92031f5059aeff0b1a3edd42c106dd6fa92c4609"
+      },
+      "release": "changdeosm-672b8685b7e2d72f",
+      "file": "releases/changdeosm-672b8685b7e2d72f/changdeosm.json",
+      "sha256": "063c2cd6960c369f8cb30944f21fb309dbddae42505b31fdfd898c08d2fb226c",
+      "count": 18,
+      "locatedCount": 18,
+      "fetchedAt": "2026-12-27T15:17:26.339Z",
+      "communitySha256": "7dd47dcd9b74239da8148693cd00ddbd51fc471188f94f458f1f9767298a9c46",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/29.03205/111.69844",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 29.03205°, 111.69844°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "tianshuiosm",
+      "city": "Tianshui (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        105.74238,
+        34.57952
+      ],
+      "bounds": [
+        105.68726026,
+        34.53416253,
+        105.79749974,
+        34.62487747
+      ],
+      "map": {
+        "file": "releases/tianshuiosm-bdb4c344a8867b13/map.bin",
+        "sha256": "7ada3ee4dcbbe3e87fb9bca76daba74fd07ee2d1be8b4670c4dae0fc5d3767ec"
+      },
+      "release": "tianshuiosm-bdb4c344a8867b13",
+      "file": "releases/tianshuiosm-bdb4c344a8867b13/tianshuiosm.json",
+      "sha256": "dc20458d80d58e6036d21c0685b174e12f40516f1a5db4480d507fb3d8d1ea86",
+      "count": 9,
+      "locatedCount": 9,
+      "fetchedAt": "2026-12-27T15:18:06.518Z",
+      "communitySha256": "398e711f481e41941c264a39d7ba3d5379778dd465a9f525ecb08f2ea241d927",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/34.57952/105.74238",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 34.57952°, 105.74238°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "suqianosm",
+      "city": "Suqian (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        118.29583,
+        33.949169999999995
+      ],
+      "bounds": [
+        118.27387544,
+        33.93096186,
+        118.31778456,
+        33.96737814
+      ],
+      "map": {
+        "file": "releases/suqianosm-4f7d7e55654944d1/map.bin",
+        "sha256": "298f1b8dc083ab7f8d87e60b4ac2efd63c3f9a063fb70aa1497b6bdbce477fe8"
+      },
+      "release": "suqianosm-4f7d7e55654944d1",
+      "file": "releases/suqianosm-4f7d7e55654944d1/suqianosm.json",
+      "sha256": "bd6a424f39249bd02a2a4bea08a33758d40d1e57cbc6ad370dd5da4a3e5f45ae",
+      "count": 258,
+      "locatedCount": 258,
+      "fetchedAt": "2026-12-27T15:18:26.834Z",
+      "communitySha256": "35b9c737e7cb6475f0b036f56c1fb45ae2e824be125d11727303e7999a702382",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/33.94917/118.29583",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 33.94917°, 118.29583°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "shaoguanosm",
+      "city": "Shaoguan (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        113.58332999999999,
+        24.799999999999997
+      ],
+      "bounds": [
+        113.56326911,
+        24.78179186,
+        113.60339089,
+        24.81820814
+      ],
+      "map": {
+        "file": "releases/shaoguanosm-8094158fd762de2d/map.bin",
+        "sha256": "d0e3ff471eefe0043a64fe38206295b218f794737a9dab6ecb9b34ee87cab9e2"
+      },
+      "release": "shaoguanosm-8094158fd762de2d",
+      "file": "releases/shaoguanosm-8094158fd762de2d/shaoguanosm.json",
+      "sha256": "3287d56722f0db91374833b3838d58ac19c684d6cad2d81db6443be238384ec1",
+      "count": 62,
+      "locatedCount": 62,
+      "fetchedAt": "2026-12-27T15:18:46.042Z",
+      "communitySha256": "c8b0be11c15d91ce5782caa41be0f8ae6fef53a17cd648efdda00c2db1b978d6",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/24.8/113.58333",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 24.8°, 113.58333°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "jieyangosm",
+      "city": "Jieyang (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        116.36581000000001,
+        23.541800000000002
+      ],
+      "bounds": [
+        116.31631756,
+        23.49644253,
+        116.41530244,
+        23.58715747
+      ],
+      "map": {
+        "file": "releases/jieyangosm-0b0c336cd4e5e34e/map.bin",
+        "sha256": "d1a93d5d063346763247f36a83d985fa3265b4776883c78db07e00bc2dd77fe5"
+      },
+      "release": "jieyangosm-0b0c336cd4e5e34e",
+      "file": "releases/jieyangosm-0b0c336cd4e5e34e/jieyangosm.json",
+      "sha256": "8b0feb3a53a1b29a115e82f719f8aac70ac2ef3e99ef6750327f8c9a574a8a5b",
+      "count": 11,
+      "locatedCount": 11,
+      "fetchedAt": "2026-12-27T15:20:06.393Z",
+      "communitySha256": "7b65fb2aa3359ef25a1d406fbe0ae48f0beaf4e905a47fcccf2f39174e022f9f",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/23.5418/116.36581",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 23.5418°, 116.36581°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "qingyuanosm",
+      "city": "Qingyuan (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        113.03333,
+        23.7
+      ],
+      "bounds": [
+        112.98377763,
+        23.65464253,
+        113.08288237,
+        23.74535747
+      ],
+      "map": {
+        "file": "releases/qingyuanosm-b2456feb79cba6f0/map.bin",
+        "sha256": "7cc9fd2041cc328944f129e99935b0226f7073d19fd2338d948906005c040d30"
+      },
+      "release": "qingyuanosm-b2456feb79cba6f0",
+      "file": "releases/qingyuanosm-b2456feb79cba6f0/qingyuanosm.json",
+      "sha256": "b70be87bc78c304d54ade3db4542c5e3e238609b1479d140a3fe4065708055dc",
+      "count": 24,
+      "locatedCount": 24,
+      "fetchedAt": "2026-12-27T15:21:06.515Z",
+      "communitySha256": "7ce5493c48a99a3256efb4ccf0f1183c573ec4116fdd5a0a235b0ab636c7033e",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/23.7/113.03333",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 23.7°, 113.03333°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "maomingosm",
+      "city": "Maoming (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        110.91364,
+        21.666249999999998
+      ],
+      "bounds": [
+        110.86481906,
+        21.62089253,
+        110.96246094,
+        21.71160747
+      ],
+      "map": {
+        "file": "releases/maomingosm-2706bf76c59eb8e5/map.bin",
+        "sha256": "e714a622ef1997e8719ef6f8612cad274768b1237a8d7dd1e72782ec1bc98bb7"
+      },
+      "release": "maomingosm-2706bf76c59eb8e5",
+      "file": "releases/maomingosm-2706bf76c59eb8e5/maomingosm.json",
+      "sha256": "e3bb556e2a63c808682df1bb69e01d16f0d162b371966ca729d79d5ea4df5d26",
+      "count": 11,
+      "locatedCount": 11,
+      "fetchedAt": "2026-12-27T15:22:26.296Z",
+      "communitySha256": "468f7947fc4db119ee3144c46b795b11a61c92eda1a843286e5330a994e0867e",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/21.66625/110.91364",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 21.66625°, 110.91364°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "longyanosm",
+      "city": "Longyan (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        117.01775,
+        25.074849999999998
+      ],
+      "bounds": [
+        116.96765445,
+        25.02949253,
+        117.06784555,
+        25.12020747
+      ],
+      "map": {
+        "file": "releases/longyanosm-69fb74339d57650a/map.bin",
+        "sha256": "a9809fc7c2b9050565b3d0b3b737c8adceab22d5d0de83c78bfadd93ccc1d9ce"
+      },
+      "release": "longyanosm-69fb74339d57650a",
+      "file": "releases/longyanosm-69fb74339d57650a/longyanosm.json",
+      "sha256": "fe443b662b6471de9554ef2748dca0446a8c062cb89e012c21aff480989c8ebe",
+      "count": 142,
+      "locatedCount": 142,
+      "fetchedAt": "2026-12-27T15:23:06.397Z",
+      "communitySha256": "e53696999462984aed9001cf628459a6201ab51e4329d3213968c519e3f1c89c",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/25.07485/117.01775",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 25.07485°, 117.01775°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "jiujiangosm",
+      "city": "Jiujiang (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        116.00206,
+        29.70475
+      ],
+      "bounds": [
+        115.94981677,
+        29.65939253,
+        116.05430323,
+        29.75010747
+      ],
+      "map": {
+        "file": "releases/jiujiangosm-7588e8e6a061608f/map.bin",
+        "sha256": "6e444c37c24324825484b31f8e0850f35e589adbb7ab696ecd381ad3e9fc3dbb"
+      },
+      "release": "jiujiangosm-7588e8e6a061608f",
+      "file": "releases/jiujiangosm-7588e8e6a061608f/jiujiangosm.json",
+      "sha256": "1c55143cb812ac3d2277ae834f2c0358c39f5ee4cda6431eb714043f88e2eb83",
+      "count": 18,
+      "locatedCount": 18,
+      "fetchedAt": "2026-12-27T15:24:06.635Z",
+      "communitySha256": "07891d24c7ddc23e6f10938652d36022f4ffd65d14431cc4e1b5b39a614b1e7b",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/29.70475/116.00206",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 29.70475°, 116.00206°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "jinhuaosm",
+      "city": "Jinhua (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        119.64421,
+        29.10678
+      ],
+      "bounds": [
+        119.62336639,
+        29.08857186,
+        119.66505361,
+        29.12498814
+      ],
+      "map": {
+        "file": "releases/jinhuaosm-6d6f3dc2ba12fe9c/map.bin",
+        "sha256": "03a4e58e5a0cbceb1085199572a7668d1fcf6dd9ec5d863cb0f3f2fdbf0b32ea"
+      },
+      "release": "jinhuaosm-6d6f3dc2ba12fe9c",
+      "file": "releases/jinhuaosm-6d6f3dc2ba12fe9c/jinhuaosm.json",
+      "sha256": "fa7f6520001686ba94da24bc8d61b635fa67d13e542784fd495aa8095f2d0c77",
+      "count": 31,
+      "locatedCount": 31,
+      "fetchedAt": "2026-12-27T15:24:26.610Z",
+      "communitySha256": "7d0432d818345d2731e8dd2be536e7b9b496516dec03c0954a344b700eb0fde7",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/29.10678/119.64421",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 29.10678°, 119.64421°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "jingzhouosm",
+      "city": "Jingzhou (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        112.19028,
+        30.350279999999998
+      ],
+      "bounds": [
+        112.13769482,
+        30.30492253,
+        112.24286518,
+        30.39563747
+      ],
+      "map": {
+        "file": "releases/jingzhouosm-073e5f62fc1e5029/map.bin",
+        "sha256": "01ad658ea6af275e6ebeb303b7716f3ed176f012f45683a5415c97b67fffd586"
+      },
+      "release": "jingzhouosm-073e5f62fc1e5029",
+      "file": "releases/jingzhouosm-073e5f62fc1e5029/jingzhouosm.json",
+      "sha256": "0e2bcd7483c2ba5813d22e319058c4e13f179e1d3aa5cef96e91926ac7ef1b80",
+      "count": 26,
+      "locatedCount": 26,
+      "fetchedAt": "2026-12-27T15:24:46.385Z",
+      "communitySha256": "443b3f9552046fd899560226bd89e97093d758ba8466d7f4216b5ab97b69f688",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/30.35028/112.19028",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 30.35028°, 112.19028°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "jiaxingosm",
+      "city": "Jiaxing (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        120.75,
+        30.752200000000002
+      ],
+      "bounds": [
+        120.69719624,
+        30.70684253,
+        120.80280376,
+        30.79755747
+      ],
+      "map": {
+        "file": "releases/jiaxingosm-b13c48f5ded12bd0/map.bin",
+        "sha256": "248bbb2ea343ffa7d41aa069b9ee22ff8f69b8f4eb934ba1b67601a13563a59d"
+      },
+      "release": "jiaxingosm-b13c48f5ded12bd0",
+      "file": "releases/jiaxingosm-b13c48f5ded12bd0/jiaxingosm.json",
+      "sha256": "d071dc5f688a3fda9683dee49f48856e01e90ec5c41658e84d9f43ab7cd8f8c9",
+      "count": 17,
+      "locatedCount": 17,
+      "fetchedAt": "2026-12-27T15:25:06.884Z",
+      "communitySha256": "c2ba4935ad3c166ebbd0584695c00742a5607a6216783a1a06bc551e8f02fe95",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/30.7522/120.75",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 30.7522°, 120.75°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "yangjiangosm",
+      "city": "Yangjiang (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        111.96272,
+        21.855629999999998
+      ],
+      "bounds": [
+        111.94309929,
+        21.83742186,
+        111.98234071,
+        21.87383814
+      ],
+      "map": {
+        "file": "releases/yangjiangosm-d827768dc4854345/map.bin",
+        "sha256": "5980d26a45f3ca368851d6c52117e2b45262e26b157b2cdb173cc327963f73f6"
+      },
+      "release": "yangjiangosm-d827768dc4854345",
+      "file": "releases/yangjiangosm-d827768dc4854345/yangjiangosm.json",
+      "sha256": "5ef51ccfdd4b818eadf459c8f940094a76b501e820c66eab5f4407d5d5521e14",
+      "count": 66,
+      "locatedCount": 66,
+      "fetchedAt": "2026-12-27T15:25:26.665Z",
+      "communitySha256": "e2a2b8e6922c941a1d6e404363311de23a981b9bd14674662cf977d55a8c9ca3",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/21.85563/111.96272",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 21.85563°, 111.96272°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "hezeosm",
+      "city": "Heze (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        115.47358,
+        35.23929
+      ],
+      "bounds": [
+        115.41801478,
+        35.19393253,
+        115.52914522,
+        35.28464747
+      ],
+      "map": {
+        "file": "releases/hezeosm-ef28c87d8cd40606/map.bin",
+        "sha256": "458d4abb36f78ad88f4993443f279e8c990e799f5e13d66f60013dc37ef73c14"
+      },
+      "release": "hezeosm-ef28c87d8cd40606",
+      "file": "releases/hezeosm-ef28c87d8cd40606/hezeosm.json",
+      "sha256": "88ee0c5560a280b4cbda74e09045dcd154d42d4b0c961984719be18b3d6ea274",
+      "count": 60,
+      "locatedCount": 60,
+      "fetchedAt": "2026-12-27T15:26:26.101Z",
+      "communitySha256": "d32b5a39f65f3665db200095f3f36ba2567dec110dfa92ca629506d35038176b",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/35.23929/115.47358",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 35.23929°, 115.47358°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "hanzhongosm",
+      "city": "Hanzhong (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        107.02214000000001,
+        33.07507
+      ],
+      "bounds": [
+        106.96798338,
+        33.02971253,
+        107.07629662,
+        33.12042747
+      ],
+      "map": {
+        "file": "releases/hanzhongosm-2dfdebfe94d4267a/map.bin",
+        "sha256": "29c439d1bdeec22b1edcceb72bdbe016face9179296924b656f9f41fd1387798"
+      },
+      "release": "hanzhongosm-2dfdebfe94d4267a",
+      "file": "releases/hanzhongosm-2dfdebfe94d4267a/hanzhongosm.json",
+      "sha256": "33c1a45ff3d19de39e02686f8a28fd957ab8e9773e40b3f5e3f097c1419be346",
+      "count": 18,
+      "locatedCount": 18,
+      "fetchedAt": "2026-12-27T15:26:46.090Z",
+      "communitySha256": "7eaee8fde916d12884caf976d0880e012d28a4f7b239bad53f94ed0911071ac1",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/33.07507/107.02214",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 33.07507°, 107.02214°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "guigangosm",
+      "city": "Guigang (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        109.59472,
+        23.116030000000002
+      ],
+      "bounds": [
+        109.54538627,
+        23.07067253,
+        109.64405373,
+        23.16138747
+      ],
+      "map": {
+        "file": "releases/guigangosm-186adf4eaca76903/map.bin",
+        "sha256": "d2a7ab7f048b1fc28e9d497a95c513b11b1372f3a9d6056a1e6b445b5760f51a"
+      },
+      "release": "guigangosm-186adf4eaca76903",
+      "file": "releases/guigangosm-186adf4eaca76903/guigangosm.json",
+      "sha256": "26e358a50cef6c0a6e921f08948ce188164a6bcdbee34eb0a61a87e09212e3e6",
+      "count": 8,
+      "locatedCount": 8,
+      "fetchedAt": "2026-12-27T15:27:06.372Z",
+      "communitySha256": "5c3808316a08ab5e85cdefac38a681644d4a2ac3f81388e10ab49668be9a1ac0",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/23.11603/109.59472",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 23.11603°, 109.59472°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "xinyiosm",
+      "city": "Xinyi (nearby mapped sample)",
+      "country": "China",
+      "center": [
+        110.94746,
+        22.37303
+      ],
+      "bounds": [
+        110.89839433,
+        22.32767253,
+        110.99652567,
+        22.41838747
+      ],
+      "map": {
+        "file": "releases/xinyiosm-c1069217bc76018c/map.bin",
+        "sha256": "e5aa779e639db44cf1a245ec004887d19016068e65d6b3953001e50aab29b163"
+      },
+      "release": "xinyiosm-c1069217bc76018c",
+      "file": "releases/xinyiosm-c1069217bc76018c/xinyiosm.json",
+      "sha256": "dcd8a3971970773458ac99691c1cc445e3adde0022c1d884584db427dc1f918f",
+      "count": 41,
+      "locatedCount": 41,
+      "fetchedAt": "2026-12-27T15:27:46.426Z",
+      "communitySha256": "f91f0cc1f1eb5fccc60f74fc854af05e6e13e880dd74599077649e11255beb05",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/22.37303/110.94746",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 22.37303°, 110.94746°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "santiagodeloscaballerososm",
+      "city": "Santiago de los Caballeros (nearby mapped sample)",
+      "country": "Dominican Republic",
+      "center": [
+        -70.69085000000001,
+        19.45036
+      ],
+      "bounds": [
+        -70.73896614,
+        19.40500253,
+        -70.64273386,
+        19.49571747
+      ],
+      "map": {
+        "file": "releases/santiagodeloscaballerososm-5a932040528dee55/map.bin",
+        "sha256": "10413fa2b156425cc7b24a1dce86f1abb155e642e035f3821a7de2e060734165"
+      },
+      "release": "santiagodeloscaballerososm-5a932040528dee55",
+      "file": "releases/santiagodeloscaballerososm-5a932040528dee55/santiagodeloscaballerososm.json",
+      "sha256": "be9cb3f4aa1ae8af41eab0e611e07c765530401a16139a4c4d58c41feaaf8ab0",
+      "count": 72,
+      "locatedCount": 72,
+      "fetchedAt": "2026-12-27T15:30:46.788Z",
+      "communitySha256": "e5e097d1447905e7b2884dee10921121885ad413fb375beadc6f006997dfa4f0",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/19.45036/-70.69085",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 19.45036°, -70.69085°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "gizaosm",
+      "city": "Giza (nearby mapped sample)",
+      "country": "Egypt",
+      "center": [
+        31.20861,
+        30.009439999999998
+      ],
+      "bounds": [
+        31.19594226,
+        29.99847167,
+        31.22127774,
+        30.02040833
+      ],
+      "map": {
+        "file": "releases/gizaosm-f60e000deca72857/map.bin",
+        "sha256": "18c81333b006d87f93cbe42ccc88f8ced539f6b5701f813222c4ce3ed4003a99"
+      },
+      "release": "gizaosm-f60e000deca72857",
+      "file": "releases/gizaosm-f60e000deca72857/gizaosm.json",
+      "sha256": "a8fe1b8e37770abb7e6ca753bcef4bdc6b50ec125e064aa4ed14df56943bd4a4",
+      "count": 57,
+      "locatedCount": 57,
+      "fetchedAt": "2026-12-27T15:31:26.732Z",
+      "communitySha256": "d66d99d2db7bbbc497bf0670fddf065c304451726060f786b5b8d70608da3db4",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/30.00944/31.20861",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 1,200 m of 30.00944°, 31.20861°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "tangerangosm",
+      "city": "Tangerang (nearby mapped sample)",
+      "country": "Indonesia",
+      "center": [
+        106.63,
+        -6.17806
+      ],
+      "bounds": [
+        106.58437365,
+        -6.22341747,
+        106.67562635,
+        -6.13270253
+      ],
+      "map": {
+        "file": "releases/tangerangosm-7e630de39eee726d/map.bin",
+        "sha256": "665f4d12a52caa484373a3d7f9b4c43dacd739f7637c61c01fac909efa9ba233"
+      },
+      "release": "tangerangosm-7e630de39eee726d",
+      "file": "releases/tangerangosm-7e630de39eee726d/tangerangosm.json",
+      "sha256": "480acfd3ef62aa0024226a2aafcbab0d81605384e6bcfded481c276b60306bed",
+      "count": 83,
+      "locatedCount": 83,
+      "fetchedAt": "2026-12-27T15:31:46.862Z",
+      "communitySha256": "d45f81679e1937330b862436723e99f5e910ffb0f77c8724f7a266a4c7e12c2e",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/-6.17806/106.63",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of -6.17806°, 106.63°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "depokosm",
+      "city": "Depok (nearby mapped sample)",
+      "country": "Indonesia",
+      "center": [
+        106.81861,
+        -6.4
+      ],
+      "bounds": [
+        106.80028701,
+        -6.41820814,
+        106.83693299,
+        -6.38179186
+      ],
+      "map": {
+        "file": "releases/depokosm-74fdcd293bcff943/map.bin",
+        "sha256": "0cfe8b84275df0daec9e54700bf74661d2f4716f702651c08a62b1ce62e9945b"
+      },
+      "release": "depokosm-74fdcd293bcff943",
+      "file": "releases/depokosm-74fdcd293bcff943/depokosm.json",
+      "sha256": "75183593895516436665a02967fb58f6796ade38e6bf2430d95581f2a46aeb2a",
+      "count": 32,
+      "locatedCount": 32,
+      "fetchedAt": "2026-12-27T15:32:06.753Z",
+      "communitySha256": "d512bb235a363edbd9c76f1f97ddb6704439a497a5e59bde29612b80f6ba9c1a",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/-6.4/106.81861",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of -6.4°, 106.81861°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "bogorosm",
+      "city": "Bogor (nearby mapped sample)",
+      "country": "Indonesia",
+      "center": [
+        106.78917000000001,
+        -6.5944400000000005
+      ],
+      "bounds": [
+        106.77083991,
+        -6.61264814,
+        106.80750009,
+        -6.57623186
+      ],
+      "map": {
+        "file": "releases/bogorosm-2b7495ef0de0bb09/map.bin",
+        "sha256": "fecd97c23e42c129c6ca17165b6a0d7576d0807e228863421e20d9ab50d5590b"
+      },
+      "release": "bogorosm-2b7495ef0de0bb09",
+      "file": "releases/bogorosm-2b7495ef0de0bb09/bogorosm.json",
+      "sha256": "18a30a0757575fe79599daf5962734e5b63d77c8bdb9b75c94e75c0fcda25d9a",
+      "count": 1511,
+      "locatedCount": 1511,
+      "fetchedAt": "2026-12-27T15:32:26.878Z",
+      "communitySha256": "843e623525ffb023b8f7e8e3398c8c924a8ceef2b3e8e84434b1f41ef3d9ade8",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/-6.59444/106.78917",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of -6.59444°, 106.78917°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "bekasiosm",
+      "city": "Bekasi (nearby mapped sample)",
+      "country": "Indonesia",
+      "center": [
+        106.9896,
+        -6.2349
+      ],
+      "bounds": [
+        106.94396869,
+        -6.28025747,
+        107.03523131,
+        -6.18954253
+      ],
+      "map": {
+        "file": "releases/bekasiosm-9e6a2c7121f2b7ad/map.bin",
+        "sha256": "6af281d51d9cebb0721df83f0f6211d8429f219534759921753cdaa514c2af7f"
+      },
+      "release": "bekasiosm-9e6a2c7121f2b7ad",
+      "file": "releases/bekasiosm-9e6a2c7121f2b7ad/bekasiosm.json",
+      "sha256": "1c33948ca65454efecbd6059dbf4b28d7d0f0bf50efeec3cc60e09a24f2eaf34",
+      "count": 14,
+      "locatedCount": 14,
+      "fetchedAt": "2026-12-27T15:32:46.330Z",
+      "communitySha256": "43aed150526c511f029df7a6b15b349fe2e602eb40147b5e12d1759fb61c6ba6",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/-6.2349/106.9896",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of -6.2349°, 106.9896°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "southtangerangosm",
+      "city": "South Tangerang (nearby mapped sample)",
+      "country": "Indonesia",
+      "center": [
+        106.71789000000001,
+        -6.28862
+      ],
+      "bounds": [
+        106.67225396,
+        -6.33397747,
+        106.76352604,
+        -6.24326253
+      ],
+      "map": {
+        "file": "releases/southtangerangosm-ffdc2073909058a5/map.bin",
+        "sha256": "3d327a2f20ab0e25b57cbe1e107ab289a6ffd0cb57107be14c2efb6af1c74af7"
+      },
+      "release": "southtangerangosm-ffdc2073909058a5",
+      "file": "releases/southtangerangosm-ffdc2073909058a5/southtangerangosm.json",
+      "sha256": "d2232f851aea982c0687d2a54857b3967a494b9c3f781273164dd43b588fec51",
+      "count": 2380,
+      "locatedCount": 2380,
+      "fetchedAt": "2026-12-27T15:33:07.505Z",
+      "communitySha256": "04fc3db3d900af361a1650b82a83123bd9bec9f4e4d4aee205366479a32dd86a",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/-6.28862/106.71789",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of -6.28862°, 106.71789°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "suwonosm",
+      "city": "Suwon (nearby mapped sample)",
+      "country": "South Korea",
+      "center": [
+        127.03164,
+        37.27818
+      ],
+      "bounds": [
+        126.97460269,
+        37.23282253,
+        127.08867731,
+        37.32353747
+      ],
+      "map": {
+        "file": "releases/suwonosm-560c674b28735a1e/map.bin",
+        "sha256": "22a411e7f3cb63eb7aa0a43ea79788d8de849a7bd5801cb04cb2a826cd068098"
+      },
+      "release": "suwonosm-560c674b28735a1e",
+      "file": "releases/suwonosm-560c674b28735a1e/suwonosm.json",
+      "sha256": "9fec25dd7d76fb6aed330cc44cd0445764dbb3960abb8c517199d6e730683a22",
+      "count": 21,
+      "locatedCount": 21,
+      "fetchedAt": "2026-12-27T15:33:26.405Z",
+      "communitySha256": "8a9393b48325380d6f4df086c9dc88c04cbb810fba6ab1375686a19c81b9daa4",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/37.27818/127.03164",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 37.27818°, 127.03164°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "goyangsiosm",
+      "city": "Goyang-si (nearby mapped sample)",
+      "country": "South Korea",
+      "center": [
+        126.83500000000001,
+        37.65639
+      ],
+      "bounds": [
+        126.77767292,
+        37.61103253,
+        126.89232708,
+        37.70174747
+      ],
+      "map": {
+        "file": "releases/goyangsiosm-280434f811cc1bc5/map.bin",
+        "sha256": "741b5cbcc9f3292505cf14abd03663a222a954e7b27346e4ac2f4e5b4362c1a3"
+      },
+      "release": "goyangsiosm-280434f811cc1bc5",
+      "file": "releases/goyangsiosm-280434f811cc1bc5/goyangsiosm.json",
+      "sha256": "e4f932affce73dea36c76e7d53d8164d2ee950a21b57d89485d443080e300a15",
+      "count": 99,
+      "locatedCount": 99,
+      "fetchedAt": "2026-12-27T15:33:46.647Z",
+      "communitySha256": "c0eb6875fc7aacd2f688481aaa7fa149dd719740f8e753e46c5a9cc8b39b81eb",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/37.65639/126.835",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 37.65639°, 126.835°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "meridaosm",
+      "city": "Mérida (nearby mapped sample)",
+      "country": "Mexico",
+      "center": [
+        -89.62317999999999,
+        20.967
+      ],
+      "bounds": [
+        -89.64268163,
+        20.94879186,
+        -89.60367837,
+        20.98520814
+      ],
+      "map": {
+        "file": "releases/meridaosm-cf53067094ecdbbe/map.bin",
+        "sha256": "b3d33e4e4d99af7efeefa8fdea3cf3c7401066860d77ca02fe1c86f5afb833de"
+      },
+      "release": "meridaosm-cf53067094ecdbbe",
+      "file": "releases/meridaosm-cf53067094ecdbbe/meridaosm.json",
+      "sha256": "840eca92490351f6daf1c3eb1561f463d92459404fc7c3c8d00147e1e5cffdbd",
+      "count": 621,
+      "locatedCount": 621,
+      "fetchedAt": "2026-12-27T15:34:06.807Z",
+      "communitySha256": "74d4cfc5e92bbed7d2e3b55c651dc61e47a28c7ca4ebbcf0fe299af0f868f0ff",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/20.967/-89.62318",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 20.967°, -89.62318°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "ecatepecdemorelososm",
+      "city": "Ecatepec de Morelos (nearby mapped sample)",
+      "country": "Mexico",
+      "center": [
+        -99.04855,
+        19.60006
+      ],
+      "bounds": [
+        -99.09671085,
+        19.55470253,
+        -99.00038915,
+        19.64541747
+      ],
+      "map": {
+        "file": "releases/ecatepecdemorelososm-9601415995cde9aa/map.bin",
+        "sha256": "8e6619123122566c0ae1c6adc413dd642fcf30c47e35ad3f26a5c928a6923760"
+      },
+      "release": "ecatepecdemorelososm-9601415995cde9aa",
+      "file": "releases/ecatepecdemorelososm-9601415995cde9aa/ecatepecdemorelososm.json",
+      "sha256": "6774c1ac3eebe6d6d1c6ed89d587397e7a8c638ffbb5ceae83fccba116004bbd",
+      "count": 24,
+      "locatedCount": 24,
+      "fetchedAt": "2026-12-27T15:34:26.564Z",
+      "communitySha256": "7636fd8ff21d1421cc52a50c54a5c2b8a4832cf302117b09cad7375587b17957",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/19.60006/-99.04855",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 19.60006°, -99.04855°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "ciudadnezahualcoyotlosm",
+      "city": "Ciudad Nezahualcoyotl (nearby mapped sample)",
+      "country": "Mexico",
+      "center": [
+        -99.01483,
+        19.40061
+      ],
+      "bounds": [
+        -99.06293137,
+        19.35525253,
+        -98.96672863,
+        19.44596747
+      ],
+      "map": {
+        "file": "releases/ciudadnezahualcoyotlosm-980f3071442bc626/map.bin",
+        "sha256": "92a45cd275312f1b7ff0d620247791ceb289a21809c005057b10f3a8e870e967"
+      },
+      "release": "ciudadnezahualcoyotlosm-980f3071442bc626",
+      "file": "releases/ciudadnezahualcoyotlosm-980f3071442bc626/ciudadnezahualcoyotlosm.json",
+      "sha256": "8dc2e1f27276764354cb891b3f48c3877cba0f9d835b4e69bfd0eb215b01a0f3",
+      "count": 28,
+      "locatedCount": 28,
+      "fetchedAt": "2026-12-27T15:34:46.721Z",
+      "communitySha256": "63e6220420a43fb4bfbb379404aa6addda8e4daabdac51ab5f000a4ac77b169a",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/19.40061/-99.01483",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 19.40061°, -99.01483°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "zapopanosm",
+      "city": "Zapopan (nearby mapped sample)",
+      "country": "Mexico",
+      "center": [
+        -103.38741999999999,
+        20.721110000000003
+      ],
+      "bounds": [
+        -103.40688976,
+        20.70290186,
+        -103.36795024,
+        20.73931814
+      ],
+      "map": {
+        "file": "releases/zapopanosm-6f915e1a8c0a4e3e/map.bin",
+        "sha256": "61b43e4e5ea87b99abb6af0279a0c14af2833d8b2afeb94cf86a91648abaa04f"
+      },
+      "release": "zapopanosm-6f915e1a8c0a4e3e",
+      "file": "releases/zapopanosm-6f915e1a8c0a4e3e/zapopanosm.json",
+      "sha256": "b02ef5fd5578493caf0bb7eb867ac22f8948ccb2d3c1bbdc06fb02153d9f27a1",
+      "count": 14,
+      "locatedCount": 14,
+      "fetchedAt": "2026-12-27T15:35:06.840Z",
+      "communitySha256": "a3800dad3f7367ac43064bf1c5e06b90aaa2bee53aa23d7245248696d3fa5391",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/20.72111/-103.38742",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 20.72111°, -103.38742°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "santiagodequeretaroosm",
+      "city": "Santiago de Querétaro (nearby mapped sample)",
+      "country": "Mexico",
+      "center": [
+        -100.38806,
+        20.58806
+      ],
+      "bounds": [
+        -100.40751271,
+        20.56985186,
+        -100.36860729,
+        20.60626814
+      ],
+      "map": {
+        "file": "releases/santiagodequeretaroosm-4925beb93d652bbb/map.bin",
+        "sha256": "e2195807fa9fdec10fd5d1c7da04aada1bdc5395ac41fb6d77b09ae8a801d662"
+      },
+      "release": "santiagodequeretaroosm-4925beb93d652bbb",
+      "file": "releases/santiagodequeretaroosm-4925beb93d652bbb/santiagodequeretaroosm.json",
+      "sha256": "30d4ed3a868eae51842e2b0b2a186644036677091a0a4a498eccae67f27d3862",
+      "count": 171,
+      "locatedCount": 171,
+      "fetchedAt": "2026-12-27T15:35:27.085Z",
+      "communitySha256": "a420191d5157b4f8c5e96f1b706ebfce0357fae2ec611738fbcc3c4a79073a91",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/20.58806/-100.38806",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 20.58806°, -100.38806°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "sokotoosm",
+      "city": "Sokoto (nearby mapped sample)",
+      "country": "Nigeria",
+      "center": [
+        5.24322,
+        13.06269
+      ],
+      "bounds": [
+        5.19664909,
+        13.01733253,
+        5.28979091,
+        13.10804747
+      ],
+      "map": {
+        "file": "releases/sokotoosm-673d318a1af4f815/map.bin",
+        "sha256": "c25d8b9af152a09b45c7a910f5c3d603a09bd5d53aff76193002a7e7d79cc315"
+      },
+      "release": "sokotoosm-673d318a1af4f815",
+      "file": "releases/sokotoosm-673d318a1af4f815/sokotoosm.json",
+      "sha256": "cd7e0ccf7358dedfb2348e27eb5d147dbbf69388ee78c2941d5e3a3bc1410250",
+      "count": 27,
+      "locatedCount": 27,
+      "fetchedAt": "2026-12-27T15:36:06.382Z",
+      "communitySha256": "bdc8732ae1d52987cf9ee94ccb0dacfaff2c717274d1bf8a07db0effbf09c1bb",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/13.06269/5.24322",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 13.06269°, 5.24322°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "jososm",
+      "city": "Jos (nearby mapped sample)",
+      "country": "Nigeria",
+      "center": [
+        8.89212,
+        9.92849
+      ],
+      "bounds": [
+        8.84606652,
+        9.88313253,
+        8.93817348,
+        9.97384747
+      ],
+      "map": {
+        "file": "releases/jososm-95bbe8f9ca9b67b8/map.bin",
+        "sha256": "8b9d5897c8de7ec06d20439ef852568d3e50495807aaec2a83882518ebf385df"
+      },
+      "release": "jososm-95bbe8f9ca9b67b8",
+      "file": "releases/jososm-95bbe8f9ca9b67b8/jososm.json",
+      "sha256": "73df1ed7730b3dcb8121a3058a4611703db59d1b092c371d363befe90dc2490a",
+      "count": 2,
+      "locatedCount": 2,
+      "fetchedAt": "2026-12-27T15:36:26.479Z",
+      "communitySha256": "857976958d73c222b95b3643c175a5c39aa60851eb53d59a324c30cfde528e9a",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/9.92849/8.89212",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 9.92849°, 8.89212°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "callaoosm",
+      "city": "Callao (nearby mapped sample)",
+      "country": "Peru",
+      "center": [
+        -77.13452000000001,
+        -12.05162
+      ],
+      "bounds": [
+        -77.15313976,
+        -12.06982814,
+        -77.11590024,
+        -12.03341186
+      ],
+      "map": {
+        "file": "releases/callaoosm-4d81888390a3320b/map.bin",
+        "sha256": "2457d3365db9adfaff16df773c7638a8272963ca2865b55ca7e309c4395d7919"
+      },
+      "release": "callaoosm-4d81888390a3320b",
+      "file": "releases/callaoosm-4d81888390a3320b/callaoosm.json",
+      "sha256": "b18bc196091410f7e6fb215040dcec8c85d4aa0db6b232fc1d71a79db8aad792",
+      "count": 392,
+      "locatedCount": 392,
+      "fetchedAt": "2026-12-27T15:36:46.328Z",
+      "communitySha256": "73872454cd2c05f328eae5889aea3e0e252c2a8ec9b84b00fa2fcda6026c7c15",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/-12.05162/-77.13452",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of -12.05162°, -77.13452°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "zamboangaosm",
+      "city": "Zamboanga (nearby mapped sample)",
+      "country": "Philippines",
+      "center": [
+        122.07389,
+        6.91028
+      ],
+      "bounds": [
+        122.05554791,
+        6.89207186,
+        122.09223209,
+        6.92848814
+      ],
+      "map": {
+        "file": "releases/zamboangaosm-ed3785df729e2c30/map.bin",
+        "sha256": "cb80e947f7ba94e13efaf93b84d01d3b418487899865b76ab60927056b2fb16c"
+      },
+      "release": "zamboangaosm-ed3785df729e2c30",
+      "file": "releases/zamboangaosm-ed3785df729e2c30/zamboangaosm.json",
+      "sha256": "75825888da88f596388bb1d0112fe6304e55fae55066be026a0049e661b261d6",
+      "count": 171,
+      "locatedCount": 171,
+      "fetchedAt": "2026-12-27T15:37:06.874Z",
+      "communitySha256": "aeb746d8c10ccbf6be9a59d5c3d12ef19657bd3f8c684328086e64e78d415335",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/6.91028/122.07389",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 6.91028°, 122.07389°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "voronezhosm",
+      "city": "Voronezh (nearby mapped sample)",
+      "country": "Russia",
+      "center": [
+        39.192040000000006,
+        51.66833
+      ],
+      "bounds": [
+        39.16267029,
+        51.65012186,
+        39.22140971,
+        51.68653814
+      ],
+      "map": {
+        "file": "releases/voronezhosm-db54944996ffea52/map.bin",
+        "sha256": "4dc1b2738fa2095933680e7cf1a12d69d151635a4bb89224b745ffa3d46e70a8"
+      },
+      "release": "voronezhosm-db54944996ffea52",
+      "file": "releases/voronezhosm-db54944996ffea52/voronezhosm.json",
+      "sha256": "6171a13b172e6f3f879f9a75d42008b822eece125893d6daf1d1e7c80e192e2f",
+      "count": 129,
+      "locatedCount": 129,
+      "fetchedAt": "2026-12-27T15:37:46.681Z",
+      "communitySha256": "72d90c146f83f2da6924e082d07f757e8109cc8f0239d3b669d99448dc3783d4",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/51.66833/39.19204",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 51.66833°, 39.19204°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "omdurmanosm",
+      "city": "Omdurman (nearby mapped sample)",
+      "country": "Sudan",
+      "center": [
+        32.477729999999994,
+        15.64453
+      ],
+      "bounds": [
+        32.45881967,
+        15.62632186,
+        32.49664033,
+        15.66273814
+      ],
+      "map": {
+        "file": "releases/omdurmanosm-c74a1c48468ecfd4/map.bin",
+        "sha256": "0ca5477b453105462b1bb835552ca500792fcb7ae0c20ba0286a3fd0cab3696b"
+      },
+      "release": "omdurmanosm-c74a1c48468ecfd4",
+      "file": "releases/omdurmanosm-c74a1c48468ecfd4/omdurmanosm.json",
+      "sha256": "490f787e889ba780ba0229ba782b4ab54c1e58e450fbc9f7a1f890190354f71c",
+      "count": 5,
+      "locatedCount": 5,
+      "fetchedAt": "2026-12-27T15:38:06.453Z",
+      "communitySha256": "f904d63ba1e7e04edb17313246fbd9a46016f25311ea07274c6241e087f5ecf7",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/15.64453/32.47773",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 15.64453°, 32.47773°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "konyaosm",
+      "city": "Konya (nearby mapped sample)",
+      "country": "Türkiye",
+      "center": [
+        32.48464,
+        37.87135
+      ],
+      "bounds": [
+        32.46156824,
+        37.85314186,
+        32.50771176,
+        37.88955814
+      ],
+      "map": {
+        "file": "releases/konyaosm-5d45f39821cd57e7/map.bin",
+        "sha256": "6a9a205e3367befed5e93d63eb13bbc9291f77f15484d9f09874680b9c97ab7e"
+      },
+      "release": "konyaosm-5d45f39821cd57e7",
+      "file": "releases/konyaosm-5d45f39821cd57e7/konyaosm.json",
+      "sha256": "c7149a104c23d74d8968d053f6c348014e9d87e69ae2bc401519d440fd690020",
+      "count": 202,
+      "locatedCount": 202,
+      "fetchedAt": "2026-12-27T15:38:46.442Z",
+      "communitySha256": "9d279b16c52addc5f3580fbb5442418f4e5cd185436014c5c0b03896eff8b42d",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/37.87135/32.48464",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 37.87135°, 32.48464°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "kayseriosm",
+      "city": "Kayseri (nearby mapped sample)",
+      "country": "Türkiye",
+      "center": [
+        35.48528,
+        38.73222
+      ],
+      "bounds": [
+        35.46193263,
+        38.71401186,
+        35.50862737,
+        38.75042814
+      ],
+      "map": {
+        "file": "releases/kayseriosm-35041e87b297016c/map.bin",
+        "sha256": "ba9a1265d379aa80211db90077bc7dbde9062d4d85ca0cacfb34248faf52413e"
+      },
+      "release": "kayseriosm-35041e87b297016c",
+      "file": "releases/kayseriosm-35041e87b297016c/kayseriosm.json",
+      "sha256": "b850ea4a9d45b7c2bc9c46584fcb8c4079a8c60e9510ac0673eb82708b5caa25",
+      "count": 622,
+      "locatedCount": 622,
+      "fetchedAt": "2026-12-27T15:39:06.715Z",
+      "communitySha256": "6b81a584ea2616c62b7bc5b6415991395d57c4f85fef1d9ef729524ab5c0c151",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/38.73222/35.48528",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 38.73222°, 35.48528°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "diyarbakrosm",
+      "city": "Diyarbakır (nearby mapped sample)",
+      "country": "Türkiye",
+      "center": [
+        40.217209999999994,
+        37.91363
+      ],
+      "bounds": [
+        40.19412497,
+        37.89542186,
+        40.24029503,
+        37.93183814
+      ],
+      "map": {
+        "file": "releases/diyarbakrosm-e29dcd3eb262e240/map.bin",
+        "sha256": "6799c9ba0fb5a7d093a2ed1197a8739d5f7c8177b7fad367e6bb3aa05cbf4768"
+      },
+      "release": "diyarbakrosm-e29dcd3eb262e240",
+      "file": "releases/diyarbakrosm-e29dcd3eb262e240/diyarbakrosm.json",
+      "sha256": "8ff8e8f00ba059ffb4067053034761be336541b9a4278c69a97ce4c8dfa99247",
+      "count": 186,
+      "locatedCount": 186,
+      "fetchedAt": "2026-12-27T15:39:26.964Z",
+      "communitySha256": "857d272c7d89a64134b6b0a667b414eb88885791ebe949a2434c01b66ac0ead6",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/37.91363/40.21721",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 37.91363°, 40.21721°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "adanaosm",
+      "city": "Adana (nearby mapped sample)",
+      "country": "Türkiye",
+      "center": [
+        35.32531,
+        36.98615
+      ],
+      "bounds": [
+        35.26849275,
+        36.94079253,
+        35.38212725,
+        37.03150747
+      ],
+      "map": {
+        "file": "releases/adanaosm-0bb3f446ccefbc99/map.bin",
+        "sha256": "bfd9d200d3ced7f3138e70f11b9de5843dfa140b448e3e352d6c814a09f7bc66"
+      },
+      "release": "adanaosm-0bb3f446ccefbc99",
+      "file": "releases/adanaosm-0bb3f446ccefbc99/adanaosm.json",
+      "sha256": "84daf5cd76d6c0c067395b7047aad9c4482441f4434df55022b088790a98def0",
+      "count": 42,
+      "locatedCount": 42,
+      "fetchedAt": "2026-12-27T15:39:46.468Z",
+      "communitySha256": "7367d18e8461d1d5edf3e52f2246b7e6cc5ee131859e286cd196a7b8e125b033",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/36.98615/35.32531",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 36.98615°, 35.32531°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "mwanzaosm",
+      "city": "Mwanza (nearby mapped sample)",
+      "country": "Tanzania",
+      "center": [
+        32.9,
+        -2.51667
+      ],
+      "bounds": [
+        32.85459715,
+        -2.56202747,
+        32.94540285,
+        -2.47131253
+      ],
+      "map": {
+        "file": "releases/mwanzaosm-5b980c8261e02f9e/map.bin",
+        "sha256": "301397b707900a8eb866bbac288016620af78c82383c6c74acb49878727dcdeb"
+      },
+      "release": "mwanzaosm-5b980c8261e02f9e",
+      "file": "releases/mwanzaosm-5b980c8261e02f9e/mwanzaosm.json",
+      "sha256": "b8b8d219c37c94fb58468f35dd482ba9775eb1388074891b610a0e06aed1e101",
+      "count": 94,
+      "locatedCount": 94,
+      "fetchedAt": "2026-12-27T15:40:06.371Z",
+      "communitySha256": "1dafab9b2ad39e377b0d23773eee83cae2735773632e8840cb8c3170d7188141",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/-2.51667/32.9",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of -2.51667°, 32.9°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "barquisimetoosm",
+      "city": "Barquisimeto (nearby mapped sample)",
+      "country": "Venezuela",
+      "center": [
+        -69.35703000000001,
+        10.064699999999998
+      ],
+      "bounds": [
+        -69.40310287,
+        10.01934253,
+        -69.31095713,
+        10.11005747
+      ],
+      "map": {
+        "file": "releases/barquisimetoosm-ce7c6a811321ac06/map.bin",
+        "sha256": "afcead62181cc4a14cabe90a01cfb2ff960c1ca0109773585aae9e6c588025f3"
+      },
+      "release": "barquisimetoosm-ce7c6a811321ac06",
+      "file": "releases/barquisimetoosm-ce7c6a811321ac06/barquisimetoosm.json",
+      "sha256": "5be21a622c0c7e15b779a8ed57bf63575c4bf550692a967621b02085cdfa3c06",
+      "count": 82,
+      "locatedCount": 82,
+      "fetchedAt": "2026-12-27T15:40:26.629Z",
+      "communitySha256": "4864211bf39cc6bf74082a4370a822f0da13539effbce94a58a8fcdd16253cd8",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/10.0647/-69.35703",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 10.0647°, -69.35703°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "hueosm",
+      "city": "Huế (nearby mapped sample)",
+      "country": "Vietnam",
+      "center": [
+        107.59546,
+        16.4619
+      ],
+      "bounds": [
+        107.5481527,
+        16.41654253,
+        107.6427673,
+        16.50725747
+      ],
+      "map": {
+        "file": "releases/hueosm-3a089c5b31aae38c/map.bin",
+        "sha256": "914454e3aa5218f3971e011e10cdb07da55a03b534aa240da52de0d191d84c00"
+      },
+      "release": "hueosm-3a089c5b31aae38c",
+      "file": "releases/hueosm-3a089c5b31aae38c/hueosm.json",
+      "sha256": "9af46cf0ef5e9ee60686ceded4f72add9806aad401b1ad5bbe83b5bd7a650e1e",
+      "count": 128,
+      "locatedCount": 128,
+      "fetchedAt": "2026-12-27T15:40:46.640Z",
+      "communitySha256": "55ff0a37105885f43ab0e98f74c76c560b698157071e36e818d76bdfc2df818a",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/16.4619/107.59546",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of 16.4619°, 107.59546°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "gqeberhaosm",
+      "city": "Gqeberha (nearby mapped sample)",
+      "country": "South Africa",
+      "center": [
+        25.61494,
+        -33.96109
+      ],
+      "bounds": [
+        25.59298236,
+        -33.97929814,
+        25.63689764,
+        -33.94288186
+      ],
+      "map": {
+        "file": "releases/gqeberhaosm-bf60e5fe0fc1d0cb/map.bin",
+        "sha256": "2b5c895294c9bc4bdcf7eb3740e44b0b8886608a37a96aa5ee35d079c549b26b"
+      },
+      "release": "gqeberhaosm-bf60e5fe0fc1d0cb",
+      "file": "releases/gqeberhaosm-bf60e5fe0fc1d0cb/gqeberhaosm.json",
+      "sha256": "3c13beec25de1574d1c181308338b6e42da8b9244b8464c8eea2d9206fb64774",
+      "count": 409,
+      "locatedCount": 409,
+      "fetchedAt": "2026-12-27T15:41:26.879Z",
+      "communitySha256": "54b73c0787044fda3cc30f3968e505784663b13bc333672fab80d6a5f36d7f50",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/-33.96109/25.61494",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of -33.96109°, 25.61494°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "duhokosm",
+      "city": "Duhok (nearby mapped sample)",
+      "country": "Iraq",
+      "center": [
+        42.987899999999996,
+        36.86608
+      ],
+      "bounds": [
+        42.96513553,
+        36.84787186,
+        43.01066447,
+        36.88428814
+      ],
+      "map": {
+        "file": "releases/duhokosm-61f54a7a14557b14/map.bin",
+        "sha256": "f20ee94f7464aa16ad499d8d15b08bb8c81ef49687012d85961bc6d5db862699"
+      },
+      "release": "duhokosm-61f54a7a14557b14",
+      "file": "releases/duhokosm-61f54a7a14557b14/duhokosm.json",
+      "sha256": "010a6f88eb9573dd3743d77fd0f3282b1d1cd23cebba42c9d4f0d717d1d9d6c4",
+      "count": 152,
+      "locatedCount": 152,
+      "fetchedAt": "2026-12-27T15:44:46.818Z",
+      "communitySha256": "baa87255b0a3f6bd5e30af08d61d7a2d39f65c3a5a9fb4c90e73e990a581030f",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/36.86608/42.9879",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 36.86608°, 42.9879°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "nyalaosm",
+      "city": "Nyala (nearby mapped sample)",
+      "country": "Sudan",
+      "center": [
+        24.88069,
+        12.04888
+      ],
+      "bounds": [
+        24.86207043,
+        12.03067186,
+        24.89930957,
+        12.06708814
+      ],
+      "map": {
+        "file": "releases/nyalaosm-45490192c929f325/map.bin",
+        "sha256": "a390e790cadee0c7c818f3d2c4e76513601913173f9ca968d1f131703fb6cc4e"
+      },
+      "release": "nyalaosm-45490192c929f325",
+      "file": "releases/nyalaosm-45490192c929f325/nyalaosm.json",
+      "sha256": "8245799d4b42c35e6fba003ef1d62e430ffbd1efe0cdcb7507922b09d17b225f",
+      "count": 41,
+      "locatedCount": 41,
+      "fetchedAt": "2026-12-27T15:45:26.401Z",
+      "communitySha256": "85c0439d9969d4c8d2133862a3a4360b84aa6c1b53194d788c25d065322d5627",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/12.04888/24.88069",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 12.04888°, 24.88069°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "zanzibarcityosm",
+      "city": "Zanzibar City (nearby mapped sample)",
+      "country": "Tanzania",
+      "center": [
+        39.19793,
+        -6.16394
+      ],
+      "bounds": [
+        39.17961535,
+        -6.18214814,
+        39.21624465,
+        -6.14573186
+      ],
+      "map": {
+        "file": "releases/zanzibarcityosm-e4ed41278ff86fe8/map.bin",
+        "sha256": "9e11c45ff1a6498da829df0ee1e5a090e45f7c7fae81237c9817c88c796b0a7d"
+      },
+      "release": "zanzibarcityosm-e4ed41278ff86fe8",
+      "file": "releases/zanzibarcityosm-e4ed41278ff86fe8/zanzibarcityosm.json",
+      "sha256": "19fa1da68782d3e1b53e7a3b7dfbaa1d8b807cc2c73cd7c058266fdf66dc4cf3",
+      "count": 3073,
+      "locatedCount": 3073,
+      "fetchedAt": "2026-12-27T15:45:46.739Z",
+      "communitySha256": "00dd6d10f711b46f6dd1a0838c3f64f2d9873f78b874f9a6fb1dab5145e4bc4b",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/-6.16394/39.19793",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of -6.16394°, 39.19793°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "sanluispotosiosm",
+      "city": "San Luis Potosí (nearby mapped sample)",
+      "country": "Mexico",
+      "center": [
+        -100.97135,
+        22.152340000000002
+      ],
+      "bounds": [
+        -100.99101185,
+        22.13413186,
+        -100.95168815,
+        22.17054814
+      ],
+      "map": {
+        "file": "releases/sanluispotosiosm-d94b91d6497a2bf1/map.bin",
+        "sha256": "8084e41ef5444095f73fe2b48b99766aef7d3a02db48d5460b6cb8528d05a54a"
+      },
+      "release": "sanluispotosiosm-d94b91d6497a2bf1",
+      "file": "releases/sanluispotosiosm-d94b91d6497a2bf1/sanluispotosiosm.json",
+      "sha256": "b94a222443a1b595cdfb56082038f0ad5d78ca6dbd011afa40436fcf4af757cd",
+      "count": 74,
+      "locatedCount": 74,
+      "fetchedAt": "2026-12-27T15:45:06.730Z",
+      "communitySha256": "41ddb68f69719b741f72f74da27ed2ed929cdac2ddb3da5c26287b3609a3921b",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/22.15234/-100.97135",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 22.15234°, -100.97135°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "saltlakecityosm",
+      "city": "Salt Lake City (nearby mapped sample)",
+      "country": "United States",
+      "center": [
+        -111.89105,
+        40.76078
+      ],
+      "bounds": [
+        -111.90314285,
+        40.75162163,
+        -111.87895715,
+        40.76993837
+      ],
+      "map": {
+        "file": "releases/saltlakecityosm-2f44ee2480b1122a/map.bin",
+        "sha256": "47a3dd0054d53f906eb6c52a0bb25529533356c384eb606e9e86574c5369125f"
+      },
+      "release": "saltlakecityosm-2f44ee2480b1122a",
+      "file": "releases/saltlakecityosm-2f44ee2480b1122a/saltlakecityosm.json",
+      "sha256": "ca8611f2eb887b1bf931067e2d707233c4a03a2b2f46909346a60d6acad169fc",
+      "count": 4189,
+      "locatedCount": 4189,
+      "fetchedAt": "2026-12-27T15:46:07.393Z",
+      "communitySha256": "6b9f1fad363b880511f9e2c4235cf2a77c78f523a491abb8520cfe27c5982c33",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/40.76078/-111.89105",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 1,000 m of 40.76078°, -111.89105°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "orlandoosm",
+      "city": "Orlando (nearby mapped sample)",
+      "country": "United States",
+      "center": [
+        -81.37924000000001,
+        28.538339999999998
+      ],
+      "bounds": [
+        -81.39997004,
+        28.52013186,
+        -81.35850996,
+        28.55654814
+      ],
+      "map": {
+        "file": "releases/orlandoosm-a2342726a48133d2/map.bin",
+        "sha256": "568ea4ca5844dc8dee8341b89537f546a9610f5645ae20c34864d4266df81f64"
+      },
+      "release": "orlandoosm-a2342726a48133d2",
+      "file": "releases/orlandoosm-a2342726a48133d2/orlandoosm.json",
+      "sha256": "57a6948084caf06cb437daa91b69d55f2011ce36c7d517bf6da3cfa1fd9cd575",
+      "count": 479,
+      "locatedCount": 479,
+      "fetchedAt": "2026-12-27T15:46:26.410Z",
+      "communitySha256": "b3f162fe9c009854b6aacfb2ff7253db0c7bfbd1436b175b6f776d1c44bb0ede",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/28.53834/-81.37924",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 28.53834°, -81.37924°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "detroitosm",
+      "city": "Detroit (nearby mapped sample)",
+      "country": "United States",
+      "center": [
+        -83.04575,
+        42.33143
+      ],
+      "bounds": [
+        -83.05201818,
+        42.32679652,
+        -83.03948182,
+        42.33606348
+      ],
+      "map": {
+        "file": "releases/detroitosm-05cae7ad2806de1d/map.bin",
+        "sha256": "1e72ed5d3fd638e69dada7aa8e10ba14482a65252a49f16945a86a9811410a82"
+      },
+      "release": "detroitosm-05cae7ad2806de1d",
+      "file": "releases/detroitosm-05cae7ad2806de1d/detroitosm.json",
+      "sha256": "502fc59352e8c35aaa16d62aa2c06f5777ee21fb0d65d1673fb07e2a2bef7676",
+      "count": 251,
+      "locatedCount": 251,
+      "fetchedAt": "2026-12-27T15:46:46.838Z",
+      "communitySha256": "0ab1213b1d2811297df136a877558a6bf9d3b0f64c5af581797be5b8c07ca111",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/42.33143/-83.04575",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 500 m of 42.33143°, -83.04575°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "mataramosm",
+      "city": "Mataram (nearby mapped sample)",
+      "country": "Indonesia",
+      "center": [
+        116.11667,
+        -8.58333
+      ],
+      "bounds": [
+        116.07079327,
+        -8.62868747,
+        116.16254673,
+        -8.53797253
+      ],
+      "map": {
+        "file": "releases/mataramosm-4663da2f1b63a4d9/map.bin",
+        "sha256": "f815ea29d96b031f2cee5ccfc58ba895251c4853b1dc20c6a52472a940a43379"
+      },
+      "release": "mataramosm-4663da2f1b63a4d9",
+      "file": "releases/mataramosm-4663da2f1b63a4d9/mataramosm.json",
+      "sha256": "e36c41ae4e10d31dfabcd4e4fae9eb17d660e9c299eb1c269c294e873bfe4992",
+      "count": 8,
+      "locatedCount": 8,
+      "fetchedAt": "2026-12-27T15:44:26.382Z",
+      "communitySha256": "1c5ee8f734dfbff8382d98e672691f29d18355a62b8b56ca0492d09a3c39c21e",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/-8.58333/116.11667",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 5,000 m of -8.58333°, 116.11667°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
+      "scope": "study"
+    },
+    {
+      "id": "puducherryosm",
+      "city": "Puducherry (nearby mapped sample)",
+      "country": "India",
+      "center": [
+        79.82979,
+        11.933810000000001
+      ],
+      "bounds": [
+        79.81117838,
+        11.91560186,
+        79.84840162,
+        11.95201814
+      ],
+      "map": {
+        "file": "releases/puducherryosm-84dc2ee263940e19/map.bin",
+        "sha256": "c90219b3de103a837e8a5be600f69766857dee968ece3939a59d6d116d020c84"
+      },
+      "release": "puducherryosm-84dc2ee263940e19",
+      "file": "releases/puducherryosm-84dc2ee263940e19/puducherryosm.json",
+      "sha256": "8edc36ef9e9ce67eec856f5b7c7d70f2826428b57c0a5c439e2826739ad93c67",
+      "count": 128,
+      "locatedCount": 128,
+      "fetchedAt": "2026-12-27T15:47:06.792Z",
+      "communitySha256": "bef30f56a7bac7fc2fff53878ad4c966d13ee5ebfaddb931f8b475ab3202ba36",
+      "sourceUrl": "https://www.openstreetmap.org/#map=14/11.93381/79.82979",
+      "attribution": "© OpenStreetMap contributors. Adapted by Tree Atlas.",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "coverage": "Community map sample of individual tree nodes within 2,000 m of 11.93381°, 79.82979°. The circle can cross local boundaries. It does not measure citywide coverage or confirm that trees remain in place. Names are contributor labels.",
       "scope": "study"
     }
   ]

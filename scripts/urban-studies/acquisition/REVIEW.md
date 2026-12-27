@@ -61,3 +61,11 @@ Two additional district checks used 2020 [geoBoundaries](https://www.geoboundari
 
 - Both points in the Gazipur sample lie within Gazipur district and the larger Dhaka urban area. The check used [BGD ADM2](https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM2/) from Bangladesh Bureau of Statistics and OCHA ROAP, SHA-256 `76d6db8f9270590e55c3360dd2290fdf4ce6ca90916ea934028d0b3fd282bd94`.
 - The Tembisa search returned 20 records. None passed both the Ekurhuleni municipality and wider Johannesburg urban polygon checks. This case was withheld. The check used [ZAF ADM2](https://www.geoboundaries.org/api/current/gbOpen/ZAF/ADM2/) from OCHA ROSEA and the South African Municipal Demarcation Board, SHA-256 `68b6a125a60fe052597332450ac17623e828514809021e48d5281fa30e7ac6f1`.
+
+## Additional urban locations
+
+The independent [gazetteer screen](additional-centres.csv) adds 98 place checks from [GeoNames](https://www.geonames.org/) (CC BY 4.0). Their population field lacks a uniform year and city definition. The size of an administrative unit can differ substantially from that of the named town. These checks do not certify another 98 million-person cities.
+
+The GHS-UCDB R2024A cross-check found another 19 urban centres over a million in that geography. Porto already had an inventory. For the other 18, the reference point comes from a named GeoNames place inside the corresponding urban polygon. Keep the urban-centre estimate separate from the municipality and from WUP. GHSL source and attribution are given above.
+
+[Decisions](additional-selection.csv) follow the same node and species screens. A single surviving point is held. A named urban centre in the GHSL-only group must contain the retained points. In the gazetteer group an urban match may encompass multiple municipalities. A missing polygon match is inconclusive. The map label names the nearby search centre in every case. The ledger records which positions fall inside the independent urban footprint before screening. No boundary geometry is included. Additional acquisitions use the primary adaptive query, with smaller fixed circles at close borders, notably 500 metres at Detroit.
