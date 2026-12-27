@@ -127,14 +127,18 @@ function matchRank(
   if (spellings.includes(exact)) return 0;
   if (names.includes(term)) return 1;
   if (names.some((name) => name.startsWith(term))) return 2;
-  if (names.some((name) => name.includes(term))) return 3;
+  if (names[0]?.includes(term)) return 3;
+  // "Ísland" exactly names Iceland. After folding, it also occurs in the
+  // longer alias "Providence Rhode Island". Keep both in the right order.
+  if (countries.includes(term)) return 4;
+  if (names.some((name) => name.includes(term))) return 5;
   if (
     words.every(
       (word) =>
         names.some((name) => name.includes(word)) || countries.some((name) => name.includes(word)),
     )
   )
-    return 4;
+    return 6;
   return -1;
 }
 
@@ -142,7 +146,7 @@ export function cityShortcuts<T extends Location>(directory: CityDirectory<T>, t
   const exact = text.trim().normalize("NFC").toLowerCase();
   const term = normalizeText(text.replaceAll(",", " "));
   type Entry = CityDirectory<T>["cities"][number];
-  const buckets: Entry[][] = [[], [], [], [], []];
+  const buckets: Entry[][] = [[], [], [], [], [], [], []];
   let total = 0;
   if (term.length >= 2) {
     const words = term.split(" ");

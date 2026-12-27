@@ -26,6 +26,16 @@ afterAll(() => server.close());
 // Independent references from the complete official acquisitions, before publication.
 // These deliberately do not derive expectations from the manifest or generated indexes.
 const audited = [
+  ["seoul", 287636, 287635],
+  ["taipei", 3874, 3873],
+  ["taoyuan", 595, 595],
+  ["hachioji", 12638, 12638, "study"],
+  ["machida", 5298, 5298, "study"],
+  ["hyderabad", 753, 398, "study"],
+  ["bengaluru", 2732, 2730, "study"],
+  ["chennai", 516, 515, "study"],
+  ["mumbai", 1460, 1460, "study"],
+  ["pune", 1786, 1786, "study"],
   ["saguenay", 28241, 28241],
   ["repentigny", 260932, 260932],
   ["bloomington", 31137, 31137],
@@ -96,7 +106,7 @@ const audited = [
   ["paris", 220112, 220112],
   ["florence", 82269, 82269],
   ["milan", 247779, 247779],
-] as const satisfies readonly (readonly [DatasetId, number, number])[];
+] as const satisfies readonly (readonly [DatasetId, number, number, "study"?])[];
 const world: InventoryQuery = {
   q: "",
   area: null,
@@ -107,14 +117,14 @@ const world: InventoryQuery = {
 };
 
 describe("expanded published catalogue conformance", () => {
-  for (const [id, count, locatedCount] of audited) {
+  for (const [id, count, locatedCount, scope = "full"] of audited) {
     it(`${id}: all records remain searchable, paginated and mapped without losing counts`, async () => {
       const manifest = manifestSchema.parse(
         JSON.parse(await readFile("public/data/manifest.json", "utf8")),
       );
       const dataset = manifest.datasets.find((item) => item.id === id);
       if (!dataset) throw new Error(`Missing published inventory: ${id}`);
-      expect(dataset.scope).toBe("full");
+      expect(dataset.scope).toBe(scope);
       expect(dataset.count).toBe(count);
       expect(dataset.locatedCount).toBe(locatedCount);
       const catalogue = await loadInventory(base, dataset);
@@ -128,7 +138,7 @@ describe("expanded published catalogue conformance", () => {
         const secondPage = catalogue.query({ ...world, offset: 30 });
         expect(
           new Set([...firstPage.items, ...secondPage.items].map((item) => item.sourceId)).size,
-        ).toBe(60);
+        ).toBe(Math.min(60, count));
         const lastPage = catalogue.query({ ...world, offset: count - 1 });
         expect(lastPage.items).toHaveLength(1);
         expect(catalogue.query({ ...world, offset: count }).items).toHaveLength(0);

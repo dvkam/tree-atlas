@@ -28,6 +28,15 @@ it("finds the new cities and countries by local spelling", () => {
   }
 });
 
+it("keeps an exact country ahead of a partial place alias after folding accents", () => {
+  const directory = cityDirectory([...locations]);
+  expect(cityShortcuts(directory, "Ísland").matches.map((m) => m.dataset.id)).toEqual([
+    "reykjavik",
+    "providence",
+  ]);
+  expect(cityShortcuts(directory, "Rhode Island").matches[0]?.dataset.id).toBe("providence");
+});
+
 const ring = [
   [14.3, 50],
   [14.5, 50],
